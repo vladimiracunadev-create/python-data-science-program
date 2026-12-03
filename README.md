@@ -23,7 +23,7 @@
 [![Parte 6](https://img.shields.io/badge/Parte%206-7%2F7%20%E2%9C%85-3fb950?style=for-the-badge)](classes/parte-6-sistemas-de-recomendacion/README.md)
 [![Parte 7](https://img.shields.io/badge/Parte%207-6%2F6%20%E2%9C%85-3fb950?style=for-the-badge)](classes/parte-7-etica-fairness-privacidad/README.md)
 [![Parte 8](https://img.shields.io/badge/Parte%208-4%2F4%20%E2%9C%85-3fb950?style=for-the-badge)](classes/parte-8-capstones/README.md)
-[![License](https://img.shields.io/badge/license-MIT-3fb950?style=for-the-badge)](LICENSE)
+[![Licencia](https://img.shields.io/badge/licencia-MIT%20%2B%20CC%20BY--NC--SA%204.0-3fb950?style=for-the-badge)](LICENSING.md)
 
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?style=flat-square&logo=jupyter&logoColor=white)](https://jupyter.org/)
@@ -34,7 +34,7 @@
 [![Windows](https://img.shields.io/badge/Windows-Desktop%20App-0078D6?style=flat-square&logo=windows&logoColor=white)](docs/BUILD_INSTALLER.md)
 [![Android](https://img.shields.io/badge/Android-Expo-3DDC84?style=flat-square&logo=android&logoColor=white)](mobile/)
 
-[📚 Índice de clases](classes/README.md) · [📖 Syllabus](docs/syllabus.md) · [🏗️ Arquitectura](docs/ARQUITECTURA_PRODUCTO.md) · [🎯 Evaluación](docs/GUIA_EVALUACION.md)
+[📚 Índice de clases](classes/README.md) · [📖 Glosario](docs/glosario/README.md) · [📖 Syllabus](docs/syllabus.md) · [🏗️ Arquitectura](docs/ARQUITECTURA_PRODUCTO.md) · [🎯 Evaluación](docs/GUIA_EVALUACION.md)
 
 </div>
 
@@ -497,14 +497,12 @@ graph TD
 
 Descarga `PythonDSProgram_windows_portable_v3.11.0.zip` desde el [release v3.11.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0), descomprime y ejecuta `PythonDSProgram.exe`. Es una app Qt nativa (PySide6): no abre navegador, no levanta servidor HTTP, no requiere Python ni Edge WebView2 instalados. Para construir el `.exe` desde fuente ver [docs/BUILD_INSTALLER.md](docs/BUILD_INSTALLER.md).
 
-### 🅱️ Opción B — modo desarrollo (entorno virtual)
+### 🅱️ Opción B — modo desarrollo (con uv)
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate        # Windows
-# source .venv/bin/activate   # macOS / Linux
-pip install -r requirements.txt
-python run_program.py
+# Requiere uv: https://docs.astral.sh/uv/getting-started/installation/
+uv sync                       # entorno completo del curso, según uv.lock
+uv run python run_program.py
 ```
 
 Abre automáticamente `http://127.0.0.1:8000` en el navegador.
@@ -527,7 +525,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 ```bash
 # Instala dependencias de build (la app Windows es Qt nativa con PySide6)
-pip install "PySide6>=6.6" pyinstaller
+uv sync --group build
 
 # Genera bundle + ZIP portable + instalador (requiere Inno Setup 6)
 build_windows.bat
@@ -638,6 +636,25 @@ Workflows activos:
 </td>
 </tr>
 </table>
+
+---
+
+## ⚖️ Licencias
+
+Este proyecto usa **licencias por capas**:
+
+| Capa | Licencia | En pocas palabras |
+|---|---|---|
+| 💻 Software (apps, scripts, tests) | [MIT](LICENSE) | Usalo, modificalo y vendelo conservando el aviso |
+| 📚 Contenido educativo (clases, cuadernos, SVG, glosario, PDF, PPTX) | [CC BY-NC-SA 4.0](LICENSE-CONTENT.md) | Compartí y adaptá con atribución, **sin uso comercial**, bajo la misma licencia |
+| 📊 Datos sintéticos propios | [MIT](DATA-LICENSE.md) | Los datasets externos no se redistribuyen y conservan sus términos |
+| 🧩 Terceros (Qt/PySide6, React Native y demás) | [Avisos](THIRD_PARTY_NOTICES.md) | Cada uno con su licencia |
+| 📕 Obras citadas | De sus titulares | Citarlas no las pone bajo estas licencias |
+| 🏷️ Nombre e icono | [Marcas](TRADEMARKS.md) | No incluidos en MIT ni en CC |
+
+Para cursos pagados u otro uso comercial del contenido: [licenciamiento comercial](COMMERCIAL-LICENSING.md).
+Hasta la versión 3.11.0 todo se publicó bajo MIT, y esos derechos se conservan para quien la obtuvo.
+El alcance completo está en [LICENSING.md](LICENSING.md).
 
 ---
 

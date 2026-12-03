@@ -160,4 +160,4 @@ Este directorio contiene los datasets base usados en las clases. Todos los datos
 
 Todos los datasets son datos sinteticos generados para uso educativo dentro del programa. No representan personas ni organizaciones reales.
 
-Licencia: MIT para uso educativo y de demostracion con atribucion.
+Licencia: MIT, con atribución. Ver [LICENSING.md](../LICENSING.md).

@@ -568,7 +568,7 @@ class MainWindow(QMainWindow):
             f"<hr>"
             f"<p>📥 <a href='{release}'>Release v{__version__}</a> · "
             f"📂 <a href='{repo}'>Repositorio</a> · "
-            f"📜 Licencia MIT.</p>"
+            f"📜 Código: MIT. Contenido: CC BY-NC-SA 4.0.</p>"
             f"<p style='color:#666;font-size:0.9em'>Construido con Python 3.12 + "
             f"PySide6 + nbformat. PyInstaller para el bundle Windows. "
             f"GitHub Actions para CI/Security/Pages.</p>",
