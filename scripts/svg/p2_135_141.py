@@ -49,7 +49,7 @@ def lesson(number: int) -> dict:
     ns: dict = {}
     with contextlib.redirect_stdout(io.StringIO()):
         for code in re.findall(r"^```python\n(.*?)^```", section, re.M | re.S):
-            exec(code, ns)
+            exec(code, ns)  # nosec B102 - codigo propio de la clase
     return ns
 
 

@@ -53,7 +53,7 @@ def lesson(number: str) -> dict:
     space: dict = {"__name__": "__lesson__"}
     with contextlib.redirect_stdout(io.StringIO()):
         for code in re.findall(r"^```python\n(.*?)^```", readme, re.M | re.S):
-            exec(compile(code, number, "exec", dont_inherit=True), space)
+            exec(compile(code, number, "exec", dont_inherit=True), space)  # nosec B102 - codigo propio de la clase
     return space
 
 

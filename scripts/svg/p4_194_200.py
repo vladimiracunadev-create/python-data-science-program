@@ -73,7 +73,7 @@ def table(columns, rows, top, widths, left=20):
 
 def c194():
     def md5(data):
-        return hashlib.md5(data).hexdigest()[:8]
+        return hashlib.md5(data, usedforsecurity=False).hexdigest()[:8]
 
     versions = [("commit A", b"id,monto\n1,100\n2,250\n", 55),
                 ("commit B", b"id,monto\n1,100\n2,999\n", 135)]

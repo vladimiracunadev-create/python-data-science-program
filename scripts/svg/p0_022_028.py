@@ -149,7 +149,7 @@ def c024() -> None:
     s = pd.Series(["S", "M", "XL"])
     mapping = {"S": 1, "M": 2}
     mapped, replaced = s.map(mapping), s.map(lambda v: mapping.get(v, v))
-    assert replaced.tolist() == s.replace(mapping).tolist()
+    assert replaced.tolist() == s.replace(mapping).tolist()  # nosec B101 - comprobacion interna
     rows = [["original", "map(dict)", "replace(dict)"]]
     rows += [[o, "NaN" if pd.isna(m) else int(m), r] for o, m, r in zip(s, mapped, replaced)]
     body = [title("Qué pasa con un valor que no está en el diccionario")]

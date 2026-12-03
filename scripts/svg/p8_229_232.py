@@ -53,7 +53,7 @@ def lesson(number):
     with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
         warnings.simplefilter("ignore")
         for code in re.findall(r"^```python\n(.*?)^```", section, re.M | re.S):
-            exec(compile(code, number, "exec", dont_inherit=True), names)
+            exec(compile(code, number, "exec", dont_inherit=True), names)  # nosec B102 - codigo propio de la clase
     return names
 
 

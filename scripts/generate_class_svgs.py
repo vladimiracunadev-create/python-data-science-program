@@ -10,7 +10,7 @@ Uso:  python scripts/generate_class_svgs.py
 from __future__ import annotations
 
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape  # nosec B406 - solo escapa texto al escribir
 
 import numpy as np
 from sklearn.datasets import make_moons

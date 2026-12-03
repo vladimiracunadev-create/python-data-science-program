@@ -83,7 +83,7 @@ def svg_joins() -> None:
     body = [title("INNER JOIN y LEFT JOIN sobre los mismos datos")]
     for i, (kind, label) in enumerate([("JOIN", "INNER JOIN"), ("LEFT JOIN", "LEFT JOIN")]):
         rows = con.execute(
-            f"SELECT c.nombre, o.monto FROM clientes c {kind} ordenes o "
+            f"SELECT c.nombre, o.monto FROM clientes c {kind} ordenes o "  # nosec B608 - kind es una constante del script
             "ON o.cliente_id = c.id ORDER BY c.id, o.id").fetchall()
         x = 80 + i * 340
         fills = {n: PALE_ORANGE for n, r in enumerate(rows, 1) if r[1] is None}

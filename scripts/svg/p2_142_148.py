@@ -172,7 +172,7 @@ def svg_145():
     for i, row in enumerate(rows):
         for j, token in enumerate(row):
             x, y = 80 + j * 80, 55 + i * 70
-            pad = token == "[PAD]"
+            pad = token == "[PAD]"  # nosec B105 - token de relleno, no es una clave
             body += [rect(x, y, 76, 34, "#eaeef2" if pad else "#dbeafe", SOFT),
                      mid(x + 38, y + 22, token),
                      mid(x + 38, y + 52, "0" if pad else "1", 13, RED if pad else GREEN, True)]

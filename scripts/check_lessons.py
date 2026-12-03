@@ -12,7 +12,7 @@ import contextlib
 import io
 import re
 import sys
-import xml.dom.minidom
+import xml.dom.minidom  # nosec B408 - SVG propios del repo
 from pathlib import Path
 
 MARK = "## 🧠 Explicación paso a paso"
@@ -29,7 +29,7 @@ def check(folder: Path, show_output: bool = True) -> list[str]:
         out = io.StringIO()
         try:
             with contextlib.redirect_stdout(out):
-                exec(compile(code, f"bloque {i}", "exec", dont_inherit=True), namespace)
+                exec(compile(code, f"bloque {i}", "exec", dont_inherit=True), namespace)  # nosec B102 - ejecuta el codigo de las clases a proposito
         except Exception as exc:  # noqa: BLE001 - se informa cualquier fallo
             errors.append(f"bloque {i}: {type(exc).__name__}: {exc}")
         if show_output:
@@ -45,7 +45,7 @@ def check(folder: Path, show_output: bool = True) -> list[str]:
             errors.append(f"{link}: no existe")
             continue
         svg = path.read_text(encoding="utf-8")
-        xml.dom.minidom.parseString(svg)
+        xml.dom.minidom.parseString(svg)  # nosec B318 - SVG propios del repo
         if re.search(r"<(style|marker|foreignObject)\b", svg):
             errors.append(f"{link}: usa elementos que Qt no soporta")
     return errors
