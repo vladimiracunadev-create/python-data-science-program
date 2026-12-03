@@ -18,10 +18,10 @@
 
 El producto se organiza en tres capas coordinadas:
 
-- una **capa pedagógica reusable** (`classes/`, `datasets/`) — **232 clases en 9 partes** (v3.11.0, numeración secuencial 001-232; 🎓 **232/232 clases · 232/232 notebooks ejecutables · cobertura 100% real** — el lab con kernel Jupyter ejecuta el 100% del currículo, modernizado 2024-2026 + 35 clases dedicadas a temas modernos + stack completo MLOps + data engineering + recomendadores + ética/fairness/privacidad + 4 capstones integradores tabular/NLP-series/visión/portafolio);
+- una **capa pedagógica reusable** (`classes/`, `datasets/`) — **232 clases en 9 partes** (v3.12.0, numeración 001-232), cada una con explicación paso a paso y diagramas; README pedagógico por parte y [glosario](glosario/README.md);
 - una **capa operativa local** dividida en dos superficies independientes:
   - **App Windows nativa (PySide6)** — `launcher.py` + `app_desktop/` (Qt puro, sin web, sin localhost, sin WebView); es solo viewer del currículo (READMEs + notebooks con outputs renderizados).
-  - **Laboratorio de ejecución Python (Flask + Jupyter kernel)** — `app/` (`python -m app.app`); herramienta separada para EJECUTAR código sobre los notebooks reales del currículo.
+  - **Laboratorio de ejecución Python (Flask + Jupyter kernel)** — `app/` (`uv run python -m app.app`); herramienta separada para EJECUTAR código sobre los notebooks reales del currículo.
   - **App Android** (`mobile/`).
 - una **capa pública** para alumnos e institución (`site/`, GitHub Pages).
 
@@ -39,12 +39,10 @@ graph LR
 
     PRODUCT --> DOCS["📚 Documentación canónica\ndocs/"]
     PORTAL --> DOCS
-    WIN --> LAB
+    WIN --> CLASSES
     MOBILE --> CLASSES["📂 Clases y materiales\nclasses/ — 232 clases · 9 partes"]
     MOBILE --> COLAB["☁️ Google Colab\n(ejecución externa)"]
     LAB --> CLASSES
-    LAB --> NOTEBOOKS["📓 Notebooks base\napp/notebooks/"]
-    LAB --> SAVED["💾 Notebooks guardados\napp/saved_notebooks/"]
     LAB --> DATA["🗃️ Datasets\ndatasets/ — 6 CSV sintéticos"]
     DOCS --> PDFS["📄 PDFs de apoyo\ndocs/pdfs/"]
     DOCS --> PPTX["📊 Presentaciones\ndocs/presentaciones/"]
@@ -56,20 +54,22 @@ graph LR
 
 ```mermaid
 graph TD
-    USER["👩‍💻 Docente o estudiante guiado"] --> UI["Interfaz web\nindex.html + app.js"]
+    USER["👩‍💻 Docente o estudiante guiado"] --> UI["Interfaz web\nindex.html + lab.js"]
+    UI --> CURAPI["GET /api/curriculum"]
     UI --> CLASSAPI["GET /api/class/slug"]
-    UI --> NBAPI["GET /api/notebook/id"]
-    UI --> EXECAPI["POST /api/execute"]
-    UI --> SAVEAPI["POST /api/notebook/save"]
-    UI --> RESETAPI["POST /api/reset"]
+    UI --> NBAPI["GET /api/notebook/slug"]
+    UI --> EXECAPI["POST /api/kernel/id/execute"]
+    UI --> CTRLAPI["interrupt · restart · delete"]
 
+    CURAPI --> NBLOADER["notebook_loader.py"]
     CLASSAPI --> LOADER["content_loader.py\n_safe_resolve + markdown"]
-    LOADER --> CLASSES["classes/\n232 clases (rglob notebook.ipynb)"]
-    NBAPI --> TEMPLATES["app/notebooks/\ntemplates JSON precargados"]
+    LOADER --> CLASSES["classes/\n232 clases"]
+    NBAPI --> NBLOADER
+    NBLOADER --> CLASSES
     EXECAPI --> ENGINE["kernel_manager.py\njupyter_client + ipykernel"]
-    ENGINE --> SESSION["Kernel Jupyter por sesión\n(interrupt / restart)"]
+    CTRLAPI --> ENGINE
+    ENGINE --> SESSION["Kernel Jupyter por sesión"]
     ENGINE --> FIGS["PNG base64\n(matplotlib inline)"]
-    SAVEAPI --> SAVED["saved_notebooks/\nJSON del alumno"]
 ```
 
 ---
@@ -82,7 +82,7 @@ graph TD
     LAUNCHER --> QAPP["QApplication\nPySide6 / Qt"]
     QAPP --> MAIN["app_desktop.main_window\nMainWindow"]
     MAIN --> TREE["QTreeView\n9 partes · 232 clases"]
-    MAIN --> README["readme_view.py\nQTextBrowser.setMarkdown()"]
+    MAIN --> README["readme_view.py\napp/class_html.py → setHtml()"]
     MAIN --> NB["notebook_view.py\nQScrollArea + celdas"]
     MAIN --> CURR["curriculum.py\nlee classes/ (dev) o sys._MEIPASS (frozen)"]
     NB --> OUT["outputs: stdout, image/png base64 → QPixmap, errores"]
@@ -95,12 +95,12 @@ graph TD
 
 ```mermaid
 graph LR
-    REPO["📦 Repositorio GitHub\nmaster"] --> CI["⚙️ ci.yml\ntests + lint + docker"]
+    REPO["📦 Repositorio GitHub\nmain"] --> CI["⚙️ ci.yml\ntests + lint + docker"]
     REPO --> SEC["🔒 security.yml\nBandit + dep audit"]
-    REPO --> PAGES["🌐 deploy-pages.yml\npush a master"]
+    REPO --> PAGES["🌐 deploy-pages.yml\npush a main"]
     PAGES --> SITE["site/ publicado\nGitHub Pages"]
 
-    LOCAL["💻 Máquina del docente"] --> VENV["python run_program.py\ndev mode"]
+    LOCAL["💻 Máquina del docente"] --> VENV["uv run python run_program.py\ndev mode"]
     LOCAL --> DOCKER["🐳 docker compose\ncontenedor"]
     LOCAL --> WINAPP["🖥️ PythonDSProgram.exe\napp Windows nativa (PySide6/Qt)"]
     VENV --> LAB["app/ en localhost:8000"]
@@ -123,12 +123,12 @@ graph LR
 ### `launcher.py` + `app_desktop/` — App Windows nativa (PySide6 / Qt)
 
 - `launcher.py` arranca directamente `QApplication` y la `MainWindow` de `app_desktop` — **sin Flask, sin Edge WebView2, sin puerto local**;
-- `app_desktop/` (8 módulos, ~1000 líneas): `main_window.py` (QMainWindow con QTreeView de las 9 partes + 232 clases, búsqueda en vivo, tabs README/Notebook, toolbar Abrir PDF/PPTX/Carpeta), `readme_view.py` (QTextBrowser con `setMarkdown()`), `notebook_view.py` (QScrollArea con widget por celda — markdown en QTextBrowser, code en QTextEdit oscuro, outputs PNG base64 → QPixmap), `curriculum.py` (adapter que reusa `app.notebook_loader` y funciona en dev y bundle PyInstaller vía `sys._MEIPASS`), `styles.py` (QSS light/dark);
-- en el bundle frozen, los botones "Abrir PDF/PPTX" abren la URL raw del repo de GitHub (los PDFs/PPTX no van empaquetados → bundle slim de 273 MB).
+- `app_desktop/` (8 módulos, ~1000 líneas): `main_window.py` (QMainWindow con QTreeView de las 9 partes + 232 clases, búsqueda en vivo, tabs Clase/Notebook, toolbar Abrir PDF/PPTX/Carpeta), `readme_view.py` (QTextBrowser con `setHtml()` sobre `app/class_html.py`), `notebook_view.py` (QScrollArea con widget por celda — markdown en QTextBrowser, code en QTextEdit oscuro, outputs PNG base64 → QPixmap), `curriculum.py` (adapter que reusa `app.notebook_loader` y funciona en dev y bundle PyInstaller vía `sys._MEIPASS`), `styles.py` (QSS light/dark);
+- en el bundle frozen, los botones "Abrir PDF/PPTX" abren la URL raw del repo de GitHub (los PDFs/PPTX no van empaquetados → bundle slim, ZIP de ~281 MB).
 
 ### `classes/` — Currículo modular
 
-Concentra el contenido de las **232 clases** en 9 partes (v3.11.0, numeración secuencial 001-232 — 🎓 **232 READMEs pedagógicos · 232 notebooks ejecutables · cobertura 100% real**, todas las clases corren en el laboratorio con kernel Jupyter). Pauta derivada de Géron (Hands-On ML 3ª ed.), VanderPlas, Huyen (Designing ML Systems), ISLP, Barocas/Hardt/Narayanan + Reis & Housley (Data Engineering), Kimball & Ross (Data Warehouse Toolkit), Aggarwal (Recommender Systems) + Suresh-Guttag 2021 (taxonomía sesgos), Hardt-Price-Srebro 2016 (equalized odds), Chouldechova 2017, Kleinberg 2017 (impossibility theorem), Dwork-Roth 2014 (privacidad diferencial), Abadi 2016 (DP-SGD), McMahan 2017 (FedAvg), Reglamentos UE 2016/679 y 2024/1689, Pineau 2021 (reproducibilidad), Mitchell 2019 (model cards), Gebru 2018 (datasheets) + **Capstones (P8)**: Hyndman & Athanasopoulos (Forecasting Principles & Practice 3ª ed.), timm/Lightning/Albumentations (visión transfer learning), MkDocs Material/Quarto (portafolio público) + papers seminales 2002-2026 (Flash Attention, LoRA, DPO, ControlNet, MCP, DoubleML, Synthetic Controls, Koren/Hu para MF, Burke para hybrids, CheckList para behavioral tests).
+Concentra el contenido de las **232 clases** en 9 partes (v3.12.0, numeración 001-232): README con explicación paso a paso, diagramas SVG en `img/` y cuaderno. Contenido bajo CC BY-NC-SA 4.0 ([licencias](../LICENSING.md)). La pauta y sus fuentes están en [syllabus.md](syllabus.md) y en `sources/`.
 
 | Parte | Tema | Clases | Rango |
 |---|---|---|---|
@@ -142,17 +142,11 @@ Concentra el contenido de las **232 clases** en 9 partes (v3.11.0, numeración s
 | 7 | Ética, fairness, privacidad | 6 | 223-228 |
 | 8 | Capstones | 4 | 229-232 |
 
-Layout por clase: `classes/parte-N-slug/NNN-tema-slug/` con `README.md` (ficha pedagógica con **📖 Definiciones**, **⚠️ Errores comunes** y **❓ FAQ** en las 232 clases) + `notebook.ipynb` ejecutable + `clase-NNN-...-guia-explicativa.pdf` + `clase-NNN-...-presentacion.pptx`.
-
-### `app/notebooks/` — Labs interactivos
-
-- templates JSON con celdas editables y ejecutables;
-- desde Python básico hasta ML con pipelines;
-- se guardan en `app/saved_notebooks/` con nombre y fecha.
+Layout por clase: `classes/parte-N-slug/NNN-tema-slug/` con `README.md` (ficha pedagógica con **🧠 Explicación paso a paso**, **📖 Definiciones**, **⚠️ Errores comunes** y **❓ FAQ** en las 232 clases) + `notebook.ipynb` + `img/` + `clase-NNN-...-guia-explicativa.pdf` + `clase-NNN-...-presentacion.pptx`.
 
 ### `mobile/` — App Android
 
-- Expo/React Native — **232 clases embebidas**, generadas desde `classes/**/README.md`;
+- Expo/React Native — **232 clases embebidas** con pestaña Lección y diagramas, generadas desde `classes/**/README.md`;
 - integración con Google Colab para ejecución de código;
 - seguimiento de progreso local con AsyncStorage.
 
@@ -190,7 +184,9 @@ La asignación dataset → clase se hace al desarrollar el contenido pedagógico
 | `generate_class_assets_v3.py` | genera el PDF y PPTX por clase recorriendo la estructura anidada del currículo |
 | `generate_part_bundles.py` | genera los bundles PDF/PPTX por parte (9+9) y los unificados `curso-completo.pdf` / `.pptx` |
 | `generate_site_curriculum.py` | regenera `site/clases/` y copia PDFs/PPTX/notebooks a Pages |
-| `generate_interview_pdfs.py` | regenera PDFs de entrevista |
+| `generate_glossary.py` | genera `docs/glosario/` |
+| `check_lessons.py` · `audit_notebooks.py` | verifican el estándar pedagógico y ejecutan los cuadernos |
+| `generate_mobile_curriculum.py` | genera los datos de la app Android |
 | `generate_extended_study_pdf.py` | regenera guía ampliada de estudio |
 | `generar_pdf_documento.py` | generación genérica de PDFs |
 

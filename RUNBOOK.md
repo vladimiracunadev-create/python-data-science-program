@@ -66,7 +66,7 @@ Respuesta esperada: `{"service": "python-data-science-program", "status": "ok"}`
 Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/ready
 ```
 
-Respuesta esperada: `{"classes": 232, "notebooks": 6, "status": "ready", ...}`
+Respuesta esperada: `{"classes": 232, "parts": 9, "service": "python-data-science-program", "status": "ready"}`
 
 ### 📚 Catálogo de clases
 
@@ -74,36 +74,30 @@ Respuesta esperada: `{"classes": 232, "notebooks": 6, "status": "ready", ...}`
 Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/api/classes
 ```
 
-Debe devolver array de 232 objetos con `slug`, `title`, `path`.
+Debe devolver un array con las 232 clases.
 
 ### ⚡ Ejecución básica
 
 ```powershell
-Invoke-WebRequest -UseBasicParsing -Method Post `
-  -ContentType 'application/json' `
-  -Body '{"notebook_id":"smoke","code":"2+2"}' `
-  http://127.0.0.1:8000/api/execute
+$k = (Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/kernel/start).kernel_id
+Invoke-RestMethod -Method Post -ContentType 'application/json' `
+  -Body '{"code":"import pandas as pd; print(pd.__version__)"}' `
+  "http://127.0.0.1:8000/api/kernel/$k/execute"
+Invoke-RestMethod -Method Delete "http://127.0.0.1:8000/api/kernel/$k"
 ```
 
-Respuesta esperada: `{"error": null, "images": [], "result": "4", "stdout": ""}`
-
-### 📊 Ejecución con pandas y matplotlib
-
-```powershell
-Invoke-WebRequest -UseBasicParsing -Method Post `
-  -ContentType 'application/json' `
-  -Body '{"notebook_id":"smoke2","code":"import pandas as pd; print(pd.__version__)"}' `
-  http://127.0.0.1:8000/api/execute
-```
+La respuesta de `execute` debe traer la versión de pandas en sus outputs, sin errores.
 
 ---
 
 ## 🧪 Validaciones del repositorio
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest                        # suite completa
-.\.venv\Scripts\python.exe -m ruff check .                  # lint
-.\.venv\Scripts\python.exe -m bandit -r app run_program.py launcher.py -x app/saved_notebooks
+uv run pytest                                  # suite completa
+uv run ruff check .                            # lint
+uv run bandit -r app run_program.py launcher.py -x app/saved_notebooks
+uv run python scripts/check_links.py
+uv run python scripts/verify-sources
 ```
 
 ---
@@ -116,8 +110,8 @@ build_windows.bat
 
 Genera:
 - 💾 `dist/PythonDSProgram/PythonDSProgram.exe` — ejecutable principal (Qt nativo)
-- 🗜️ `release_artifacts/PythonDSProgram_windows_portable_v3.10.0.zip` — portable (ZIP, ~273 MB)
-- 📦 `dist_installer/PythonDSProgram_Setup_v3.10.0.exe` — instalador (requiere Inno Setup 6; no se incluyó en el release v3.10.0 porque no había Inno Setup en el entorno de build)
+- 🗜️ `release_artifacts/PythonDSProgram_windows_portable_v3.12.0.zip` — portable (ZIP, ~281 MB)
+- 📦 `dist_installer/PythonDSProgram_Setup_v3.12.0.exe` — instalador (requiere Inno Setup 6; no se incluyó en el release v3.12.0)
 
 > 📖 Ver [docs/BUILD_INSTALLER.md](docs/BUILD_INSTALLER.md) para detalle completo.
 
@@ -127,14 +121,13 @@ Genera:
 
 | ⚠️ Incidente | 🔍 Qué revisar |
 |---|---|
-| 🖥️ App Windows nativa no abre ventana | revisar logs en consola corriendo `python launcher.py` desde el repo para ver el error de Qt/PySide6 |
+| 🖥️ App Windows nativa no abre ventana | revisar logs en consola corriendo `uv run python launcher.py` desde el repo para ver el error de Qt/PySide6 |
 | ❌ App Windows muestra una clase vacía | verificar que `classes/` se incluyó en el bundle PyInstaller (`program.spec`, sección `datas`) |
 | 🐍 Modo dev: app no levanta | validar dependencias con `uv sync` |
 | 🔌 Modo dev: puerto 8000 ocupado | cambiar `PROGRAM_PORT=XXXX` antes de lanzar |
-| ⏱️ Runner queda colgado | la celda superó el timeout de 30s; usar `POST /api/reset` desde la UI |
-| 💾 No guarda notebooks | revisar permisos sobre `app/saved_notebooks/` (modo dev) o junto al .exe (modo desktop) |
+| ⏱️ Celda queda colgada | a los 60 s se interrumpe; usar los botones Interrumpir o Reiniciar kernel |
 | 🐳 Docker expone mal el puerto | confirmar mapeo `127.0.0.1:8000:8000` en compose |
-| 🌐 GitHub Pages no se publica | confirmar que el workflow corre sobre `master` y que `site/` existe |
+| 🌐 GitHub Pages no se publica | confirmar que el workflow corre sobre `main` y que `site/` existe |
 | 📦 Build PyInstaller falla | asegurar que PySide6 está instalado: `uv sync --group build` |
 
 ---
@@ -147,7 +140,7 @@ Cerrar la ventana Qt normalmente. El proceso PySide6 se cierra limpio (no hay Fl
 
 ### 🐍 Modo desarrollo
 
-`Ctrl+C` en la terminal donde corre `python run_program.py`.
+`Ctrl+C` en la terminal donde corre `uv run python run_program.py`.
 
 ### 🐳 Docker
 
@@ -160,8 +153,7 @@ docker compose -f docker-compose.prod.yml down
 
 ## 🩹 Recuperación básica
 
-- 🔄 si el runner queda en estado inconsistente, usar `POST /api/reset` desde la UI o reiniciar la app;
-- 🧹 si el contenido en `app/saved_notebooks/` no se necesita, eliminarlo manualmente;
+- 🔄 si un kernel queda en estado inconsistente, reiniciarlo desde la UI o reiniciar la app;
 - ✅ si cambia el material de clases, volver a ejecutar smoke checks de `/ready` y `/api/classes`;
 - 📋 si falla un smoke check después de cambios de código, revisar `pytest` y los logs del servidor.
 

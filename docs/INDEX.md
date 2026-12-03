@@ -10,7 +10,7 @@
 
 </div>
 
-> 📌 El currículo tiene **232 clases en 9 partes** (v3.11.0 — app Windows nativa con PySide6, Qt sin web ni localhost, que renderiza la clase en HTML con el mismo conversor que GitHub Pages). Este repositorio nació como muestra de habilidades técnicas y pedagógicas, y hoy se desarrolla como recurso personal de aprendizaje y enseñanza, abierto a cualquier persona.
+> 📌 El currículo tiene **232 clases en 9 partes** (v3.12.0), con explicación paso a paso y diagramas en cada clase. Este repositorio nació como muestra de habilidades técnicas y pedagógicas, y hoy se desarrolla como recurso personal de aprendizaje y enseñanza, abierto a cualquier persona.
 
 ---
 
@@ -35,7 +35,7 @@
 | 🛣️ [../ROADMAP.md](../ROADMAP.md) | todos | Dirección futura del producto |
 | ⚙️ [../RUNBOOK.md](../RUNBOOK.md) | operación | Arranque, smoke checks, incidentes y apagado |
 | 🔐 [../SECURITY.md](../SECURITY.md) | seguridad / todos | Postura de seguridad, riesgos aceptados, hardening |
-| ⚖️ [../LICENSE](../LICENSE) | legal | Términos de uso MIT |
+| ⚖️ [../LICENSING.md](../LICENSING.md) | legal | Licencias por capas: MIT (software) y CC BY-NC-SA 4.0 (contenido) |
 
 ---
 
@@ -61,7 +61,7 @@
 | 📦 [CATALOGO_PRODUCTO.md](CATALOGO_PRODUCTO.md) | Fuente de verdad para superficies y artefactos |
 | 🏗️ [ARQUITECTURA_PRODUCTO.md](ARQUITECTURA_PRODUCTO.md) | Arquitectura funcional con diagramas Mermaid |
 | ✅ [GUIA_EVALUACION.md](GUIA_EVALUACION.md) | Ruta ejecutiva de 10 minutos |
-| 🖥️ [BUILD_INSTALLER.md](BUILD_INSTALLER.md) | Cómo generar el instalador .exe para Windows |
+| 🖥️ [BUILD_INSTALLER.md](BUILD_INSTALLER.md) | Cómo construir la app Windows (ZIP portable e instalador opcional) |
 | 📱 [MOBILE_APP.md](MOBILE_APP.md) | Cómo construir y distribuir la app Android |
 | ☁️ [MIGRACION_AWS.md](MIGRACION_AWS.md) | Plan de migración a cloud (AWS) |
 | 🧪 [entorno-interactivo.md](entorno-interactivo.md) | El laboratorio de ejecución Python (Flask + kernel Jupyter) — modos, API, motor de ejecución |
@@ -77,6 +77,9 @@
 | 📚 [syllabus.md](syllabus.md) | **Currículo completo: 232 clases en 9 partes, pauta avanzada** |
 | 🗂️ [../classes/README.md](../classes/README.md) | Índice navegable de las 232 clases con enlaces directos |
 | 📅 [cronograma-referencial.md](cronograma-referencial.md) | Distribución temporal sugerida |
+| 🧠 [GUIA_PEDAGOGICA.md](GUIA_PEDAGOGICA.md) | Estándar de la explicación paso a paso y sus diagramas |
+| 📖 [glosario/README.md](glosario/README.md) | Glosario de 1.421 términos |
+| 🔎 [AUDITORIA_PEDAGOGICA.md](AUDITORIA_PEDAGOGICA.md) | Auditoría histórica (v3.9.0) |
 | 🧠 [metodologia-docente.md](metodologia-docente.md) | Marco pedagógico del producto |
 | 👩‍🏫 [instructor-guide.md](instructor-guide.md) | Playbook para quien imparte el programa |
 | 🎓 [student-guide.md](student-guide.md) | Guía de onboarding del alumno |

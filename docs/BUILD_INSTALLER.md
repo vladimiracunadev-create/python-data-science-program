@@ -1,6 +1,6 @@
 # 🪟 Guía: Build Windows — App de Escritorio (PySide6 / Qt nativo)
 
-Genera el ejecutable Windows del Python Data Science Program como **aplicación de escritorio Qt nativa** (v3.11.0+).
+Genera el ejecutable Windows del Python Data Science Program como **aplicación de escritorio Qt nativa** (v3.12.0+).
 No se abre ningún navegador, no se levanta Flask, no se reserva puerto local, no se usa WebView. La ventana es una app real de Windows hecha con PySide6.
 
 ---
@@ -9,10 +9,10 @@ No se abre ningún navegador, no se levanta Flask, no se reserva puerto local, n
 
 ```
 release_artifacts/
-  PythonDSProgram_windows_portable_v3.11.0.zip   ← portable slim (~274 MB; descomprimir y ejecutar)
+  PythonDSProgram_windows_portable_v3.12.0.zip   ← portable slim (~281 MB; descomprimir y ejecutar)
 
 dist_installer/
-  PythonDSProgram_Setup_v3.11.0.exe              ← instalador opcional (Inno Setup)
+  PythonDSProgram_Setup_v3.12.0.exe              ← instalador opcional (Inno Setup)
 
 dist/PythonDSProgram/
   PythonDSProgram.exe                           ← ejecutable directo (Qt nativo)
@@ -32,7 +32,7 @@ PythonDSProgram.exe
     ├── launcher.py → QApplication (PySide6 / Qt)
     └── app_desktop.MainWindow
          ├── QTreeView con las 9 partes + 232 clases
-         ├── Tabs README (QTextBrowser.setMarkdown) / Notebook (QScrollArea + celdas)
+         ├── Tabs Clase (HTML vía app/class_html.py) / Notebook (QScrollArea + celdas)
          ├── Toolbar: Abrir PDF / Abrir PPTX / Abrir carpeta / navegar anterior-siguiente
          └── Theme light/dark persistente vía QSettings
 
@@ -43,10 +43,10 @@ PythonDSProgram.exe
     dist/PythonDSProgram/  (bundle con Python + PySide6 + Qt embebidos)
 
     ↓ PowerShell Compress-Archive
-    release_artifacts/PythonDSProgram_windows_portable_v3.11.0.zip
+    release_artifacts/PythonDSProgram_windows_portable_v3.12.0.zip
 
     ↓ Inno Setup (installer/setup.iss)  — opcional
-    dist_installer/PythonDSProgram_Setup_v3.11.0.exe
+    dist_installer/PythonDSProgram_Setup_v3.12.0.exe
 ```
 
 **Componentes clave:**
@@ -66,7 +66,7 @@ PythonDSProgram.exe
 
 | Herramienta | Versión mínima | Instalación |
 |---|---|---|
-| Python | 3.10 | python.org/downloads |
+| Python | 3.12 (menor que 3.14) | python.org/downloads |
 | uv | último | docs.astral.sh/uv |
 | PySide6 | 6.6+ | `uv sync` |
 | PyInstaller | 6.0 | `uv sync --group build` |
@@ -90,7 +90,7 @@ PythonDSProgram.exe
 build_windows.bat
 ```
 
-El script verifica todos los requisitos, instala PySide6 si falta, ejecuta PyInstaller,
+El script verifica todos los requisitos, sincroniza dependencias si faltan, ejecuta PyInstaller,
 genera el ZIP portable y compila el instalador con Inno Setup.
 
 Opciones:
@@ -107,11 +107,11 @@ build_windows.bat --skip-inno          # Genera bundle + ZIP, sin instalador
 uv sync --group build
 
 # Paso 2: Generar el bundle
-python -m PyInstaller program.spec --noconfirm
+uv run python -m PyInstaller program.spec --noconfirm
 
 # Paso 3: Empaquetar portable (PowerShell)
 Compress-Archive -Path "dist\PythonDSProgram\*" `
-  -DestinationPath "release_artifacts\PythonDSProgram_windows_portable_v3.11.0.zip" -Force
+  -DestinationPath "release_artifacts\PythonDSProgram_windows_portable_v3.12.0.zip" -Force
 
 # Paso 4: Compilar el instalador (requiere Inno Setup instalado)
 # Ruta estándar (instalación oficial de jrsoftware.org):
@@ -144,13 +144,13 @@ El usuario ve la app y la usa igual que cualquier programa.
 ### 🐍 Modo desarrollo (desde el repositorio)
 
 ```bat
-python launcher.py   # app Qt nativa (PySide6) — sin recompilar el bundle
+uv run python launcher.py   # app Qt nativa (PySide6) — sin recompilar el bundle
 ```
 
 Para el **laboratorio Flask + kernel Jupyter** (herramienta separada, para ejecutar código):
 
 ```bat
-python run_program.py
+uv run python run_program.py
 ```
 
 Levanta Flask en `http://127.0.0.1:8000`. Útil cuando se necesita ejecutar notebooks; la app Qt nativa solo es viewer.
@@ -161,12 +161,12 @@ Levanta Flask en `http://127.0.0.1:8000`. Útil cuando se necesita ejecutar note
 
 **Opción portable (sin instalador):**
 
-Compartir `release_artifacts/PythonDSProgram_windows_portable_v3.10.0.zip` (~274 MB).
+Compartir `release_artifacts/PythonDSProgram_windows_portable_v3.12.0.zip` (~281 MB).
 El alumno descomprime y ejecuta `PythonDSProgram.exe` directamente.
 
 **Opción instalador:**
 
-Compartir `dist_installer/PythonDSProgram_Setup_v3.10.0.exe`.
+Compartir `dist_installer/PythonDSProgram_Setup_v3.12.0.exe` (hay que compilarlo: el release v3.12.0 no lo incluye).
 
 El alumno lo ejecuta como cualquier instalador de Windows:
 1. Doble clic en el .exe
@@ -177,16 +177,9 @@ No se requiere internet, no se requiere Python, no se requiere ninguna configura
 
 ---
 
-## 🎓 Notebooks guardados por alumnos
+## 🎓 Notebooks de los alumnos
 
-En modo instalado, los notebooks que el alumno guarda se almacenan junto al ejecutable:
-
-```
-C:\Program Files\PythonDSProgram\saved_notebooks\
-```
-
-Al desinstalar, esta carpeta **no se borra** por defecto para no perder el trabajo del alumno.
-Ver sección `[UninstallDelete]` en `installer/setup.iss` para cambiar este comportamiento.
+La app de escritorio es un visor: no ejecuta ni guarda notebooks.
 
 ---
 
@@ -194,7 +187,7 @@ Ver sección `[UninstallDelete]` en `installer/setup.iss` para cambiar este comp
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
-| La ventana no abre | Error de Qt al arrancar | Ejecutar `python launcher.py` para ver el error de PySide6 |
+| La ventana no abre | Error de Qt al arrancar | Ejecutar `uv run python launcher.py` para ver el error de PySide6 |
 | Una clase aparece vacía | Falta `classes/` en el bundle | Revisar sección `datas` en `program.spec` |
 | `ModuleNotFoundError` al buildear | Dependencia no detectada por PyInstaller | Agregar a `hiddenimports` en `program.spec` |
 | Inno Setup no encontrado | Ruta incorrecta o instalación no estándar | Buscar con `where /R "%LOCALAPPDATA%" ISCC.exe` y ajustar `INNO_SETUP` en `build_windows.bat`. Ver rutas alternativas en la sección de instalación manual. |

@@ -12,7 +12,7 @@
 [![Security](https://github.com/vladimiracunadev-create/python-data-science-program/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/python-data-science-program/actions/workflows/security.yml)
 [![Pages](https://github.com/vladimiracunadev-create/python-data-science-program/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/python-data-science-program/actions/workflows/deploy-pages.yml)
 
-[![Version](https://img.shields.io/badge/release-v3.11.0-2e8b57?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/release-v3.12.0-2e8b57?style=for-the-badge)](CHANGELOG.md)
 [![Clases](https://img.shields.io/badge/clases-232%20%C2%B7%209%20partes-7c5cff?style=for-the-badge)](classes/README.md)
 [![Parte 0](https://img.shields.io/badge/Parte%200-49%2F49%20%E2%9C%85-3fb950?style=for-the-badge)](classes/parte-0-prerrequisitos/README.md)
 [![Parte 1](https://img.shields.io/badge/Parte%201-50%2F50%20%E2%9C%85-3fb950?style=for-the-badge)](classes/parte-1-machine-learning-clasico/README.md)
@@ -25,11 +25,11 @@
 [![Parte 8](https://img.shields.io/badge/Parte%208-4%2F4%20%E2%9C%85-3fb950?style=for-the-badge)](classes/parte-8-capstones/README.md)
 [![Licencia](https://img.shields.io/badge/licencia-MIT%20%2B%20CC%20BY--NC--SA%204.0-3fb950?style=for-the-badge)](LICENSING.md)
 
-[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?style=flat-square&logo=jupyter&logoColor=white)](https://jupyter.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![pandas](https://img.shields.io/badge/pandas-2.x-150458?style=flat-square&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![scikit--learn](https://img.shields.io/badge/scikit--learn-1.4-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![scikit--learn](https://img.shields.io/badge/scikit--learn-1.4%2B-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white)](Dockerfile)
 [![Windows](https://img.shields.io/badge/Windows-Desktop%20App-0078D6?style=flat-square&logo=windows&logoColor=white)](docs/BUILD_INSTALLER.md)
 [![Android](https://img.shields.io/badge/Android-Expo-3DDC84?style=flat-square&logo=android&logoColor=white)](mobile/)
@@ -41,6 +41,13 @@
 ---
 
 Integra currículo modular extenso, laboratorio interactivo local, portal del alumno, app de escritorio nativa para Windows y app Android.
+
+**Nuevo en v3.12.0:**
+
+- 🧠 **Explicación paso a paso** en las 232 clases, con **483 diagramas SVG** y preguntas de práctica ([estándar](docs/GUIA_PEDAGOGICA.md)).
+- 🗺️ README pedagógico en las 9 partes, con sus propios diagramas.
+- 📖 [**Glosario de 1.421 términos**](docs/glosario/README.md) con explicación, clases, términos asociados y fuentes.
+- ⚖️ [Licencias por capas](LICENSING.md) y dependencias con [uv](https://docs.astral.sh/uv/).
 
 📖 **¿Qué significa "pauta derivada"?** Cada parte del temario sigue explícitamente la secuencia y los énfasis de cinco libros referentes:
 
@@ -221,30 +228,33 @@ completo: [`sources/README.md`](sources/README.md).
 
 | 🎯 Aspecto | Estado |
 |---|---|
-| 🏷️ **Versión** | `v3.11.0` (agosto 2026 — **la clase se renderiza en HTML también en la app Windows: mismo conversor que GitHub Pages (`app/class_html.py`), código con resaltado de sintaxis, cabecera de clase, columna de lectura, zoom de texto, tema oscuro real e icono de producto · 🎓 232/232 clases · 232/232 notebooks ejecutables**) |
+| 🏷️ **Versión** | `v3.12.0` (diciembre 2026): explicación paso a paso con diagramas en las 232 clases, glosario, pestaña Lección en Android, licencias por capas y uv ([CHANGELOG](CHANGELOG.md)) |
 | 📚 **Clases** | **232 en 9 partes** · numeración secuencial limpia 001-232 |
-| 🗂️ **Estructura** | ✅ **las 232 clases con `README.md` pedagógico + `notebook.ipynb` ejecutable (cobertura 100%)** |
-| ✍️ **Contenido pedagógico** | 🟢 **Las 9 partes (232/232 = 100%) — completas y modernizadas** con Definiciones · Errores comunes · FAQ en cada clase + 35 clases dedicadas a temas modernos 2024-2026 + stack completo de MLOps (DVC, MLflow, Feast, K8s, FastAPI, drift, shadow/canary, SHAP, Great Expectations, behavioral tests) + data engineering (Airflow, Prefect/Dagster, PySpark, Polars, DuckDB/BQ/Snowflake, Kafka, Parquet/Avro, star schemas) + recomendadores (CF, SVD/ALS, content+FAISS, LightFM, métricas top-N, cold-start) + ética/fairness/privacidad (DP/EO/calibration, DP-SGD, FedAvg, GDPR + AI Act 2024/1689, reproducibilidad) + **4 capstones integradores** (tabular E2E con MLflow+FastAPI+Streamlit, NLP o series con backtesting cuantil, visión transfer learning con ONNX, portafolio público en GitHub Pages con MkDocs/Quarto) |
+| 🗂️ **Estructura** | ✅ las 232 clases con `README.md` pedagógico + `notebook.ipynb` con la explicación y el código comentado |
+| 📓 **Cuadernos** | en la verificación de v3.12.0, 178 ejecutaron completos y 54 no se pudieron ejecutar por librerías ausentes (revisados por lectura) |
+| ✍️ **Contenido pedagógico** | 🟢 **Las 9 partes (232/232 = 100%) — completas y modernizadas** con Explicación paso a paso · Definiciones · Errores comunes · FAQ en cada clase + 35 clases dedicadas a temas modernos 2024-2026 + stack completo de MLOps (DVC, MLflow, Feast, K8s, FastAPI, drift, shadow/canary, SHAP, Great Expectations, behavioral tests) + data engineering (Airflow, Prefect/Dagster, PySpark, Polars, DuckDB/BQ/Snowflake, Kafka, Parquet/Avro, star schemas) + recomendadores (CF, SVD/ALS, content+FAISS, LightFM, métricas top-N, cold-start) + ética/fairness/privacidad (DP/EO/calibration, DP-SGD, FedAvg, GDPR + AI Act 2024/1689, reproducibilidad) + **4 capstones integradores** (tabular E2E con MLflow+FastAPI+Streamlit, NLP o series con backtesting cuantil, visión transfer learning con ONNX, portafolio público en GitHub Pages con MkDocs/Quarto) |
 | 🧭 **Descubribilidad Pages** | ✅ tabla de contenidos automática + badges por clase + banner global de progreso |
-| 🧪 **Laboratorio de ejecución Python** | ✅ Flask shell + kernel Jupyter real (`jupyter_client` + `ipykernel`), lee los `classes/**/notebook.ipynb` reales, outputs ricos (HTML, imágenes, errores con traceback) — **herramienta separada** del viewer nativo, pensada para ejecutar código sobre los notebooks |
-| 🖥️ **App Windows** | ✅ **app Qt nativa** (PySide6) — sin web, sin localhost · la clase se renderiza en **HTML** con resaltado de sintaxis · [binario publicado en release v3.11.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0) (`PythonDSProgram_windows_portable_v3.11.0.zip`) · [capturas](https://vladimiracunadev-create.github.io/python-data-science-program/app/) |
-| 📱 **App Android** | ✅ **232 clases embebidas** · [APK debug publicado en release v3.11.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0) (`PythonDSProgram_android_v3.11.0_debug.apk`, 138 MB, Expo SDK 51, versionCode 42) — **rebuildeado**: bundle JS regenerado (el commiteado estaba obsoleto y no traía el currículo) + icono del producto |
+| 🧪 **Laboratorio de ejecución Python** | ✅ Flask shell + kernel Jupyter real (`jupyter_client` + `ipykernel`), lee los `classes/**/notebook.ipynb` reales, outputs ricos (HTML, imágenes, errores con traceback). **Herramienta separada** del viewer nativo, pensada para ejecutar código |
+| 🖥️ **App Windows** | ✅ **app Qt nativa** (PySide6), sin web ni localhost · la clase se renderiza en **HTML** · [ZIP portable en el release v3.12.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0) · [capturas](https://vladimiracunadev-create.github.io/python-data-science-program/app/) |
+| 📱 **App Android** | ✅ **232 clases embebidas** con pestaña **Lección** y sus diagramas · [APK debug en el release v3.12.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0) (Expo SDK 51, versionCode 43) |
 | 🛡️ **Postura** | local-first — no internet abierta sin capas adicionales |
 
-### 📥 Descarga rápida — Release v3.11.0 (2026-08-04)
+### 📥 Descarga rápida — Release v3.12.0 (2026-12-03)
 
-Binarios oficiales del programa. Verificación de integridad en [`SHA256SUMS_v3.11.0.txt`](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.11.0/SHA256SUMS_v3.11.0.txt).
+Binarios oficiales del programa. Verificación de integridad en [`SHA256SUMS_v3.12.0.txt`](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.12.0/SHA256SUMS_v3.12.0.txt).
 
 | Artefacto | Tamaño | Qué es |
 |---|---|---|
-| [`PythonDSProgram_windows_portable_v3.11.0.zip`](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.11.0/PythonDSProgram_windows_portable_v3.11.0.zip) | 274 MB | App Windows Qt nativa (PySide6) — **la clase se renderiza en HTML** con el mismo conversor que GitHub Pages, código resaltado, cabecera de clase, zoom y tema oscuro real; bundle **slim**, sin PDFs/PPTX embebidos (el viewer los abre desde el repo) |
-| [`PythonDSProgram_android_v3.11.0_debug.apk`](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.11.0/PythonDSProgram_android_v3.11.0_debug.apk) | 138 MB | APK Android debug (Expo SDK 51 · versionCode 42 · versionName 3.11.0) — **232 clases embebidas** (verificado dentro del APK) · icono del producto · bundle JS regenerado |
+| [ZIP portable Windows](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.12.0/PythonDSProgram_windows_portable_v3.12.0.zip) | ~281 MB | App Qt nativa (PySide6): descomprimir y ejecutar `PythonDSProgram.exe` |
+| [APK Android debug](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.12.0/PythonDSProgram_android_v3.12.0_debug.apk) | ~145 MB | versionName 3.12.0 · versionCode 43 · pestaña Lección con diagramas |
+| [curso-completo.pdf](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.12.0/curso-completo.pdf) | 10 MB | Curso completo, 1.375 páginas |
+| [curso-completo.pptx](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.12.0/curso-completo.pptx) | 8,4 MB | 1.887 diapositivas |
 
-> ℹ️ El release v3.11.0 **no** incluye instalador Inno Setup `.exe` (no hay Inno Setup en el entorno de build) — el ZIP portable es el artefacto autónomo. El script `installer/setup.iss` ya queda configurado con el icono del producto para cuando se compile. La versión v3.8.1 del instalador sigue disponible en su [release histórico](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.8.1).
+> ℹ️ El release v3.12.0 **no** incluye instalador `.exe`: el ZIP portable es el artefacto autónomo. El script `installer/setup.iss` está disponible para compilarlo con Inno Setup.
 
-> ⚠️ El APK de `v3.8.0` se publicó con el catálogo vacío (mostraba 0 clases). Desde entonces se **verifica el contenido dentro del binario** antes de publicar: el de v3.11.0 se abrió y se contaron las 232 clases en su `index.android.bundle`.
+> ⚠️ El APK de `v3.8.0` se publicó con el catálogo vacío. Desde entonces se **verifica el contenido dentro del binario** antes de publicar.
 
-> 🔗 [Página completa del release v3.11.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0)
+> 🔗 [Página completa del release v3.12.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0)
 
 ### 🖥️ Así se ve la app de escritorio
 
@@ -254,25 +264,21 @@ Desde **v3.11.0** la clase se renderiza como **HTML** dentro de la app, con el m
 que genera GitHub Pages ([`app/class_html.py`](app/class_html.py)): código con resaltado de
 sintaxis, tablas de verdad, columna de lectura acotada, tema claro/oscuro y zoom de texto.
 
-> 📸 Las 6 capturas (ambos temas, README y notebook) están en [`docs/screenshots/`](docs/screenshots/)
+> 📸 Las capturas (ambos temas, README y notebook) están en [`docs/screenshots/`](docs/screenshots/)
 > y en la página **[Las apps](https://vladimiracunadev-create.github.io/python-data-science-program/app/)** del portal.
 > Se regeneran con `python scripts/capture_app_screenshots.py`.
 
 ### 📱 Y la app Android
 
-<p align="left">
-  <img src="docs/screenshots/07-android-catalogo.png" alt="Catálogo de las 9 partes en la app Android" width="240">
-  <img src="docs/screenshots/09-android-clase.png" alt="Detalle de una clase en la app Android" width="240">
+<p align="center">
+  <img src="docs/screenshots/07-android-catalogo.png" alt="App Android: catálogo con las 232 clases en 9 partes y la barra de progreso" width="30%">
+  <img src="docs/screenshots/08-android-parte.png" alt="App Android: Parte 0 con buscador y la lista de clases, una marcada como completada" width="30%">
+  <img src="docs/screenshots/09-android-clase.png" alt="App Android: clase 2 en la pestaña Lección, con un diagrama de orden de ejecución y código Python" width="30%">
 </p>
 
-La app Android es la **versión de bolsillo**: embebe las **232 clases** en el bundle JS, así que el
-catálogo se consulta **sin conexión**, y cada clase abre su notebook en Colab con un toque. Muestra
-la **ficha** de la clase (objetivo, resultados, temas, materiales, práctica) en pestañas
-Teoría/Práctica con seguimiento de progreso — no el README completo, que es lo que sí muestran este
-repositorio, el portal y la app de escritorio.
-
-> 🎨 En **v3.11.0** también recibió el icono del producto: hasta v3.10.0 se instalaba con el robot
-> verde genérico del template de Expo.
+La app Android es la **versión de bolsillo**: embebe las **232 clases** y los diagramas de las lecciones,
+así que se consulta **sin conexión**. Cada clase tiene pestañas **Lección** (la explicación paso a paso),
+**Teoría** y **Práctica**, seguimiento de progreso y un botón para abrir su cuaderno en Colab.
 
 ### 🗺️ Las 9 partes del currículo
 
@@ -294,7 +300,7 @@ El nombre de cada parte abre su README, con el detalle completo de temas y clase
 
 ### 🎓 Programa completo
 
-**232/232 clases desarrolladas (100%)** con patrón pedagógico v3.0 — Definiciones · Resultados · Temas · Dataset · Ejercicios · Homework verificable · Errores comunes · FAQ · Referencias + notebook ejecutable + PDF + PPTX. PDFs y PPTX por clase, por parte y unificados ya están generados (`docs/pdfs/`, `docs/presentaciones/`). Siguiente foco del repo: migrar el catálogo del currículo a la UI Android (`mobile/src/data/classes.js` sigue stub), mejoras al laboratorio de ejecución Python (ver [ROADMAP.md](ROADMAP.md)).
+**232/232 clases desarrolladas** con patrón pedagógico — Explicación paso a paso · Definiciones · Resultados · Temas · Dataset · Ejercicios · Homework verificable · Errores comunes · FAQ · Referencias + cuaderno + PDF + PPTX. Siguiente foco: ver [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -335,8 +341,8 @@ El nombre de cada parte abre su README, con el detalle completo de temas y clase
 | 🌐 Portal del alumno (`site/`) | punto de entrada oficial para estudiantes | ✅ operativo |
 | 🏛️ Vista institucional (`site/product/`) | presentación visual del producto | ✅ operativa |
 | 📚 Currículo modular (`classes/`) | **232 clases** en 9 partes (numeración secuencial 001-232): Prerrequisitos, ML clásico, Deep Learning, Estadística inferencial y causal, MLOps, Ingeniería de datos, Recomendadores, Ética, Capstones | 🟢 **Las 9 partes (232/232 = 100%) completas y modernizadas** — 35 clases dedicadas a temas 2024-2026 + stack MLOps + data engineering + recomendadores + ética/fairness/privacidad + 4 capstones integradores end-to-end |
-| 🖥️ App de escritorio Windows (`launcher.py` + `app_desktop/` + `program.spec` + `installer/`) | ventana Qt nativa (PySide6) — sin web, sin localhost, sin WebView, sin Python en el PC del alumno; la clase se renderiza en HTML con `app/class_html.py` | ✅ binario v3.11.0 publicado en release |
-| 📱 App Android (`mobile/`) | Expo/React Native con integración Google Colab | ✅ APK debug v3.11.0 publicado en el release · 232 clases embebidas · icono del producto |
+| 🖥️ App de escritorio Windows (`launcher.py` + `app_desktop/` + `program.spec` + `installer/`) | ventana Qt nativa (PySide6) — sin web, sin localhost, sin WebView, sin Python en el PC del alumno; la clase se renderiza en HTML con `app/class_html.py` | ✅ ZIP portable v3.12.0 en el release |
+| 📱 App Android (`mobile/`) | Expo/React Native con pestaña Lección e integración con Google Colab | ✅ APK debug v3.12.0 en el release |
 | 📄 PDFs (`docs/pdfs/`) | guías por clase + bundles por parte + curso completo | ✅ generados (232 por clase + 9 por parte + 1 unificado) |
 | 📊 Presentaciones (`docs/presentaciones/`) | decks `.pptx` por clase + bundles por parte + curso completo | ✅ generados (232 por clase + 9 por parte + 1 unificado) |
 
@@ -350,13 +356,14 @@ La fuente de verdad de esta taxonomía vive en [docs/CATALOGO_PRODUCTO.md](docs/
 
 - 🧭 **Índice navegable:** [classes/README.md](classes/README.md)
 - 📖 **Pauta completa:** [docs/syllabus.md](docs/syllabus.md)
-- 📝 Cada clase incluye `README.md` (ficha pedagógica) + `notebook.ipynb` (ejecutable) + `clase-NNN-...-guia-explicativa.pdf` + `clase-NNN-...-presentacion.pptx` para descarga directa desde la carpeta de la clase.
+- 📝 Cada clase incluye `README.md` (con explicación paso a paso y diagramas) + `notebook.ipynb` + `clase-NNN-...-guia-explicativa.pdf` + `clase-NNN-...-presentacion.pptx` en la carpeta de la clase.
+- 📖 **Glosario:** [docs/glosario/README.md](docs/glosario/README.md) (1.421 términos).
 
 ### 📥 Material consolidado del curso
 
 | 📦 Bundle | PDF | PPTX |
 |---|---|---|
-| 🎓 **Curso completo** (232 clases · 9 partes) | [curso-completo.pdf](docs/pdfs/curso-completo.pdf) (1.9 MB) | [curso-completo.pptx](docs/presentaciones/curso-completo.pptx) (2.0 MB) |
+| 🎓 **Curso completo** (232 clases · 9 partes) | [curso-completo.pdf](docs/pdfs/curso-completo.pdf) (10 MB, 1.375 páginas) | [curso-completo.pptx](docs/presentaciones/curso-completo.pptx) (8,4 MB, 1.887 diapositivas) |
 | Parte 0 — Prerrequisitos | [parte-0…-completa.pdf](docs/pdfs/parts/parte-0-prerrequisitos-completa.pdf) | [parte-0…-completa.pptx](docs/presentaciones/parts/parte-0-prerrequisitos-completa.pptx) |
 | Parte 1 — ML clásico | [parte-1…-completa.pdf](docs/pdfs/parts/parte-1-machine-learning-clasico-completa.pdf) | [parte-1…-completa.pptx](docs/presentaciones/parts/parte-1-machine-learning-clasico-completa.pptx) |
 | Parte 2 — Deep Learning | [parte-2…-completa.pdf](docs/pdfs/parts/parte-2-deep-learning-completa.pdf) | [parte-2…-completa.pptx](docs/presentaciones/parts/parte-2-deep-learning-completa.pptx) |
@@ -369,14 +376,9 @@ La fuente de verdad de esta taxonomía vive en [docs/CATALOGO_PRODUCTO.md](docs/
 
 > Generación: `python scripts/generate_class_assets_v3.py` (por clase) y `python scripts/generate_part_bundles.py` (bundles por parte + unificado).
 
-### 📄 PDFs de estudio adicionales
+### 📄 Guía ampliada de estudio
 
-PDFs listos para imprimir o compartir. Viven en `docs/pdfs/` y son independientes del flujo de clases.
-
-| 📑 Documento | Descripción |
-|---|---|
-| [guia-estudio-repositorio.pdf](docs/pdfs/guia-estudio-repositorio.pdf) | 🗺️ Ruta de lectura rápida del repo para evaluador o reclutador |
-| [guia-total-python-data-science.pdf](docs/pdfs/guia-total-python-data-science.pdf) | 📘 Guía ampliada de Python con Data Science investigada con fuentes oficiales |
+Se genera localmente con `uv run python scripts/generate_extended_study_pdf.py` (no está versionada en el repositorio).
 
 ---
 
@@ -396,8 +398,6 @@ graph LR
     MOBILE --> COLAB["Google Colab\n(ejecución de código)"]
     LAB --> CLASSES
     LAB --> DATA["datasets/\n6 CSV sintéticos"]
-    LAB --> NOTEBOOKS["app/notebooks/\n6 labs interactivos"]
-    LAB --> SAVED["app/saved_notebooks/\nTrabajo del alumno"]
     WIN --> CLASSES
 ```
 
@@ -405,7 +405,7 @@ graph LR
 
 La arquitectura completa, con flujos y fronteras, está en [docs/ARQUITECTURA_PRODUCTO.md](docs/ARQUITECTURA_PRODUCTO.md).
 
-### 🗺️ Mapa del currículo (9 partes · 232 clases · v3.11.0 · 🎓 232/232 README + 232/232 notebooks ejecutables · 100% real)
+### 🗺️ Mapa del currículo (9 partes · 232 clases · v3.12.0)
 
 ```mermaid
 graph TD
@@ -450,9 +450,9 @@ graph TD
 
 ### 📚 Currículo y pedagogía
 
-- **Currículo (v3.11.0):** **232 clases** en 9 partes (numeración secuencial 001-232) — Prerrequisitos (49), ML clásico (50), Deep Learning (75), Estadística inferencial y causal (19), MLOps (14), Ingeniería de datos (8), Recomendadores (7), Ética (6), Capstones (4). **Las 9 partes (232/232 = 100%) completas y modernizadas 2024-2026**;
+- **Currículo (v3.12.0):** **232 clases** en 9 partes (numeración secuencial 001-232) — Prerrequisitos (49), ML clásico (50), Deep Learning (75), Estadística inferencial y causal (19), MLOps (14), Ingeniería de datos (8), Recomendadores (7), Ética (6), Capstones (4). **Las 9 partes (232/232 = 100%) completas y modernizadas 2024-2026**;
 - pauta derivada de **Hands-On ML** (Géron 3ª ed.), **Python Data Science Handbook** (VanderPlas), **Designing ML Systems** (Huyen), **ISLP** (James et al), **Fairness and ML** (Barocas/Hardt/Narayanan);
-- cada clase: `README.md` pedagógico (Definiciones · Errores comunes · FAQ · Referencias) + `notebook.ipynb` ejecutable + `clase-NNN-...-guia-explicativa.pdf` + `clase-NNN-...-presentacion.pptx`;
+- cada clase: `README.md` pedagógico (Explicación paso a paso · Definiciones · Errores comunes · FAQ · Referencias) + `notebook.ipynb` + `clase-NNN-...-guia-explicativa.pdf` + `clase-NNN-...-presentacion.pptx`;
 - **6 datasets** sintéticos: ventas_tienda, retencion_clientes, soporte_tickets, transporte, estudiantes, comentarios_productos;
 - guías de instructor, metodología, criterios de evaluación y ética de datos.
 
@@ -462,23 +462,23 @@ graph TD
 - descubre y ejecuta los `classes/**/notebook.ipynb` reales del currículo (no templates);
 - outputs ricos: HTML, imágenes PNG/JPEG base64, errores con traceback, streams stdout/stderr;
 - atajos estilo Jupyter (Ctrl+Enter ejecutar, Shift+Enter ejecutar y avanzar);
-- guardado de notebooks en JSON local (`app/saved_notebooks/`);
 - endpoints `GET /health` y `GET /ready` para healthchecks.
 
 ### 🖥️ App Windows nativa (PySide6)
 
-- ventana Qt nativa con `QTreeView` del currículo y tabs README / Notebook — **sin web, sin localhost, sin WebView, sin Flask de fondo**;
-- READMEs renderizados con `QTextBrowser.setMarkdown()`; notebooks renderizados celda por celda con outputs (imágenes base64 → `QPixmap`);
+- ventana Qt nativa con `QTreeView` del currículo y tabs Clase / Notebook — **sin web, sin localhost, sin WebView, sin Flask de fondo**;
+- clases convertidas a HTML con `app/class_html.py`; notebooks renderizados celda por celda con outputs (imágenes base64 → `QPixmap`);
 - toolbar con "Abrir PDF/PPTX/Carpeta" — en el bundle frozen abre la URL raw del repo (los PDFs/PPTX no van empaquetados);
-- bundle slim distribuido como ZIP portable en el [release v3.11.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0); el instalador Inno Setup `.exe` queda pendiente (no hay Inno Setup en el entorno de build — el ZIP portable es el artefacto autónomo; la versión v3.8.1 del instalador sigue en su release histórico);
+- ZIP portable en el [release v3.12.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0); este release no trae instalador `.exe`;
 - sin dependencias Python en el PC del usuario final.
 
 ### 📱 App Android
 
-- Expo/React Native (SDK 51, RN 0.74.5, versionCode 42, versionName 3.11.0);
+- Expo/React Native (SDK 51, RN 0.74.5, versionCode 43, versionName 3.12.0);
+- pestaña **Lección** con la explicación paso a paso y sus diagramas;
 - integración con Google Colab para ejecución de código sin Python local;
 - seguimiento de progreso local con AsyncStorage;
-- APK debug `v3.11.0` (`versionCode 42`) publicado en el release · catálogo con las **232 clases en 9 partes**, generado desde `classes/**/README.md` con `scripts/generate_mobile_curriculum.py` (los enlaces a Colab ahora resuelven a notebooks reales);
+- APK debug `v3.12.0` en el release · catálogo con las **232 clases en 9 partes**, generado desde `classes/**/README.md` con `scripts/generate_mobile_curriculum.py`;
 - navegación jerárquica: partes → clases (con buscador) → detalle de clase.
 
 ### 📊 Presentación y distribución de materiales
@@ -495,7 +495,7 @@ graph TD
 
 ### 🅰️ Opción A — app de escritorio Windows (usuarios finales)
 
-Descarga `PythonDSProgram_windows_portable_v3.11.0.zip` desde el [release v3.11.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0), descomprime y ejecuta `PythonDSProgram.exe`. Es una app Qt nativa (PySide6): no abre navegador, no levanta servidor HTTP, no requiere Python ni Edge WebView2 instalados. Para construir el `.exe` desde fuente ver [docs/BUILD_INSTALLER.md](docs/BUILD_INSTALLER.md).
+Descarga `PythonDSProgram_windows_portable_v3.12.0.zip` desde el [release v3.12.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0), descomprime y ejecuta `PythonDSProgram.exe`. Es una app Qt nativa (PySide6): no abre navegador, no levanta servidor HTTP, no requiere Python ni Edge WebView2 instalados. Para construir el `.exe` desde fuente ver [docs/BUILD_INSTALLER.md](docs/BUILD_INSTALLER.md).
 
 ### 🅱️ Opción B — modo desarrollo (con uv)
 
@@ -527,7 +527,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 # Instala dependencias de build (la app Windows es Qt nativa con PySide6)
 uv sync --group build
 
-# Genera bundle + ZIP portable + instalador (requiere Inno Setup 6)
+# Genera bundle + ZIP portable (el instalador requiere además Inno Setup 6)
 build_windows.bat
 ```
 
@@ -538,12 +538,14 @@ Ver [docs/BUILD_INSTALLER.md](docs/BUILD_INSTALLER.md) para instrucciones comple
 ## ✅ Validación y CI/CD
 
 ```bash
-pytest                   # suite completa
-ruff check .             # lint
-python -m bandit -r app run_program.py launcher.py app_desktop -x app/saved_notebooks  # seguridad estática
-python scripts/check_links.py    # enlaces internos del sitio, las clases y la app
-python scripts/verify-sources    # registro de fuentes (offline, corre en CI)
-python scripts/refresh-sources --all   # comprueba ISBN/DOI/URL contra la red (manual)
+uv run pytest                                  # suite completa
+uv run ruff check .                            # lint
+uv run bandit -r app run_program.py launcher.py app_desktop -x app/saved_notebooks  # seguridad estática
+uv run python scripts/check_links.py           # enlaces internos del sitio, las clases y la app
+uv run python scripts/verify-sources           # registro de fuentes (offline, corre en CI)
+uv run python scripts/refresh-sources --all    # comprueba ISBN/DOI/URL contra la red (manual)
+uv run python scripts/check_lessons.py <carpeta-de-clase>   # estándar pedagógico
+uv run python scripts/audit_notebooks.py       # ejecuta los cuadernos y reporta fallos
 ```
 
 Workflows activos:
@@ -561,10 +563,10 @@ Workflows activos:
 ### 🛡️ Protecciones activas
 
 - ✅ validación de slugs e identificadores (regex, evita path traversal);
-- ✅ límite de payload por request (1 MB);
-- ✅ límite de longitud de código (20 KB);
-- ✅ timeout de ejecución por celda (30 s) + reinicio de sesión;
-- ✅ eviction de sesiones antiguas (100 sesiones máx, TTL 1 hora);
+- ✅ límite de payload al ejecutar (2 MB);
+- ✅ límite de longitud de código (200.000 caracteres);
+- ✅ timeout de ejecución por celda (60 s) con interrupción del kernel;
+- ✅ tope de 50 kernels simultáneos y TTL de 1 hora;
 - ✅ CSP estricto sin dependencias CDN externas;
 - ✅ defaults de arranque a `127.0.0.1`;
 - ✅ nosec justificado para falsos positivos de Bandit en polling loops.
@@ -596,7 +598,10 @@ Workflows activos:
 | 📦 [docs/CATALOGO_PRODUCTO.md](docs/CATALOGO_PRODUCTO.md) | fuente de verdad de superficies y artefactos |
 | 🏗️ [docs/ARQUITECTURA_PRODUCTO.md](docs/ARQUITECTURA_PRODUCTO.md) | arquitectura funcional con diagramas |
 | ✅ [docs/GUIA_EVALUACION.md](docs/GUIA_EVALUACION.md) | ruta ejecutiva de 10 minutos |
-| 🖥️ [docs/BUILD_INSTALLER.md](docs/BUILD_INSTALLER.md) | cómo generar el instalador Windows |
+| 🧠 [docs/GUIA_PEDAGOGICA.md](docs/GUIA_PEDAGOGICA.md) | estándar de la explicación paso a paso y sus diagramas |
+| 📖 [docs/glosario/README.md](docs/glosario/README.md) | glosario de 1.421 términos |
+| ⚖️ [LICENSING.md](LICENSING.md) | licencias por capas |
+| 🖥️ [docs/BUILD_INSTALLER.md](docs/BUILD_INSTALLER.md) | cómo construir la app Windows |
 | 📱 [docs/MOBILE_APP.md](docs/MOBILE_APP.md) | cómo construir y distribuir la app Android |
 | 🧪 [docs/entorno-interactivo.md](docs/entorno-interactivo.md) | el laboratorio de ejecución Python y su funcionamiento |
 | 🧠 [docs/metodologia-docente.md](docs/metodologia-docente.md) | marco pedagógico del producto |
@@ -629,7 +634,7 @@ Workflows activos:
 ### ❌ Lo que este repo no vende
 
 - 🚫 una plataforma multiusuario endurecida para internet abierta;
-- 🚫 una app móvil ya en producción (el APK debug v3.11.0 embebe las 232 clases, pero es un build debug sin firmar, no una publicación en Play Store);
+- 🚫 una app móvil ya en producción (el APK debug v3.12.0 embebe las 232 clases, pero es un build debug sin firmar, no una publicación en Play Store);
 - 🚫 una promesa de personalización infinita antes de cerrar condiciones;
 - 🚫 profundidad total en todas las direcciones desde la primera versión.
 

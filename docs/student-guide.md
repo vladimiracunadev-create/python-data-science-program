@@ -37,7 +37,7 @@ Si solo copias código, avanzas poco. Si modificas, preguntas y justificas, avan
 
 ### 📋 Minimo técnico
 
-- Python 3.10 o superior;
+- Python 3.12 o 3.13 y [uv](https://docs.astral.sh/uv/);
 - navegador moderno;
 - acceso para instalar dependencias al menos una vez;
 - ganas de equivocarte y corregir sin bloquearte.
@@ -64,7 +64,7 @@ Si trabajas desde el laboratorio local del repo, el docente puede indicarte abri
 
 | Paso | Qué haces | Para qué sirve |
 |---|---|---|
-| 1 | leer el `README.md` de la clase | entender objetivo, contexto y entregable |
+| 1 | leer el `README.md` de la clase, empezando por la Explicación paso a paso (los términos están en el [glosario](glosario/README.md)) | entender objetivo, contexto y entregable |
 | 2 | abrir el notebook correspondiente | seguir la ruta de práctica |
 | 3 | ejecutar celda por celda | ver cambios pequenos y no perder el hilo |
 | 4 | resolver ejercicios antes de mirar soluciones | construir autonomia |

@@ -1,24 +1,25 @@
 # Guía: App Móvil Android
 
-> **Estado v3.11.0:** la app embebe las **232 clases en 9 partes**. `mobile/src/data/classes.js` se genera desde `classes/**/README.md` con `python scripts/generate_mobile_curriculum.py` y se valida en `tests/test_mobile_curriculum.py` — no se edita a mano. El APK se **reconstruyó en v3.11.0** (versionCode 42): bundle JS regenerado —el commiteado no traía el currículo— e icono del producto en lugar del robot genérico de Expo.
+> **Estado v3.12.0:** la app embebe las **232 clases en 9 partes** y los diagramas de las lecciones. `mobile/src/data/classes.js` y `lessonImages.js` se generan desde `classes/**/README.md` con `python scripts/generate_mobile_curriculum.py` y se validan en `tests/test_mobile_curriculum.py` — no se editan a mano. [APK debug en el release v3.12.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0) (versionCode 43, ~145 MB).
 >
-> La navegación es jerárquica: **Home** (9 partes con progreso) → **Parte** (sus clases, con buscador) → **Clase** (objetivo, resultados, temas, materiales, práctica y Colab).
+> La navegación es jerárquica: **Home** (9 partes con progreso) → **Parte** (sus clases, con buscador) → **Clase** (pestañas Lección, Teoría y Práctica, y Colab).
 
 App React Native (Expo) standalone diseñada para que los alumnos lean el contenido del programa, vean los ejemplos de código con resaltado de sintaxis y abran los notebooks directamente en Google Colab desde su celular.
 
 ---
 
-## ❓ Qué hace la app (cuando se cargue el catálogo v2)
+## ❓ Qué hace la app
 
 ```
 ALUMNO
   |
   ├── [Lista de clases]
-  │     Catálogo cargado desde mobile/src/data/classes.js (hoy vacío en main)
+  │     Catálogo cargado desde mobile/src/data/classes.js
   │
   ├── [Detalle de clase]
-  │     - Pestaña "Teoría": contenido con esquemas y explicaciones
-  │     - Pestaña "Ejercicios": código documentado para practicar
+  │     - Pestaña "Lección": explicación paso a paso con diagramas
+  │     - Pestaña "Teoría": objetivo, resultados y temas
+  │     - Pestaña "Práctica": materiales y ejercicios
   |     - Pestaña "Diagnóstico": quiz con corrección inmediata cuando aplica
   │
   ├── [Bloques de código]
@@ -42,10 +43,11 @@ mobile/
 ├── package.json                <- Dependencias npm
 ├── src/
 │   ├── data/
-│   │   └── classes.js          <- GENERADO: 232 clases (scripts/generate_mobile_curriculum.py)
+│   │   ├── classes.js          <- GENERADO: 232 clases (scripts/generate_mobile_curriculum.py)
+│   │   └── lessonImages.js     <- GENERADO: diagramas de las lecciones
 │   ├── screens/
 │   │   ├── HomeScreen.js       <- Lista de clases + barra de progreso
-│   │   └── ClassScreen.js      <- Detalle con pestañas teoría/ejercicios
+│   │   └── ClassScreen.js      <- Detalle con pestañas lección/teoría/práctica
 │   ├── components/
 │   │   ├── CodeBlock.js        <- Bloque de código con syntax highlight
 │   │   ├── ClassCard.js        <- Tarjeta de clase en la lista
@@ -145,24 +147,31 @@ eas build -p android --profile preview
 
 El APK generado se puede instalar en cualquier Android con "Instalar desde fuentes desconocidas" activado.
 
-### 📦 Opción B — Build local (requiere Android Studio)
+### 📦 Opción B — Build local (requiere Android Studio / SDK)
+
+El proyecto nativo `mobile/android/` está versionado. El bundle JS **no** se regenera solo:
+hay que exportarlo antes de compilar o el APK sale con contenido antiguo.
 
 ```bash
-# Generar proyecto Android nativo
-npx expo prebuild --platform android
+cd mobile
+npx expo export:embed --platform android --dev false \
+  --entry-file node_modules/expo/AppEntry.js \
+  --bundle-output android/app/src/main/assets/index.android.bundle \
+  --assets-dest android/app/src/main/res
 
-# Compilar APK de debug
 cd android && ./gradlew assembleDebug
 
 # El APK estara en:
 # android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+Después, abrir el APK y comprobar que contiene las 232 clases.
+
 ---
 
 ## ⚙️ Configuración del contenido
 
-El contenido de las clases esta embebido en `src/data/classes.js`. Cada clase tiene:
+El contenido esta embebido en `src/data/classes.js` (generado; no editar). Forma aproximada de cada clase:
 
 ```js
 {
@@ -187,7 +196,7 @@ El contenido de las clases esta embebido en `src/data/classes.js`. Cada clase ti
 }
 ```
 
-Para actualizar el contenido: editar `src/data/classes.js` y volver a hacer el build.
+Para actualizar el contenido: editar el README de la clase, ejecutar `python scripts/generate_mobile_curriculum.py` y volver a hacer el build.
 
 ---
 
@@ -232,14 +241,14 @@ const colors = {
 | Contenido | Embebido en la app | Leido desde archivos en disco |
 | Progreso | AsyncStorage local | No implementado (v1) |
 | Acceso | Sin internet para el contenido | Sin internet para el laboratorio |
-| Guardado de notebooks | No (va a Colab) | Si (app/saved_notebooks/) |
+| Guardado de notebooks | No (va a Colab) | No (el laboratorio no escribe en disco) |
 | Modo de uso | Lectura + referencia | Clase activa con práctica guiada |
 
 ---
 
 ## 📱 Actualizar la app con nuevo contenido
 
-1. Editar `mobile/src/data/classes.js`
+1. Editar el README de la clase y ejecutar `python scripts/generate_mobile_curriculum.py`
 2. Ejecutar `npx expo start` para probar
 3. Generar nuevo APK con `eas build`
 4. Distribuir el nuevo APK

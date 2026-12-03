@@ -53,7 +53,6 @@ flowchart LR
 
 - catálogo dinamico de clases;
 - notebooks interactivos;
-- guardado de notebooks;
 - ejecución de código;
 - sesiones y salidas generadas.
 
@@ -93,7 +92,7 @@ El portal del alumno no es toda la aplicacion. Es la puerta de entrada oficial p
 La capa del portal ya tiene despliegue automatico por GitHub Actions:
 
 - workflow: `.github/workflows/deploy-pages.yml`;
-- build por push a `master` o `main`;
+- build por push a `main`;
 - deploy de la carpeta `site/` a GitHub Pages.
 
 Antes de que ese deploy funcione, el repositorio debe tener GitHub Pages habilitado con `Source: GitHub Actions`.

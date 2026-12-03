@@ -2,19 +2,19 @@
 
 App móvil del Python Data Science Program.
 
-> **Estado actual (v3.11.0):** la app embebe las **232 clases** del currículo (232/232 notebooks ejecutables). `src/data/classes.js` se **genera** desde `classes/**/README.md` con `python scripts/generate_mobile_curriculum.py` y se valida en `tests/test_mobile_curriculum.py`. El APK se **rebuildeó en v3.11.0** (`versionCode 42`, `versionName 3.11.0`): se regeneró el bundle JS —el que estaba commiteado en `android/app/src/main/assets/` era de abril y **no contenía el currículo**— y se reemplazó el icono del robot genérico de Expo por el icono del producto (`scripts/generate_product_icon.py` regenera también los `mipmap-*` nativos).
+> **Estado actual (v3.12.0):** la app embebe las **232 clases** del currículo y los diagramas de las lecciones. `src/data/classes.js` y `src/data/lessonImages.js` se **generan** desde `classes/**/README.md` con `python scripts/generate_mobile_curriculum.py` y se validan en `tests/test_mobile_curriculum.py`.
 >
-> La UX es jerárquica: **Home** lista las 9 partes con su progreso → **Parte** lista sus clases con buscador → **Clase** muestra objetivo, resultados, temas, materiales, práctica y el enlace a Colab.
+> La UX es jerárquica: **Home** lista las 9 partes con su progreso → **Parte** lista sus clases con buscador → **Clase** abre en la pestaña **Lección** (explicación paso a paso con diagramas), junto a **Teoría**, **Práctica** y el enlace a Colab.
 >
-> ⚠️ **Histórico:** el APK `v3.8.0` se publicó con `classes.js` como stub vacío y se instalaba **con el catálogo vacío**. Corregido en `v3.8.1` — ese mismo APK corregido es el que se reutiliza en el release v3.10.0.
+> ⚠️ **Histórico:** el APK `v3.8.0` se publicó con `classes.js` como stub vacío y se instalaba **con el catálogo vacío**. Corregido en `v3.8.1`.
 
 ## 📥 Descarga del APK
 
-APK debug oficial publicado en el [**release v3.11.0**](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0):
+APK debug oficial publicado en el [**release v3.12.0**](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0):
 
-- 📱 [`PythonDSProgram_android_v3.11.0_debug.apk`](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.11.0/PythonDSProgram_android_v3.11.0_debug.apk) — 138 MB · Expo SDK 51 · `versionCode 42` · `versionName 3.11.0`.
+- 📱 [`PythonDSProgram_android_v3.12.0_debug.apk`](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.12.0/PythonDSProgram_android_v3.12.0_debug.apk) — ~145 MB · Expo SDK 51 · `versionCode 43` · `versionName 3.12.0`.
 
-Instalación directa en Android (habilitar "instalar de fuentes desconocidas"). Verificación de integridad en [`SHA256SUMS_v3.11.0.txt`](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.11.0/SHA256SUMS_v3.11.0.txt).
+Instalación directa en Android (habilitar "instalar de fuentes desconocidas"). Verificación de integridad en [`SHA256SUMS_v3.12.0.txt`](https://github.com/vladimiracunadev-create/python-data-science-program/releases/download/v3.12.0/SHA256SUMS_v3.12.0.txt).
 
 ## Requisitos
 
@@ -67,17 +67,19 @@ mobile/
 └── src/
     ├── theme.js                # Design system: colores, espaciado, tipografia
     ├── data/
-    │   └── classes.js          # GENERADO: 232 clases + 9 partes (no editar a mano)
+    │   ├── classes.js          # GENERADO: 232 clases + 9 partes (no editar a mano)
+    │   └── lessonImages.js     # GENERADO: diagramas de las lecciones
     ├── navigation/
     │   └── AppNavigator.js     # Stack Navigator: rutas Home, Part y Class
     ├── screens/
     │   ├── HomeScreen.js       # Las 9 partes con progreso global
     │   ├── PartScreen.js       # Clases de una parte, con buscador
-    │   └── ClassScreen.js      # Detalle de clase: teoría + práctica + Colab
+    │   └── ClassScreen.js      # Detalle de clase: lección + teoría + práctica + Colab
     ├── components/
     │   ├── ClassCard.js        # Tarjeta de clase con badge, topics y boton
     │   ├── PartCard.js         # Tarjeta de parte con progreso propio
     │   ├── CodeBlock.js        # Bloque de código con syntax highlighting y copiar
+    │   ├── LessonImage.js      # Diagramas de la pestaña Lección
     │   └── ColabButton.js      # Boton para abrir Google Colab
     └── utils/
         ├── progress.js         # AsyncStorage: guardar/leer/limpiar progreso

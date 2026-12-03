@@ -1,5 +1,7 @@
 # Auditoría pedagógica — 232 clases (lente: autoestudio desde cero)
 
+> **Documento histórico:** refleja el estado en v3.9.0, no el actual. El estándar vigente está en [GUIA_PEDAGOGICA.md](GUIA_PEDAGOGICA.md).
+>
 > Fecha: 2026-07-27 · v3.9.0 · Metodología: 11 lotes de revisión, cada clase (README + notebook) puntuada 1-5 en 5 ejes.
 > **Lente**: alumno principiante SIN instructor. Un mismo material puntúa distinto para clase guiada vs autoestudio; aquí todo se juzga para el segundo.
 

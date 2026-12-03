@@ -83,12 +83,14 @@ Capaz de:
 | Componente | Estado |
 |---|---|
 | Estructura de carpetas (232) | ✅ creada |
-| README por clase | 🎓 **232/232 completos y modernizados** (v3.11.0 · 100%) |
-| `notebook.ipynb` por clase | 🎓 **232/232 ejecutables · cobertura 100% real** (v3.11.0) — todas las clases corren en el laboratorio con kernel Jupyter real |
-| Contenido pedagógico real | 🎓 **232 READMEs · 232 notebooks ejecutables · 100% real** (v3.11.0) |
-| Definiciones + Errores comunes + FAQ por clase | 🎓 **232/232** (v3.11.0 · 100%) |
+| README por clase | ✅ 232/232 (v3.12.0) |
+| `notebook.ipynb` por clase | ✅ 232/232; en la verificación 178 ejecutaron completos y 54 no se pudieron ejecutar por librerías ausentes |
+| Explicación paso a paso con diagramas | ✅ 232/232 (483 diagramas SVG) |
+| README por parte | ✅ 9/9 |
+| Glosario | ✅ [1.421 términos](glosario/README.md) |
+| Definiciones + Errores comunes + FAQ por clase | 🎓 **232/232** (v3.12.0) |
 | Clases dedicadas modernas 2024-2026 | 🟢 **35 clases dedicadas** en Partes 0-3 + stack moderno completo en Partes 4-7 (DVC/MLflow/Feast/K8s/FastAPI/Evidently/NannyML/Prefect/Istio/SHAP/Great Expectations/CheckList; Airflow/Prefect/Dagster/PySpark/Polars/DuckDB/BQ/Snowflake/Kafka/Parquet/Avro/star schema; CF/SVD+ALS/sentence-transformers/FAISS/LightFM/bandits; Suresh-Guttag taxonomía sesgos/DP+EO+calibration+impossibility theorem/privacidad diferencial Laplace+Gauss+DP-SGD/FedAvg+gradient leakage/GDPR+AI Act EU 2024/1689/seeds+lock files+model cards+datasheets) |
-| PDFs y PPTX por clase | ✅ **232 PDFs + 232 PPTX por clase + 9 bundles por parte + `curso-completo.pdf`/`.pptx`** (v3.11.0) |
+| PDFs y PPTX por clase | ✅ **232 PDFs + 232 PPTX por clase + 9 bundles por parte + `curso-completo.pdf`/`.pptx`** (v3.12.0) |
 | Quizzes pre/post lección | ⏳ pendiente |
 | Datasets temáticos por bloque | ⏳ pendiente |
 
@@ -99,6 +101,7 @@ Cada carpeta de clase tiene la misma estructura mínima:
 ```
 classes/parte-N-slug/NNN-tema-slug/
 ├── README.md       # ficha: objetivo, resultados, temas, prerrequisitos
+├── img/            # diagramas SVG
 └── notebook.ipynb  # cuaderno de la clase
 ```
 
@@ -127,7 +130,7 @@ Materiales opcionales que se pueden añadir conforme una clase madure:
 8. ~~**Parte 7** (Ética, fairness, privacidad, 6 clases · 223-228).~~ ✅ completada (v3.4.0, fuentes Barocas/Hardt/Narayanan + Suresh-Guttag 2021 + Hardt-Price-Srebro 2016 + Chouldechova 2017 + Kleinberg 2017 + Dwork-Roth 2014 + Abadi 2016 + McMahan 2017 + Reglamentos UE 2016/679 y 2024/1689 + Pineau 2021 + Mitchell 2019 + Gebru 2018 — Suresh-Guttag taxonomía sesgos, DP/EO/calibration + impossibility theorem, privacidad diferencial (Laplace/Gauss/DP-SGD), federated learning (FedAvg + gradient leakage), GDPR + AI Act EU 2024/1689, reproducibilidad (seeds/lock files/model cards/datasheets)).
 9. ~~**Parte 8** (capstones, 4 proyectos · 229-232).~~ ✅ completada (v3.5.0, fuentes Huyen + Hyndman & Athanasopoulos FPP3 + timm/Lightning/Albumentations + MkDocs Material/Quarto + integradores de todas las partes previas — Capstone 1 tabular E2E (ColumnTransformer+GBM+Optuna+MLflow+FastAPI+Streamlit+SHAP+CI), Capstone 2 NLP/series (DistilBERT o forecasting con baselines+SARIMA+backtesting+cuantiles), Capstone 3 visión transfer learning (ConvNeXt/EfficientNetV2/ViT + RandAugment/MixUp/CutMix + ONNX), Portafolio público (MkDocs Material/Quarto + GitHub Pages + demos hosted + deck + CV técnico)).
 
-🎓 **Currículo completo · 232 READMEs · 197 notebooks ejecutables (35 dedicadas modernas con README pero notebook pendiente).** Próximo foco: superficies (regen PDFs/PPTX por clase, migración de contenido a la app Android, mejoras del laboratorio de ejecución Python).
+Las 232 clases tienen README y cuaderno. Próximo foco: ver [ROADMAP.md](../ROADMAP.md).
 
 ## 🧠 Metodología por clase
 

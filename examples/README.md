@@ -10,3 +10,11 @@ Contiene materiales de demostración rápida para validar el entorno y mostrar e
 - `notebook-demo.ipynb`: recorrido corto de análisis.
 - `run_demo.py`: ejecución por consola.
 - `validate_program.py`: validación mínima del entorno y datasets.
+
+## ▶️ Cómo ejecutarlos
+
+```bash
+uv sync
+uv run python examples/run_demo.py
+uv run python examples/validate_program.py
+```

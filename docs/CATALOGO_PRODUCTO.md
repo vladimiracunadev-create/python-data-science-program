@@ -5,13 +5,13 @@
 ### **Fuente de verdad de superficies, artefactos y reglas de comunicación**
 
 [![Autoridad](https://img.shields.io/badge/prioridad-este%20documento-ef4444?style=for-the-badge)](#-regla-de-prioridad)
-[![Estado](https://img.shields.io/badge/release-v3.11.0-2e8b57?style=for-the-badge)](../CHANGELOG.md)
+[![Estado](https://img.shields.io/badge/release-v3.12.0-2e8b57?style=for-the-badge)](../CHANGELOG.md)
 
 </div>
 
 > ⚠️ Si algún README, landing o presentación contradice este documento, **este tiene prioridad.**
 >
-> 📌 El currículo tiene **232 clases en 9 partes** (v3.11.0, numeración secuencial 001-232). 🎓 **232/232 clases · 232/232 notebooks ejecutables · cobertura 100% real** — todas las partes están desarrolladas con contenido pedagógico real + notebook ejecutable corriendo en el laboratorio con kernel Jupyter + Definiciones/Errores/FAQ en cada clase + 35 clases dedicadas a temas 2024-2026 + stack completo MLOps (DVC, MLflow, Feast, K8s, FastAPI, drift, shadow/canary, SHAP, Great Expectations, behavioral tests) + data engineering (Airflow, Prefect/Dagster, PySpark, Polars, DuckDB/BQ/Snowflake, Kafka, Parquet/Avro, star schemas SCD2) + recomendadores (CF, SVD/ALS, content+FAISS, LightFM, métricas top-N, cold-start) + ética/fairness/privacidad (Suresh-Guttag taxonomía sesgos, DP/EO/calibration + impossibility theorem, privacidad diferencial (Laplace/Gauss/DP-SGD), federated learning (FedAvg + gradient leakage), GDPR + AI Act EU 2024/1689, reproducibilidad (seeds/lock files/model cards/datasheets)) + **Capstones integradores (P8)** — Capstone 1 tabular E2E (ColumnTransformer+GBM+Optuna+MLflow+FastAPI+Streamlit+SHAP+CI), Capstone 2 NLP/series (DistilBERT o forecasting con baselines+SARIMA+backtesting+cuantiles), Capstone 3 visión transfer learning (ConvNeXt/EfficientNetV2/ViT + RandAugment/MixUp/CutMix + ONNX), Portafolio público (MkDocs Material/Quarto + GitHub Pages + demos hosted + deck + CV técnico). Ya no quedan clases pendientes — **siguiente foco: superficies**. Pauta completa en [syllabus.md](syllabus.md), índice navegable en [../classes/README.md](../classes/README.md).
+> 📌 El currículo tiene **232 clases en 9 partes** (v3.12.0, numeración secuencial 001-232). Cada clase trae README con Explicación paso a paso y diagramas, Definiciones, Errores comunes y FAQ, más su cuaderno; cada parte tiene README pedagógico y hay un [glosario de 1.421 términos](glosario/README.md). En la verificación, 178 cuadernos ejecutaron completos y 54 no se pudieron ejecutar por librerías ausentes. Pauta en [syllabus.md](syllabus.md), índice en [../classes/README.md](../classes/README.md), licencias en [../LICENSING.md](../LICENSING.md).
 
 ---
 
@@ -30,15 +30,15 @@
 
 | Superficie | Tipo | Estado | Audiencia | Qué entrega hoy |
 |---|---|---|---|---|
-| Laboratorio de ejecución Python (`app/`) | núcleo operativo | operativo | docente / estudiante guiado | Flask shell + kernel Jupyter real (`jupyter_client`), lee notebooks reales del currículo, outputs ricos (HTML/imágenes/errores), 🎓 232/232 notebooks ejecutables (cobertura 100%) |
-| App de escritorio Windows (`launcher.py` + `app_desktop/` + `installer/`) | distribución de escritorio | ✅ [**binario publicado en release v3.11.0**](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0) (ZIP portable slim, 274 MB) | alumno / docente en aula | **app Qt nativa con PySide6 — sin web, sin localhost, sin WebView, sin Flask de fondo**; QTreeView con las 9 partes + 232 clases, `QTextBrowser.setHtml` alimentado por `app/class_html.py` (el mismo conversor que genera GitHub Pages) con resaltado Pygments, render por celda para los notebooks (outputs PNG base64 → QPixmap). Sin Python instalado en el equipo del usuario. Bundle slim: PDFs/PPTX no van empaquetados — el viewer abre la URL raw de GitHub cuando el archivo local no existe. |
-| App Android (`mobile/`) | distribución móvil | ✅ [**APK debug v3.11.0 publicado en release**](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0) (versionCode 42) · **232 clases embebidas** (verificadas dentro del binario) | alumno en movimiento | catálogo generado desde `classes/**/README.md` (`scripts/generate_mobile_curriculum.py`), validado en `tests/test_mobile_curriculum.py`; navegación jerárquica partes → clases → detalle, con buscador y progreso por parte |
+| Laboratorio de ejecución Python (`app/`) | núcleo operativo | operativo | docente / estudiante guiado | Flask shell + kernel Jupyter real (`jupyter_client`), lee notebooks reales del currículo, outputs ricos (HTML/imágenes/errores) |
+| App de escritorio Windows (`launcher.py` + `app_desktop/` + `installer/`) | distribución de escritorio | ✅ [**ZIP portable en el release v3.12.0**](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0) (~281 MB; sin instalador `.exe`) | alumno / docente en aula | **app Qt nativa con PySide6 — sin web, sin localhost, sin WebView, sin Flask**; árbol con las 9 partes y 232 clases, clase en HTML con `app/class_html.py` (el mismo conversor de GitHub Pages), notebooks por celda. Sin Python instalado en el equipo del usuario. PDFs/PPTX no van empaquetados: el viewer abre la URL raw de GitHub. |
+| App Android (`mobile/`) | distribución móvil | ✅ [**APK debug v3.12.0 en el release**](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0) (versionCode 43, ~145 MB) · **232 clases embebidas** | alumno en movimiento | pestaña Lección con diagramas, además de Teoría y Práctica; catálogo generado desde `classes/**/README.md`, validado en `tests/test_mobile_curriculum.py`; buscador y progreso por parte |
 | Portal del alumno (`site/`) | superficie pública | operativo | alumno | muestra el resumen de 232 clases en 9 partes con tarjeta por parte |
 | Vista institucional (`site/product/`) | superficie pública | operativo (mensaje genérico) | institución / evaluador | narrativa del producto, alcance, arquitectura visual |
-| Currículo modular (`classes/`) | base pedagógica | 🎓 **232/232 README + 232/232 notebooks ejecutables (100% real)** | docente / alumno | 232 clases organizadas en 9 partes (numeración secuencial 001-232: Prerrequisitos, ML clásico, Deep Learning, Estadística inferencial y causal, MLOps, Ingeniería de datos, Recomendadores, Ética, Capstones). Todas las clases incluyen Definiciones, Errores comunes y FAQ, más 35 clases dedicadas a temas 2024-2026 y stack completo de MLOps + data engineering + recomendadores + ética/fairness/privacidad + capstones integradores (tabular E2E, NLP/series, visión transfer learning, portafolio público). |
+| Currículo modular (`classes/`) | base pedagógica | 232/232 clases con README y cuaderno | docente / alumno | 9 partes (001-232), cada una con README pedagógico. Explicación paso a paso con diagramas, Definiciones, Errores comunes y FAQ en cada clase |
 | Kit documental (`docs/`) | capa editorial | operativo | docente / stakeholder | metodología, operación, evaluación, seguridad y arquitectura |
-| PDFs (`docs/pdfs/`) | artefacto de apoyo | ✅ generados | docente / alumno / evaluador | 232 PDFs por clase + 9 PDFs por parte + `curso-completo.pdf` (1.9 MB) |
-| Presentaciones (`docs/presentaciones/`) | artefacto de apoyo | ✅ generados | docente | 232 PPTX por clase + 9 PPTX por parte + `curso-completo.pptx` (2.0 MB) |
+| PDFs (`docs/pdfs/`) | artefacto de apoyo | ✅ generados | docente / alumno / evaluador | 232 PDFs por clase + 9 PDFs por parte + `curso-completo.pdf` (10 MB, 1.375 páginas) |
+| Presentaciones (`docs/presentaciones/`) | artefacto de apoyo | ✅ generados | docente | 232 PPTX por clase + 9 PPTX por parte + `curso-completo.pptx` (8,4 MB, 1.887 diapositivas) |
 
 ---
 
@@ -57,7 +57,7 @@
 | 8 | Capstones públicos | 4 (229-232) |
 | | **Total** | **232** |
 
-Cada clase vive en `classes/parte-N-slug/NNN-tema-slug/` con `README.md` pedagógico (Definiciones · Errores comunes · FAQ · referencias) + `notebook.ipynb` ejecutable v3.0 + `clase-NNN-...-guia-explicativa.pdf` + `clase-NNN-...-presentacion.pptx`. Las 232 clases están desarrolladas; no quedan stubs.
+Cada clase vive en `classes/parte-N-slug/NNN-tema-slug/` con `README.md` pedagógico (Explicación paso a paso · Definiciones · Errores comunes · FAQ · referencias) + `notebook.ipynb` + `clase-NNN-...-guia-explicativa.pdf` + `clase-NNN-...-presentacion.pptx`. Las 232 clases están desarrolladas; no quedan stubs.
 
 ---
 
@@ -65,11 +65,11 @@ Cada clase vive en `classes/parte-N-slug/NNN-tema-slug/` con `README.md` pedagó
 
 | Capacidad | Lab ejecución Python | App Windows | App Android | Portal alumno | Vista institucional |
 |---|---|---|---|---|---|
-| Ver contenido de las clases | ✅ (READMEs renderizados) | ✅ (Qt nativo, READMEs + notebooks) | ❌ (catálogo pendiente) | ✅ (resumen por parte) | ❌ |
+| Ver contenido de las clases | ✅ (READMEs renderizados) | ✅ (Qt nativo, READMEs + notebooks) | ✅ (lección, teoría y práctica) | ✅ (resumen por parte) | ❌ |
 | Ejecutar código Python | ✅ (runner local, kernel Jupyter) | ❌ (viewer puro, sin kernel) | ↗️ Google Colab | ❌ | ❌ |
 | Leer código comentado | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Abrir en Colab | ❌ | ❌ | ✅ | ❌ | ❌ |
-| Guardar notebooks | ✅ | ❌ (viewer puro) | ❌ | ❌ | ❌ |
+| Guardar notebooks | ❌ | ❌ (viewer puro) | ❌ | ❌ | ❌ |
 | Seguimiento de progreso | ❌ | ❌ | ✅ (local) | ❌ | ❌ |
 | Mostrar producto a terceros | parcial | ❌ | ❌ | parcial | ✅ |
 | Operar sin internet | ✅ | ✅ | ✅ (contenido) | ❌ | ❌ |
@@ -84,11 +84,9 @@ Cada clase vive en `classes/parte-N-slug/NNN-tema-slug/` con `README.md` pedagó
 | `classes/README.md` | índice navegable de las 232 clases | vigente |
 | `scripts/generate_v2_curriculum.py` | regeneración idempotente de la estructura de carpetas | vigente |
 | `docs/pdfs/classes/` y `docs/pdfs/parts/` | 232 guías imprimibles por clase + 9 bundles por parte | ✅ generadas |
-| `docs/pdfs/curso-completo.pdf` | currículo completo unificado (1.9 MB) | ✅ generado |
+| `docs/pdfs/curso-completo.pdf` | currículo completo unificado (10 MB, 1.375 páginas) | ✅ generado |
 | `docs/presentaciones/classes/` y `docs/presentaciones/parts/` | 232 decks por clase + 9 bundles por parte | ✅ generados |
-| `docs/presentaciones/curso-completo.pptx` | currículo completo unificado (2.0 MB) | ✅ generado |
-| `docs/pdfs/guia-estudio-repositorio.pdf` | ruta de lectura rápida del repo | vigente |
-| `docs/pdfs/guia-total-python-data-science.pdf` | guía ampliada de Python con DS | vigente |
+| `docs/presentaciones/curso-completo.pptx` | currículo completo unificado (8,4 MB, 1.887 diapositivas) | ✅ generado |
 | `scripts/generate_class_assets_v3.py` | regenerador idempotente del PDF + PPTX por clase | vigente |
 | `scripts/generate_part_bundles.py` | regenerador de bundles por parte + unificado | vigente |
 | `scripts/generate_extended_study_pdf.py` | regeneración de la guía ampliada | vigente |
@@ -107,20 +105,21 @@ Cada clase vive en `classes/parte-N-slug/NNN-tema-slug/` con `README.md` pedagó
 
 ### Lo que no se debe mezclar
 
-- **el currículo está completo a nivel de contenido pedagógico (🎓 232/232 README + 232/232 notebooks ejecutables · 232/232 PDFs · 232/232 PPTX · 100% real)** con Definiciones/Errores/FAQ en cada clase + 35 clases dedicadas a temas 2024-2026 + stack MLOps + data engineering + recomendadores + ética/fairness/privacidad + 4 capstones integradores; lo único pendiente para "llave en mano" es migrar el catálogo a la UI de la app Android;
+- el contenido pedagógico está completo (232 clases), pero no todos los cuadernos se verificaron en ejecución: 54 dependen de librerías ausentes en el entorno de verificación;
 - el portal del alumno **no es** todo el producto;
 - la vista institucional **no reemplaza** el laboratorio;
+- el contenido es CC BY-NC-SA 4.0: no admite uso comercial sin permiso aparte (el software es MIT);
 - la app Android **no ejecuta Python nativo** — usa Google Colab;
 - la app Windows es una app de escritorio Qt nativa real — **no abre el navegador del sistema, no usa WebView, no levanta Flask, no abre ningún puerto local**;
 - el runner local **no debe presentarse** como SaaS expuesto a internet.
 
 ---
 
-## 🚀 Siguiente paso (post-v3.11.0)
+## 🚀 Siguiente paso (post-v3.12.0)
 
-🎓 **El currículo está 100% real (v3.11.0: 232/232 README + 232/232 notebooks ejecutables + 232/232 PDFs + 232/232 PPTX).** El release v3.11.0 publicó el ZIP portable de la app Windows —con la clase renderizada en HTML— y el APK Android reconstruido (versionCode 42) con el bundle JS al día. Lo que queda:
+El release v3.12.0 publicó el ZIP portable de Windows, el APK debug (versionCode 43), el PDF y el PPTX del curso. Lo que queda:
 
-1. empaquetar el instalador Inno Setup `.exe` para v3.10.0 (no había Inno Setup en el entorno de build; la versión v3.8.1 del instalador sigue en su release histórico);
+1. ejecutar los 54 cuadernos que requieren librerías ausentes y compilar el instalador Inno Setup `.exe`;
 2. firmar el binario Windows con un certificado de code-signing (sin firma SmartScreen muestra warning la primera vez);
 3. mejoras incrementales al laboratorio de ejecución Python (navegación jerárquica, modo oscuro configurable, etc.).
 

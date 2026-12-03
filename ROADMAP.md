@@ -4,8 +4,8 @@
 
 ### **Dirección futura del Python Data Science Program**
 
-[![Version](https://img.shields.io/badge/release-v3.11.0-2e8b57?style=for-the-badge)](CHANGELOG.md)
-[![Estado](https://img.shields.io/badge/curr%C3%ADculo-100%25%20completo-3fb950?style=for-the-badge)](#-trabajo-cr%C3%ADtico--completar-el-contenido-pedag%C3%B3gico)
+[![Version](https://img.shields.io/badge/release-v3.12.0-2e8b57?style=for-the-badge)](CHANGELOG.md)
+[![Estado](https://img.shields.io/badge/curr%C3%ADculo-232%20clases-3fb950?style=for-the-badge)](#-trabajo-cr%C3%ADtico--completar-el-contenido-pedag%C3%B3gico)
 
 </div>
 
@@ -13,9 +13,10 @@
 
 ---
 
-## 📊 Estado actual — v3.11.0 (agosto 2026 — **la clase se renderiza en HTML en la app de escritorio con el mismo conversor que GitHub Pages · icono de producto en Windows y Android · APK reconstruido con el bundle JS al día · 🎓 232/232 clases · 232/232 notebooks ejecutables**)
+## 📊 Estado actual — v3.12.0 (diciembre 2026)
 
 - ✅ App Windows nativa (PySide6) — reemplaza el wrapper pywebview/Flask, sin web ni localhost
+- ✅ [Release v3.12.0 publicado (2026-12-03)](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0): explicación paso a paso con 483 diagramas en las 232 clases, README de las 9 partes, glosario de 1.421 términos, pestaña Lección en Android, licencias por capas y uv.
 - ✅ [Release v3.11.0 publicado (2026-08-04)](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0): renderizador markdown→HTML compartido entre la app y el sitio (`app/class_html.py`), resaltado de sintaxis con Pygments, cabecera de clase, columna de lectura, zoom de texto y tema oscuro real; icono de producto en el `.exe`, el instalador, la ventana Qt, el favicon del portal y el launcher de Android; APK reconstruido (versionCode 42) con el bundle JS regenerado —el commiteado no traía el currículo— y verificado por dentro; 36 enlaces rotos del sitio corregidos y `scripts/check_links.py` en CI.
 - ✅ [Release v3.10.0 publicado (2026-07-28)](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.10.0): app Windows Qt nativa **reconstruida** que ahora empaqueta los 232 notebooks reales (el binario v3.8.1 llevaba stubs) — ZIP portable Windows slim (273 MB) + APK Android debug v3.8.1 **reutilizado sin cambios** (versionCode 39, **232 clases embebidas**; los enlaces a Colab ahora resuelven a notebooks reales) + bundles curso-completo PDF/PPTX + SHA256SUMS. Sin instalador Inno Setup `.exe` (no había Inno Setup en el entorno de build) — pendiente para v3.10.0.
 - ✅ [Release v3.8.1 publicado (2026-07-20)](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.8.1): ZIP portable Windows slim + instalador Inno Setup + APK Android debug v3.8.1 (versionCode 39, **232 clases embebidas**) + bundles curso-completo PDF/PPTX + SHA256SUMS
@@ -24,11 +25,11 @@
 
 | 🎛️ Superficie | 🚦 Estado |
 |---|---|
-| 📚 Currículo (**232 clases · 232 READMEs · 232 notebooks ejecutables**, 9 partes, numeración secuencial limpia 001-232) | 🟢 **Las 9 partes (232/232 README + 232/232 notebooks = 🎓 100% real) completas v3.7** (todas las clases corren en el laboratorio con kernel Jupyter) (Definiciones · Errores · FAQ en cada clase + 35 clases dedicadas a temas modernos 2024-2026: Polars/Arrow/DuckDB, async, validación temporal, FE+MICE, Optuna, Model Cards, SMOTE, calibración, SHAP profundo, Ray Tune, Lion/Sophia, Stochastic Depth, PyTorch+Lightning, SAM/YOLOv11, Flash Attention/RoPE/GQA, CLIP/Whisper, LoRA/DPO/vLLM, MCP/Agentes/Eval, SDXL/ControlNet, ONNX, JAX/Flax, effect size, BCa bootstrap, CUPED+sequential, DoubleML, Synthetic Controls, PyMC v5/NumPyro/ArviZ) + **Parte 4 MLOps (14 clases): DVC, MLflow, Feast, GH Actions/CML, Docker multi-stage, FastAPI, Kubernetes, serverless cost calc, drift detection (PSI/KS/Wasserstein/CBPE), retraining (Prefect+champion-challenger), shadow/canary/auto-rollback, SHAP/LIME/PDP/ICE en producción, Great Expectations+Pandera, behavioral tests INV/DIR/MFT/slice** + Partes 5-8 (25 clases): Data Engineering (Airflow/Prefect/Dagster/PySpark/Polars/DuckDB/BQ/Snowflake/Kafka/Parquet/Avro/star schemas SCD2), Recomendadores (CF/SVD+ALS/content+FAISS/LightFM/cold-start+bandits), Ética/Fairness/Privacidad (Suresh-Guttag taxonomía/DP+EO+calibration+impossibility theorem/DP-SGD/FedAvg+leakage/GDPR+AI Act 2024/1689/reproducibilidad), 4 Capstones integradores (tabular E2E/NLP-series/visión transfer learning/portafolio público) — todas completas |
+| 📚 Currículo (**232 clases en 9 partes**) | ✅ README con explicación paso a paso + cuaderno por clase; 178 cuadernos ejecutaron completos en la verificación y 54 quedaron sin ejecutar por librerías ausentes |
 | 🧪 Laboratorio de ejecución Python (Flask + Jupyter kernel) | ✅ operativo |
-| 🖥️ App de escritorio Windows (PySide6 nativo, sin web, sin localhost) | ✅ [binario v3.11.0 publicado en release](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0) — clase renderizada en HTML con resaltado de sintaxis, icono de producto; ZIP portable slim, sin PDFs embebidos (viewer abre URL raw del repo) |
-| 📱 App Android | ✅ [APK debug v3.11.0 publicado en release](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.11.0) (versionCode 42) — 232 clases embebidas y verificadas dentro del binario, icono de producto, navegación jerárquica partes → clases → detalle |
-| 🌐 Portal del alumno | 🟡 en vivo — pendiente migrar al índice actual |
+| 🖥️ App de escritorio Windows (PySide6 nativo, sin web, sin localhost) | ✅ [ZIP portable v3.12.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0) — sin PDFs embebidos (el viewer abre la URL raw del repo) |
+| 📱 App Android | ✅ [APK debug v3.12.0](https://github.com/vladimiracunadev-create/python-data-science-program/releases/tag/v3.12.0) (versionCode 43) — 232 clases embebidas, pestaña Lección |
+| 🌐 Portal del alumno | ✅ en vivo |
 | 🏛️ Vista institucional | ✅ en vivo |
 | 📖 Documentación | ✅ alineada con el currículo actual |
 
@@ -47,10 +48,10 @@
 - [x] **6️⃣ Parte 6 — Sistemas de Recomendación (7 clases · 216-222)** ✅ completada (junio 2026), patrón pedagógico completo — Aggarwal *Recommender Systems* + Koren/Bell/Volinsky 2009 + Hu/Koren/Volinsky 2008 + Burke 2002 (user/item-based kNN, SVD+ALS implicit, content-based con sentence-transformers+FAISS, hybrid weighted/switching/LightFM, MAP@k/NDCG@k/coverage/diversity, cold-start con Bayesian shrinkage+bandits, comparativa Surprise/Implicit/LightFM)
 - [x] **7️⃣ Parte 7 — Ética, Fairness y Privacidad (6 clases · 223-228)** ✅ completada (junio 2026), patrón pedagógico completo — Barocas/Hardt/Narayanan *Fairness and ML* + Suresh-Guttag 2021 + Hardt-Price-Srebro 2016 + Chouldechova 2017 + Kleinberg-Mullainathan-Raghavan 2017 + Dwork-Roth 2014 + Abadi 2016 (DP-SGD) + McMahan 2017 (FedAvg) + Zhu 2019 (gradient leakage) + Reglamentos UE 2016/679 (GDPR) y 2024/1689 (AI Act) + Pineau 2021 + Mitchell 2019 + Gebru 2018 (taxonomía de sesgos, métricas DP/EO/calibration con impossibility theorem, privacidad diferencial Laplace+Gauss+DP-SGD, federated learning FedAvg+leakage, GDPR+AI Act por riesgo, reproducibilidad seeds/lock files/datasheets/model cards)
 - [x] **8️⃣ Parte 8 — Capstones (4 clases · 229-232)** ✅ completada (junio 2026), patrón pedagógico completo — integrador de Partes 0-7 + Huyen *Designing ML Systems* + Hyndman & Athanasopoulos *FPP3* + timm/Lightning/Albumentations + MkDocs Material/Quarto (Capstone 1 tabular E2E con ColumnTransformer+GBM+Optuna+MLflow+FastAPI+Streamlit+SHAP+CI, Capstone 2 NLP o forecasting con baselines+SARIMA/ETS+ML+backtesting+intervalos cuantiles, Capstone 3 visión transfer learning con ConvNeXt/EfficientNetV2/ViT+RandAugment/MixUp/CutMix+ONNX+FastAPI, clase 232 portafolio público con MkDocs/Quarto+GitHub Pages+demos hosted+deck+CV técnico+reproducibilidad como diferenciador)
-- [x] **🎓 Currículo completo: 232/232 READMEs · 232/232 notebooks ejecutables (🎓 100% real)** — todas las partes en patrón pedagógico v3.0 con README + notebook ejecutable corriendo en el laboratorio con kernel Jupyter real
+- [x] **🎓 Currículo completo: 232 READMEs + 232 cuadernos** — todas las partes con README pedagógico y cuaderno
 - [x] 📓 **Generadas las 35 `.ipynb` faltantes** de las clases dedicadas modernas (Polars, Optuna, Ray Tune, Lightning, SAM, YOLO, LoRA, DPO, vLLM, MCP, JAX, BCa, CUPED, DoubleML, PyMC, etc.) — v3.7.0, todas self-contained con datasets sintéticos y try/except sobre libs pesadas
 
-### 🔄 Superficies pendientes de migración
+### 🔄 Superficies migradas
 
 - [x] 📱 `mobile/src/data/classes.js` — generado desde `classes/**/README.md` (232 clases en 9 partes) y consumido por la UI Android
 - [x] 🌐 `site/` — regenerado contra el currículo v3.0.0 (`scripts/generate_site_curriculum.py`)
@@ -59,6 +60,9 @@
 
 ### ✅ Verificación de calidad pedagógica
 
+- [x] 🧠 Estándar pedagógico ([docs/GUIA_PEDAGOGICA.md](docs/GUIA_PEDAGOGICA.md)) y verificadores `scripts/check_lessons.py` y `scripts/audit_notebooks.py`
+- [ ] 📓 Ejecutar los 54 cuadernos que requieren librerías ausentes en el entorno de verificación
+- [ ] ⚖️ Confirmar en la fuente los datos legales de la clase 227 y las citas pendientes
 - [ ] 🤖 Script de CI que falle si una clase tiene `notebook.ipynb` con menos de N celdas reales
 - [ ] 🔗 Script de CI que verifique que cada clase referencia un dataset existente
 - [ ] 🧠 Quizzes interactivos pre/post lección como parte del estándar de cada clase
@@ -76,7 +80,7 @@
 
 ### 🖥️ App de escritorio Windows (PySide6 nativo)
 
-- [ ] 🎨 Icono personalizado (.ico) para el ejecutable y el instalador
+- [x] 🎨 Icono de producto para el ejecutable y el instalador (v3.11.0)
 - [ ] 🖼️ Modo quiosco (pantalla completa sin barra de menú)
 - [ ] 🔏 Versión firmada digitalmente (para eliminar alertas de SmartScreen)
 - [x] 📦 Instalador Inno Setup `PythonDSProgram_Setup_v3.8.0.exe` (181 MB) publicado en release v3.8.0 además del ZIP portable. Pendiente firmar el binario con un certificado de code-signing (sin firma SmartScreen muestra warning la primera vez).
@@ -98,11 +102,11 @@
 - [ ] 📈 Panel de resumen de progreso por alumno (para el docente) con métricas a nivel de las 9 partes
 - [ ] 🌍 Soporte multi-idioma (inglés como segunda lengua de la UI)
 
-### 📱 App Android (post-migración de contenido)
+### 📱 App Android
 
 - [ ] 🚀 Publicación en APK release (firmado) para distribución directa
 - [ ] 🔄 Seguimiento de progreso con sincronización local
-- [ ] 📴 Modo offline completo (sin Google Colab como dependencia para ver código)
+- [ ] 📴 Modo offline completo (la lección ya se lee sin conexión; falta el cuaderno completo)
 
 ---
 

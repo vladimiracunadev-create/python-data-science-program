@@ -69,7 +69,7 @@ flowchart LR
 ```powershell
 $env:PROGRAM_HOST="127.0.0.1"
 $env:PROGRAM_PORT="8000"
-python run_program.py
+uv run python run_program.py
 ```
 
 ### 🐳 Docker local

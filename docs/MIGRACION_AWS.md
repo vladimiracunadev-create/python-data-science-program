@@ -4,6 +4,8 @@
 
 ---
 
+> ⚠️ Plan redactado sobre una versión anterior del laboratorio: hoy no guarda notebooks en `saved_notebooks/` y ejecuta código por `/api/kernel/<id>/execute`, no por `/api/execute`. Revisar esas partes antes de implementarlo.
+
 ## 🎯 Objetivo de este documento
 
 Responder de forma ejecutable cuatro preguntas:
@@ -30,7 +32,7 @@ La migración a AWS no se trata de "subir el repo y listo": se trata de **partir
 | Documentación (`docs/`, PDFs, PPTX) | ✅ Sí | estática, alto peso, beneficio CDN |
 | Datasets (`datasets/`) | ✅ Sí | descargas públicas o privadas |
 | Laboratorio de ejecución Python (`app/`, Flask + kernel Jupyter) | ⚠️ Sí, con sandbox | requiere aislamiento de ejecución |
-| App escritorio Windows | ❌ No | distribución por instalador, no necesita nube |
+| App escritorio Windows | ❌ No | distribución por ZIP portable, no necesita nube |
 | App Android (`mobile/`) | ⚠️ Parcial | el APK no se aloja, pero el contenido remoto sí |
 | Notebooks guardados (`saved_notebooks/`) | ✅ Sí | persistencia por alumno |
 
@@ -51,7 +53,7 @@ graph LR
     ECS --> SECRETS["🔐 Secrets Manager\nFLASK_SECRET · API keys"]
     ECS --> CW["📈 CloudWatch\nlogs · metrics · alarms"]
     ECS --> COG["👤 Cognito\nlogin alumno (opcional)"]
-    GH["🐙 GitHub\nmaster"] --> CODEPIPE["🚀 CodePipeline\nCI/CD"]
+    GH["🐙 GitHub\nmain"] --> CODEPIPE["🚀 CodePipeline\nCI/CD"]
     CODEPIPE --> ECR["📦 ECR\nimagen Docker"]
     ECR --> ECS
     CODEPIPE --> S3
@@ -73,7 +75,7 @@ graph LR
 | DNS y certificados | **Route 53 + ACM** | Cloudflare DNS + ACM | si el dominio no está aún en AWS, se delega NS |
 | Secrets (Flask secret key, API keys) | **Secrets Manager** | SSM Parameter Store (más barato) | rotación automática para producción |
 | Logs y métricas | **CloudWatch Logs + Metrics + Alarms** | OpenTelemetry → managed Grafana | nativo, sin agente extra |
-| CI/CD desde `master` | **CodePipeline + CodeBuild + ECR** | GitHub Actions + OIDC a AWS | OIDC desde GitHub Actions evita guardar credenciales largas |
+| CI/CD desde `main` | **CodePipeline + CodeBuild + ECR** | GitHub Actions + OIDC a AWS | OIDC desde GitHub Actions evita guardar credenciales largas |
 | Protección perimetral | **AWS WAF + Shield Standard** | CloudFront + WAFv2 reglas managed | bloquea OWASP Top 10 por defecto |
 | Email (notificaciones) | **SES** | SNS para push interno | tarifa baja, dominio verificado |
 
@@ -214,9 +216,9 @@ aws ecr get-login-password | docker login --username AWS \
   --password-stdin <account>.dkr.ecr.us-east-1.amazonaws.com
 
 # 2. build y push (usa el Dockerfile existente)
-docker build -t pythonds-program-lab:v2.0.0-scaffold .
-docker tag pythonds-program-lab:v2.0.0-scaffold <account>.dkr.ecr.us-east-1.amazonaws.com/pythonds-program-lab:v2.0.0-scaffold
-docker push <account>.dkr.ecr.us-east-1.amazonaws.com/pythonds-program-lab:v2.0.0-scaffold
+docker build -t pythonds-program-lab:v3.12.0 .
+docker tag pythonds-program-lab:v3.12.0 <account>.dkr.ecr.us-east-1.amazonaws.com/pythonds-program-lab:v3.12.0
+docker push <account>.dkr.ecr.us-east-1.amazonaws.com/pythonds-program-lab:v3.12.0
 ```
 
 ### 3️⃣ Fase 3 — ECS Fargate (1 día)
@@ -247,7 +249,7 @@ Recomendación: **GitHub Actions con OIDC hacia AWS** (sin almacenar Access Keys
 name: Deploy AWS
 on:
   push:
-    branches: [master]
+    branches: [main]
 permissions:
   id-token: write
   contents: read
@@ -351,7 +353,7 @@ jobs:
 
 | Tarea | Frecuencia | Herramienta |
 |---|---|---|
-| Deploy de cambios en `master` | por push | GitHub Actions OIDC |
+| Deploy de cambios en `main` | por push | GitHub Actions OIDC |
 | Smoke check `GET /health` | cada 30s | ALB target group |
 | Revisión de logs de error | diaria | CloudWatch Logs Insights |
 | Revisión de costos | semanal | Cost Explorer + Budgets |
@@ -370,7 +372,7 @@ Cada superficie tiene su mecanismo:
 - **DNS:** Route 53 con TTL 60s permite cambiar el alias en <2 minutos.
 - **Datos del alumno:** AWS Backup con restore point-in-time de EFS.
 
-> Regla: **nunca** se promueve a `master` sin haber probado el rollback en cuenta dev al menos una vez por release mayor.
+> Regla: **nunca** se promueve a `main` sin haber probado el rollback en cuenta dev al menos una vez por release mayor.
 
 ---
 

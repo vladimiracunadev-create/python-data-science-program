@@ -8,13 +8,15 @@
 | 1 | Machine Learning clásico | 50 (050-099) | ✅ completa | [📘 leer parte 1](parte-1-machine-learning-clasico/README.md) |
 | 2 | Deep Learning (Keras, TF, PyTorch, Transformers, LLMs, RL, despliegue) | 75 (100-174) | ✅ completa | [📘 leer parte 2](parte-2-deep-learning/README.md) |
 | 3 | Estadística inferencial y causal | 19 (175-193) | ✅ completa | [📘 leer parte 3](parte-3-estadistica-inferencial/README.md) |
-| 4 | MLOps en producción | 14 (194-207) | ⏳ scaffold | [📘 leer parte 4](parte-4-mlops/README.md) |
-| 5 | Ingeniería de datos | 8 (208-215) | ⏳ scaffold | [📘 leer parte 5](parte-5-ingenieria-de-datos/README.md) |
-| 6 | Sistemas de recomendación | 7 (216-222) | ⏳ scaffold | [📘 leer parte 6](parte-6-sistemas-de-recomendacion/README.md) |
-| 7 | Ética, fairness, privacidad | 6 (223-228) | ⏳ scaffold | [📘 leer parte 7](parte-7-etica-fairness-privacidad/README.md) |
-| 8 | Capstones | 4 (229-232) | ⏳ scaffold | [📘 leer parte 8](parte-8-capstones/README.md) |
+| 4 | MLOps en producción | 14 (194-207) | ✅ completa | [📘 leer parte 4](parte-4-mlops/README.md) |
+| 5 | Ingeniería de datos | 8 (208-215) | ✅ completa | [📘 leer parte 5](parte-5-ingenieria-de-datos/README.md) |
+| 6 | Sistemas de recomendación | 7 (216-222) | ✅ completa | [📘 leer parte 6](parte-6-sistemas-de-recomendacion/README.md) |
+| 7 | Ética, fairness, privacidad | 6 (223-228) | ✅ completa | [📘 leer parte 7](parte-7-etica-fairness-privacidad/README.md) |
+| 8 | Capstones | 4 (229-232) | ✅ completa | [📘 leer parte 8](parte-8-capstones/README.md) |
 
 ---
+
+Cada clase incluye una **Explicación paso a paso** con diagramas ([estándar](../docs/GUIA_PEDAGOGICA.md)). Los términos están en el [glosario](../docs/glosario/README.md). Contenido bajo [CC BY-NC-SA 4.0](../LICENSE-CONTENT.md).
 
 A continuación, el índice plano de las 232 clases. Si buscas la narrativa de una parte, entra a su README (columna de arriba).
 

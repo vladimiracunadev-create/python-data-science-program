@@ -38,7 +38,7 @@
 
 ---
 
-## [3.12.0] — Trazabilidad de fuentes: registro con localizador resoluble y verificador en CI
+### Trazabilidad de fuentes (incluida también en 3.12.0): registro con localizador resoluble y verificador en CI
 
 Las 232 clases citaban obras reales y cada bloque de fuentes era distinto — el contenido nunca fue el problema. El problema era que **no existía ningún sitio donde comprobar qué obra hay detrás de cada cita**: 1.028 citas repartidas por el currículo y el README declarando cinco libros. Una bibliografía sin localizadores es una lista de títulos: se lee bien y no se puede verificar.
 

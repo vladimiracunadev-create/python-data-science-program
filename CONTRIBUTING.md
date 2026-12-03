@@ -41,9 +41,9 @@
 1. Fork del repositorio
 2. Crea una rama descriptiva: git checkout -b fix/typo-clase-03
 3. Haz tus cambios
-4. Verifica que los tests pasan: pytest
-5. Verifica lint: ruff check .
-6. Verifica seguridad: python -m bandit -r app run_program.py launcher.py
+4. Verifica que los tests pasan: uv run pytest
+5. Verifica lint: uv run ruff check .
+6. Verifica seguridad: uv run bandit -r app run_program.py launcher.py
 7. Haz commit con mensaje descriptivo (en español)
 8. Abre un Pull Request describiendo qué cambiaste y por qué
 ```
@@ -68,31 +68,47 @@ Usa mensajes en español, en presente, descriptivos:
 ## ✅ Verificación antes de PR
 
 ```bash
-# Tests
-pytest
+# Entorno (instala uv: https://docs.astral.sh/uv/)
+uv sync
 
-# Lint
-ruff check .
+# Tests, lint y seguridad
+uv run pytest
+uv run ruff check .
+uv run bandit -q -r app run_program.py launcher.py -x app/saved_notebooks
 
-# Seguridad (debe terminar con 0 issues)
-python -m bandit -q -r app run_program.py launcher.py -x app/saved_notebooks
+# Enlaces y fuentes
+uv run python scripts/check_links.py
+uv run python scripts/verify-sources
+
+# Si tocaste una clase
+uv run python scripts/check_lessons.py classes/parte-N-slug/NNN-tema-slug
+uv run python scripts/audit_notebooks.py classes/parte-N-slug/NNN-tema-slug
 
 # Smoke check rápido (arrancar y verificar /health)
-python run_program.py &
+uv run python run_program.py &
 sleep 5
 curl http://127.0.0.1:8000/health
 ```
+
+Las dependencias se declaran en `pyproject.toml` y se fijan en `uv.lock` (no hay `requirements.txt`).
+Las clases siguen el [estándar pedagógico](docs/GUIA_PEDAGOGICA.md).
+
+## ⚖️ Licencia de las contribuciones
+
+Las licencias son por capas: el software se publica bajo MIT y el contenido educativo bajo
+CC BY-NC-SA 4.0. Antes de contribuir, revisa [LICENSING.md](LICENSING.md).
 
 ---
 
 ## 🗂️ Estructura del currículo
 
-El currículo vive en `classes/parte-N-slug/NNN-tema-slug/` (anidado por parte). Las 232 clases están desarrolladas (v3.11.0 · 🎓 100% real) con la siguiente estructura:
+El currículo vive en `classes/parte-N-slug/NNN-tema-slug/` (anidado por parte). Las 232 clases están desarrolladas (v3.12.0) con la siguiente estructura:
 
 ```
 classes/parte-N-slug/NNN-tema-slug/
-├── README.md                                # ficha pedagógica (objetivo, resultados, Definiciones, Errores comunes, FAQ, referencias)
-├── notebook.ipynb                           # cuaderno ejecutable v3.0 (self-contained, seed 42)
+├── img/                                     # diagramas SVG de la explicación
+├── README.md                                # ficha pedagógica (objetivo, resultados, Explicación paso a paso, Definiciones, Errores comunes, FAQ, referencias)
+├── notebook.ipynb                           # cuaderno con la explicación y el código comentado
 ├── clase-NNN-...-guia-explicativa.pdf       # PDF generado por scripts/generate_class_assets_v3.py
 └── clase-NNN-...-presentacion.pptx          # PPTX generado por el mismo script
 ```
