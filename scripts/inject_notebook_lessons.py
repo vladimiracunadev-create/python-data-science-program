@@ -98,6 +98,8 @@ def main() -> None:
                          lambda m: "](" + base.replace("raw.githubusercontent.com", "github.com")
                          .replace("/main/", "/blob/main/") + m[1] + ")", section)
         pieces = split_cells(section)
+        # Jupyter ya tiene un bucle de eventos: ahí se usa ``await`` de nivel superior.
+        pieces = [(k, s.replace("asyncio.run(", "await (") if k == "code" else s) for k, s in pieces]
         names = defined_names([s for k, s in pieces if k == "code"])
         if names:
             pieces.append(("code", f"{CLEAN_HEADER}\nfor _nombre in {names!r}:\n"

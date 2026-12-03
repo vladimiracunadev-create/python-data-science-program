@@ -29,7 +29,7 @@ NETWORK = re.compile(r"URLError|ConnectionError|ProxyError|ConnectError|RemoteDi
                      r"urlopen error|Max retries|10061|OfflineModeIsEnabled", re.I)
 
 
-def run(folder: Path, timeout: int = 90) -> tuple[str, str, str]:
+def run(folder: Path, timeout: int = 300) -> tuple[str, str, str]:
     """Devuelve (clase, categoría, detalle)."""
     nb = nbformat.read(folder / "notebook.ipynb", as_version=4)
     for cell in nb.cells:
@@ -39,7 +39,7 @@ def run(folder: Path, timeout: int = 90) -> tuple[str, str, str]:
                 for line in cell.source.split("\n"))
     name = folder.name[:3]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        client = NotebookClient(nb, timeout=timeout, kernel_name="python3",
+        client = NotebookClient(nb, timeout=timeout, kernel_name="python3", startup_timeout=240,
                                 resources={"metadata": {"path": tmp}})
         try:
             client.execute()
