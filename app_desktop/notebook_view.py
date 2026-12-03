@@ -32,6 +32,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app_desktop.curriculum import ROOT
+
 try:
     from app.class_html import QT_THEMES, markdown_available, qt_page
 except Exception as exc:  # pragma: no cover - entorno sin markdown
@@ -51,6 +53,9 @@ except Exception:  # pragma: no cover - entorno sin pygments
     _pyg_highlight = None  # type: ignore[assignment]
 
 log = logging.getLogger(__name__)
+
+RAW_PREFIX = ("https://raw.githubusercontent.com/vladimiracunadev-create/"
+              "python-data-science-program/main/")
 
 #: Mismo ancho de columna que la vista de README.
 READING_WIDTH = 940
@@ -269,6 +274,8 @@ class NotebookView(QWidget):
         return browser
 
     def _build_markdown_cell(self, source: str) -> QWidget:
+        # Los diagramas apuntan a GitHub (para Colab); sin red se usan los locales.
+        source = (source or "").replace(RAW_PREFIX, ROOT.as_uri() + "/")
         if markdown_available() and qt_page is not None:
             try:
                 return self._sized_browser(

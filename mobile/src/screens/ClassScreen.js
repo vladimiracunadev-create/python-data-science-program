@@ -10,7 +10,10 @@ import {
   View,
 } from "react-native";
 
+import Markdown from "react-native-markdown-display";
+
 import DiagnosticQuiz from "../components/DiagnosticQuiz";
+import LessonImage from "../components/LessonImage";
 import CodeBlock from "../components/CodeBlock";
 import { isClassCompleted, removeProgress, saveProgress } from "../utils/progress";
 import { levelColor } from "../theme";
@@ -39,12 +42,15 @@ export default function ClassScreen({ route }) {
   const exercises = classData.exercises ?? [];
   const codeExamples = classData.codeExamples ?? [];
 
-  const [activeTab, setActiveTab] = useState(hasQuiz ? "quiz" : "theory");
+  const hasLesson = Boolean(classData.lesson);
+  const initialTab = hasQuiz ? "quiz" : hasLesson ? "lesson" : "theory";
+
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
-    setActiveTab(hasQuiz ? "quiz" : "theory");
-  }, [classData.id, hasQuiz]);
+    setActiveTab(initialTab);
+  }, [classData.id, initialTab]);
 
   useEffect(() => {
     isClassCompleted(classData.id).then(setCompleted);
@@ -189,6 +195,15 @@ export default function ClassScreen({ route }) {
     </ScrollView>
   );
 
+  const LessonTab = () => (
+    <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>
+      <Markdown style={lessonStyles} rules={lessonRules}>
+        {classData.lesson}
+      </Markdown>
+      <View style={styles.bottomSpacer} />
+    </ScrollView>
+  );
+
   const QuizTab = () => (
     <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>
       <DiagnosticQuiz quiz={classData.quiz} />
@@ -221,6 +236,17 @@ export default function ClassScreen({ route }) {
       </View>
 
       <View style={styles.tabBar}>
+        {hasLesson ? (
+          <TouchableOpacity
+            style={[styles.tabButton, activeTab === "lesson" && styles.tabButtonActive]}
+            onPress={() => setActiveTab("lesson")}
+          >
+            <Text style={[styles.tabButtonText, activeTab === "lesson" && styles.tabButtonTextActive]}>
+              Lección
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+
         <TouchableOpacity
           style={[styles.tabButton, activeTab === "theory" && styles.tabButtonActive]}
           onPress={() => setActiveTab("theory")}
@@ -254,6 +280,7 @@ export default function ClassScreen({ route }) {
       </View>
 
       <View style={styles.contentArea}>
+        {activeTab === "lesson" && hasLesson ? <LessonTab /> : null}
         {activeTab === "theory" ? <TheoryTab /> : null}
         {activeTab === "exercises" ? <ExercisesTab /> : null}
         {activeTab === "quiz" && hasQuiz ? <QuizTab /> : null}
@@ -278,6 +305,24 @@ export default function ClassScreen({ route }) {
     </SafeAreaView>
   );
 }
+
+// Cada diagrama llega como ``lesson://clave`` y se resuelve a un PNG empaquetado.
+const lessonRules = {
+  image: (node) => (
+    <LessonImage key={node.key} source={node.attributes.src} alt={node.attributes.alt} />
+  ),
+};
+
+const lessonStyles = {
+  body: { color: colors.text, fontSize: 15, lineHeight: 23 },
+  heading3: { color: colors.accent, fontSize: 17, fontWeight: "700", marginTop: 14 },
+  code_inline: { backgroundColor: colors.bgMuted, color: colors.text },
+  code_block: { backgroundColor: colors.bgMuted, color: colors.text, borderColor: colors.border },
+  fence: { backgroundColor: colors.bgMuted, color: colors.text, borderColor: colors.border },
+  blockquote: { backgroundColor: colors.bgCard, borderColor: colors.accent },
+  table: { borderColor: colors.border },
+  tr: { borderColor: colors.border },
+};
 
 const styles = StyleSheet.create({
   safeArea: {

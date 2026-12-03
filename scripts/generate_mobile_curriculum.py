@@ -24,6 +24,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lesson_content import IMAGE_RE, lesson_section  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 CLASSES_DIR = ROOT / "classes"
 OUT_FILE = ROOT / "mobile" / "src" / "data" / "classes.js"
@@ -240,6 +243,31 @@ def code_examples(body: str, class_id: str) -> list[dict[str, str]]:
     return examples
 
 
+def lesson_key(number: int, link: str) -> str:
+    """Nombre del PNG de un diagrama (solo caracteres válidos para Android)."""
+    stem = re.sub(r"[^a-z0-9]+", "_", Path(link).stem.lower())
+    return f"{number:03d}_{stem}"
+
+
+def lesson_markdown(body: str, number: int) -> str:
+    """La explicación paso a paso, lista para ``react-native-markdown-display``."""
+    section = lesson_section(body)
+    if not section:
+        return ""
+    section = section.split("\n", 1)[1].strip()  # la pestaña ya lleva el título
+    section = IMAGE_RE.sub(lambda m: f"![{m[1]}](lesson://{lesson_key(number, m[2])})", section)
+    # Los enlaces entre archivos del repo no existen dentro de la app.
+    return re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?:|lesson:)[^)]+\)", r"\1", section)
+
+
+def render_image_map(classes: list[dict[str, Any]]) -> str:
+    """``lessonImages.js``: Metro exige un ``require`` literal por imagen."""
+    keys = sorted({k for c in classes for k in re.findall(r"lesson://(\w+)", c["lesson"])})
+    lines = [f'  "{k}": require("../../assets/lessons/{k}.png"),' for k in keys]
+    return ("// Generado por scripts/generate_mobile_curriculum.py — no editar.\n"
+            "export const LESSON_IMAGES = {\n" + "\n".join(lines) + "\n};\n")
+
+
 def parse_class(readme: Path, part_slug: str) -> dict[str, Any]:
     """Build one class record from its README."""
     body = readme.read_text(encoding="utf-8")
@@ -282,7 +310,9 @@ def parse_class(readme: Path, part_slug: str) -> dict[str, Any]:
         "topics": topics,
         "materials": materials or ["Material de la clase en el repositorio"],
         "exercises": exercises,
-        "codeExamples": code_examples(body, class_id),
+        "codeExamples": code_examples(
+            body.replace("\r\n", "\n").replace(lesson_section(body), ""), class_id),
+        "lesson": lesson_markdown(body, number),
         "colabUrl": (
             f"https://colab.research.google.com/github/{GITHUB_USER}/{GITHUB_REPO}"
             f"/blob/{GITHUB_BRANCH}/{notebook_path}"
@@ -382,6 +412,7 @@ def main() -> int:
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUT_FILE.write_text(render(parts, classes), encoding="utf-8")
+    OUT_FILE.with_name("lessonImages.js").write_text(render_image_map(classes), encoding="utf-8")
 
     size_kb = OUT_FILE.stat().st_size / 1024
     print(f"{OUT_FILE.relative_to(ROOT)} — {len(classes)} clases en {len(parts)} partes ({size_kb:.0f} KB)")
