@@ -60,15 +60,15 @@ Integra currículo modular extenso, laboratorio interactivo local, portal del al
 
 ## 📚 Fuentes
 
-[![Fuentes](https://img.shields.io/badge/fuentes-740%20entradas%20%C2%B7%2077%25%20verificadas-1f6feb?style=for-the-badge)](sources/bibliography.json)
+[![Fuentes](https://img.shields.io/badge/fuentes-739%20entradas%20%C2%B7%2077%25%20verificadas-1f6feb?style=for-the-badge)](sources/bibliography.json)
 
 Estas son las obras en las que se apoyan las 232 clases. Cada una tiene ficha
-en [`sources/bibliography.json`](sources/bibliography.json) — 740 entradas — con un
+en [`sources/bibliography.json`](sources/bibliography.json) — 739 entradas — con un
 localizador que se puede abrir y comprobar: **ISBN-13** para los libros, **DOI** para
 los artículos, **URL de la fuente primaria** para documentación y normas. Lo que no
 resuelve queda marcado `pendiente` con su motivo: no se borra ni se rellena a ojo.
 
-### 📕 Libros (41)
+### 📕 Libros (40)
 
 | Clases | Autoría | Obra | Año | ISBN-13 |
 |---:|---|---|---:|---|
@@ -94,7 +94,6 @@ resuelve queda marcado `pendiente` con su motivo: no se borra ni se rellena a oj
 | 1 | Pearl, Jewell | *Causal Inference in Statistics: A Primer* | 2016 | [9781119186847](https://openlibrary.org/isbn/9781119186847) |
 | 1 | Howard, Gugger | *Deep Learning for Coders with fastai & PyTorch* | — | _pendiente_ |
 | 1 | Montgomery | *Design and Analysis of Experiments* | 2017 | _pendiente_ |
-| 1 | Slatkin | *Effective Python* | 2015 | [9780134034287](https://openlibrary.org/isbn/9780134034287) |
 | 1 | Barocas | *Fairness and Machine Learning* | 2023 | [9780262048613](https://openlibrary.org/isbn/9780262048613) |
 | 1 | Van Buuren | *Flexible Imputation of Missing Data* | 2018 | [9780429492259](https://openlibrary.org/isbn/9780429492259) |
 | 1 | — | *Google CausalImpact* | — | _pendiente_ |
@@ -199,12 +198,12 @@ El registro tiene 238 artículos; aquí van los que sostienen más clases.
 | Métrica | Valor |
 |---|---:|
 | Clases con bloque de fuentes | 232 / 232 |
-| Citas en las clases | 1028 |
-| Entradas en el registro | 740 |
+| Citas en las clases | 1027 |
+| Entradas en el registro | 739 |
 | Cobertura del registro | 100.0 % |
-| Verificadas contra su fuente | 567 (76.6 %) |
+| Verificadas contra su fuente | 566 (76.6 %) |
 | Pendientes declaradas | 173 |
-| Citas que declaran su uso | 433 (42.1 %) |
+| Citas que declaran su uso | 432 (42.1 %) |
 | Enlaces de documentación anclados a versión | 22 / 22 librerías |
 | Última comprobación con red | 2026-08-19 |
 

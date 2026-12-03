@@ -1298,41 +1298,6 @@
       ]
     },
     {
-      "id": "slatkin-effective-python-2e-effective-python",
-      "type": "book",
-      "authors": [
-        "Slatkin"
-      ],
-      "title": "Effective Python",
-      "published": "2015",
-      "authority": "Addison-Wesley",
-      "locator": "https://openlibrary.org/isbn/9780134034287",
-      "accessed": "2026-08-19",
-      "status": "verificada",
-      "aliases": [
-        "^slatkin\\ effective\\ python\\ 2e\\ item\\ 38\\ use\\ pathlib\\ instead\\ of\\ os\\ path$"
-      ],
-      "class_urls": [],
-      "used_in": [
-        "classes/parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos/README.md"
-      ],
-      "origin": "alta automática desde las clases",
-      "isbn13": "9780134034287",
-      "resolution": {
-        "source": "openlibrary.org",
-        "work": "/works/OL17192267W",
-        "matched_title": "Effective Python",
-        "editions_con_isbn13": 2,
-        "regla": "menor ISBN-13 entre las ediciones que coinciden en año",
-        "http_status": 200
-      },
-      "title_citado": "Effective Python",
-      "type_citado": "book",
-      "authors_citados": [
-        "Slatkin"
-      ]
-    },
-    {
       "id": "sutton-barto-reinforcement-learning-2e",
       "type": "book",
       "authors": [
@@ -19153,7 +19118,7 @@
       "resolution": {
         "http_status": 200
       },
-      "title_citado": "CRISP-DM 1.0 step-by-step data mining guide (Wirth & Hipp, 2000)",
+      "title_citado": "CRISP-DM 1.0 step-by-step data mining guide",
       "type_citado": "reference",
       "authors_citados": []
     },
@@ -20504,5 +20469,5 @@
     }
   ],
   "generated_by": "scripts/refresh-sources",
-  "generated_at": "2026-08-19T19:15:51+00:00"
+  "generated_at": "2026-12-03T14:33:49+00:00"
 }
