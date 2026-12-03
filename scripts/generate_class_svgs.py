@@ -21,6 +21,7 @@ from sklearn.tree import DecisionTreeClassifier
 ROOT = Path(__file__).resolve().parents[1] / "classes" / "parte-1-machine-learning-clasico"
 DIR_070 = ROOT / "070-gradient-descent-batch-stochastic-mini-batch" / "img"
 DIR_084 = ROOT / "084-bagging-y-pasting" / "img"
+DIR_PART = ROOT / "img"
 
 INK, SOFT, GRID = "#1f2328", "#57606a", "#d0d7de"
 BLUE, ORANGE, GREEN, RED = "#0969da", "#d9730d", "#0f766e", "#c93c37"
@@ -146,6 +147,141 @@ def svg_variantes() -> None:
     save(DIR_070 / "variantes-gd.svg", 330, "Trayectorias de las tres variantes", body)
 
 
+# ── Clase 070: escalado y diagnóstico ───────────────────────────────────────
+
+def scaling_data():
+    rng = np.random.default_rng(1)
+    x1, x2 = rng.uniform(0, 1, 100), rng.uniform(0, 10, 100)
+    y = 2 * x1 + 0.3 * x2 + rng.normal(0, 0.05, 100)
+    raw = np.c_[x1, x2]
+    raw = raw - raw.mean(axis=0)  # centrado: se aísla el efecto de la escala
+    return raw, raw / raw.std(axis=0), y - y.mean()
+
+
+def descend(X, y, tol=1e-4, max_steps=100_000):
+    """Batch GD con η = 1/λmax; se detiene a ``tol`` del costo mínimo."""
+    best = np.linalg.lstsq(X, y, rcond=None)[0]
+    floor = np.mean((X @ best - y) ** 2)
+    eta = 1 / np.linalg.eigvalsh(2 / len(y) * X.T @ X).max()
+    theta, path = np.zeros(2), [np.zeros(2)]
+    while np.mean((X @ theta - y) ** 2) - floor > tol and len(path) <= max_steps:
+        theta = theta - eta * 2 / len(y) * X.T @ (X @ theta - y)
+        path.append(theta)
+    return np.array(path), best
+
+
+def svg_escalado() -> None:
+    raw, scaled, y = scaling_data()
+    body = [text(W / 2, 26, "Curvas de nivel del costo, sin escalar y escalado", 16,
+                 anchor="middle", bold=True)]
+    for i, (label, X) in enumerate([("Sin escalar", raw), ("Con features escaladas", scaled)]):
+        path, best = descend(X, y)
+        H = X.T @ X / len(y)
+        vals, vecs = np.linalg.eigh(H)
+        start = float(best @ H @ best)  # exceso de costo en θ = (0, 0)
+        half = float(np.max(np.abs(best))) * 1.6
+        cx, cy, k = 190 + i * 340, 190, 120 / half
+        t = np.linspace(0, 2 * np.pi, 90)
+        for level in (0.05, 0.2, 0.5, 1.0):
+            pts = (vecs @ (np.sqrt(level * start / vals)[:, None] * np.c_[np.cos(t), np.sin(t)].T)).T + best
+            shown = [(cx + (a - best[0]) * k, cy - (b - best[1]) * k) for a, b in pts]
+            inside = [(a, b) for a, b in shown if abs(a - cx) <= 150 and 60 <= b <= 320]
+            if len(inside) == len(shown):
+                body.append(poly(shown, GRID, 1.5))
+            else:
+                body += [dot(a, b, GRID, 1.2) for a, b in inside]
+        walk = [(cx + (a - best[0]) * k, cy - (b - best[1]) * k) for a, b in path]
+        body.append(poly(walk, BLUE, 1.6))
+        body += [dot(*walk[0], INK), dot(cx, cy, ORANGE, 5),
+                 text(cx, 52, label, 14, anchor="middle", bold=True),
+                 text(cx, 345, f"Pasos hasta el mínimo: {len(path) - 1}", 12, SOFT, "middle")]
+    body.append(text(W / 2, 370, "Punto negro: inicio. Punto naranja: mínimo. Cada elipse une "
+                     "valores de θ con igual costo.", 12, SOFT, "middle"))
+    save(DIR_070 / "escalado.svg", 385, "Efecto del escalado en gradient descent", body)
+
+
+def svg_diagnostico() -> None:
+    body = [text(W / 2, 26, "Cómo leer la curva de costo (15 iteraciones)", 16,
+                 anchor="middle", bold=True)]
+    cases = [("Baja y se estabiliza", 0.10, GREEN, "η adecuado"),
+             ("Baja muy lento", 0.005, ORANGE, "subir η"),
+             ("Sube", 0.23, RED, "bajar η o escalar")]
+    for i, (label, eta, color, action) in enumerate(cases):
+        left = 30 + i * 232
+        costs = toy_cost(np.array(toy_path(eta, 15)))
+        top = max(20.0, float(costs.max()))
+        pts = [(left + k / 15 * 195, 210 - float(c) / top * 140) for k, c in enumerate(costs)]
+        body += [line(left, 210, left + 195, 210, SOFT), line(left, 65, left, 210, SOFT),
+                 poly(pts, color, 2.2),
+                 text(left + 97, 52, label, 13, color, "middle", True),
+                 text(left + 97, 232, f"η = {eta}: {action}", 12, SOFT, "middle")]
+    body.append(text(W / 2, 258, "Horizontal: iteración. Vertical: costo (cada panel tiene su "
+                     "propia escala).", 12, SOFT, "middle"))
+    save(DIR_070 / "diagnostico.svg", 272, "Diagnóstico de la curva de costo", body)
+
+
+# ── Portada de la Parte 1 ────────────────────────────────────────────────────
+
+def box(x, y, w, h, title, sub, fill="#f6f8fa", edge=SOFT):
+    return [rect(x, y, w, h, fill, edge),
+            text(x + w / 2, y + 23, title, 13, anchor="middle", bold=True),
+            text(x + w / 2, y + 42, sub, 11, SOFT, "middle")]
+
+
+def arrow(x1, y1, x2, y2):
+    angle = np.arctan2(y2 - y1, x2 - x1)
+    head = [(x2 - 8 * np.cos(angle + d), y2 - 8 * np.sin(angle + d)) for d in (0.45, -0.45)]
+    return [line(x1, y1, x2, y2, SOFT, 1.5), poly([head[0], (x2, y2), head[1]], SOFT, 1.5)]
+
+
+def svg_parte_ruta() -> None:
+    body = [text(W / 2, 26, "Recorrido de la Parte 1", 16, anchor="middle", bold=True)]
+    top = [("1. Proyecto", "050-061"), ("2. Clasificación", "062-068"),
+           ("3. Modelos lineales", "069-076"), ("4. SVM", "077-079")]
+    bottom = [("5. Árboles", "080-082"), ("6. Ensembles", "083-090"),
+              ("7. Dimensionalidad", "091-094"), ("8. Sin etiquetas", "095-099")]
+    for row, blocks, y in ((0, top, 50), (1, bottom, 150)):
+        for i, (name, rng) in enumerate(blocks):
+            x = 15 + i * 180
+            body += box(x, y, 150, 55, name, f"clases {rng}", "#ddf4ff" if row == 0 else "#e6f4ea")
+            if i < 3:
+                body += arrow(x + 150, y + 27, x + 180, y + 27)
+    body += [line(630, 105, 630, 128, SOFT, 1.5), line(630, 128, 90, 128, SOFT, 1.5)]
+    body += arrow(90, 128, 90, 150)
+    save(DIR_PART / "recorrido.svg", 225, "Recorrido de la Parte 1", body)
+
+
+def svg_parte_flujo() -> None:
+    body = [text(W / 2, 26, "El ciclo que se repite en cada proyecto", 16, anchor="middle", bold=True)]
+    steps = [("Problema", "qué decidir"), ("Datos", "explorar y separar"),
+             ("Preparación", "limpiar y codificar"), ("Modelo", "entrenar"),
+             ("Evaluación", "métrica y errores")]
+    for i, (name, sub) in enumerate(steps):
+        x = 12 + i * 143
+        body += box(x, 60, 118, 55, name, sub)
+        if i < 4:
+            body += arrow(x + 118, 87, x + 143, 87)
+    body += [line(643, 115, 643, 150, SOFT, 1.5), line(643, 150, 214, 150, SOFT, 1.5)]
+    body += arrow(214, 150, 214, 115)
+    body.append(text(428, 170, "Si el resultado no alcanza, se vuelve a los datos.", 12, SOFT, "middle"))
+    save(DIR_PART / "ciclo.svg", 188, "Ciclo de un proyecto de machine learning", body)
+
+
+def svg_parte_mapa() -> None:
+    body = [text(W / 2, 26, "Qué familia de técnicas mirar primero", 16, anchor="middle", bold=True)]
+    body += box(250, 45, 220, 55, "¿Tenés la respuesta?", "una columna objetivo", "#fff8e6")
+    body += box(80, 140, 220, 55, "Sí: supervisado", "¿qué tipo de respuesta?", "#ddf4ff")
+    body += box(470, 140, 220, 55, "No: no supervisado", "¿qué querés encontrar?", "#e6f4ea")
+    body += arrow(300, 100, 190, 140) + arrow(420, 100, 580, 140)
+    leaves = [(10, "Un número", "regresión"), (187, "Una categoría", "clasificación"),
+              (364, "Grupos o rarezas", "clustering, anomalías"), (541, "Menos columnas", "PCA, t-SNE, UMAP")]
+    for x, name, sub in leaves:
+        body += box(x, 240, 168, 55, name, sub)
+    body += arrow(150, 195, 94, 240) + arrow(230, 195, 271, 240)
+    body += arrow(540, 195, 448, 240) + arrow(620, 195, 625, 240)
+    save(DIR_PART / "mapa-tecnicas.svg", 310, "Mapa de decisión de técnicas", body)
+
+
 # ── Clase 084 ────────────────────────────────────────────────────────────────
 
 def bootstrap_samples() -> list[np.ndarray]:
@@ -221,4 +357,9 @@ if __name__ == "__main__":
     svg_variantes()
     svg_bootstrap()
     svg_fronteras()
+    svg_escalado()
+    svg_diagnostico()
+    svg_parte_ruta()
+    svg_parte_flujo()
+    svg_parte_mapa()
     print("SVG generados en", DIR_070, "y", DIR_084)

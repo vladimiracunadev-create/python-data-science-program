@@ -369,6 +369,9 @@ def build_part_page(part: Path) -> None:
     readme = re.sub(r"\n>\s*\[⬅️.*?Parte siguiente\].*?$", "", readme, flags=re.DOTALL)
     rendered = render_md(readme)
     rendered = rewrite_links(rendered, part.name, None)
+    for asset in part.glob("img/*.svg"):
+        (OUT / part.name / "img").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(asset, OUT / part.name / "img" / asset.name)
     meta = PART_TITLES.get(part.name)
     title = meta[1] if meta else part.name
     badge = meta[0] if meta else ""

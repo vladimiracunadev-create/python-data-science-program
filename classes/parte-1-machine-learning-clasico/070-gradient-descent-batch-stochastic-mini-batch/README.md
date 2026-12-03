@@ -34,6 +34,18 @@ Al finalizar la clase, el alumno podrá:
 
 ## 🧠 Explicación paso a paso
 
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Parámetro (`θ`) | Número que el modelo **aprende**, por ejemplo la pendiente de una recta. |
+| Hiperparámetro | Número que **elegís vos** antes de entrenar, por ejemplo `η`. |
+| Costo (MSE) | Promedio de los errores al cuadrado: cuanto más bajo, mejor. |
+| Derivada | Cuánto cambia el costo si movés un poquito un parámetro, y en qué dirección. |
+| Gradiente | La lista de derivadas, una por parámetro. |
+
+**Recorrido de la lección:** el problema → un parámetro → el learning rate → dos parámetros → variantes por tamaño de lote → escalado → diagnóstico → práctica.
+
 ### 1. El problema
 
 Entrenar un modelo es buscar los parámetros `θ` que hacen **mínimo** el error. En regresión lineal existe una fórmula directa (la ecuación normal), pero se vuelve cara cuando hay muchas columnas, y la mayoría de los modelos no tiene ninguna fórmula. Necesitamos una forma de **acercarnos** a la solución por pasos.
@@ -56,6 +68,14 @@ Tres datos: `x = [1, 2, 3]`, `y = [2, 4, 6]`. El modelo es `ŷ = θ·x`; a simpl
 4. **Dar el paso** con `η = 0.1`: `θ = 0 − 0.1·(−18.67) = 1.87`.
 
 Con un solo paso el costo cayó de 18.67 a 0.08. Los siguientes valores de `θ` son `1.991`, `1.999` y `2.000`. Los pasos se achican solos porque, cerca del mínimo, la pendiente es casi plana.
+
+**¿De dónde sale la fórmula del gradiente?** El costo es `MSE(θ) = (1/m)·Σ (θ·x − y)²`. Al derivar respecto de `θ` aparecen tres piezas:
+
+- El `2` baja del cuadrado.
+- `(θ·x − y)` es el error: cuanto más grande, más fuerte la corrección.
+- La `x` que multiplica indica cuánto influye `θ` en esa predicción. Con `x = 0`, ese dato no puede opinar sobre `θ`.
+
+El signo da la dirección: gradiente negativo, `θ` sube; gradiente positivo, `θ` baja. Por eso la regla **resta**: `θ ← θ − η·gradiente`.
 
 ### 4. Por qué importa tanto el learning rate
 
@@ -89,6 +109,44 @@ for paso in range(1, 5):
 
 Cambiá `eta` a `0.01` y a `0.23` y compará la salida con la tabla.
 
+### Con dos parámetros: lo mismo, dos veces
+
+Ahora `ŷ = θ₀ + θ₁·x`, con `x = [1, 2, 3]` e `y = [5, 7, 9]` (la respuesta es `θ₀ = 3`, `θ₁ = 2`). Cada parámetro tiene su propia derivada:
+
+- `∂/∂θ₀ = (2/m)·Σ error`
+- `∂/∂θ₁ = (2/m)·Σ (error · x)`
+
+Partiendo de `(0, 0)`, los errores son `[−5, −7, −9]`, las derivadas `−14` y `−30.67`, y con `η = 0.1` se llega a `(1.40, 3.07)`.
+
+| Iteración | `θ₀` | `θ₁` | Costo |
+|---|---|---|---|
+| 1 | 1.40 | 3.07 | 1.04 |
+| 2 | 1.29 | 2.71 | 0.42 |
+| 3 | 1.35 | 2.73 | 0.39 |
+| 10 | 1.61 | 2.61 | 0.28 |
+| 50 | 2.47 | 2.23 | 0.04 |
+| 200 | 2.99 | 2.01 | 0.00003 |
+
+Mirá lo que pasa: el costo cae muchísimo en los primeros pasos y después avanza lento. Los dos parámetros están **acoplados** (si sube la pendiente, el intercepto óptimo baja), y eso crea un valle estrecho que cuesta recorrer.
+
+Escrito con matrices, el código sirve para cualquier cantidad de columnas:
+
+```python
+import numpy as np
+
+x = np.array([1.0, 2.0, 3.0])
+y = np.array([5.0, 7.0, 9.0])
+X = np.c_[np.ones_like(x), x]          # primera columna de unos para θ0
+
+theta = np.zeros(2)
+for iteracion in range(200):
+    error = X @ theta - y
+    gradiente = 2 / len(y) * X.T @ error
+    theta -= 0.1 * gradiente
+
+print(theta.round(2))                  # [2.99 2.01]
+```
+
 ### 6. Batch, stochastic y mini-batch: cuántos datos mirar antes de cada paso
 
 El ejemplo usó **todos** los datos en cada paso. Con millones de filas, eso significa recorrer millones de filas para moverse una sola vez. La alternativa es estimar la pendiente con una parte de los datos: la estimación es menos exacta, pero mucho más barata.
@@ -103,6 +161,79 @@ La figura usa 200 datos sintéticos (`y = 4 + 3x + ruido`):
 
 El rebote de stochastic no es un error del código: cada fila "opina" distinto sobre hacia dónde bajar. Se reduce achicando `η` a medida que avanza el entrenamiento (el *learning schedule*).
 
+**Tres palabras que se confunden.** Una *iteración* es una actualización de parámetros; una *epoch* es una pasada por todos los datos; el *batch size* es cuántas filas usa cada actualización. Con 100.000 filas:
+
+| Variante | Batch size | Actualizaciones por epoch |
+|---|---|---|
+| Batch | 100.000 | 1 |
+| Mini-batch | 32 | 3.125 |
+| Stochastic | 1 | 100.000 |
+
+Mini-batch desde cero son dos bucles:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(42)
+x = rng.standard_normal(200)
+y = 4 + 3 * x + rng.standard_normal(200)
+X = np.c_[np.ones_like(x), x]
+
+theta = np.zeros(2)
+batch_size = 20
+for epoch in range(20):
+    orden = rng.permutation(len(y))              # mezclar en cada epoch
+    for inicio in range(0, len(y), batch_size):
+        idx = orden[inicio:inicio + batch_size]  # un lote
+        gradiente = 2 / len(idx) * X[idx].T @ (X[idx] @ theta - y[idx])
+        eta = 5 / (50 + epoch * 10 + inicio / batch_size)   # learning schedule
+        theta -= eta * gradiente
+
+print(theta.round(2))   # cerca de [4, 3]
+```
+
+Con `batch_size = 200` es batch; con `1`, stochastic. Se **mezclan** las filas porque, si vinieran ordenadas (por fecha o por clase), cada lote empujaría en una dirección sesgada.
+
+El *learning schedule* empieza con pasos grandes para avanzar y los achica para asentarse. Achicarlos demasiado rápido congela el modelo antes de llegar.
+
+### Escalado: el requisito que más se olvida
+
+Dos columnas: una entre 0 y 1, otra entre 0 y 10. El costo se curva mucho más en una dirección que en la otra y sus curvas de nivel son elipses alargadas. Un único `η` tiene que ser chico para no divergir en la dirección empinada, y entonces avanza muy lento en la plana.
+
+![Curvas de nivel y trayectoria de gradient descent sin escalar y con escalado](img/escalado.svg)
+
+En este ejemplo, con el `η` seguro de cada caso, sin escalar hacen falta **358 pasos** y escalando **1**. El caso escalado es tan extremo porque las dos columnas casi no están correlacionadas; con datos reales la mejora suele ser menor.
+
+Cuando la diferencia de escala es mayor, directamente falla:
+
+```python
+import numpy as np
+from sklearn.linear_model import SGDRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(42)
+X = np.c_[rng.uniform(0, 1, 1000), rng.uniform(0, 1000, 1000)]
+y = 5 + 3 * X[:, 0] + 0.02 * X[:, 1] + rng.normal(0, 0.5, 1000)
+
+sin_escalar = SGDRegressor(random_state=42).fit(X, y)
+con_escalado = make_pipeline(StandardScaler(), SGDRegressor(random_state=42)).fit(X, y)
+
+print(sin_escalar.score(X, y))    # un R² enormemente negativo: divergió
+print(con_escalado.score(X, y))   # ≈ 0.99
+```
+
+El `Pipeline` garantiza además que el escalador se ajuste solo con los datos de entrenamiento.
+
+### Diagnóstico: mirar la curva antes de tocar nada
+
+![Curvas de costo adecuada, lenta y divergente](img/diagnostico.svg)
+
+1. **¿El costo sube o aparece `nan`?** Bajá `η` unas diez veces y revisá el escalado.
+2. **¿Baja, pero sigue cayendo al terminar?** Subí `η` o dale más epochs.
+3. **¿Baja y después oscila?** Es ruido de los lotes chicos: usá un schedule o un lote mayor.
+4. **¿Se estabiliza en un valor alto?** El optimizador quizá ya hizo su trabajo y el problema es el modelo (demasiado simple) o los datos.
+
 ### 7. Cuándo usarlo y qué sigue
 
 - Si los datos entran en memoria y las columnas son pocas, `LinearRegression` es más simple y no requiere ajustar `η`.
@@ -110,6 +241,30 @@ El rebote de stochastic no es un error del código: cada fila "opina" distinto s
 - En la **clase 071** se agregan términos polinomiales. Eso crea columnas con escalas muy distintas, así que el escalado visto acá vuelve a ser necesario.
 
 > **Comprobá que entendiste:** si el costo sube en cada iteración, ¿qué cambiás primero y por qué?
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. En el ejemplo de un parámetro, si partís de `θ = 4`, ¿el gradiente es positivo o negativo?
+2. Con 6.400 filas, `batch_size = 64` y 5 epochs, ¿cuántas actualizaciones hay?
+3. ¿Por qué el test set no debe usarse para calcular la media del escalador?
+4. Tu curva de costo baja muy suave y a las 1.000 iteraciones sigue bajando. ¿Qué probás?
+
+**Respuestas**
+
+1. Positivo: las predicciones se pasan, así que `θ` tiene que bajar.
+2. `6400 / 64 = 100` por epoch; en total, **500**.
+3. Porque metería información del test en el entrenamiento (*data leakage*) y la evaluación saldría optimista.
+4. Un `η` mayor (revisando que no diverja) y confirmar que las features estén escaladas.
+
+### Ideas para llevarte
+
+- Gradient descent repite: predecir, medir, derivar, corregir.
+- `η` controla el tamaño del paso; su valor útil depende de la escala de los datos.
+- El tamaño del lote cambia costo por paso por ruido.
+- Escalar no es un detalle: puede decidir si el entrenamiento converge.
+- La curva de costo es tu instrumento de diagnóstico.
 
 ## 📖 Definiciones y características
 

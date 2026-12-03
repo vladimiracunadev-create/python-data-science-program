@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="272" viewBox="0 0 720 272">
+<title>Diagnóstico de la curva de costo</title>
+<rect x="0.0" y="0.0" width="720.0" height="272.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cómo leer la curva de costo (15 iteraciones)</text>
+<line x1="30.0" y1="210.0" x2="225.0" y2="210.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="30.0" y1="65.0" x2="30.0" y2="210.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="30.0,79.3 43.0,209.4 56.0,210.0 69.0,210.0 82.0,210.0 95.0,210.0 108.0,210.0 121.0,210.0 134.0,210.0 147.0,210.0 160.0,210.0 173.0,210.0 186.0,210.0 199.0,210.0 212.0,210.0 225.0,210.0" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+<text x="127.0" y="52.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">Baja y se estabiliza</text>
+<text x="127.0" y="232.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">η = 0.1: η adecuado</text>
+<line x1="262.0" y1="210.0" x2="457.0" y2="210.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="262.0" y1="65.0" x2="262.0" y2="210.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="262.0,79.3 275.0,91.2 288.0,102.1 301.0,111.9 314.0,120.8 327.0,129.0 340.0,136.4 353.0,143.1 366.0,149.2 379.0,154.7 392.0,159.8 405.0,164.3 418.0,168.5 431.0,172.3 444.0,175.7 457.0,178.8" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<text x="359.0" y="52.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle" font-weight="bold">Baja muy lento</text>
+<text x="359.0" y="232.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">η = 0.005: subir η</text>
+<line x1="494.0" y1="210.0" x2="689.0" y2="210.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="494.0" y1="65.0" x2="494.0" y2="210.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="494.0,207.7 507.0,207.0 520.0,206.0 533.0,204.8 546.0,203.1 559.0,200.9 572.0,198.1 585.0,194.3 598.0,189.4 611.0,182.9 624.0,174.4 637.0,163.2 650.0,148.4 663.0,129.0 676.0,103.5 689.0,70.0" fill="none" stroke="#c93c37" stroke-width="2.2"/>
+<text x="591.0" y="52.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">Sube</text>
+<text x="591.0" y="232.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">η = 0.23: bajar η o escalar</text>
+<text x="360.0" y="258.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: iteración. Vertical: costo (cada panel tiene su propia escala).</text>
+</svg>

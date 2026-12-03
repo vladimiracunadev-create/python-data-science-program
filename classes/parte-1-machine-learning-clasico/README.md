@@ -52,16 +52,153 @@ Al finalizar esta parte, el estudiante podrá:
 - Aplicar correctamente PCA / t-SNE / UMAP para EDA y para preprocesamiento.
 - Identificar y corregir las 5 causas más comunes de data leakage.
 
-## 🗺️ Estructura temática
+## 🧭 Antes de empezar
 
-- **Fundamentos y proyecto end-to-end** — clases 050–061 — panorama del ML, desafíos, validación, proyecto completo, CRISP-DM.
-- **Clasificación y métricas** — clases 062–068 — MNIST, confusion matrix, precision/recall, ROC, multiclase, análisis de errores.
-- **Modelos lineales** — clases 069–076 — regresión lineal, gradient descent, polinomial, learning curves, regularización, logística.
-- **SVM** — clases 077–079 — lineal, kernel, regresión.
-- **Árboles** — clases 080–082 — entrenamiento, regularización, regresión.
-- **Ensembles** — clases 083–090 — voting, bagging, Random Forest, feature importance, boosting (AdaBoost, GBM, XGBoost, LightGBM, CatBoost), stacking.
-- **Reducción de dimensionalidad** — clases 091–094 — maldición de la dimensionalidad, PCA, LLE, MDS/Isomap/t-SNE/UMAP/LDA.
-- **Clustering y detección de anomalías** — clases 095–099 — K-Means, DBSCAN, jerárquico, GMM, Isolation Forest, LOF.
+**¿Qué es esto, en una frase?** Machine learning clásico es lograr que un programa aprenda una regla a partir de ejemplos en forma de tabla, en lugar de escribir la regla a mano.
+
+Pensá en estimar el precio de una casa. Podrías escribir reglas (`si tiene 3 dormitorios, sumar…`), pero serían cientos y quedarían viejas. En su lugar, le mostrás al modelo miles de casas con su precio y él ajusta la regla. El resto de la parte responde tres preguntas: **qué regla puede aprender cada modelo**, **cómo saber si la aprendió bien** y **qué hacer cuando no**.
+
+**Vocabulario mínimo**
+
+| Término | Significado | En el ejemplo |
+|---|---|---|
+| Instancia | Una fila | Una casa |
+| Feature | Columna que se usa para predecir | Superficie, barrio |
+| Etiqueta o target | Lo que se quiere predecir | Precio |
+| Entrenar | Ajustar el modelo con ejemplos | `fit` |
+| Generalizar | Acertar con datos nunca vistos | Casas nuevas |
+| Overfitting | Memorizar los ejemplos y fallar con los nuevos | Aprender direcciones de memoria |
+
+**Qué conviene traer:** Python, NumPy, pandas y gráficos básicos ([Parte 0](../parte-0-prerrequisitos/README.md)).
+
+### El ciclo de trabajo
+
+![Ciclo de un proyecto: problema, datos, preparación, modelo y evaluación](img/ciclo.svg)
+
+El modelo es solo uno de los cinco pasos. Cuando un resultado es malo, la causa suele estar antes: en la pregunta, en los datos o en cómo se separaron.
+
+### Qué técnica mirar primero
+
+![Mapa de decisión entre regresión, clasificación, clustering y reducción de dimensionalidad](img/mapa-tecnicas.svg)
+
+## 🗺️ Recorrido clase por clase
+
+![Los ocho bloques de la Parte 1 y sus clases](img/recorrido.svg)
+
+Los bloques están en orden de dependencia. En cada clase se indica **qué pregunta responde**.
+
+### Bloque 1 · El proyecto de punta a punta
+
+Antes de estudiar algoritmos hay que saber medir sin engañarse. Este bloque arma el método que usarás en todos los siguientes.
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**050** Panorama del ML](050-panorama-del-ml-tipos-batch-vs-online-instance-vs-model-based/README.md) | ¿Qué tipos de aprendizaje existen? Ordena el campo según haya o no etiquetas, si se entrena de una vez o a medida que llegan datos, y si el modelo guarda ejemplos o abstrae una regla. |
+| [**051** Desafíos del ML](051-desafios-del-ml-overfitting-underfitting-datos-insuficientes/README.md) | ¿Por qué fallan los proyectos? Presenta datos escasos, no representativos o sucios, features inútiles, overfitting y underfitting, con el remedio de cada uno. |
+| [**052** Testing y validación](052-testing-validacion-hyperparameter-tuning-no-free-lunch-theorem/README.md) | ¿Cómo sé que funcionará con datos nuevos? Separa train, validación y test, e introduce validación cruzada. Es la base de todo lo que viene. |
+| [**053** Validación temporal](053-validacion-temporal-timeseries-walk-forward/README.md) | ¿Y si los datos tienen fecha? Mezclar filas al azar dejaría que el modelo mire el futuro; se valida avanzando en el tiempo. |
+| [**054** Proyecto: datos y preparación](054-proyecto-end-to-end-vision-datos-exploracion-preparacion/README.md) | ¿Cómo se pasa de un problema de negocio a una tabla lista? Exploración, separación estratificada, limpieza, codificación y pipelines. |
+| [**055** Feature engineering avanzado](055-feature-engineering-avanzado-target-encoding-mice/README.md) | ¿Cómo aprovechar mejor las columnas? Target encoding e imputación que usa las demás variables, cuidando la fuga de información. |
+| [**056** Selección de modelo](056-seleccion-y-entrenamiento-de-modelo/README.md) | ¿Con cuál sigo? Compara varios modelos simples con validación cruzada y curvas antes de afinar ninguno. |
+| [**057** Grid y randomized search](057-fine-tuning-grid-search-randomized-search/README.md) | ¿Cómo ajusto hiperparámetros sin probar a ojo? Búsquedas sistemáticas dentro de un pipeline. |
+| [**058** Optuna](058-optuna-bayesian-hpo-dedicado/README.md) | ¿Y si cada prueba es cara? La búsqueda usa los resultados anteriores para elegir la siguiente y corta pronto las malas. |
+| [**059** Lanzamiento y monitoreo](059-launch-monitoreo-y-mantenimiento/README.md) | ¿Qué pasa después de entrenar? Los datos cambian: se despliega, se vigila el drift y se reentrena. |
+| [**060** Model Cards](060-model-cards-y-responsible-ml/README.md) | ¿Cómo explico a otros qué hace y qué no hace el modelo? Documentación de uso previsto, métricas, límites y riesgos. |
+| [**061** CRISP-DM](061-crisp-dm-como-framework-metodologico/README.md) | ¿Cómo organizo el proyecto completo? Seis fases iterativas que dan nombre al ciclo que ya practicaste. |
+
+### Bloque 2 · Clasificar y medir bien
+
+Aquí la respuesta es una categoría. La idea central: **el porcentaje de aciertos por sí solo puede engañar**. Si el 99 % de las transacciones son legítimas, decir siempre «legítima» acierta el 99 % y no sirve.
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**062** Clasificación binaria](062-clasificacion-binaria-con-mnist/README.md) | ¿Es un 5 o no? Primer clasificador sobre imágenes de dígitos y primera sorpresa con la accuracy. |
+| [**063** Matriz de confusión](063-metricas-confusion-matrix-precision-recall-f1/README.md) | ¿Qué tipo de error cometo? Distingue falsos positivos de falsos negativos y define precision, recall y F1. |
+| [**064** Clases desbalanceadas](064-class-imbalance-smote-adasyn-class-weight/README.md) | ¿Qué hago si lo importante es rarísimo? Pesos por clase, remuestreo y cambio de umbral. |
+| [**065** Precision frente a recall](065-precision-recall-tradeoff/README.md) | ¿Dónde pongo el umbral? Subir una métrica suele bajar la otra; la elección depende del costo de cada error. |
+| [**066** ROC y AUC](066-curva-roc-y-auc/README.md) | ¿Qué tan bien ordena el modelo, sin fijar umbral? Y cuándo conviene la curva precision-recall. |
+| [**067** Multiclase y multilabel](067-clasificacion-multiclase-multilabel-multioutput/README.md) | ¿Y si hay más de dos respuestas, o varias a la vez? |
+| [**068** Análisis de errores](068-analisis-de-errores/README.md) | ¿Dónde falla exactamente? Mirar los errores indica si mejorar los datos o el modelo. |
+
+### Bloque 3 · Modelos lineales
+
+La familia más simple e interpretable, y el lugar donde aparecen ideas que vuelven en deep learning: función de costo, gradiente y regularización.
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**069** Regresión lineal](069-regresion-lineal-ecuacion-normal-vs-gradient-descent/README.md) | ¿Cómo se ajusta una recta? Define el error cuadrático y compara la solución exacta con la iterativa. |
+| [**070** Gradient descent](070-gradient-descent-batch-stochastic-mini-batch/README.md) | ¿Cómo se llega al mínimo paso a paso? Learning rate, tamaño de lote, escalado y diagnóstico. |
+| [**071** Regresión polinomial](071-regresion-polinomial/README.md) | ¿Y si la relación es curva? Se agregan potencias como columnas nuevas, con riesgo de sobreajuste. |
+| [**072** Curvas de aprendizaje](072-curvas-de-aprendizaje-bias-variance/README.md) | ¿Me faltan datos o capacidad? Distingue sesgo de varianza mirando dos curvas. |
+| [**073** Regularización](073-regularizacion-ridge-lasso-elastic-net/README.md) | ¿Cómo frenar el sobreajuste? Penaliza coeficientes grandes: Ridge los achica, Lasso puede anularlos. |
+| [**074** Early stopping](074-early-stopping/README.md) | ¿Cuándo dejo de entrenar? Cuando el error de validación deja de mejorar. |
+| [**075** Regresión logística](075-regresion-logistica-binaria-y-softmax/README.md) | ¿Cómo obtengo probabilidades? Una combinación lineal pasa por la sigmoide o softmax. |
+| [**076** Calibración](076-calibracion-de-probabilidades-platt-isotonic/README.md) | Si el modelo dice 70 %, ¿ocurre 7 de cada 10 veces? Cómo medirlo y corregirlo. |
+
+### Bloque 4 · Máquinas de vectores de soporte
+
+En vez de solo separar las clases, se busca la separación **más ancha** posible.
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**077** SVM lineal](077-svm-lineal/README.md) | ¿Cuál de las rectas que separan es la mejor? La de mayor margen, tolerando algunos errores según `C`. |
+| [**078** SVM con kernel](078-svm-no-lineal-kernel-polinomial-rbf/README.md) | ¿Y si ninguna recta sirve? El kernel compara puntos como si estuvieran en un espacio más amplio. |
+| [**079** SVM para regresión](079-svm-para-regresion/README.md) | ¿Sirve para predecir números? Ajusta un tubo e ignora los errores pequeños. |
+
+### Bloque 5 · Árboles de decisión
+
+Modelos que preguntan en cadena («¿superficie mayor que 80?»). No necesitan escalado y se pueden leer, pero memorizan con facilidad.
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**080** Árboles y CART](080-arboles-de-decision-entrenamiento-visualizacion-cart/README.md) | ¿Cómo elige cada pregunta? Busca el corte que deja grupos más puros. |
+| [**081** Regularización de árboles](081-regularizacion-de-arboles/README.md) | ¿Cómo evitar que memorice? Limitar profundidad y hojas, o podar después. |
+| [**082** Regresión con árboles](082-regresion-con-arboles/README.md) | ¿Cómo predice números? Con un valor constante por hoja; por eso no extrapola. |
+
+### Bloque 6 · Ensembles
+
+Combinar muchos modelos. Hay dos estrategias: entrenarlos **en paralelo** y promediar, para estabilizar; o **en secuencia**, para que cada uno corrija al anterior.
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**083** Voting](083-voting-classifiers-hard-soft/README.md) | ¿Y si junto modelos distintos? Voto por mayoría o promedio de probabilidades. |
+| [**084** Bagging y pasting](084-bagging-y-pasting/README.md) | ¿Cómo obtener variedad con un solo algoritmo? Entrenando con muestras distintas. |
+| [**085** Random Forest](085-random-forests-y-extra-trees/README.md) | ¿Cómo lograr árboles menos parecidos? Sorteando también columnas en cada corte. |
+| [**086** Importancia de features](086-feature-importance/README.md) | ¿Qué columnas usa el modelo? Dos formas de medirlo y sus sesgos. |
+| [**087** SHAP](087-shap-en-profundidad-treeexplainer-deepexplainer/README.md) | ¿Por qué predijo esto para este caso? Reparte la predicción entre las features. |
+| [**088** Boosting](088-boosting-adaboost-gradient-boosting/README.md) | ¿Cómo corregir errores en cadena? AdaBoost repondera; gradient boosting ajusta lo que falta. |
+| [**089** XGBoost, LightGBM, CatBoost](089-xgboost-lightgbm-catboost/README.md) | ¿Qué librería usar? Diferencias de crecimiento, categóricas y velocidad. |
+| [**090** Stacking](090-stacking/README.md) | ¿Puede un modelo aprender a combinar a otros? Sí, usando predicciones hechas sobre datos no vistos. |
+
+### Bloque 7 · Reducir dimensiones
+
+Con muchas columnas los datos quedan dispersos y las distancias pierden significado. Se busca representarlos con menos.
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**091** Maldición de la dimensionalidad](091-maldicion-de-la-dimensionalidad/README.md) | ¿Por qué más columnas puede ser peor? Muestra la dispersión que motiva el bloque. |
+| [**092** PCA](092-pca-proyeccion-varianza-explicada-incremental-randomized-kernel/README.md) | ¿Qué direcciones conservan más variación? Proyecta sobre ellas. |
+| [**093** LLE](093-lle/README.md) | ¿Y si los datos están sobre una superficie curva? Conserva las relaciones entre vecinos. |
+| [**094** MDS, Isomap, t-SNE, UMAP, LDA](094-mds-isomap-t-sne-umap-lda/README.md) | ¿Qué método elijo? Depende de qué quieras preservar; en general son para explorar, no para leer distancias literalmente. |
+
+### Bloque 8 · Aprender sin etiquetas
+
+No hay respuesta correcta que copiar: se buscan grupos o rarezas, y evaluar exige criterio propio.
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**095** K-Means](095-clustering-k-means-seleccion-de-k-mini-batch/README.md) | ¿Cómo agrupo en `k` grupos? Alterna asignar puntos y mover centros. |
+| [**096** DBSCAN](096-dbscan/README.md) | ¿Y si los grupos tienen formas irregulares? Agrupa por densidad y marca ruido. |
+| [**097** Otros algoritmos de clustering](097-clustering-agglomerative-birch-mean-shift-affinity-propagation-spectra/README.md) | ¿Qué más hay? Jerárquico, BIRCH, Mean Shift, Affinity Propagation y espectral. |
+| [**098** Mezclas gaussianas](098-gaussian-mixture-models/README.md) | ¿Puede un punto pertenecer parcialmente a varios grupos? Sí, con probabilidades. |
+| [**099** Detección de anomalías](099-deteccion-de-anomalias-isolation-forest-lof-one-class-svm/README.md) | ¿Qué punto no se parece al resto? Isolation Forest, LOF y One-Class SVM. |
+
+### Cómo saber que podés avanzar
+
+- Explicás por qué se separa un test set y qué es la fuga de información.
+- Elegís una métrica y justificás la elección según el costo de cada error.
+- Mirando el error de entrenamiento y el de validación, decís si hay overfitting o underfitting.
+- Construís un pipeline que prepara, entrena y evalúa sin pasos manuales.
 
 ## 📚 Índice de clases (50)
 

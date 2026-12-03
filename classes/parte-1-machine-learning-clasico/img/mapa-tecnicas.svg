@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310">
+<title>Mapa de decisión de técnicas</title>
+<rect x="0.0" y="0.0" width="720.0" height="310.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué familia de técnicas mirar primero</text>
+<rect x="250.0" y="45.0" width="220.0" height="55.0" fill="#fff8e6" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">¿Tenés la respuesta?</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">una columna objetivo</text>
+<rect x="80.0" y="140.0" width="220.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="190.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Sí: supervisado</text>
+<text x="190.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">¿qué tipo de respuesta?</text>
+<rect x="470.0" y="140.0" width="220.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="580.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">No: no supervisado</text>
+<text x="580.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">¿qué querés encontrar?</text>
+<line x1="300.0" y1="100.0" x2="190.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="198.0,140.8 190.0,140.0 195.6,134.3" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="420.0" y1="100.0" x2="580.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="573.9,134.9 580.0,140.0 572.2,141.6" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="10.0" y="240.0" width="168.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="94.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Un número</text>
+<text x="94.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">regresión</text>
+<rect x="187.0" y="240.0" width="168.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="271.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Una categoría</text>
+<text x="271.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clasificación</text>
+<rect x="364.0" y="240.0" width="168.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="448.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Grupos o rarezas</text>
+<text x="448.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clustering, anomalías</text>
+<rect x="541.0" y="240.0" width="168.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="625.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Menos columnas</text>
+<text x="625.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">PCA, t-SNE, UMAP</text>
+<line x1="150.0" y1="195.0" x2="94.0" y2="240.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="101.8,238.2 94.0,240.0 97.4,232.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="230.0" y1="195.0" x2="271.0" y2="240.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="268.7,232.3 271.0,240.0 263.6,237.0" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="540.0" y1="195.0" x2="448.0" y2="240.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="456.0,240.0 448.0,240.0 452.9,233.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="620.0" y1="195.0" x2="625.0" y2="240.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="627.7,232.5 625.0,240.0 620.7,233.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+</svg>

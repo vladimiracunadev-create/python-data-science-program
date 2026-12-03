@@ -2849,6 +2849,30 @@ export const CLASSES = [
         "schema": "python · 13 líneas",
         "language": "python",
         "code": "import numpy as np\n\nx = np.array([1.0, 2.0, 3.0])\ny = np.array([2.0, 4.0, 6.0])\n\ntheta = 0.0                      # punto de partida\neta = 0.1                        # largo del paso\n\nfor paso in range(1, 5):\n    error = theta * x - y                    # cuánto me equivoco en cada dato\n    gradiente = 2 * np.mean(x * error)       # pendiente del costo en theta\n    theta = theta - eta * gradiente          # moverse cuesta abajo\n    print(paso, round(theta, 4))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/070-gradient-descent-batch-stochastic-mini-batch-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nx = np.array([1.0, 2.0, 3.0])\ny = np.array([5.0, 7.0, 9.0])\nX = np.c_[np.ones_like(x), x]          # primera columna de unos para θ0\n\ntheta = np.zeros(2)\nfor iteracion in range(200):\n    error = X @ theta - y\n    gradiente = 2 / len(y) * X.T @ error\n    theta -= 0.1 * gradiente\n\nprint(theta.round(2))                  # [2.99 2.01]"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/070-gradient-descent-batch-stochastic-mini-batch-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(42)\nx = rng.standard_normal(200)\ny = 4 + 3 * x + rng.standard_normal(200)\nX = np.c_[np.ones_like(x), x]\n\ntheta = np.zeros(2)\nbatch_size = 20\nfor epoch in range(20):\n    orden = rng.permutation(len(y))              # mezclar en cada epoch\n    for inicio in range(0, len(y), batch_size):\n        idx = orden[inicio:inicio + batch_size]  # un lote\n        gradiente = 2 / len(idx) * X[idx].T @ (X[idx] @ theta - y[idx])\n        eta = 5 / (50 + epoch * 10 + inicio / batch_size)   # learning schedule\n        theta -= eta * gradiente\n\nprint(theta.round(2))   # cerca de [4, 3]"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/070-gradient-descent-batch-stochastic-mini-batch-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import SGDRegressor\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nrng = np.random.default_rng(42)\nX = np.c_[rng.uniform(0, 1, 1000), rng.uniform(0, 1000, 1000)]\ny = 5 + 3 * X[:, 0] + 0.02 * X[:, 1] + rng.normal(0, 0.5, 1000)\n\nsin_escalar = SGDRegressor(random_state=42).fit(X, y)\ncon_escalado = make_pipeline(StandardScaler(), SGDRegressor(random_state=42)).fit(X, y)\n\nprint(sin_escalar.score(X, y))    # un R² enormemente negativo: divergió\nprint(con_escalado.score(X, y))   # ≈ 0.99"
       }
     ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/070-gradient-descent-batch-stochastic-mini-batch/notebook.ipynb"

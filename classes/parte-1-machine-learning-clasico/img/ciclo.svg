@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="188" viewBox="0 0 720 188">
+<title>Ciclo de un proyecto de machine learning</title>
+<rect x="0.0" y="0.0" width="720.0" height="188.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El ciclo que se repite en cada proyecto</text>
+<rect x="12.0" y="60.0" width="118.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="71.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Problema</text>
+<text x="71.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">qué decidir</text>
+<line x1="130.0" y1="87.0" x2="155.0" y2="87.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="147.8,83.5 155.0,87.0 147.8,90.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="155.0" y="60.0" width="118.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="214.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Datos</text>
+<text x="214.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">explorar y separar</text>
+<line x1="273.0" y1="87.0" x2="298.0" y2="87.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="290.8,83.5 298.0,87.0 290.8,90.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="298.0" y="60.0" width="118.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="357.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Preparación</text>
+<text x="357.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">limpiar y codificar</text>
+<line x1="416.0" y1="87.0" x2="441.0" y2="87.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="433.8,83.5 441.0,87.0 433.8,90.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="441.0" y="60.0" width="118.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="500.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Modelo</text>
+<text x="500.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">entrenar</text>
+<line x1="559.0" y1="87.0" x2="584.0" y2="87.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="576.8,83.5 584.0,87.0 576.8,90.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="584.0" y="60.0" width="118.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="643.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Evaluación</text>
+<text x="643.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">métrica y errores</text>
+<line x1="643.0" y1="115.0" x2="643.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="643.0" y1="150.0" x2="214.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="214.0" y1="150.0" x2="214.0" y2="115.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="210.5,122.2 214.0,115.0 217.5,122.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="428.0" y="170.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Si el resultado no alcanza, se vuelve a los datos.</text>
+</svg>
