@@ -104,6 +104,10 @@ streamlit>=1.32
 # ─── Generación de PDF (utilidades del repo) ─────────────────────────────────
 fpdf2>=2.7
 
+# ─── Pisos de seguridad en dependencias transitivas ──────────────────────────
+# PYSEC-2026-3740 / CVE-2026-81726: path traversal en nltk hasta 3.10.3.
+nltk>=3.10.4
+
 # ─── Desarrollo y testing ────────────────────────────────────────────────────
 pytest>=8.0
 pytest-cov>=5.0
