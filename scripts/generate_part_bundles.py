@@ -48,6 +48,7 @@ from generate_class_assets_v3 import (  # noqa: E402
     add_background,
     add_bullet_slide,
     add_code_slide,
+    add_lesson_slides,
     add_panel,
     add_title,
     add_two_column_slide,
@@ -60,6 +61,7 @@ from generate_class_assets_v3 import (  # noqa: E402
     style_paragraph,
     topics_from_section,
 )
+from lesson_content import IMAGE_RE  # noqa: E402
 from pptx import Presentation  # noqa: E402
 from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE  # noqa: E402
 from pptx.enum.text import MSO_ANCHOR  # noqa: E402
@@ -82,6 +84,12 @@ NEXT_CLASS_HEADING_RE = re.compile(
 # ---------------------------------------------------------------------------
 # Descubrimiento por parte
 # ---------------------------------------------------------------------------
+
+
+def program_version() -> str:
+    """Versión declarada en pyproject.toml."""
+    text = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    return re.search(r'^version = "([^"]+)"', text, re.M)[1]
 
 
 def list_parts() -> list[tuple[int, str, Path]]:
@@ -148,6 +156,11 @@ def read_part_meta(part_dir: Path) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 # Helpers markdown
 # ---------------------------------------------------------------------------
+
+
+def absolute_images(markdown_text: str, class_dir: Path) -> str:
+    """Las rutas ``img/`` de cada clase deben resolverse desde el documento unido."""
+    return IMAGE_RE.sub(lambda m: f"![{m[1]}]({(class_dir / m[2]).as_posix()})", markdown_text)
 
 
 def demote_headings(markdown_text: str, levels: int = 1) -> str:
@@ -249,7 +262,7 @@ def build_part_markdown(
         except OSError as exc:
             logger.warning("Skipping %s en bundle de parte: %s", readme, exc)
             continue
-        content = strip_next_class_section(content)
+        content = absolute_images(strip_next_class_section(content), class_dir)
         # Quitar el H1 original — lo reemplazamos por el heading correcto.
         h1_re = re.compile(r"^#\s+.+$", re.MULTILINE)
         first_h1 = h1_re.search(content)
@@ -338,7 +351,7 @@ def build_unified_pdf(output_path: Path) -> None:
             except OSError as exc:
                 logger.warning("Skipping %s en bundle unificado: %s", readme, exc)
                 continue
-            content = strip_next_class_section(content)
+            content = absolute_images(strip_next_class_section(content), class_dir)
             h1_re = re.compile(r"^#\s+.+$", re.MULTILINE)
             first_h1 = h1_re.search(content)
             if first_h1:
@@ -364,7 +377,7 @@ def build_unified_pdf(output_path: Path) -> None:
         markdown_text="\n".join(out).rstrip() + "\n",
         output_path=output_path,
         title="Python Data Science Program — currículo completo",
-        subtitle=f"{total_classes} clases · {len(parts)} partes · v3.7.0",
+        subtitle=f"{total_classes} clases · {len(parts)} partes · v{program_version()}",
         style="print",
     )
 
@@ -523,6 +536,8 @@ def add_class_slides(prs: Presentation, class_dir: Path) -> None:
         intro = nb_data.get("first_code_intro") or "Primer bloque ejecutable del notebook."
         add_code_slide(slide, f"{title} — Código", intro, nb_data["first_code"])
 
+    add_lesson_slides(prs, class_dir, f"Clase {class_number(class_dir)} · ")
+
     # 4) Ejercicios + Homework.
     slide = prs.slides.add_slide(blank)
     add_two_column_slide(
@@ -650,7 +665,7 @@ def build_unified_pptx(output_path: Path) -> None:
     add_cover_slide(
         prs,
         "Python Data Science Program — currículo completo",
-        f"{total_classes} clases · {len(parts)} partes · v3.7.0",
+        f"{total_classes} clases · {len(parts)} partes · v{program_version()}",
     )
 
     # TOC general (partes).

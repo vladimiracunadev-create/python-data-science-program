@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from fpdf import FPDF
+from fpdf.fonts import FontFace
+from lesson_content import svg_to_png
 
 COLOR_BG = (15, 23, 42)
 COLOR_PANEL = (17, 24, 39)
@@ -41,10 +43,11 @@ PRINT_CODE_BG = (243, 244, 246)
 
 FONT_DIR = Path(r"C:\Windows\Fonts")
 FONT_FAMILY = "ProgramSans"
-FONT_REGULAR = FONT_DIR / "arial.ttf"
-FONT_BOLD = FONT_DIR / "arialbd.ttf"
-FONT_ITALIC = FONT_DIR / "ariali.ttf"
-FONT_MONO = "Courier"
+FONT_REGULAR = FONT_DIR / "segoeui.ttf"
+FONT_BOLD = FONT_DIR / "segoeuib.ttf"
+FONT_ITALIC = FONT_DIR / "segoeuii.ttf"
+FONT_MONO = "ProgramMono"
+FONT_MONO_FILE = FONT_DIR / "consola.ttf"
 
 ICON_MAP = {
     "🧭": "",
@@ -108,17 +111,29 @@ class Block:
 
 def _strip_md_inline(text: str) -> str:
     """Limpia formato inline para dejar el texto visible listo para PDF."""
-    clean = text
-    clean = re.sub(r"\[(.+?)\]\(.+?\)", r"\1", clean)
-    clean = re.sub(r"`(.+?)`", r"\1", clean)
+    clean = re.sub(r"\[(.+?)\]\(.+?\)", r"\1", text)
+    # El código en línea se aparta para que no pierda sus `*` ni `_`.
+    spans: list[str] = []
+
+    def stash(match: re.Match) -> str:
+        spans.append(match[1])
+        return f"\x00{len(spans) - 1}\x00"
+
+    clean = re.sub(r"`(.+?)`", stash, clean)
     clean = re.sub(r"\*\*(.+?)\*\*", r"\1", clean)
-    clean = re.sub(r"\*(.+?)\*", r"\1", clean)
+    clean = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\1", clean)
+    clean = re.sub(r"\x00(\d+)\x00", lambda m: spans[int(m[1])], clean)
     for icon, replacement in ICON_MAP.items():
         clean = clean.replace(icon, replacement)
     clean = EMOJI_PATTERN.sub("", clean)
     clean = clean.replace("\u200d", "")
     clean = clean.replace("\ufe0f", "")
     return clean.strip()
+
+
+def _code_text(code: str) -> str:
+    """El código se imprime literal; solo se quitan los emojis."""
+    return EMOJI_PATTERN.sub("", code).replace("\ufe0f", "").replace("\u200d", "")
 
 
 def _parse_line(line: str) -> tuple[str, str]:
@@ -130,6 +145,10 @@ def _parse_line(line: str) -> tuple[str, str]:
         return "h2", stripped[3:]
     if stripped.startswith("### "):
         return "h3", stripped[4:]
+    if stripped.startswith("#### "):
+        return "h3", stripped[5:]
+    if re.match(r"^!\[[^\]]*\]\([^)]+\.svg\)$", stripped):
+        return "image", stripped
     if stripped.startswith("```"):
         return "code_fence", stripped
     if stripped.startswith("|"):
@@ -150,7 +169,7 @@ def _parse_line(line: str) -> tuple[str, str]:
 def _parse_table_row(line: str) -> list[str]:
     """Divide una fila markdown en celdas limpias."""
     line = line.strip().strip("|")
-    return [_strip_md_inline(cell.strip()) for cell in line.split("|")]
+    return [_strip_md_inline(cell.strip()) for cell in re.split(r"(?<!\\)\|", line)]
 
 
 def parse_markdown(markdown_text: str) -> list[Block]:
@@ -216,6 +235,27 @@ class DocumentPDF(FPDF):
             self.add_font(FONT_FAMILY, "B", str(FONT_BOLD))
             self.add_font(FONT_FAMILY, "I", str(FONT_ITALIC))
             self._using_unicode_fonts = True
+            symbols = FONT_DIR / "seguisym.ttf"
+            if symbols.exists():
+                self.add_font("ProgramSymbols", "", str(symbols))
+                self.set_fallback_fonts(["ProgramSymbols"], exact_match=False)
+
+    @property
+    def mono(self) -> str:
+        """Fuente de ancho fijo para el código."""
+        if FONT_MONO.lower() not in self.fonts and FONT_MONO_FILE.exists():
+            self.add_font(FONT_MONO, "", str(FONT_MONO_FILE))
+        return FONT_MONO if FONT_MONO_FILE.exists() else self.family
+
+    def figure(self, svg: Path, caption: str) -> None:
+        """Inserta un diagrama a todo el ancho, con su texto alternativo."""
+        png = svg_to_png(svg)
+        self.ln(2)
+        self.image(str(png), w=self.epw)
+        self.set_font(self.family, "I", 8)
+        self.set_text_color(*(PRINT_MUTED if isinstance(self, PrintDocumentPDF) else COLOR_MUTED))
+        self.multi_cell(self.epw, 4.5, _strip_md_inline(caption), align="C")
+        self.ln(2)
 
     @property
     def family(self) -> str:
@@ -361,42 +401,32 @@ class DocumentPDF(FPDF):
         self.set_fill_color(*COLOR_CODE_BG)
         self.set_draw_color(*COLOR_PANEL)
         self.set_line_width(0.3)
-        self.set_font(self.family, "", 8)
+        self.set_font(self.mono, "", 8)
         self.set_text_color(*COLOR_TEXT)
-        self.multi_cell(self.epw, 4.5, _strip_md_inline(code_text), fill=True, border=1)
+        self.multi_cell(self.epw, 4.5, _code_text(code_text), fill=True, border=1)
         self.ln(3)
 
     def table(self, rows: list[list[str]]) -> None:
-        """Renderiza tablas markdown simples con cabecera y bandas alternas."""
-        if not rows:
+        """Tabla markdown con celdas que ajustan el texto en varias líneas."""
+        visible = [r for r in rows if not all(set(c.strip()) <= set("-: ") for c in r)]
+        if not visible:
             return
-
-        visible_rows = [row for row in rows if not all(set(cell.strip()) <= set("-: ") for cell in row)]
-        if not visible_rows:
-            return
-
-        col_count = max(len(row) for row in visible_rows)
-        col_width = self.epw / col_count
-        row_height = 6
-        self.ln(3)
-
-        for row_index, row in enumerate(visible_rows):
-            values = row + [""] * (col_count - len(row))
-            if row_index == 0:
-                self.set_fill_color(*COLOR_HEADER_BG)
-                self.set_text_color(*COLOR_ACCENT)
-                self.set_font(self.family, "B", 8)
-            else:
-                self.set_fill_color(*(COLOR_ROW_ALT if row_index % 2 == 0 else COLOR_PANEL))
-                self.set_text_color(*COLOR_TEXT)
-                self.set_font(self.family, "", 8)
-
-            for cell in values:
-                text = _strip_md_inline(cell)
-                self.cell(col_width, row_height, text[:42], border=1, fill=True)
-            self.ln()
-
-        self.ln(3)
+        columns = max(len(r) for r in visible)
+        self.set_line_width(0.2)
+        self.set_draw_color(160, 170, 185)
+        widths = [min(max(len(r[i]) if i < len(r) else 1 for r in visible), 60) + 6
+                  for i in range(columns)]
+        self.ln(2)
+        self.set_font(self.family, "", 8)
+        self.set_text_color(*COLOR_TEXT)
+        self.set_fill_color(*COLOR_PANEL)
+        head = FontFace(emphasis="BOLD", color=COLOR_ACCENT, fill_color=COLOR_HEADER_BG)
+        with FPDF.table(self, col_widths=tuple(widths), headings_style=head, line_height=4.5,
+                           text_align="LEFT", cell_fill_color=COLOR_PANEL,
+                           cell_fill_mode="ALL") as grid:
+            for row in visible:
+                grid.row([_strip_md_inline(c) for c in row] + [""] * (columns - len(row)))
+        self.ln(2)
 
 
 class PrintDocumentPDF(DocumentPDF):
@@ -516,40 +546,31 @@ class PrintDocumentPDF(DocumentPDF):
         self.set_fill_color(*PRINT_CODE_BG)
         self.set_draw_color(*PRINT_HEADER_BG)
         self.set_line_width(0.25)
-        self.set_font(self.family, "", 8.5)
+        self.set_font(self.mono, "", 8)
         self.set_text_color(*PRINT_TEXT)
-        self.multi_cell(self.epw, 4.5, _strip_md_inline(code_text), fill=True, border=1)
+        self.multi_cell(self.epw, 4.5, _code_text(code_text), fill=True, border=1)
         self.ln(2)
 
     def table(self, rows: list[list[str]]) -> None:
-        if not rows:
+        """Tabla markdown con celdas que ajustan el texto en varias líneas."""
+        visible = [r for r in rows if not all(set(c.strip()) <= set("-: ") for c in r)]
+        if not visible:
             return
-
-        visible_rows = [row for row in rows if not all(set(cell.strip()) <= set("-: ") for cell in row)]
-        if not visible_rows:
-            return
-
-        col_count = max(len(row) for row in visible_rows)
-        col_width = self.epw / col_count
-        row_height = 6
+        columns = max(len(r) for r in visible)
+        self.set_line_width(0.2)
+        self.set_draw_color(160, 170, 185)
+        widths = [min(max(len(r[i]) if i < len(r) else 1 for r in visible), 60) + 6
+                  for i in range(columns)]
         self.ln(2)
-
-        for row_index, row in enumerate(visible_rows):
-            values = row + [""] * (col_count - len(row))
-            if row_index == 0:
-                self.set_fill_color(*PRINT_HEADER_BG)
-                self.set_text_color(*PRINT_TEXT)
-                self.set_font(self.family, "B", 8)
-            else:
-                self.set_fill_color(*(PRINT_ROW_ALT if row_index % 2 == 0 else PRINT_BG))
-                self.set_text_color(*PRINT_TEXT)
-                self.set_font(self.family, "", 8)
-
-            for cell in values:
-                text = _strip_md_inline(cell)
-                self.cell(col_width, row_height, text[:42], border=1, fill=True)
-            self.ln()
-
+        self.set_font(self.family, "", 8)
+        self.set_text_color(*PRINT_TEXT)
+        self.set_fill_color(*PRINT_BG)
+        head = FontFace(emphasis="BOLD", color=PRINT_TEXT, fill_color=PRINT_HEADER_BG)
+        with FPDF.table(self, col_widths=tuple(widths), headings_style=head, line_height=4.5,
+                           text_align="LEFT", cell_fill_color=PRINT_BG,
+                           cell_fill_mode="ALL") as grid:
+            for row in visible:
+                grid.row([_strip_md_inline(c) for c in row] + [""] * (columns - len(row)))
         self.ln(2)
 
 
@@ -567,6 +588,7 @@ def render_markdown_text(
     title: str,
     subtitle: str = "",
     style: str = "dark",
+    base_dir: Path | None = None,
 ) -> None:
     """Convierte un string Markdown a PDF usando la plantilla visual del repo."""
     pdf_class = PrintDocumentPDF if style == "print" else DocumentPDF
@@ -606,6 +628,11 @@ def render_markdown_text(
         elif block.kind == "table":
             numbered_counter = 0
             pdf.table(json.loads(block.value))
+        elif block.kind == "image":
+            alt, link = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", block.value).groups()
+            svg = Path(link) if Path(link).is_absolute() else (base_dir or Path.cwd()) / link
+            if svg.exists():
+                pdf.figure(svg, alt)
         elif block.kind == "blank":
             numbered_counter = 0
             pdf.ln(2)

@@ -40,6 +40,7 @@ from pathlib import Path
 # Importar el renderer PDF ya existente del repo.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generar_pdf_documento import render_markdown_text  # noqa: E402
+from lesson_content import IMAGE_RE, lesson_section, svg_to_png  # noqa: E402
 from pptx import Presentation  # noqa: E402
 from pptx.dml.color import RGBColor  # noqa: E402
 from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE  # noqa: E402
@@ -340,6 +341,8 @@ def parse_notebook(nb_path: Path) -> dict:
 
     last_markdown_source = ""
     for cell in cells:
+        if cell.get("metadata", {}).get("lesson"):
+            continue  # la explicación ya sale del README
         ctype = cell.get("cell_type")
         src = cell.get("source", "")
         if isinstance(src, list):
@@ -617,6 +620,42 @@ def add_code_slide(slide, title: str, intro: str, code: str) -> None:
         )
 
 
+def lesson_blocks(class_dir: Path) -> tuple[list[tuple[str, str, Path]], list[str]]:
+    """Diagramas (sección, texto alternativo, ruta) e ideas clave de la explicación."""
+    section = lesson_section(read_text(class_dir / "README.md"))
+    figures: list[tuple[str, str, Path]] = []
+    ideas: list[str] = []
+    heading = "Explicación paso a paso"
+    for line in section.splitlines():
+        if line.startswith("### "):
+            heading = clean_text(line[4:])
+        for alt, link in IMAGE_RE.findall(line):
+            figures.append((heading, alt, class_dir / link))
+        if heading.startswith("Ideas para") and line.startswith("- "):
+            ideas.append(clean_text(line[2:]))
+    return figures, ideas
+
+
+def add_lesson_slides(prs: Presentation, class_dir: Path, prefix: str = "") -> None:
+    """Un slide por diagrama de la clase y otro con las ideas para llevarse."""
+    figures, ideas = lesson_blocks(class_dir)
+    blank = prs.slide_layouts[6]
+    for heading, alt, svg in figures:
+        if not svg.exists():
+            continue
+        slide = prs.slides.add_slide(blank)
+        add_title(slide, prefix + heading, alt)
+        png = svg_to_png(svg)
+        picture = slide.shapes.add_picture(str(png), 0, Inches(2.0))
+        ratio = min(Inches(11.7) / picture.width, Inches(5.2) / picture.height)
+        picture.width = int(picture.width * ratio)
+        picture.height = int(picture.height * ratio)
+        picture.left = int((prs.slide_width - picture.width) / 2)
+    if ideas:
+        slide = prs.slides.add_slide(blank)
+        add_bullet_slide(slide, prefix + "Ideas para llevarte", ideas[:6])
+
+
 # ---------------------------------------------------------------------------
 # Construcción del deck PPTX
 # ---------------------------------------------------------------------------
@@ -701,6 +740,8 @@ def create_presentation(readme_data: dict, nb_data: dict, output_path: Path) -> 
         definitions[:6],
         "Conceptos a fijar antes de la práctica.",
     )
+
+    add_lesson_slides(prs, output_path.parent)
 
     # Slide 5 — Código de muestra.
     if nb_data.get("first_code"):
@@ -807,6 +848,7 @@ def generate_assets(class_dirs: list[Path], force: bool = False) -> tuple[int, i
                 subtitle=readme_data["subtitle"]
                 or "Guía construida desde el contenido real de la clase.",
                 style="print",
+                base_dir=class_dir,
             )
 
             # PPTX.
