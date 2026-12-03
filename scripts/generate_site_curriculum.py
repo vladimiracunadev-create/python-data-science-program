@@ -122,6 +122,7 @@ CSS = """/* Curriculum pages — extiende styles.css del portal */
 .cur-main .codehilite pre { background: transparent !important; box-shadow: none; margin: 0; border-radius: 0; }
 .cur-main .codehilite code { font-family: 'JetBrains Mono', monospace; font-size: 0.88em; }
 .cur-main blockquote { border-left: 4px solid var(--gold); background: var(--bg-soft); padding: 14px 18px; margin: 1.4em 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; color: var(--ink); }
+.cur-main img { max-width: 100%; height: auto; }
 .cur-main table { border-collapse: collapse; width: 100%; margin: 1.4em 0; background: var(--card); border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow); }
 .cur-main th, .cur-main td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
 .cur-main th { background: var(--teal-dark); color: #fff; font-weight: 600; }
@@ -488,6 +489,11 @@ def copy_class_assets(part_name: str, klass_name: str) -> int:
         shutil.copy2(asset, dst_dir / asset.name)
         copied += 1
     # El notebook ejecutable también se ofrece como descarga.
+    # Imágenes de apoyo referenciadas por el README (``img/*.svg``).
+    for asset in src_dir.glob("img/*.svg"):
+        (dst_dir / "img").mkdir(exist_ok=True)
+        shutil.copy2(asset, dst_dir / "img" / asset.name)
+        copied += 1
     nb = src_dir / "notebook.ipynb"
     if nb.exists():
         shutil.copy2(nb, dst_dir / nb.name)

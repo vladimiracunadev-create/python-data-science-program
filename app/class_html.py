@@ -234,6 +234,7 @@ _RE_CODEHILITE = re.compile(
 _RE_BARE_PRE = re.compile(r"(?P<pre><pre\b.*?</pre>)", re.DOTALL)
 _RE_BLOCKQUOTE = re.compile(r"<blockquote>(?P<inner>.*?)</blockquote>", re.DOTALL)
 _RE_TABLE_OPEN = re.compile(r"<table>")
+_RE_IMG_PARAGRAPH = re.compile(r"<p>(<img\b[^>]*>)</p>")
 _RE_HEADING_ID = re.compile(r'<(?P<tag>h[1-6])\b[^>]*\bid="(?P<id>[^"]+)"')
 
 
@@ -332,6 +333,10 @@ def to_qt_html(fragment: str, theme: str = "light") -> str:
         '<table class="cls-data" width="100%" border="1" cellpadding="7" cellspacing="0">',
         html_out,
     )
+
+    # 3b. Párrafos que solo contienen una imagen: Qt aplica el ``line-height``
+    # proporcional a la altura de la imagen y deja un hueco enorme debajo.
+    html_out = _RE_IMG_PARAGRAPH.sub(r'<p style="line-height:100%;">\1</p>', html_out)
 
     # 4. Anclas navegables.
     html_out = _RE_HEADING_ID.sub(

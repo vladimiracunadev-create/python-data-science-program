@@ -46,6 +46,10 @@ for class_nb in (ROOT / "classes").rglob("notebook.ipynb"):
     rel = class_nb.relative_to(ROOT)
     classes_files.append((str(class_nb), str(rel.parent).replace("\\", "/")))
 
+for class_svg in (ROOT / "classes").rglob("img/*.svg"):
+    rel = class_svg.relative_to(ROOT)
+    classes_files.append((str(class_svg), str(rel.parent).replace("\\", "/")))
+
 # ---------------------------------------------------------------------------
 # ANÁLISIS DE DEPENDENCIAS
 # ---------------------------------------------------------------------------

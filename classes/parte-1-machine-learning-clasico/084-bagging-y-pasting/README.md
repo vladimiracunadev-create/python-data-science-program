@@ -32,6 +32,86 @@ Al finalizar la clase, el alumno podrá:
 | 6 | Random subspaces | Sampling solo de features (`bootstrap=False`, `max_features<1`). |
 | 7 | Paralelización con `n_jobs=-1` | Los predictores son independientes — escala lineal. |
 
+## 🧠 Explicación paso a paso
+
+### 1. El problema
+
+Un árbol de decisión sin límites puede memorizar el training set. En el ejemplo de esta clase acierta el **100 %** en entrenamiento y el **82 %** en test. Además es inestable: si cambian algunas filas, el árbol puede cambiar mucho. A esa sensibilidad se le llama **varianza**.
+
+### 2. La intuición
+
+Si le pedís a una sola persona que estime cuántos porotos hay en un frasco, puede errar por mucho. Si promediás las estimaciones de muchas, los errores hacia arriba y hacia abajo se compensan en parte. La condición es que **no se equivoquen todas igual**.
+
+Con modelos pasa lo mismo, pero hay un solo dataset. ¿Cómo se consiguen "opiniones distintas"? Entrenando cada modelo con una muestra distinta de las mismas filas.
+
+### 3. Bootstrap: muestrear con reemplazo
+
+Se saca una fila al azar, se anota y **se devuelve** antes de sacar la siguiente. Así, algunas filas salen varias veces y otras ninguna.
+
+![Tres muestras bootstrap de diez filas con sus filas out-of-bag](img/bootstrap-oob.svg)
+
+¿Por qué se habla de un 37 % de filas fuera? Con `m` filas, la probabilidad de que una fila no salga en un sorteo es `1 − 1/m`. Tras `m` sorteos es `(1 − 1/m)^m`: con `m = 10` da 0.35, y al crecer `m` se acerca a 0.368.
+
+Ojo: ese 37 % vale cuando la muestra tiene **el mismo tamaño** que el training set. Con `max_samples=100` sobre 400 filas, cada árbol deja fuera cerca del **78 %**.
+
+### 4. El procedimiento completo
+
+1. Sacar `B` muestras del training set.
+2. Entrenar un árbol con cada muestra, de forma independiente (por eso se puede paralelizar).
+3. Para predecir, preguntar a todos y combinar: promedio en regresión; voto en clasificación. Si el modelo base entrega probabilidades, como los árboles, `BaggingClassifier` **promedia las probabilidades** (voto *soft*).
+4. Para evaluar sin tocar el test, predecir cada fila usando **solo los árboles que no la vieron**. Eso es el score OOB.
+
+### 5. Por qué baja la varianza
+
+Si cada predictor tiene varianza `σ²` y la correlación entre dos de ellos es `ρ`, la varianza del promedio de `B` predictores es:
+
+`ρσ² + (1 − ρ)σ² / B`
+
+- El segundo término se achica al agregar árboles.
+- El primero **no**: es el piso que impone que los árboles se parezcan.
+
+Por eso pasar de 10 a 100 árboles ayuda mucho y de 500 a 1000 casi nada. También por eso la clase siguiente busca árboles **menos parecidos** entre sí.
+
+### 6. Verlo funcionando
+
+```python
+from sklearn.datasets import make_moons
+from sklearn.ensemble import BaggingClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = make_moons(n_samples=500, noise=0.30, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+arbol = DecisionTreeClassifier(random_state=42).fit(X_train, y_train)
+bag = BaggingClassifier(
+    DecisionTreeClassifier(),
+    n_estimators=500,    # cuántos árboles
+    max_samples=100,     # filas que ve cada árbol
+    oob_score=True,      # evaluar con las filas que no vio
+    random_state=42,
+).fit(X_train, y_train)
+
+print("árbol  test:", arbol.score(X_test, y_test))   # 0.82
+print("bag    test:", bag.score(X_test, y_test))     # 0.90
+print("bag    OOB :", round(bag.oob_score_, 3))      # 0.915
+```
+
+Los valores son de scikit-learn 1.8; con otra versión pueden variar un poco.
+
+![Frontera de decisión de un árbol único comparada con bagging](img/fronteras.svg)
+
+A la izquierda, el árbol dibuja islas para acomodar puntos sueltos. A la derecha, esas decisiones caprichosas se diluyen al combinar muchos árboles y la frontera queda más regular.
+
+### 7. Cuándo usarlo y qué sigue
+
+- Rinde con modelos de **alta varianza**, como los árboles profundos. Con un modelo demasiado simple (alto *bias*) promediar casi no ayuda.
+- Se pierde interpretabilidad: ya no hay un único árbol que mostrar.
+- "Bagging suele superar a pasting" es una tendencia, no una regla: en este mismo ejemplo, pasting obtiene 0.91 en test frente a 0.90 de bagging. Con 100 filas de test, esa diferencia es una sola fila.
+- En la **clase 085**, Random Forest agrega sorteo de features en cada división para bajar la correlación `ρ`.
+
+> **Comprobá que entendiste:** ¿por qué entrenar 500 árboles sobre exactamente los mismos datos, con la misma semilla, no serviría de nada?
+
 ## 📖 Definiciones y características
 
 **Bagging (bootstrap aggregating)**

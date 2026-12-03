@@ -279,17 +279,19 @@ repositorio, el portal y la app de escritorio.
 
 Cada parte tiene su **propio README** con narrativa completa: de qué trata, qué problemas resuelve, resultados de aprendizaje, estructura temática y enlaces a las clases.
 
-| # | Parte | Clases | Foco | README |
-|---|---|---:|---|---|
-| 0️⃣ | Prerrequisitos ✅ | 49 (001-049) | Python aplicado, NumPy, pandas, Polars, Parquet/Arrow/DuckDB, viz, SQL, NoSQL, APIs, async | [📘 leer](classes/parte-0-prerrequisitos/README.md) |
-| 1️⃣ | ML clásico ✅ | 50 (050-099) | Regresión, clasificación, ensembles, no supervisado, Optuna, SHAP, calibración, Model Cards | [📘 leer](classes/parte-1-machine-learning-clasico/README.md) |
-| 2️⃣ | Deep Learning ✅ | 75 (100-174) | Keras + PyTorch + Lightning, CNN (SAM/YOLOv11), Transformers + Flash/RoPE/GQA, LLMs (LoRA/DPO/vLLM), multimodal (CLIP/Whisper), MCP/agentes, SDXL+ControlNet, RL, ONNX/JAX, despliegue | [📘 leer](classes/parte-2-deep-learning/README.md) |
-| 3️⃣ | Estadística inferencial y causal ✅ | 19 (175-193) | Hipótesis + effect size, BCa bootstrap, A/B (CUPED+sequential), DoubleML, Synthetic Controls, Bayes (PyMC v5+NumPyro+ArviZ) | [📘 leer](classes/parte-3-estadistica-inferencial/README.md) |
-| 4️⃣ | MLOps ✅ | 14 (194-207) | DVC, MLflow, Feast, GH Actions+CML, Docker, FastAPI, K8s, serverless, drift (PSI/CBPE), Prefect, shadow/canary, SHAP, Great Expectations, behavioral tests | [📘 leer](classes/parte-4-mlops/README.md) |
-| 5️⃣ | Ingeniería de datos ✅ | 8 (208-215) | Airflow TaskFlow, Prefect/Dagster, PySpark (AQE/skew), Polars (lazy/streaming), DuckDB/BQ/Snowflake, Kafka+Kinesis, Parquet/Avro, star schema SCD2 | [📘 leer](classes/parte-5-ingenieria-de-datos/README.md) |
-| 6️⃣ | Recomendadores ✅ | 7 (216-222) | CF user/item-based, SVD+ALS implicit, content (TF-IDF+sentence-transformers+FAISS), hybrid LightFM, métricas top-N (NDCG/MAP/recall), cold-start (Bayes+bandits) | [📘 leer](classes/parte-6-sistemas-de-recomendacion/README.md) |
-| 7️⃣ | Ética, fairness, privacidad ✅ | 6 (223-228) | Sesgos (Suresh-Guttag), métricas DP/EO/calibration + impossibility theorem, privacidad diferencial (Laplace/Gauss/DP-SGD), federated learning (FedAvg + leakage), GDPR + AI Act EU 2024/1689, reproducibilidad (seeds/lock files/model cards) | [📘 leer](classes/parte-7-etica-fairness-privacidad/README.md) |
-| 8️⃣ | Capstones ✅ | 4 (229-232) | Tabular E2E (EDA+ColumnTransformer+GBM+Optuna+MLflow+FastAPI+Streamlit+SHAP), NLP/series (rama A: DistilBERT/RAG · rama B: forecasting con baselines+SARIMA+ML+backtesting+cuantiles), Visión transfer learning (ConvNeXt/EfficientNetV2/ViT + RandAugment/MixUp + ONNX), Portafolio público (MkDocs Material/Quarto + GitHub Pages + demos hosted + deck + CV técnico) | [📘 leer](classes/parte-8-capstones/README.md) |
+| Parte | Clases | Qué vas a aprender |
+|---|:---:|---|
+| 0️⃣ [**Prerrequisitos**](classes/parte-0-prerrequisitos/README.md) | 49<br><sub>001-049</sub> | Python, NumPy, pandas, Polars, DuckDB, visualización, SQL, APIs y async |
+| 1️⃣ [**ML clásico**](classes/parte-1-machine-learning-clasico/README.md) | 50<br><sub>050-099</sub> | Regresión, clasificación, ensembles, no supervisado, Optuna y SHAP |
+| 2️⃣ [**Deep Learning**](classes/parte-2-deep-learning/README.md) | 75<br><sub>100-174</sub> | Keras, PyTorch, visión, Transformers, LLMs, agentes, multimodal y despliegue |
+| 3️⃣ [**Estadística y causalidad**](classes/parte-3-estadistica-inferencial/README.md) | 19<br><sub>175-193</sub> | Hipótesis, bootstrap, A/B testing, inferencia causal y Bayes |
+| 4️⃣ [**MLOps**](classes/parte-4-mlops/README.md) | 14<br><sub>194-207</sub> | DVC, MLflow, Docker, FastAPI, Kubernetes, drift y testing de modelos |
+| 5️⃣ [**Ingeniería de datos**](classes/parte-5-ingenieria-de-datos/README.md) | 8<br><sub>208-215</sub> | Airflow, PySpark, Polars, warehouses, Kafka y modelado dimensional |
+| 6️⃣ [**Recomendadores**](classes/parte-6-sistemas-de-recomendacion/README.md) | 7<br><sub>216-222</sub> | Filtrado colaborativo, factorización, híbridos, ranking y cold-start |
+| 7️⃣ [**Ética y privacidad**](classes/parte-7-etica-fairness-privacidad/README.md) | 6<br><sub>223-228</sub> | Sesgos, fairness, privacidad diferencial, federated learning y regulación |
+| 8️⃣ [**Capstones**](classes/parte-8-capstones/README.md) | 4<br><sub>229-232</sub> | Tabular, NLP o series, visión y portafolio público |
+
+El nombre de cada parte abre su README, con el detalle completo de temas y clases.
 
 ### 🎓 Programa completo
 

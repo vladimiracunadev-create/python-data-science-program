@@ -2841,7 +2841,16 @@ export const CLASSES = [
       "Scaling sí/no. Sobre California Housing, entrená SGDRegressor (a) sin escalar y (b) con StandardScaler. Reportá n_iter_ y score en cada caso. Tiene que haber un orden de magnitud de diferencia.",
       "SGDRegressor vs LinearRegression. Entrená ambos sobre California Housing escalado. Compará coeficientes y R². Tienen que dar muy parecidos (SGD es aproximación estocástica de la solución cerrada)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/070-gradient-descent-batch-stochastic-mini-batch-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nx = np.array([1.0, 2.0, 3.0])\ny = np.array([2.0, 4.0, 6.0])\n\ntheta = 0.0                      # punto de partida\neta = 0.1                        # largo del paso\n\nfor paso in range(1, 5):\n    error = theta * x - y                    # cuánto me equivoco en cada dato\n    gradiente = 2 * np.mean(x * error)       # pendiente del costo en theta\n    theta = theta - eta * gradiente          # moverse cuesta abajo\n    print(paso, round(theta, 4))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/070-gradient-descent-batch-stochastic-mini-batch/notebook.ipynb"
   },
   {
@@ -3396,7 +3405,16 @@ export const CLASSES = [
       "Curva de n_estimators. Variá n_estimators ∈ {1, 10, 50, 100, 500, 1000}. Plotteá accuracy test vs n_estimators.",
       "Random subspaces. Sobre load_digits() (64 features), entrená con bootstrap=False, max_samples=1.0, bootstrap_features=True, max_features=0.5. Compará con bagging clásico."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/084-bagging-y-pasting-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_moons\nfrom sklearn.ensemble import BaggingClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = make_moons(n_samples=500, noise=0.30, random_state=42)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\narbol = DecisionTreeClassifier(random_state=42).fit(X_train, y_train)\nbag = BaggingClassifier(\n    DecisionTreeClassifier(),\n    n_estimators=500,    # cuántos árboles\n    max_samples=100,     # filas que ve cada árbol\n    oob_score=True,      # evaluar con las filas que no vio\n    random_state=42,\n).fit(X_train, y_train)\n\nprint(\"árbol  test:\", arbol.score(X_test, y_test))   # 0.82\nprint(\"bag    test:\", bag.score(X_test, y_test))     # 0.90\nprint(\"bag    OOB :\", round(bag.oob_score_, 3))      # 0.915"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/084-bagging-y-pasting/notebook.ipynb"
   },
   {

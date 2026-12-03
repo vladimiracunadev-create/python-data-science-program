@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="278" viewBox="0 0 720 278">
+<title>Muestreo bootstrap y filas out-of-bag</title>
+<rect x="0.0" y="0.0" width="720.0" height="278.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres muestras bootstrap de 10 filas</text>
+<text x="150.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Datos originales</text>
+<rect x="165.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="181.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="201.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="217.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="237.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="253.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="273.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="289.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="309.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="325.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="345.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="361.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">6</text>
+<rect x="381.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="397.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">7</text>
+<rect x="417.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="433.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">8</text>
+<rect x="453.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="469.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">9</text>
+<rect x="489.0" y="48.0" width="32.0" height="30.0" fill="#ffffff" stroke="#57606a"/>
+<text x="505.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">10</text>
+<text x="630.0" y="96.0" font-family="Arial" font-size="12" fill="#d9730d" text-anchor="middle" font-weight="bold">OOB (no salieron)</text>
+<text x="150.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Muestra 1</text>
+<rect x="165.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="181.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="201.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="217.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="237.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="253.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="273.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="289.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">6</text>
+<rect x="309.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="325.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">7</text>
+<rect x="345.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="361.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">7</text>
+<rect x="381.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="397.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">8</text>
+<rect x="417.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="433.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">9</text>
+<rect x="453.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="469.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">9</text>
+<rect x="489.0" y="106.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="505.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">10</text>
+<text x="630.0" y="126.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle">2, 5</text>
+<text x="150.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Muestra 2</text>
+<rect x="165.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="181.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="201.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="217.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="237.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="253.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="273.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="289.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="309.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="325.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="345.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="361.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="381.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="397.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">8</text>
+<rect x="417.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="433.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">9</text>
+<rect x="453.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="469.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">9</text>
+<rect x="489.0" y="152.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="505.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">10</text>
+<text x="630.0" y="172.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle">4, 6, 7</text>
+<text x="150.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Muestra 3</text>
+<rect x="165.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="181.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="201.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="217.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="237.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="253.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="273.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="289.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="309.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="325.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="345.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="361.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="381.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="397.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">6</text>
+<rect x="417.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="433.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">8</text>
+<rect x="453.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="469.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">9</text>
+<rect x="489.0" y="198.0" width="32.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="505.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">10</text>
+<text x="630.0" y="218.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle">1, 2, 7</text>
+<text x="360.0" y="262.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Hay filas repetidas y filas ausentes. Las ausentes sirven para evaluar a ese predictor.</text>
+</svg>
