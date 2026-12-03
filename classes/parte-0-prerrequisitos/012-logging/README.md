@@ -202,7 +202,7 @@ Respondé sin mirar; las respuestas están abajo.
 ## 📖 Definiciones y características
 
 **Logger**
-: Punto de entrada para emitir logs. Se obtiene con `logging.getLogger(__name__)` — esto crea un logger nombrado por el módulo. Característica clave: los loggers son **jerárquicos** (separados por `.`); la config de root propaga a hijos.
+: Punto de entrada para emitir logs. Se obtiene con `logging.getLogger(__name__)` — esto crea un logger nombrado por el módulo. Característica clave: los loggers son **jerárquicos** (separados por `.`); un hijo sin nivel propio hereda el nivel efectivo de sus ancestros, y sus registros se propagan hacia arriba hasta los handlers de root.
 
 **Handler**
 : Define **a dónde** van los logs (consola, archivo, syslog, sentry…). Un logger puede tener N handlers. Cada handler tiene su propio nivel y formatter.

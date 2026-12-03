@@ -166,13 +166,13 @@ El test sigue sin tocar. En la **clase 063** esos cuatro conteos se convierten e
 : Clasificador lineal entrenado con Stochastic Gradient Descent. Procesa instancias **de a una** (o mini-batch), lo que lo hace ideal para datasets grandes y aprendizaje online. Sensible al `random_state` (fijarlo siempre para reproducibilidad).
 
 **`decision_function(X)`**
-: Devuelve el **score crudo** (distancia firmada al hiperplano de decisión), no la clase. Score > 0 → clase positiva, score < 0 → negativa. Es lo que vas a necesitar después para mover el umbral y construir curvas PR/ROC.
+: Devuelve el **score crudo** (en un modelo lineal, `w·x + b`: proporcional a la distancia firmada al hiperplano, no igual salvo que `‖w‖ = 1`), no la clase. Score > 0 → clase positiva, score < 0 → negativa. Es lo que vas a necesitar después para mover el umbral y construir curvas PR/ROC.
 
 **Accuracy**
 : `(TP + TN) / total`. Métrica obvia pero traicionera: si el 90% de tus instancias son de la clase negativa, predecir "siempre negativo" te da 90% sin haber aprendido nada.
 
 **Baseline trivial (dummy classifier)**
-: Modelo que predice siempre la clase mayoritaria (o aleatorio). Sirve de **piso**: si tu modelo no le gana al dummy, no aprendió. En 5-vs-no-5, el dummy "nunca-5" saca ~90.9% (porque solo ~9.1% de los dígitos son 5).
+: Modelo que predice siempre la clase mayoritaria (o aleatorio). Sirve de **piso**: si tu modelo no le gana al dummy, no aprendió. En 5-vs-no-5, el dummy "nunca-5" saca ~91.0% (porque solo ~9.0% de los dígitos son 5).
 
 **`StratifiedKFold`**
 : Variante de K-Fold que **conserva la proporción de clases** en cada fold. Imprescindible con desbalanceo: con K-Fold común podrías terminar con un fold sin un solo 5.
@@ -218,7 +218,7 @@ Notebook que: (a) carga MNIST y arma el target 5-vs-no-5; (b) entrena `SGDClassi
 
 | Síntoma / mensaje | Causa y cómo arreglar |
 |---|---|
-| "¡Mi modelo saca 90% de accuracy, está genial!" | **Trampa clásica con clases desbalanceadas.** Solo el 9.1% del dataset son 5s, así que predecir "nunca 5" ya te da 90.9%. **Fix**: compará contra un baseline trivial (`Never5Classifier`) y usá precision/recall/F1 (clase 063). |
+| "¡Mi modelo saca 90% de accuracy, está genial!" | **Trampa clásica con clases desbalanceadas.** Solo el 9.0% del dataset son 5s, así que predecir "nunca 5" ya te da 91.0%. **Fix**: compará contra un baseline trivial (`Never5Classifier`) y usá precision/recall/F1 (clase 063). |
 | `fetch_openml` tarda eternidades o falla | La primera vez descarga ~55MB y a veces el server de OpenML responde lento. **Fix**: paciencia + `parser='auto'`; queda cacheado en `~/scikit_learn_data/`. |
 | `y` viene como strings (`'5'`, `'0'`, ...) y la comparación `y == 5` da todo `False` | Por default OpenML devuelve labels como string. **Fix**: `y = mnist.target.astype(int)` antes de comparar. |
 | Resultados distintos cada vez que entrenás | `SGDClassifier` es estocástico. **Fix**: `SGDClassifier(random_state=42)` siempre. |

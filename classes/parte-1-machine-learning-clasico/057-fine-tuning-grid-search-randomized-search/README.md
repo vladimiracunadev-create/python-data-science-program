@@ -193,7 +193,7 @@ Ninguna de las dos aprende de los intentos anteriores. La **clase 058** agrega j
 : Métrica a maximizar. Strings como `'accuracy'`, `'f1'`, `'neg_root_mean_squared_error'` (negados porque sklearn **maximiza** siempre). También callables custom con `make_scorer`.
 
 **`cv_results_`**
-: Dict-of-arrays con todos los trials: parámetros, mean/std de score por fold, tiempos. Lo cargás en un DataFrame para decidir si refinar.
+: Dict-of-arrays con todos los trials: parámetros, score de cada fold (`split0_test_score`, …), su media y desvío entre folds (`mean_test_score`, `std_test_score`) y tiempos. Lo cargás en un DataFrame para decidir si refinar.
 
 ## 📂 Dataset / recursos
 

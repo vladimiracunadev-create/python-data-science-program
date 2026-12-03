@@ -220,7 +220,7 @@ Respondé sin mirar; las respuestas están abajo.
 : Propiedad de que `P(y=1 | ŷ=p) ≈ p` para todo `p`. Un modelo calibrado al 0.7 acierta como positivo el 70% de las veces que dice "0.7".
 
 **Reliability diagram**
-: Gráfico de fracción observada de positivos vs score promedio en bins. Diagonal = perfecto. Curva en S = típica de árboles; curva inversa = sobre-confianza.
+: Gráfico de fracción observada de positivos vs score promedio en bins. Diagonal = perfecto. Curva en S (sigmoide) = probabilidades apretadas hacia el centro (falta de confianza), típica de SVM, boosting y a veces Random Forest; S invertida = sobre-confianza.
 
 **Brier score**
 : `mean((p - y)^2)`. MSE entre probabilidades y labels 0/1. Resume calibración + discriminación en un escalar. Menor = mejor.

@@ -37,7 +37,7 @@ Al finalizar, el estudiante podrá:
 |---|---|
 | Horizonte | Cuántos pasos hacia adelante pronosticás. |
 | Backtesting | Repetir el pronóstico desde varios momentos del pasado. |
-| Naive estacional | Predecir lo mismo que en el período anterior (la semana pasada). |
+| Naive estacional | Predecir el valor del mismo momento del ciclo anterior (p. ej., el mismo día de la semana pasada). |
 | Cuantil P10 / P90 | Valores bajo los cuales debería caer el real el 10 % / 90 % de las veces. |
 | Slice | Subconjunto donde medís por separado. |
 

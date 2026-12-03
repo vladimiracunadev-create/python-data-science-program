@@ -239,7 +239,7 @@ En la **clase 002** vas a conectar este entorno con Jupyter: el notebook tiene q
 : Gestor de paquetes oficial de Python. Instala desde PyPI (Python Package Index). Característica clave: **usa el Python con el que se invoca** — siempre prefiere `python -m pip install` sobre `pip install` solo.
 
 **`uv` (Astral)**
-: Reemplazo moderno (2024+) escrito en Rust. Drop-in compatible con pip+venv pero **10–100× más rápido**. Maneja también versiones de Python (reemplazo de pyenv). API: `uv venv`, `uv pip install`, `uv python install 3.12`.
+: Reemplazo moderno (2024+) escrito en Rust. Ofrece comandos al estilo de pip y venv (`uv pip`, `uv venv`), con algunas diferencias de comportamiento, y es mucho más rápido (el proyecto anuncia **10–100×** frente a pip). Maneja también versiones de Python (reemplazo de pyenv). API: `uv venv`, `uv pip install`, `uv python install 3.12`.
 
 **`conda` / `mamba`**
 : Gestor multilenguaje (no solo Python). Maneja también dependencias **binarias C/C++/CUDA** (PyTorch+GPU, geopandas, rdkit). Más pesado pero imprescindible para esos casos. `mamba` es conda en C++ (más rápido).

@@ -196,7 +196,7 @@ Respondé sin mirar; las respuestas están abajo.
 : Una sola etiqueta por muestra pero con K>2 valores posibles (ej.: dígitos 0–9). `y` es vector 1D de enteros. Algunos clasificadores la soportan nativamente (`RandomForest`, `GaussianNB`, `SGDClassifier`); `LogisticRegression` también maneja K clases de forma nativa. Otros se basan en problemas binarios: `SVC` aplica OvO por dentro y `LinearSVC` usa OvR.
 
 **One-vs-Rest (OvR / OvA)**
-: Estrategia que entrena **K clasificadores binarios**, cada uno "esta clase vs todas las demás". Predice la clase del clasificador con mayor score. Default para la mayoría — lineal en K, ideal cuando entrenar es barato pero el clasificador base no escala con N.
+: Estrategia que entrena **K clasificadores binarios**, cada uno "esta clase vs todas las demás". Predice la clase del clasificador con mayor score. Default para la mayoría — lineal en K; conviene cuando el clasificador base escala bien con N, porque cada uno entrena con todas las muestras.
 
 **One-vs-One (OvO)**
 : Entrena **K·(K-1)/2 clasificadores binarios**, uno por cada par de clases. Cada uno ve solo las muestras de sus dos clases (subsets chicos). Conviene cuando el clasificador base escala mal con N (ej.: SVM kernelizado, O(N²)); sklearn lo usa por default para `SVC`.

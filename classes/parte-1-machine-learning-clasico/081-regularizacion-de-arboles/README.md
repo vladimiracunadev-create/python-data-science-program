@@ -179,7 +179,7 @@ En la **clase 082** los mismos frenos controlan árboles que predicen números.
 : Mínimo de muestras que debe quedar en **cada hoja resultante** del split. Default 1 (hojas con 1 sample → memorización). Subirlo a 5–20 suaviza la frontera.
 
 **`max_leaf_nodes`**
-: Tope absoluto de hojas. El árbol crece en best-first (mejor reducción de impureza primero) hasta alcanzarlo. Equivalente funcional a `max_depth` pero más fino — el árbol no tiene que ser balanceado.
+: Tope absoluto de hojas. El árbol crece en best-first (mejor reducción de impureza primero) hasta alcanzarlo. Limita el tamaño como `max_depth`, pero no es equivalente: controla el número de hojas, no la profundidad, y el árbol puede crecer desbalanceado.
 
 **`max_features`**
 : Cantidad de features consideradas en cada split. Default = todas. Bajarlo (`sqrt`, `log2`) introduce aleatoriedad, reduce varianza y acelera el fit. Es la idea base de Random Forest.

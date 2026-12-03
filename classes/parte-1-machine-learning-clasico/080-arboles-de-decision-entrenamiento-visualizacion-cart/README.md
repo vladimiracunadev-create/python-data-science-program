@@ -192,7 +192,7 @@ El ejemplo de Iris frenó en `max_depth=2` sin justificarlo. En la **clase 081**
 : Distancia desde la raíz hasta la hoja más lejana. Controla complejidad: sin tope, CART crece hasta que cada hoja es pura → overfitting casi garantizado. Se ataca en la **Clase 081**.
 
 **`criterion`**
-: Hiperparámetro de sklearn: `'gini'` (default) o `'entropy'`. Define la función de impureza que minimiza CART al elegir splits.
+: Hiperparámetro de sklearn: `'gini'` (default), `'entropy'` o `'log_loss'` (las dos últimas son equivalentes). Define la función de impureza que minimiza CART al elegir splits.
 
 **Decision boundary axis-aligned**
 : Cada split parte el espacio con un hiperplano **ortogonal a un eje** (`x_k = t_k`). La frontera resultante es una unión de rectángulos. Por eso un árbol no puede aprender una diagonal de forma compacta — necesita escaleras.

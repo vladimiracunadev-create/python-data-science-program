@@ -37,7 +37,7 @@ Al finalizar, el estudiante podrá:
 |---|---|
 | Función serverless | Código que el proveedor ejecuta cuando llega un pedido; vos no administrás la máquina. |
 | Instancia | Una copia viva de tu función; en Lambda atiende un pedido a la vez. |
-| Cold start | Espera extra del primer pedido de una instancia nueva: arrancar y cargar el modelo. |
+| Cold start | Espera extra del primer pedido de una instancia nueva: arrancar y cargar el modelo. (En recomendadores el término significa otra cosa: falta de historial; clase 221.) |
 | GB-segundo | Unidad de cobro: memoria reservada (GB) por tiempo de ejecución (s). |
 | Concurrencia | Cuántos pedidos se están atendiendo al mismo tiempo. |
 

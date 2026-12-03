@@ -178,7 +178,7 @@ Respondé sin mirar; las respuestas están abajo.
 ## 📖 Definiciones y características
 
 **`ndarray`**
-: Estructura de datos central de NumPy. Bloque contiguo de memoria con dtype fijo + metadata (shape, strides). 50–100× más rápido que list por evitar el overhead de PyObject por elemento y permitir vectorización SIMD.
+: Estructura de datos central de NumPy. Buffer de memoria con dtype fijo + metadata (shape, strides). Un array recién creado es contiguo; una vista (p. ej. `a[::2]`) puede no serlo. 50–100× más rápido que list por evitar el overhead de PyObject por elemento y permitir vectorización SIMD.
 
 **`dtype`**
 : Tipo de elemento del array: `int8/16/32/64`, `uint8` (imágenes RGB), `float32/64`, `bool`, `complex64/128`. Determina memoria por elemento (`itemsize`) y precisión/rango.

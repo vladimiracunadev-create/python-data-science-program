@@ -38,7 +38,7 @@ Al finalizar, el estudiante podrá:
 | Hash | Huella corta calculada a partir del contenido: si cambia un byte, cambia la huella. |
 | Puntero (`.dvc`) | Archivo chico que guarda la huella, el tamaño y el nombre del dato. |
 | Cache | Carpeta local donde cada archivo se guarda con su huella como nombre. |
-| Remote | Copia compartida de ese cache (S3, GCS, un disco de red). |
+| Remote | Copia compartida del cache de DVC (S3, GCS, un disco de red). |
 | Stage | Paso del pipeline con sus entradas, salidas y comando. |
 
 **Recorrido de la lección:** el problema → la intuición → huellas y punteros a mano → pipeline que salta lo que no cambió → comandos reales → diagnóstico → práctica.

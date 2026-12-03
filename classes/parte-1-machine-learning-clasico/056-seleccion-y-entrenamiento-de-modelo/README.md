@@ -181,7 +181,7 @@ En la **clase 057** buscamos hiperparámetros para los modelos que quedaron en c
 : Modelo simple (lineal, árbol corto, dummy) contra el cual se compara cualquier modelo más complejo. Que un Random Forest no le gane a `LinearRegression` es un resultado posible: no prueba por sí solo que fallen las features.
 
 **`cross_val_score(estimator, X, y, cv, scoring)`**
-: Entrena `cv` veces sobre folds disjuntos y devuelve un array de scores. En sklearn, **scoring siempre es "más alto es mejor"** — por eso para RMSE se usa `neg_root_mean_squared_error` (negado) y después se invierte el signo.
+: Parte los datos en `cv` folds disjuntos; entrena `cv` veces, cada vez con todos menos uno, evalúa en el que quedó afuera y devuelve un array de scores. En sklearn, **scoring siempre es "más alto es mejor"** — por eso para RMSE se usa `neg_root_mean_squared_error` (negado) y después se invierte el signo.
 
 **`scoring`**
 : String que selecciona la métrica. Para regresión: `'neg_root_mean_squared_error'`, `'neg_mean_absolute_error'`, `'r2'`. Para clasificación: `'accuracy'`, `'f1'`, `'roc_auc'`. La lista completa está en [Scoring parameter](https://scikit-learn.org/1.8/modules/model_evaluation.html#scoring-parameter).

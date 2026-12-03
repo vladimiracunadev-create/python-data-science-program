@@ -183,7 +183,7 @@ Respondé sin mirar; las respuestas están abajo.
 ## 📖 Definiciones y características
 
 **`decision_function(X)`**
-: Devuelve el **score crudo** del clasificador (distancia al hiperplano en SGD/SVM). Valores > threshold → clase positiva. El default de `predict` es threshold = 0.
+: Devuelve el **score crudo** del clasificador (en SGD lineal y SVM, proporcional a la distancia firmada a la frontera —en SVM con kernel, en el espacio del kernel—, no la distancia en sí). Valores > threshold → clase positiva. El default de `predict` es threshold = 0.
 
 **Threshold de decisión**
 : Punto de corte sobre el score. Subirlo → menos positivos predichos → el recall baja o se mantiene y la precision **tiende** a subir (puede bajar en algún tramo). Bajarlo → el recall sube o se mantiene y la precision tiende a bajar.

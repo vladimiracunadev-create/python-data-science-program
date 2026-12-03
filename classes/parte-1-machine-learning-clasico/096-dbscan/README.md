@@ -187,7 +187,7 @@ Usalo cuando las formas son irregulares, hay ruido y la distancia tiene sentido.
 ## 📖 Definiciones y características
 
 **DBSCAN**
-: Algoritmo de clustering basado en densidad. Agrupa puntos que están densamente conectados y marca como ruido los que quedan en regiones de baja densidad. **No requiere `k`**. Complejidad ~`O(n log n)` con índice espacial.
+: Algoritmo de clustering basado en densidad. Agrupa puntos que están densamente conectados y marca como ruido los que quedan en regiones de baja densidad. **No requiere `k`**. Con índice espacial y pocas dimensiones suele rondar `O(n log n)`; en el peor caso es `O(n²)`.
 
 **`eps` (epsilon)**
 : Radio de la vecindad alrededor de cada punto. Define qué se considera "cerca". Es el hiperparámetro más sensible — un cambio chico colapsa o explota los clusters.

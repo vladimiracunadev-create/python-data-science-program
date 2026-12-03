@@ -196,7 +196,7 @@ No hace falta una base para 50 filas que ya están en un DataFrame. En la **clas
 : Inyección de SQL malicioso via concatenación de strings con input de usuario. **Prevención**: SIEMPRE parameterized queries, nunca f-string con valores externos.
 
 **`pd.read_sql` / `df.to_sql`**
-: Pasarela pandas↔BD. Acepta connection o engine. `read_sql_query` para queries complejas; `read_sql_table` para tablas completas.
+: Pasarela pandas↔BD. Acepta un engine/connection o URI de SQLAlchemy, una conexión ADBC o una de `sqlite3`. `read_sql_query` para consultas; `read_sql_table` para tablas completas (no funciona con `sqlite3`).
 
 ## 📂 Dataset / recursos
 

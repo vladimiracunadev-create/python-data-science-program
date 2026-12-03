@@ -48,7 +48,7 @@ El tema moderno que antes vivía como complemento dentro de esta clase ahora tie
 | Confounder | Variable que causa a la vez `T` e `Y`. |
 | Collider | Variable en la que chocan dos flechas. |
 | Mediador | Variable en el camino entre `T` e `Y`. |
-| Instrumento | Algo que empuja a `T` y no toca `Y` por otro lado. |
+| Instrumento | Algo que empuja a `T`, no toca `Y` por otro lado y no comparte causas con `Y` (tampoco las no observadas). |
 
 **Recorrido de la lección:** el problema → tres estructuras → ajuste a mano → qué controlar → instrumentos → diagnóstico → práctica.
 
@@ -186,7 +186,7 @@ Respondé sin mirar; las respuestas están abajo.
 - **Backdoor criterion** (Pearl): un set Z de variables identifica el efecto causal de T sobre Y si: (a) bloquea todos los caminos backdoor (que empiezan con flecha entrando a T), y (b) no contiene descendientes de T.
 - **ATE (Average Treatment Effect)**: `E[Y(1) - Y(0)]` — efecto promedio si todos vs nadie recibiera tratamiento.
 - **CATE (Conditional ATE)**: `E[Y(1) - Y(0) | X=x]` — efecto para individuos con características X=x.
-- **Instrumento (IV)**: variable Z que satisface (a) **relevancia** (afecta a T), (b) **exclusión** (no afecta Y excepto vía T), (c) **independencia** (no comparte confounders con Y).
+- **Instrumento (IV)**: variable Z que satisface (a) **relevancia** (afecta a T), (b) **exclusión** (no afecta Y excepto vía T), (c) **independencia** (no comparte confounders con Y, ni observados ni no observados).
 - **2SLS**: estima IV ajustando `T = αZ + ε₁` (1ª etapa), reemplazando `T̂` en `Y = θT̂ + ε₂` (2ª etapa).
 - **DML**: ML para nuisance + Neyman-orthogonal score + cross-fitting → inferencia causal robusta.
 

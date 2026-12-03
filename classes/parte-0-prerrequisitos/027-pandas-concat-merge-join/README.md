@@ -194,7 +194,7 @@ Respondé sin mirar; las respuestas están abajo.
 : Todas las filas de ambos lados; NaN donde no hay match. Vista "unión". Útil para auditoría.
 
 **`validate`**
-: Parámetro de `merge` que valida la cardinalidad esperada: `'one_to_one'`, `'one_to_many'`, `'many_to_one'`, `'many_to_many'`. Si los datos no la cumplen, lanza error → evita duplicados ocultos.
+: Parámetro de `merge` que valida la cardinalidad esperada: `'one_to_one'`, `'one_to_many'`, `'many_to_one'`, `'many_to_many'`. Si los datos no la cumplen, lanza error → evita duplicados ocultos. Excepción: `'many_to_many'` se acepta pero no comprueba nada.
 
 **`indicator=True`**
 : Añade columna `_merge` con `'left_only'`/`'right_only'`/`'both'`. Útil para auditar qué tipo de match tuvo cada fila.

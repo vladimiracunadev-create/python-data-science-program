@@ -191,7 +191,7 @@ Respondé sin mirar; las respuestas están abajo.
 : Superficie 3D para `z = f(x, y)`. Requiere mesh: `X, Y = np.meshgrid(x, y); Z = f(X, Y)`. Soporta `cmap` para color por valor de Z.
 
 **`plot_wireframe(X, Y, Z)`**
-: Como surface pero solo líneas — más liviano, mejor para densidad alta, peor para forma.
+: Como surface pero solo líneas — deja ver a través de la malla, pero muestra peor la forma; con mallas densas las líneas se empastan (subí `rstride`/`cstride`).
 
 **`view_init(elev, azim)`**
 : Define ángulo de cámara. `elev` elevación (0=horizontal, 90=vista superior). `azim` rotación horizontal en grados. Animar varia azim para 360°.
