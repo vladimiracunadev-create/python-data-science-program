@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+<title>Conexiones de una capa densa</title>
+<rect x="0.0" y="0.0" width="720.0" height="300.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">fan_in y fan_out de una capa densa 4 → 3</text>
+<line x1="220.0" y1="70.0" x2="500.0" y2="95.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="70.0" x2="500.0" y2="145.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="70.0" x2="500.0" y2="195.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="120.0" x2="500.0" y2="95.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="120.0" x2="500.0" y2="145.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="120.0" x2="500.0" y2="195.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="170.0" x2="500.0" y2="95.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="170.0" x2="500.0" y2="145.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="170.0" x2="500.0" y2="195.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="220.0" x2="500.0" y2="95.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="220.0" x2="500.0" y2="145.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="220.0" x2="500.0" y2="195.0" stroke="#d0d7de" stroke-width="1.5"/>
+<line x1="220.0" y1="70.0" x2="500.0" y2="145.0" stroke="#0969da" stroke-width="2"/>
+<line x1="220.0" y1="120.0" x2="500.0" y2="145.0" stroke="#0969da" stroke-width="2"/>
+<line x1="220.0" y1="170.0" x2="500.0" y2="145.0" stroke="#0969da" stroke-width="2"/>
+<line x1="220.0" y1="220.0" x2="500.0" y2="145.0" stroke="#0969da" stroke-width="2"/>
+<circle cx="220.0" cy="70.0" r="9" fill="#1f2328"/>
+<circle cx="220.0" cy="120.0" r="9" fill="#1f2328"/>
+<circle cx="220.0" cy="170.0" r="9" fill="#1f2328"/>
+<circle cx="220.0" cy="220.0" r="9" fill="#1f2328"/>
+<circle cx="500.0" cy="95.0" r="9" fill="#0969da"/>
+<circle cx="500.0" cy="145.0" r="9" fill="#0969da"/>
+<circle cx="500.0" cy="195.0" r="9" fill="#0969da"/>
+<text x="150.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">fan_in = 4</text>
+<text x="580.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">fan_out = 3</text>
+<text x="360.0" y="262.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">En azul: las 4 conexiones que se suman dentro de una neurona de salida.</text>
+<text x="360.0" y="282.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Glorot: Var = 2 / (4 + 3).   He: Var = 2 / 4.</text>
+</svg>

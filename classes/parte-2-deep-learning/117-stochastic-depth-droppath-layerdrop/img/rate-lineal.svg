@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310">
+<title>Schedule lineal: probabilidad de descartar cada bloque</title>
+<rect x="0.0" y="0.0" width="720.0" height="310.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Schedule lineal: probabilidad de descartar cada bloque</text>
+<line x1="50.0" y1="250.0" x2="690.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="64.4" y="227.5" width="51.2" height="22.5" fill="#0969da" stroke="none"/>
+<text x="90.0" y="219.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.025</text>
+<text x="90.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">bloque 1</text>
+<rect x="144.4" y="205.0" width="51.2" height="45.0" fill="#0969da" stroke="none"/>
+<text x="170.0" y="197.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.050</text>
+<text x="170.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">bloque 2</text>
+<rect x="224.4" y="182.5" width="51.2" height="67.5" fill="#0969da" stroke="none"/>
+<text x="250.0" y="174.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.075</text>
+<text x="250.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">bloque 3</text>
+<rect x="304.4" y="160.0" width="51.2" height="90.0" fill="#0969da" stroke="none"/>
+<text x="330.0" y="152.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.100</text>
+<text x="330.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">bloque 4</text>
+<rect x="384.4" y="137.5" width="51.2" height="112.5" fill="#0969da" stroke="none"/>
+<text x="410.0" y="129.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.125</text>
+<text x="410.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">bloque 5</text>
+<rect x="464.4" y="115.0" width="51.2" height="135.0" fill="#0969da" stroke="none"/>
+<text x="490.0" y="107.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.150</text>
+<text x="490.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">bloque 6</text>
+<rect x="544.4" y="92.5" width="51.2" height="157.5" fill="#0969da" stroke="none"/>
+<text x="570.0" y="84.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.175</text>
+<text x="570.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">bloque 7</text>
+<rect x="624.4" y="70.0" width="51.2" height="180.0" fill="#0969da" stroke="none"/>
+<text x="650.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.200</text>
+<text x="650.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">bloque 8</text>
+<text x="360.0" y="295.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">N = 8, p máximo = 0.2</text>
+</svg>

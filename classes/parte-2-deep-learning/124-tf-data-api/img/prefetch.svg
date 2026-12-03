@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="258" viewBox="0 0 720 258">
+<title>Efecto de prefetch</title>
+<rect x="0.0" y="0.0" width="720.0" height="258.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Preparar = 2 unidades, entrenar = 3, 4 lotes</text>
+<text x="20.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">En serie: 20</text>
+<rect x="130.0" y="60.0" width="54.0" height="26.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="158.0" y="77.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">P1</text>
+<rect x="186.0" y="60.0" width="82.0" height="26.0" fill="#ffffff" stroke="#0969da"/>
+<text x="228.0" y="77.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">E1</text>
+<rect x="270.0" y="60.0" width="54.0" height="26.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="298.0" y="77.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">P2</text>
+<rect x="326.0" y="60.0" width="82.0" height="26.0" fill="#ffffff" stroke="#0969da"/>
+<text x="368.0" y="77.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">E2</text>
+<rect x="410.0" y="60.0" width="54.0" height="26.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="438.0" y="77.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">P3</text>
+<rect x="466.0" y="60.0" width="82.0" height="26.0" fill="#ffffff" stroke="#0969da"/>
+<text x="508.0" y="77.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">E3</text>
+<rect x="550.0" y="60.0" width="54.0" height="26.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="578.0" y="77.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">P4</text>
+<rect x="606.0" y="60.0" width="82.0" height="26.0" fill="#ffffff" stroke="#0969da"/>
+<text x="648.0" y="77.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">E4</text>
+<text x="20.0" y="150.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">Prefetch: 14</text>
+<text x="20.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="start">(preparar)</text>
+<rect x="186.0" y="132.0" width="82.0" height="26.0" fill="#ffffff" stroke="#0969da"/>
+<text x="228.0" y="149.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">E1</text>
+<rect x="130.0" y="164.0" width="54.0" height="26.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="158.0" y="181.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">P1</text>
+<rect x="270.0" y="132.0" width="82.0" height="26.0" fill="#ffffff" stroke="#0969da"/>
+<text x="312.0" y="149.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">E2</text>
+<rect x="186.0" y="164.0" width="54.0" height="26.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="214.0" y="181.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">P2</text>
+<rect x="354.0" y="132.0" width="82.0" height="26.0" fill="#ffffff" stroke="#0969da"/>
+<text x="396.0" y="149.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">E3</text>
+<rect x="270.0" y="164.0" width="54.0" height="26.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="298.0" y="181.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">P3</text>
+<rect x="438.0" y="132.0" width="82.0" height="26.0" fill="#ffffff" stroke="#0969da"/>
+<text x="480.0" y="149.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">E4</text>
+<rect x="354.0" y="164.0" width="54.0" height="26.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="382.0" y="181.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">P4</text>
+<text x="130.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<text x="186.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">2</text>
+<text x="242.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4</text>
+<text x="298.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">6</text>
+<text x="354.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">8</text>
+<text x="410.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="466.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">12</text>
+<text x="522.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">14</text>
+<text x="578.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">16</text>
+<text x="634.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">18</text>
+<text x="690.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="360.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Naranja: preparar. Azul: entrenar. Modelo idealizado.</text>
+</svg>

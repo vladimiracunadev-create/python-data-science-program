@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160">
+<title>Estructura de un registro</title>
+<rect x="0.0" y="0.0" width="720.0" height="160.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Un registro con 5 bytes de datos ocupa 21 bytes</text>
+<rect x="20.0" y="60.0" width="220.0" height="50.0" fill="#ffffff" stroke="#0969da"/>
+<text x="130.0" y="89.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">longitud (8)</text>
+<rect x="240.0" y="60.0" width="110.0" height="50.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="295.0" y="89.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">CRC (4)</text>
+<rect x="350.0" y="60.0" width="230.0" height="50.0" fill="#ffffff" stroke="#0f766e"/>
+<text x="465.0" y="89.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">datos: hola! (5)</text>
+<rect x="580.0" y="60.0" width="120.0" height="50.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="640.0" y="89.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">CRC (4)</text>
+<text x="360.0" y="140.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El archivo es una secuencia de registros como este, uno detrás de otro.</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="345" viewBox="0 0 720 345">
+<title>Norma del gradiente en diez capas</title>
+<rect x="0.0" y="0.0" width="720.0" height="345.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Norma del gradiente por capa (escala logarítmica)</text>
+<rect x="80.0" y="50.0" width="600.0" height="220.0" fill="none" stroke="#d0d7de"/>
+<text x="80.0" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">1</text>
+<text x="146.7" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">2</text>
+<text x="213.3" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">3</text>
+<text x="280.0" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4</text>
+<text x="346.7" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">5</text>
+<text x="413.3" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">6</text>
+<text x="480.0" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">7</text>
+<text x="546.7" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">8</text>
+<text x="613.3" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">9</text>
+<text x="680.0" y="285.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="74.0" y="261.1" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-6</text>
+<text x="74.0" y="222.2" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-3</text>
+<text x="74.0" y="183.4" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e0</text>
+<text x="74.0" y="144.6" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e3</text>
+<text x="74.0" y="105.8" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e6</text>
+<text x="74.0" y="66.9" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e9</text>
+<polyline points="80.0,251.4 146.7,246.6 213.3,238.9 280.0,231.1 346.7,223.0 413.3,215.1 480.0,206.5 546.7,198.2 613.3,189.4 680.0,181.1" fill="none" stroke="#c93c37" stroke-width="2.2"/>
+<polyline points="80.0,171.7 146.7,171.8 213.3,171.7 280.0,171.3 346.7,171.2 413.3,171.8 480.0,171.8 546.7,172.2 613.3,172.9 680.0,172.5" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+<polyline points="80.0,72.7 146.7,72.9 213.3,72.8 280.0,72.3 346.7,72.3 413.3,72.8 480.0,72.8 546.7,73.3 613.3,73.9 680.0,73.6" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<text x="380.0" y="302.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">capa (1 = la más cercana a la entrada)</text>
+<line x1="80.0" y1="326.0" x2="102.0" y2="326.0" stroke="#c93c37" stroke-width="3"/>
+<text x="108.0" y="330.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">sigmoid, desvío 0.1</text>
+<line x1="280.0" y1="326.0" x2="302.0" y2="326.0" stroke="#0f766e" stroke-width="3"/>
+<text x="308.0" y="330.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">ReLU, He</text>
+<line x1="480.0" y1="326.0" x2="502.0" y2="326.0" stroke="#d9730d" stroke-width="3"/>
+<text x="508.0" y="330.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">ReLU, desvío 1</text>
+</svg>

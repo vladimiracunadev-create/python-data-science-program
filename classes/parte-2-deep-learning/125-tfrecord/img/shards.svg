@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="262" viewBox="0 0 720 262">
+<title>Shards intercalados</title>
+<rect x="0.0" y="0.0" width="720.0" height="262.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Reparto en shards y lectura intercalada</text>
+<rect x="20.0" y="115.0" width="130.0" height="40.0" fill="#ffffff" stroke="#57606a"/>
+<text x="85.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">dataset</text>
+<rect x="260.0" y="55.0" width="190.0" height="40.0" fill="#ffffff" stroke="#0969da"/>
+<text x="355.0" y="79.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">shard 0: ej. 0, 3, 6</text>
+<line x1="152.0" y1="135.0" x2="258.0" y2="75.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="258.0" y1="75.0" x2="253.0" y2="82.4" stroke="#57606a" stroke-width="1.6"/>
+<line x1="258.0" y1="75.0" x2="249.1" y2="75.5" stroke="#57606a" stroke-width="1.6"/>
+<line x1="452.0" y1="75.0" x2="538.0" y2="135.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="538.0" y1="135.0" x2="529.2" y2="133.7" stroke="#57606a" stroke-width="1.6"/>
+<line x1="538.0" y1="135.0" x2="533.7" y2="127.1" stroke="#57606a" stroke-width="1.6"/>
+<rect x="260.0" y="115.0" width="190.0" height="40.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="355.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">shard 1: ej. 1, 4, 7</text>
+<line x1="152.0" y1="135.0" x2="258.0" y2="135.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="258.0" y1="135.0" x2="250.0" y2="139.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="258.0" y1="135.0" x2="250.0" y2="131.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="452.0" y1="135.0" x2="538.0" y2="135.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="538.0" y1="135.0" x2="530.0" y2="139.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="538.0" y1="135.0" x2="530.0" y2="131.0" stroke="#57606a" stroke-width="1.6"/>
+<rect x="260.0" y="175.0" width="190.0" height="40.0" fill="#ffffff" stroke="#0f766e"/>
+<text x="355.0" y="199.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">shard 2: ej. 2, 5, 8</text>
+<line x1="152.0" y1="135.0" x2="258.0" y2="195.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="258.0" y1="195.0" x2="249.1" y2="194.5" stroke="#57606a" stroke-width="1.6"/>
+<line x1="258.0" y1="195.0" x2="253.0" y2="187.6" stroke="#57606a" stroke-width="1.6"/>
+<line x1="452.0" y1="195.0" x2="538.0" y2="135.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="538.0" y1="135.0" x2="533.7" y2="142.9" stroke="#57606a" stroke-width="1.6"/>
+<line x1="538.0" y1="135.0" x2="529.2" y2="136.3" stroke="#57606a" stroke-width="1.6"/>
+<rect x="540.0" y="115.0" width="160.0" height="40.0" fill="#ffffff" stroke="#57606a"/>
+<text x="620.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0 1 2 3 4 5 6 7 8</text>
+<text x="360.0" y="245.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Ejemplo ideal: un elemento por turno. En paralelo el orden puede variar.</text>
+</svg>

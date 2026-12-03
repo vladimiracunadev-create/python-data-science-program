@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="275" viewBox="0 0 720 275">
+<title>Population Based Training</title>
+<rect x="0.0" y="0.0" width="720.0" height="275.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">PBT, primera ronda: el peor copia al mejor y varía el learning rate</text>
+<text x="95.0" y="62.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">miembro 1</text>
+<rect x="25.0" y="75.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="95.0" y="98.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lr = 0.001</text>
+<text x="95.0" y="117.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">|w| = 9.900</text>
+<line x1="95.0" y1="134.0" x2="95.0" y2="168.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="98.5,160.8 95.0,168.0 91.5,160.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="25.0" y="172.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="95.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lr = 0.001</text>
+<text x="95.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">|w| = 9.900</text>
+<text x="270.0" y="62.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">miembro 2</text>
+<rect x="200.0" y="75.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="270.0" y="98.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lr = 0.01</text>
+<text x="270.0" y="117.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">|w| = 9.039</text>
+<line x1="270.0" y1="134.0" x2="270.0" y2="168.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="273.5,160.8 270.0,168.0 266.5,160.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="200.0" y="172.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="270.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lr = 0.01</text>
+<text x="270.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">|w| = 9.039</text>
+<text x="445.0" y="62.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">miembro 3</text>
+<rect x="375.0" y="75.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="445.0" y="98.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lr = 0.1</text>
+<text x="445.0" y="117.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">|w| = 3.277</text>
+<line x1="445.0" y1="134.0" x2="445.0" y2="168.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="448.5,160.8 445.0,168.0 441.5,160.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="375.0" y="172.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="445.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lr = 0.1</text>
+<text x="445.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">|w| = 3.277</text>
+<text x="620.0" y="62.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">miembro 4</text>
+<rect x="550.0" y="75.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="620.0" y="98.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lr = 1.1</text>
+<text x="620.0" y="117.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">|w| = 24.883</text>
+<line x1="620.0" y1="134.0" x2="620.0" y2="168.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="623.5,160.8 620.0,168.0 616.5,160.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="550.0" y="172.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="620.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lr = 0.12</text>
+<text x="620.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">|w| = 3.277</text>
+<text x="360.0" y="256.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Arriba: tras 5 pasos. Abajo: después de explotar y explorar. Rojo: peor. Verde: mejor.</text>
+</svg>

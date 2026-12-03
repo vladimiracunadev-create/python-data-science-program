@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="295" viewBox="0 0 720 295">
+<title>Ejes de BatchNorm y LayerNorm</title>
+<rect x="0.0" y="0.0" width="720.0" height="295.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué números promedia cada normalización</text>
+<text x="210.0" y="60.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">BatchNorm: por columna</text>
+<rect x="120.0" y="75.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="180.0" y="75.0" width="60.0" height="38.0" fill="#ddf4ff" stroke="#57606a"/>
+<rect x="240.0" y="75.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="120.0" y="113.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="180.0" y="113.0" width="60.0" height="38.0" fill="#ddf4ff" stroke="#57606a"/>
+<rect x="240.0" y="113.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="120.0" y="151.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="180.0" y="151.0" width="60.0" height="38.0" fill="#ddf4ff" stroke="#57606a"/>
+<rect x="240.0" y="151.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="120.0" y="189.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="180.0" y="189.0" width="60.0" height="38.0" fill="#ddf4ff" stroke="#57606a"/>
+<rect x="240.0" y="189.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<text x="210.0" y="248.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">columnas = features</text>
+<text x="110.0" y="155.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">muestras</text>
+<text x="510.0" y="60.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">LayerNorm: por fila</text>
+<rect x="420.0" y="75.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="480.0" y="75.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="540.0" y="75.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="420.0" y="113.0" width="60.0" height="38.0" fill="#ddf4ff" stroke="#57606a"/>
+<rect x="480.0" y="113.0" width="60.0" height="38.0" fill="#ddf4ff" stroke="#57606a"/>
+<rect x="540.0" y="113.0" width="60.0" height="38.0" fill="#ddf4ff" stroke="#57606a"/>
+<rect x="420.0" y="151.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="480.0" y="151.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="540.0" y="151.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="420.0" y="189.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="480.0" y="189.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<rect x="540.0" y="189.0" width="60.0" height="38.0" fill="#ffffff" stroke="#57606a"/>
+<text x="510.0" y="248.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">columnas = features</text>
+<text x="410.0" y="155.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">muestras</text>
+<text x="360.0" y="278.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Celdas coloreadas: las que entran en una misma media y varianza.</text>
+</svg>

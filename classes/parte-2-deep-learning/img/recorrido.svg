@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="325" viewBox="0 0 720 325">
+<title>Recorrido de la Parte 2</title>
+<rect x="0.0" y="0.0" width="720.0" height="325.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Recorrido de la Parte 2</text>
+<rect x="15.0" y="50.0" width="210.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="120.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">1. Primeras redes</text>
+<text x="120.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 100-106</text>
+<line x1="225.0" y1="77.0" x2="255.0" y2="77.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="247.8,73.5 255.0,77.0 247.8,80.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="255.0" y="50.0" width="210.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">2. Entrenar en profundo</text>
+<text x="360.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 107-117</text>
+<line x1="465.0" y1="77.0" x2="495.0" y2="77.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="487.8,73.5 495.0,77.0 487.8,80.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="495.0" y="50.0" width="210.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="600.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">3. Herramientas</text>
+<text x="600.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 118-127</text>
+<polyline points="600,105 600,128 120,128" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="120.0" y1="128.0" x2="120.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="123.5,142.8 120.0,150.0 116.5,142.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="15.0" y="150.0" width="210.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="120.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">4. Visión</text>
+<text x="120.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 128-134</text>
+<line x1="225.0" y1="177.0" x2="255.0" y2="177.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="247.8,173.5 255.0,177.0 247.8,180.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="255.0" y="150.0" width="210.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="360.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">5. Secuencias y atención</text>
+<text x="360.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 135-144</text>
+<line x1="465.0" y1="177.0" x2="495.0" y2="177.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="487.8,173.5 495.0,177.0 487.8,180.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="495.0" y="150.0" width="210.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="600.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">6. LLMs y aplicaciones</text>
+<text x="600.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 145-155</text>
+<polyline points="600,205 600,228 120,228" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="120.0" y1="228.0" x2="120.0" y2="250.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="123.5,242.8 120.0,250.0 116.5,242.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="15.0" y="250.0" width="210.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="120.0" y="273.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">7. Modelos generativos</text>
+<text x="120.0" y="292.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 156-160</text>
+<line x1="225.0" y1="277.0" x2="255.0" y2="277.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="247.8,273.5 255.0,277.0 247.8,280.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="255.0" y="250.0" width="210.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="360.0" y="273.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">8. Refuerzo</text>
+<text x="360.0" y="292.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 161-165</text>
+<line x1="465.0" y1="277.0" x2="495.0" y2="277.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="487.8,273.5 495.0,277.0 487.8,280.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="495.0" y="250.0" width="210.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="600.0" y="273.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">9. Producción y escala</text>
+<text x="600.0" y="292.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 166-174</text>
+</svg>

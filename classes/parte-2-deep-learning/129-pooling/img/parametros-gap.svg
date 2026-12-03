@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="185" viewBox="0 0 720 185">
+<title>Flatten contra global average pooling</title>
+<rect x="0.0" y="0.0" width="720.0" height="185.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Parámetros totales según la cabeza de la red</text>
+<text x="240.0" y="77.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Flatten + Dense(128)</text>
+<rect x="250.0" y="60.0" width="360.0" height="24.0" fill="#d9730d" stroke="none"/>
+<text x="618.0" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">225.034</text>
+<text x="240.0" y="117.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Global average pooling</text>
+<rect x="250.0" y="100.0" width="31.1" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="289.1" y="117.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">19.466</text>
+<text x="360.0" y="165.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Mismas dos convoluciones; cambia lo que viene después.</text>
+</svg>

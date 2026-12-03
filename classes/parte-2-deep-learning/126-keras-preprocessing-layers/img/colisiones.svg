@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306">
+<title>Colisiones de hashing</title>
+<rect x="0.0" y="0.0" width="720.0" height="306.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">1000 categorías con CRC32: cuántas sobran</text>
+<rect x="120.0" y="106.1" width="100.0" height="133.9" fill="#d9730d" stroke="none"/>
+<text x="170.0" y="98.1" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">744</text>
+<text x="170.0" y="260.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">256 casilleros</text>
+<rect x="310.0" y="194.3" width="100.0" height="45.7" fill="#d9730d" stroke="none"/>
+<text x="360.0" y="186.3" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">254</text>
+<text x="360.0" y="260.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1024 casilleros</text>
+<rect x="500.0" y="240.0" width="100.0" height="0.0" fill="#d9730d" stroke="none"/>
+<text x="550.0" y="232.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">0</text>
+<text x="550.0" y="260.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">8192 casilleros</text>
+<line x1="90.0" y1="240.0" x2="650.0" y2="240.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="360.0" y="290.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Sobrantes = categorías − casilleros ocupados.</text>
+</svg>

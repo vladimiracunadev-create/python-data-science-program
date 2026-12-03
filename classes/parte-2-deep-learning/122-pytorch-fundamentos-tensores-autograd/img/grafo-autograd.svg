@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+<title>Grafo de cómputo</title>
+<rect x="0.0" y="0.0" width="720.0" height="300.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Grafo de L = (w·x + b − y)²</text>
+<rect x="20.0" y="55.0" width="90.0" height="36.0" fill="#ffffff" stroke="#57606a"/>
+<text x="65.0" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x = 2</text>
+<rect x="20.0" y="125.0" width="90.0" height="36.0" fill="#ffffff" stroke="#57606a"/>
+<text x="65.0" y="147.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">w = 3</text>
+<rect x="170.0" y="195.0" width="90.0" height="36.0" fill="#ffffff" stroke="#57606a"/>
+<text x="215.0" y="217.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b = 1</text>
+<rect x="470.0" y="195.0" width="90.0" height="36.0" fill="#ffffff" stroke="#57606a"/>
+<text x="515.0" y="217.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">y = 10</text>
+<rect x="170.0" y="90.0" width="90.0" height="36.0" fill="#ffffff" stroke="#0969da"/>
+<text x="215.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">w·x = 6</text>
+<rect x="330.0" y="90.0" width="90.0" height="36.0" fill="#ffffff" stroke="#0969da"/>
+<text x="375.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">z = 7</text>
+<rect x="470.0" y="90.0" width="110.0" height="36.0" fill="#ffffff" stroke="#0969da"/>
+<text x="525.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">z − y = −3</text>
+<rect x="620.0" y="90.0" width="80.0" height="36.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="660.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">L = 9</text>
+<line x1="110.0" y1="73.0" x2="170.0" y2="100.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="170.0" y1="100.0" x2="161.1" y2="100.4" stroke="#57606a" stroke-width="1.6"/>
+<line x1="170.0" y1="100.0" x2="164.3" y2="93.1" stroke="#57606a" stroke-width="1.6"/>
+<line x1="110.0" y1="143.0" x2="170.0" y2="115.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="170.0" y1="115.0" x2="164.4" y2="122.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="170.0" y1="115.0" x2="161.1" y2="114.8" stroke="#57606a" stroke-width="1.6"/>
+<line x1="260.0" y1="108.0" x2="330.0" y2="108.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="330.0" y1="108.0" x2="322.0" y2="112.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="330.0" y1="108.0" x2="322.0" y2="104.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="250.0" y1="195.0" x2="345.0" y2="128.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="345.0" y1="128.0" x2="340.8" y2="135.9" stroke="#57606a" stroke-width="1.6"/>
+<line x1="345.0" y1="128.0" x2="336.2" y2="129.3" stroke="#57606a" stroke-width="1.6"/>
+<line x1="420.0" y1="108.0" x2="470.0" y2="108.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="470.0" y1="108.0" x2="462.0" y2="112.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="470.0" y1="108.0" x2="462.0" y2="104.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="515.0" y1="195.0" x2="520.0" y2="128.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="520.0" y1="128.0" x2="523.4" y2="136.3" stroke="#57606a" stroke-width="1.6"/>
+<line x1="520.0" y1="128.0" x2="515.4" y2="135.7" stroke="#57606a" stroke-width="1.6"/>
+<line x1="580.0" y1="108.0" x2="620.0" y2="108.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="620.0" y1="108.0" x2="612.0" y2="112.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="620.0" y1="108.0" x2="612.0" y2="104.0" stroke="#57606a" stroke-width="1.6"/>
+<text x="65.0" y="180.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">dL/dw = −12</text>
+<text x="215.0" y="250.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">dL/db = −6</text>
+<text x="375.0" y="80.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">dL/dz = −6</text>
+<text x="360.0" y="280.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Azul: valores hacia adelante. Rojo: gradientes calculados hacia atrás.</text>
+</svg>

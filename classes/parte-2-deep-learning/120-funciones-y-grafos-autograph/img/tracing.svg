@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="285" viewBox="0 0 720 285">
+<title>Tracing y ejecución</title>
+<rect x="0.0" y="0.0" width="720.0" height="285.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué ocurre en cada llamada a una tf.function</text>
+<rect x="20.0" y="80.0" width="150.0" height="60.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="95.0" y="103.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Llamada</text>
+<text x="95.0" y="122.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">argumentos</text>
+<rect x="210.0" y="80.0" width="150.0" height="60.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="285.0" y="103.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Firma</text>
+<text x="285.0" y="122.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">¿ya hay grafo?</text>
+<rect x="550.0" y="80.0" width="150.0" height="60.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="625.0" y="103.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Ejecutar grafo</text>
+<text x="625.0" y="122.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">corre tf.print</text>
+<rect x="380.0" y="175.0" width="150.0" height="60.0" fill="#fff4e5" stroke="#d9730d"/>
+<text x="455.0" y="198.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Tracing</text>
+<text x="455.0" y="217.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">corre print</text>
+<line x1="170.0" y1="110.0" x2="210.0" y2="110.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="202.8,106.5 210.0,110.0 202.8,113.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="360.0" y1="110.0" x2="550.0" y2="110.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="542.8,106.5 550.0,110.0 542.8,113.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="300.0" y1="140.0" x2="400.0" y2="175.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="394.4,169.3 400.0,175.0 392.1,175.9" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="515.0" y1="175.0" x2="590.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="582.0,139.9 590.0,140.0 584.9,146.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="455.0" y="100.0" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">sí</text>
+<text x="325.0" y="172.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">no</text>
+<text x="360.0" y="265.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Si la firma ya se vio, no se vuelve a trazar.</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="295" viewBox="0 0 720 295">
+<title>Clipping por norma y por valor</title>
+<rect x="0.0" y="0.0" width="720.0" height="295.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Recortar el vector (30, 4) con umbral 1</text>
+<line x1="90.0" y1="230.0" x2="650.0" y2="230.0" stroke="#d0d7de" stroke-width="1.0"/>
+<line x1="90.0" y1="230.0" x2="90.0" y2="55.0" stroke="#d0d7de" stroke-width="1.0"/>
+<line x1="90.0" y1="230.0" x2="650.0" y2="155.3" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="642.4,152.8 650.0,155.3 643.3,159.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="655.0" y="150.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">original</text>
+<line x1="90.0" y1="230.0" x2="218.9" y2="212.8" stroke="#0f766e" stroke-width="3.5"/>
+<circle cx="218.9" cy="212.8" r="6" fill="#0f766e"/>
+<line x1="90.0" y1="230.0" x2="220.0" y2="100.0" stroke="#c93c37" stroke-width="3.5"/>
+<circle cx="220.0" cy="100.0" r="6" fill="#c93c37"/>
+<text x="232.0" y="104.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="start">por valor: (1, 1), 45°</text>
+<text x="210.0" y="250.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="start">por norma: (0.99, 0.13), 7.6°</text>
+<text x="360.0" y="278.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La flecha original está cortada: mide 30.3 y no entra en la figura.</text>
+</svg>

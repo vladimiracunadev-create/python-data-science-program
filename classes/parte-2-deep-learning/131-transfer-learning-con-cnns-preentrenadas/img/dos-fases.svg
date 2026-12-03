@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="290" viewBox="0 0 720 290">
+<title>Dos fases de transfer learning</title>
+<rect x="0.0" y="0.0" width="720.0" height="290.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Transfer learning en dos fases</text>
+<text x="95.0" y="62.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Fase 1: base congelada</text>
+<rect x="95.0" y="75.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="170.0" y="98.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Imagen</text>
+<text x="170.0" y="117.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">augmentation</text>
+<rect x="285.0" y="75.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="98.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Base</text>
+<text x="360.0" y="117.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">congelada</text>
+<line x1="247.0" y1="103.0" x2="283.0" y2="103.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="275.8,99.5 283.0,103.0 275.8,106.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="475.0" y="75.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="550.0" y="98.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Cabeza</text>
+<text x="550.0" y="117.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">se entrena</text>
+<line x1="437.0" y1="103.0" x2="473.0" y2="103.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="465.8,99.5 473.0,103.0 465.8,106.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="95.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Fase 2: ajuste fino</text>
+<rect x="95.0" y="185.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="170.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Imagen</text>
+<text x="170.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">augmentation</text>
+<rect x="285.0" y="185.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Base</text>
+<text x="360.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">LR muy bajo</text>
+<line x1="247.0" y1="213.0" x2="283.0" y2="213.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="275.8,209.5 283.0,213.0 275.8,216.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="475.0" y="185.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="550.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Cabeza</text>
+<text x="550.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">se entrena</text>
+<line x1="437.0" y1="213.0" x2="473.0" y2="213.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="465.8,209.5 473.0,213.0 465.8,216.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="270.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Recompilar al cambiar trainable. BatchNorm en modo inferencia.</text>
+</svg>

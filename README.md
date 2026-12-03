@@ -203,7 +203,7 @@ El registro tiene 238 artículos; aquí van los que sostienen más clases.
 | Cobertura del registro | 100.0 % |
 | Verificadas contra su fuente | 566 (76.6 %) |
 | Pendientes declaradas | 173 |
-| Citas que declaran su uso | 432 (42.1 %) |
+| Citas que declaran su uso | 433 (42.2 %) |
 | Enlaces de documentación anclados a versión | 22 / 22 librerías |
 | Última comprobación con red | 2026-08-19 |
 

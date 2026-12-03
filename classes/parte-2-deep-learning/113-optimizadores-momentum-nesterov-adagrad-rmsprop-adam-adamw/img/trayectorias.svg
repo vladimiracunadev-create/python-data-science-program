@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="305" viewBox="0 0 720 305">
+<title>Trayectorias de SGD y momentum</title>
+<rect x="0.0" y="0.0" width="720.0" height="305.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Primeros 20 pasos: SGD zigzaguea, momentum acumula</text>
+<text x="190.0" y="54.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">SGD (0.03)</text>
+<rect x="40.0" y="65.0" width="300.0" height="200.0" fill="none" stroke="#d0d7de"/>
+<line x1="40.0" y1="165.0" x2="340.0" y2="165.0" stroke="#d0d7de" stroke-width="1.0"/>
+<polyline points="306.7,102.5 301.7,196.2 296.8,149.4 292.1,172.8 287.5,161.1 283.1,167.0 278.8,164.0 274.7,165.5 270.6,164.8 266.7,165.1 262.9,164.9 259.2,165.0 255.6,165.0 252.2,165.0 248.8,165.0 245.5,165.0 242.4,165.0 239.3,165.0 236.3,165.0 233.4,165.0 230.6,165.0" fill="none" stroke="#c93c37" stroke-width="1.5"/>
+<circle cx="306.7" cy="102.5" r="3" fill="#c93c37"/>
+<circle cx="301.7" cy="196.2" r="3" fill="#c93c37"/>
+<circle cx="296.8" cy="149.4" r="3" fill="#c93c37"/>
+<circle cx="292.1" cy="172.8" r="3" fill="#c93c37"/>
+<circle cx="287.5" cy="161.1" r="3" fill="#c93c37"/>
+<circle cx="283.1" cy="167.0" r="3" fill="#c93c37"/>
+<circle cx="278.8" cy="164.0" r="3" fill="#c93c37"/>
+<circle cx="274.7" cy="165.5" r="3" fill="#c93c37"/>
+<circle cx="270.6" cy="164.8" r="3" fill="#c93c37"/>
+<circle cx="266.7" cy="165.1" r="3" fill="#c93c37"/>
+<circle cx="262.9" cy="164.9" r="3" fill="#c93c37"/>
+<circle cx="259.2" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="255.6" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="252.2" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="248.8" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="245.5" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="242.4" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="239.3" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="236.3" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="233.4" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="230.6" cy="165.0" r="3" fill="#c93c37"/>
+<circle cx="140.0" cy="165.0" r="5" fill="#1f2328"/>
+<text x="530.0" y="54.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">Momentum (0.01)</text>
+<rect x="380.0" y="65.0" width="300.0" height="200.0" fill="none" stroke="#d0d7de"/>
+<line x1="380.0" y1="165.0" x2="680.0" y2="165.0" stroke="#d0d7de" stroke-width="1.0"/>
+<polyline points="646.7,102.5 645.0,133.8 641.9,177.5 637.4,210.6 631.8,217.6 625.3,197.6 617.9,163.3 609.9,133.3 601.5,122.1 592.6,133.5 583.5,159.5 574.3,185.7 565.1,198.9 555.9,193.8 546.9,174.9 538.1,152.9 529.6,139.1 521.5,139.7 513.8,152.9 506.5,170.8 499.6,184.0" fill="none" stroke="#0969da" stroke-width="1.5"/>
+<circle cx="646.7" cy="102.5" r="3" fill="#0969da"/>
+<circle cx="645.0" cy="133.8" r="3" fill="#0969da"/>
+<circle cx="641.9" cy="177.5" r="3" fill="#0969da"/>
+<circle cx="637.4" cy="210.6" r="3" fill="#0969da"/>
+<circle cx="631.8" cy="217.6" r="3" fill="#0969da"/>
+<circle cx="625.3" cy="197.6" r="3" fill="#0969da"/>
+<circle cx="617.9" cy="163.3" r="3" fill="#0969da"/>
+<circle cx="609.9" cy="133.3" r="3" fill="#0969da"/>
+<circle cx="601.5" cy="122.1" r="3" fill="#0969da"/>
+<circle cx="592.6" cy="133.5" r="3" fill="#0969da"/>
+<circle cx="583.5" cy="159.5" r="3" fill="#0969da"/>
+<circle cx="574.3" cy="185.7" r="3" fill="#0969da"/>
+<circle cx="565.1" cy="198.9" r="3" fill="#0969da"/>
+<circle cx="555.9" cy="193.8" r="3" fill="#0969da"/>
+<circle cx="546.9" cy="174.9" r="3" fill="#0969da"/>
+<circle cx="538.1" cy="152.9" r="3" fill="#0969da"/>
+<circle cx="529.6" cy="139.1" r="3" fill="#0969da"/>
+<circle cx="521.5" cy="139.7" r="3" fill="#0969da"/>
+<circle cx="513.8" cy="152.9" r="3" fill="#0969da"/>
+<circle cx="506.5" cy="170.8" r="3" fill="#0969da"/>
+<circle cx="499.6" cy="184.0" r="3" fill="#0969da"/>
+<circle cx="480.0" cy="165.0" r="5" fill="#1f2328"/>
+<text x="360.0" y="290.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: dirección plana. Vertical: dirección empinada. Punto negro: mínimo.</text>
+</svg>

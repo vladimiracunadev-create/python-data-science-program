@@ -5,14 +5,14 @@
 
 ## 🎯 Objetivo
 
-Entender la operación de **convolución 2D** — un filtro `K×K` se desliza sobre la imagen produciendo un **feature map** —, los hiperparámetros (`filters`, `kernel_size`, `strides`, `padding`), por qué las CNN son **parameter-efficient** vs MLPs (sharing + locality + translation invariance) y cómo aprenden jerarquías visuales (bordes → texturas → partes → objetos).
+Entender la operación de **convolución 2D** — un filtro `K×K` se desliza sobre la imagen produciendo un **feature map** —, los hiperparámetros (`filters`, `kernel_size`, `strides`, `padding`), por qué las CNN son **parameter-efficient** vs MLPs (sharing + locality; la convolución es equivariante a la traslación) y cómo aprenden jerarquías visuales (bordes → texturas → partes → objetos).
 
 ## 📚 Resultados de aprendizaje
 
 Al finalizar, el estudiante podrá:
 
 - Aplicar `Conv2D(filters=32, kernel_size=3, strides=1, padding='same', activation='relu')`.
-- Calcular el shape de la salida: `H' = (H - K + 2P)/S + 1`.
+- Calcular el shape de la salida: `H' = ⌊(H - K + 2P)/S⌋ + 1`.
 - Visualizar feature maps (activaciones intermedias) y filtros aprendidos.
 - Diferenciar `padding='same'` (preserva tamaño) de `'valid'` (reduce).
 - Calcular el # de parámetros de una Conv2D: `K * K * C_in * C_out + C_out` (mucho menos que Dense equivalente).
@@ -26,12 +26,150 @@ Al finalizar, el estudiante podrá:
 - Padding: bordes; 'same' agrega zeros para preservar shape.
 - Parameter sharing: el mismo filtro se aplica en toda la imagen.
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Canal | Una "capa" de la imagen: 1 en gris, 3 en RGB. |
+| Filtro (kernel) | Tabla chica de pesos que se desliza sobre la entrada. |
+| Feature map | Mapa que dice dónde respondió un filtro. |
+| Stride | Cuántas posiciones avanza el filtro cada vez. |
+| Padding | Ceros agregados alrededor de la entrada. |
+| Campo receptivo | Zona de la imagen original que influye en una salida. |
+
+**Recorrido de la lección:** el problema → la intuición → una convolución a mano → tamaños de salida → parámetros → diagnóstico → práctica.
+
+### 1. El problema
+
+Una imagen RGB de 32×32 son 3.072 números. Si una capa densa la transforma en 32 mapas de 32×32, necesita 100.696.064 parámetros. Además, trata cada píxel como una columna sin vecinos: lo que aprende sobre un borde arriba a la izquierda no le sirve abajo a la derecha.
+
+### 2. La intuición
+
+Pensá en una lupa con una plantilla dibujada, por ejemplo "oscuro a la izquierda, claro a la derecha". La pasás por toda la foto y anotás en cada lugar cuánto se parece lo que ves a la plantilla. La plantilla es el **filtro**; la hoja de anotaciones es el **feature map**. La red aprende qué plantillas le conviene usar.
+
+Dos ideas sostienen todo: **localidad** (cada salida mira solo un vecindario) y **pesos compartidos** (la misma plantilla en todas las posiciones). Como consecuencia, si el objeto se corre, la respuesta se corre con él: eso se llama *equivarianza* a la traslación. La convolución sola no es *invariante*: el mapa sí cambia, se desplaza.
+
+### 3. Una convolución a mano
+
+La imagen es de 5×5, oscura en las dos primeras columnas (0) y clara en las otras tres (10). El filtro 3×3 resta la columna izquierda a la derecha.
+
+![Imagen 5x5 con un borde vertical, filtro 3x3 y feature map 3x3 resultante](img/convolucion.svg)
+
+1. Apoyá el filtro arriba a la izquierda. La ventana tiene columnas `0, 0, 10`.
+2. Multiplicá posición por posición y sumá: cada fila aporta `-1·0 + 0·0 + 1·10 = 10`; las tres filas dan **30**.
+3. Corré una columna: la ventana es `0, 10, 10`, otra vez **30**.
+4. Corré otra: `10, 10, 10`, y `-10 + 10 = 0`. No hay borde.
+
+El mapa queda `[30, 30, 0]` en cada fila: el filtro "se enciende" donde hay un borde vertical. En rigor las librerías calculan una correlación cruzada (no dan vuelta el filtro); como los pesos se aprenden, no cambia nada.
+
+Con varios canales, cada filtro tiene profundidad igual a la cantidad de canales de entrada: un filtro 3×3 sobre RGB es un bloque 3×3×3 y produce **un** mapa.
+
+### 4. El mismo ejemplo en código
+
+```python
+import numpy as np
+
+imagen = np.zeros((5, 5))
+imagen[:, 2:] = 10.0                          # borde vertical
+filtro = np.array([[-1.0, 0.0, 1.0]] * 3)     # derecha menos izquierda
+
+def conv2d(x, k, stride=1, pad=0):
+    x = np.pad(x, pad)                        # ceros alrededor
+    K = k.shape[0]
+    H = (x.shape[0] - K) // stride + 1        # cuántas posiciones entran
+    W = (x.shape[1] - K) // stride + 1
+    salida = np.zeros((H, W))
+    for i in range(H):
+        for j in range(W):
+            ventana = x[i * stride:i * stride + K, j * stride:j * stride + K]
+            salida[i, j] = np.sum(ventana * k)   # mismos pesos en cada posición
+    return salida
+
+print(conv2d(imagen, filtro))
+print(conv2d(imagen, filtro, pad=1))                   # conserva 5x5
+print(conv2d(imagen, filtro, stride=2, pad=1).shape)   # reduce a 3x3
+```
+
+Mirá la salida con `pad=1`: en el borde derecho aparecen valores negativos, porque los ceros del padding crean un "borde" artificial.
+
+### 5. El tamaño de la salida
+
+La fórmula es `H' = ⌊(H − K + 2P) / S⌋ + 1`. El redondeo hacia abajo importa: si la última ventana no entra, se descarta.
+
+| H | K | P | S | H' |
+|---|---|---|---|---|
+| 28 | 3 | 0 | 1 | 26 |
+| 28 | 3 | 1 | 1 | 28 |
+| 28 | 3 | 1 | 2 | 14 |
+| 28 | 5 | 0 | 1 | 24 |
+
+En Keras, `padding='same'` conserva el tamaño solo con `stride=1`; en general la salida es `⌈H / S⌉`.
+
+### 6. Parámetros y campo receptivo
+
+Una capa convolucional tiene `K·K·C_in·C_out + C_out` parámetros. No dependen del alto ni del ancho de la imagen.
+
+```python
+conv = 3 * 3 * 3 * 32 + 32
+densa = (32 * 32 * 3) * (32 * 32 * 32) + 32 * 32 * 32
+print(conv, densa)                        # 896 100696064
+
+def campo_receptivo(capas):               # capas = [(kernel, stride), ...]
+    campo, salto = 1, 1
+    for k, s in capas:
+        campo += (k - 1) * salto
+        salto *= s
+    return campo
+
+print(campo_receptivo([(3, 1), (3, 1)]))          # 5
+print(campo_receptivo([(3, 1), (3, 1), (3, 1)]))  # 7
+```
+
+![Crecimiento del campo receptivo al apilar capas 3x3 con stride 1](img/campo-receptivo.svg)
+
+Apilar capas hace que las salidas profundas vean regiones cada vez mayores. Por eso suele observarse que las primeras capas responden a bordes y colores, y las posteriores a combinaciones más complejas.
+
+Un matiz sobre el homework: los pesos compartidos abaratan **las capas convolucionales**, no necesariamente la red completa. La CNN propuesta, con `padding='valid'`, tiene 225.034 parámetros, y 204.928 están en la capa densa posterior a `Flatten`. El MLP `128 → 64 → 10` tiene 109.386.
+
+### 7. Diagnóstico, uso y puente
+
+- **Error de dimensiones:** falta el eje de canales.
+- **La salida se achica hasta desaparecer:** muchas capas `valid` o strides.
+- **Parámetros disparados:** mirá `model.summary()`; casi siempre es `Flatten` + `Dense`.
+- **Cuándo usar convoluciones:** datos con vecindad significativa (imágenes, audio, series). En una tabla donde el orden de las columnas es arbitrario no aportan esa ventaja.
+
+En la **clase 129** vas a reducir los mapas con *pooling*, que no aprende pesos.
+
+### Practicá antes de los ejercicios
+
+1. ¿Qué salida da `H=32, K=5, P=0, S=1`?
+2. ¿Cuántos parámetros tiene `Conv2D(64, 3)` sobre 32 canales?
+3. Si duplicás el alto y el ancho de la imagen, ¿cambia la cantidad de parámetros de la convolución?
+4. ¿Qué diferencia hay entre equivarianza e invariancia?
+
+**Respuestas**
+
+1. `32 − 5 + 1 = 28`.
+2. `3·3·32·64 + 64 = 18.496`.
+3. No. Cambian el tamaño del mapa y el costo de cómputo.
+4. Equivariante: si la entrada se corre, la salida se corre. Invariante: la salida no cambia.
+
+### Ideas para llevarte
+
+- Un filtro es un detector que se reutiliza en todas las posiciones.
+- Cada filtro mira todos los canales de entrada y produce un mapa.
+- `H' = ⌊(H − K + 2P) / S⌋ + 1`.
+- Convolución: equivariante, no invariante.
+- El costo en parámetros suele esconderse en las capas densas finales.
+
 ## 📖 Definiciones y características
 
 - **Filter / kernel**: matriz pequeña (3×3, 5×5) de pesos aprendibles.
 - **Feature map**: salida de aplicar un filtro a toda la imagen. Una capa con 32 filtros produce 32 feature maps.
 - **Stride**: cuántos píxeles se mueve el filtro entre aplicaciones. 1 = denso; 2 = subsampling.
-- **`padding='same'`**: agrega zeros para que la salida tenga la misma altura/ancho que la entrada.
+- **`padding='same'`**: agrega zeros; con stride 1, la salida tiene la misma altura/ancho que la entrada.
 - **`padding='valid'`**: sin padding. Salida más chica.
 - **Receptive field**: porción de la imagen original que afecta una neurona específica del feature map.
 
@@ -57,7 +195,7 @@ Mini-CNN para Fashion-MNIST:
 3. Visualizar feature maps de la primera Conv para 3 imágenes test.
 4. Calcular # parámetros total y compararlo con un MLP equivalente en tamaño (`Dense(128) → Dense(64) → Dense(10)` sin Conv).
 
-**Criterio de aceptación**: accuracy de la CNN ≥ 0.91 (mejor que MLP); # parámetros de la CNN ≪ MLP equivalente.
+**Criterio de aceptación**: accuracy de la CNN ≥ 0.91 (mejor que MLP); reportar los parámetros de ambos, separando capas convolucionales y densas (con `padding='valid'` la CNN suma 225.034 y el MLP 109.386: la CNN completa no es más chica).
 
 ## ⚠️ Errores comunes
 
@@ -85,11 +223,11 @@ Tradicionalmente MaxPool. ResNet moderno usa stride 2 en Convs y elimina pooling
 
 **❓ ¿Conv1D para series, Conv3D para video?**
 
-Sí. `Conv1D` para secuencias temporales (clase 121 WaveNet). `Conv3D` para video (T × H × W × C).
+Sí. `Conv1D` para secuencias temporales (clase 138, WaveNet). `Conv3D` para video (T × H × W × C).
 
 **❓ ¿Convs vs Transformers en visión?**
 
-CNN domina en visión clásica (eficiente, buen prior espacial). ViT (Vision Transformer) supera con datasets muy grandes (>10M imágenes). ConvNeXt (2022) recuperó terreno para CNN. Ver clase 126.
+CNN domina en visión clásica (eficiente, buen prior espacial). ViT (Vision Transformer) supera con datasets muy grandes (>10M imágenes). ConvNeXt (2022) recuperó terreno para CNN. Ver clase 143 (Transformers).
 
 ## 🔗 Referencias
 

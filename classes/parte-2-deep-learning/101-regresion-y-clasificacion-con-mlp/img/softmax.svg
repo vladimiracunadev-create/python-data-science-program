@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="315" viewBox="0 0 720 315">
+<title>Softmax y entropía cruzada</title>
+<rect x="0.0" y="0.0" width="720.0" height="315.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">De logits a probabilidades, y la pérdida según la clase correcta</text>
+<rect x="110.0" y="83.6" width="90.0" height="146.4" fill="#0969da" stroke="none"/>
+<text x="155.0" y="75.6" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle">p = 0.665</text>
+<text x="155.0" y="250.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">clase 1: logit 2</text>
+<text x="155.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">si es la correcta: 0.408</text>
+<rect x="310.0" y="176.2" width="90.0" height="53.8" fill="#0f766e" stroke="none"/>
+<text x="355.0" y="168.2" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle">p = 0.245</text>
+<text x="355.0" y="250.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">clase 2: logit 1</text>
+<text x="355.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">si es la correcta: 1.408</text>
+<rect x="510.0" y="210.2" width="90.0" height="19.8" fill="#d9730d" stroke="none"/>
+<text x="555.0" y="202.2" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle">p = 0.090</text>
+<text x="555.0" y="250.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">clase 3: logit 0</text>
+<text x="555.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">si es la correcta: 2.408</text>
+<line x1="80.0" y1="230.0" x2="640.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="360.0" y="300.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Abajo: pérdida −ln(p). Menos probabilidad a la clase correcta, más pérdida.</text>
+</svg>

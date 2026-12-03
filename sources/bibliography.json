@@ -3968,33 +3968,6 @@
       ]
     },
     {
-      "id": "dosovitskiy-et-al-vit-2020",
-      "type": "paper",
-      "authors": [
-        "Dosovitskiy"
-      ],
-      "title": "ViT",
-      "published": "2020",
-      "authority": "",
-      "locator": null,
-      "accessed": "2026-08-19",
-      "status": "pendiente",
-      "pending_reason": "crossref no coincide en título (mejor: 'An Access for Designing and Manufacturing of Aerodynamics Wings for a FSAE Vehicle')",
-      "aliases": [
-        "^dosovitskiy\\ et\\ al\\ 2020\\ vit\\ droppath\\ aplicado$"
-      ],
-      "class_urls": [],
-      "used_in": [
-        "classes/parte-2-deep-learning/117-stochastic-depth-droppath-layerdrop/README.md"
-      ],
-      "origin": "alta automática desde las clases",
-      "title_citado": "ViT",
-      "type_citado": "paper",
-      "authors_citados": [
-        "Dosovitskiy"
-      ]
-    },
-    {
       "id": "doudchenko-imbens-balancing-regression-difference-in-differences-and-synthetic-2016",
       "type": "paper",
       "authors": [
@@ -8210,6 +8183,33 @@
       "authors_citados": [
         "Tan",
         "Le"
+      ]
+    },
+    {
+      "id": "touvron-et-al-deit-2021",
+      "type": "paper",
+      "authors": [
+        "Touvron"
+      ],
+      "title": "DeiT",
+      "published": "2021",
+      "authority": "",
+      "locator": null,
+      "accessed": null,
+      "status": "pendiente",
+      "pending_reason": "sin identificador: ejecutar --resolve",
+      "aliases": [
+        "^touvron\\ et\\ al\\ 2021\\ deit\\ stochastic\\ depth\\ en\\ vit$"
+      ],
+      "class_urls": [],
+      "used_in": [
+        "classes/parte-2-deep-learning/117-stochastic-depth-droppath-layerdrop/README.md"
+      ],
+      "origin": "alta automática desde las clases",
+      "title_citado": "DeiT",
+      "type_citado": "paper",
+      "authors_citados": [
+        "Touvron"
       ]
     },
     {
@@ -13695,7 +13695,7 @@
       "resolution": {
         "http_status": 200
       },
-      "title_citado": "keras DropPath / StochasticDepth",
+      "title_citado": "Keras — capas de regularización",
       "type_citado": "reference",
       "authors_citados": []
     },
@@ -20469,5 +20469,5 @@
     }
   ],
   "generated_by": "scripts/refresh-sources",
-  "generated_at": "2026-12-03T14:33:49+00:00"
+  "generated_at": "2026-12-03T14:37:54+00:00"
 }

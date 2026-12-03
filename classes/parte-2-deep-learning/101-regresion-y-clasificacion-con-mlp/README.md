@@ -26,6 +26,160 @@ Al finalizar, el estudiante podrá:
 - Callbacks: `EarlyStopping(patience=5, restore_best_weights=True)`, `ModelCheckpoint`.
 - Normalización de inputs con `Normalization()` layer o `StandardScaler`.
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Logit | La salida de la última capa antes de la activación. |
+| Activación de salida | Convierte el logit al formato de la respuesta. |
+| Pérdida | El número que el entrenamiento intenta bajar. |
+| Métrica | El número que leés vos (accuracy, MAE); no guía el gradiente. |
+| Validación | Datos que no entrenan y sirven para decidir. |
+
+**Recorrido de la lección:** tres tipos de respuesta → sus pérdidas con números → entrenar un MLP → curvas → práctica.
+
+### 1. El problema y la intuición
+
+El cuerpo de un MLP puede ser igual para predecir un precio, detectar fraude o reconocer prendas. Lo que cambia es la **boquilla** del final, como en una manguera: la misma agua sale como chorro, lluvia o niebla.
+
+| Problema | Neuronas de salida | Activación | Pérdida |
+|---|---|---|---|
+| Regresión de un valor | 1 | ninguna (`linear`) | MSE o MAE |
+| Binario | 1 | `sigmoid` | `binary_crossentropy` |
+| Multiclase (una sola clase correcta) | K | `softmax` | `sparse_categorical_crossentropy` |
+| Multietiqueta (varias a la vez) | K | `sigmoid` en cada una | `binary_crossentropy` |
+
+### 2. Las cuentas, a mano
+
+**Binario.** Logit `z = 2`: `p = σ(2) = 0.881`. Si la clase real es 1, la pérdida es `−ln(0.881) = 0.127`. Si era 0, es `−ln(1 − 0.881) = 2.127`.
+
+**Multiclase.** Logits `[2, 1, 0]`: se exponencia cada uno (`7.39, 2.72, 1.00`) y se divide por la suma (`11.11`). Quedan probabilidades `[0.665, 0.245, 0.090]`. Si la clase correcta es la primera, la pérdida es `−ln(0.665) = 0.408`.
+
+![Logits convertidos en probabilidades por softmax y pérdida según la clase correcta](img/softmax.svg)
+
+**Regresión.** Errores `[1, −1, 10]`: MAE es `4`, MSE es `34`. El error de 10 aporta 100 de los 102 puntos de la suma de cuadrados: por eso MSE es sensible a valores atípicos.
+
+```python
+import numpy as np
+
+p = 1 / (1 + np.exp(-2.0))
+print(round(float(p), 3), np.round([-np.log(p), -np.log(1 - p)], 3))
+
+def softmax(z):
+    e = np.exp(z - z.max())          # restar el máximo evita desbordes
+    return e / e.sum()
+
+P = softmax(np.array([2.0, 1.0, 0.0]))
+print(P.round(3), round(float(-np.log(P[0])), 3))
+
+errores = np.array([1.0, -1.0, 10.0])
+print(np.abs(errores).mean(), (errores ** 2).mean())
+```
+
+**Sparse o no.** `sparse_categorical_crossentropy` recibe la etiqueta como entero (`0`); `categorical_crossentropy` la recibe en one-hot (`[1, 0, 0]`). La cuenta es la misma.
+
+### 3. Un MLP real con scikit-learn
+
+Usamos datos incluidos en la biblioteca y separamos tres partes. El escalador se ajusta solo con entrenamiento, dentro del `Pipeline`.
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tmp, X_test, y_tmp, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=42)
+X_train, X_val, y_train, y_val = train_test_split(
+    X_tmp, y_tmp, test_size=0.2, stratify=y_tmp, random_state=42)
+print(len(y_train), len(y_val), len(y_test))
+
+modelo = make_pipeline(
+    StandardScaler(),
+    MLPClassifier(hidden_layer_sizes=(32, 16), max_iter=500, random_state=42),
+).fit(X_train, y_train)
+print(round(modelo.score(X_val, y_val), 3))
+```
+
+El equivalente en Keras (no se ejecuta acá; las variables `_s` son los datos ya escalados):
+
+```text
+model = keras.Sequential([
+    keras.layers.Input((30,)),
+    keras.layers.Dense(32, activation="relu"),
+    keras.layers.Dense(16, activation="relu"),
+    keras.layers.Dense(1, activation="sigmoid"),
+])
+model.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"])
+history = model.fit(X_train_s, y_train, validation_data=(X_val_s, y_val),
+                    epochs=100, callbacks=[keras.callbacks.EarlyStopping(
+                        patience=10, restore_best_weights=True)])
+```
+
+### 4. Leer las curvas
+
+Para ver sobreajuste armamos un caso difícil a propósito: pocas filas, ruido y una red grande.
+
+```python
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.metrics import log_loss
+from sklearn.neural_network import MLPClassifier
+
+Xm, ym = make_moons(n_samples=200, noise=0.35, random_state=0)
+Xa, ya, Xb, yb = Xm[:100], ym[:100], Xm[100:], ym[100:]
+red = MLPClassifier(hidden_layer_sizes=(100, 100), learning_rate_init=0.01,
+                    alpha=0.0, random_state=0)
+curva_train, curva_val = [], []
+for epoca in range(300):
+    red.partial_fit(Xa, ya, classes=[0, 1])     # una pasada más
+    curva_train.append(log_loss(ya, red.predict_proba(Xa)))
+    curva_val.append(log_loss(yb, red.predict_proba(Xb)))
+
+mejor = int(np.argmin(curva_val))
+print(mejor + 1, round(curva_val[mejor], 3))
+print(round(curva_train[-1], 3), round(curva_val[-1], 3))
+```
+
+![Curvas de pérdida de entrenamiento y validación con el punto de menor validación](img/curvas.svg)
+
+La pérdida de entrenamiento sigue bajando y la de validación toca un mínimo y vuelve a subir. Desde ahí la red aprende detalles del ruido. Early stopping se queda con los pesos de ese punto.
+
+### 5. Diagnóstico, límites y qué sigue
+
+- **Las dos curvas quedan altas:** subajuste; dale más capacidad o más épocas.
+- **Se separan:** sobreajuste; cortá antes, achicá la red, regularizá o conseguí datos.
+- **`nan`:** revisá escalado y learning rate.
+- **Mirá el test una sola vez.** Si decidís cosas mirando test, deja de medir generalización.
+- **Cuándo no:** si un modelo lineal ya alcanza lo que necesitás, es más fácil de mantener y explicar.
+
+En la **clase 102** vas a escribir estas redes con la API Sequential de Keras.
+
+### Practicá antes de los ejercicios
+
+1. Querés etiquetar una foto con varias etiquetas a la vez: ¿softmax o sigmoid?
+2. Si hay 10 clases y el modelo reparte `0.1` a cada una, ¿cuánto vale la pérdida?
+3. ¿Qué activación de salida usarías para un precio que nunca es negativo?
+4. La validación sube desde la época 20 y el entrenamiento sigue bajando. ¿Qué hacés?
+
+**Respuestas**
+
+1. Sigmoid por etiqueta: las probabilidades no compiten entre sí.
+2. `−ln(0.1) ≈ 2.30`.
+3. `softplus` o `relu`; otra opción es predecir el logaritmo del precio con salida lineal.
+4. Early stopping restaurando los mejores pesos; después, probar regularización o más datos.
+
+### Ideas para llevarte
+
+- La salida y la pérdida se eligen juntas, según la forma de la respuesta.
+- Softmax reparte una probabilidad total de 1; sigmoid decide cada salida por separado.
+- La curva de validación decide cuándo parar; el test solo informa.
+- Escalá las entradas con estadísticas del entrenamiento.
+
 ## 📖 Definiciones y características
 
 - **`linear` activation**: sin transformación. Salida no acotada. Para regresión.
@@ -79,11 +233,11 @@ Fashion-MNIST end-to-end:
 
 **❓ ¿Cuántas neuronas por capa?**
 
-Primera capa entre `n_features` y `4·n_features`; capas posteriores más angostas (pirámide invertida). Ej.: 784 → 256 → 128 → 10. Refinar con tuning (Clase 095).
+No hay una regla fija; un punto de partida habitual es que las capas se vayan angostando (pirámide). Ej.: 784 → 256 → 128 → 10. Refinar con tuning (Clase 105).
 
 **❓ ¿Qué optimizador uso?**
 
-`Adam` con LR default (1e-3) es el caballito de batalla. Para producción, `AdamW` con LR ajustada (Clase 102).
+`Adam` con LR default (1e-3) es el caballito de batalla. Para producción, `AdamW` con LR ajustada (Clase 113).
 
 **❓ ¿Cuántas épocas?**
 

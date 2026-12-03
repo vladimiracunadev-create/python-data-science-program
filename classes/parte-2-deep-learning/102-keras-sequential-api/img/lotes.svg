@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="238" viewBox="0 0 720 238">
+<title>Actualizaciones según el tamaño de lote</title>
+<rect x="0.0" y="0.0" width="720.0" height="238.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Actualizaciones por época con 48.000 filas</text>
+<text x="130.0" y="79.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">batch 32</text>
+<rect x="145.0" y="60.0" width="480.0" height="28.0" fill="#0969da" stroke="none"/>
+<text x="633.0" y="79.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">1500</text>
+<text x="130.0" y="124.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">batch 128</text>
+<rect x="145.0" y="105.0" width="120.0" height="28.0" fill="#0969da" stroke="none"/>
+<text x="273.0" y="124.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">375</text>
+<text x="130.0" y="169.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">batch 1024</text>
+<rect x="145.0" y="150.0" width="15.0" height="28.0" fill="#0969da" stroke="none"/>
+<text x="168.0" y="169.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">47</text>
+<text x="360.0" y="220.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Lote más grande: menos actualizaciones en cada pasada.</text>
+</svg>

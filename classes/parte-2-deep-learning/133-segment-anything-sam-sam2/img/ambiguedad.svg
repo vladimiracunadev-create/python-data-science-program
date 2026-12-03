@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="290" viewBox="0 0 720 290">
+<title>Ambigüedad de un prompt</title>
+<rect x="0.0" y="0.0" width="720.0" height="290.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Un clic, tres respuestas posibles</text>
+<rect x="166.0" y="59.0" width="168.0" height="192.0" fill="#e5e7eb" stroke="#57606a"/>
+<rect x="208.0" y="113.0" width="84.0" height="84.0" fill="#bfdbfe" stroke="#57606a"/>
+<rect x="232.0" y="137.0" width="36.0" height="36.0" fill="#fde68a" stroke="#57606a"/>
+<circle cx="253.0" cy="158.0" r="6" fill="#0f766e"/>
+<circle cx="181.0" cy="158.0" r="6" fill="#c93c37"/>
+<text x="420.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">gris: conjunto (896 px)</text>
+<text x="420.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">celeste: objeto (196 px)</text>
+<text x="420.0" y="150.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">amarillo: parte (36 px)</text>
+<text x="420.0" y="190.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="start">punto verde: positivo</text>
+<text x="420.0" y="215.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="start">punto rojo: negativo</text>
+<text x="360.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Máscaras fabricadas a mano para ilustrar; no son salidas de SAM.</text>
+</svg>

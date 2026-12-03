@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="205" viewBox="0 0 720 205">
+<title>Pila de capas densas</title>
+<rect x="0.0" y="0.0" width="720.0" height="205.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Sequential: cada capa alimenta a la siguiente</text>
+<rect x="25.0" y="70.0" width="130.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="90.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Input</text>
+<text x="90.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">(None, 784)</text>
+<text x="90.0" y="150.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0 parámetros</text>
+<line x1="158.0" y1="97.0" x2="202.0" y2="97.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="194.8,93.5 202.0,97.0 194.8,100.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="205.0" y="70.0" width="130.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="270.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Dense(128)</text>
+<text x="270.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">(None, 128)</text>
+<text x="270.0" y="150.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">100480 parámetros</text>
+<line x1="338.0" y1="97.0" x2="382.0" y2="97.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="374.8,93.5 382.0,97.0 374.8,100.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="385.0" y="70.0" width="130.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="450.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Dense(64)</text>
+<text x="450.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">(None, 64)</text>
+<text x="450.0" y="150.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">8256 parámetros</text>
+<line x1="518.0" y1="97.0" x2="562.0" y2="97.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="554.8,93.5 562.0,97.0 554.8,100.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="565.0" y="70.0" width="130.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="630.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Dense(10)</text>
+<text x="630.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">(None, 10)</text>
+<text x="630.0" y="150.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">650 parámetros</text>
+<text x="360.0" y="185.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">None es el tamaño del lote. Total: 109386 parámetros.</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="325" viewBox="0 0 720 325">
+<title>Gradiente con y sin atajo</title>
+<rect x="0.0" y="0.0" width="720.0" height="325.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Norma del gradiente tras atravesar capas (modelo lineal)</text>
+<line x1="70.0" y1="270.0" x2="680.0" y2="270.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="274.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-5</text>
+<line x1="70.0" y1="236.7" x2="680.0" y2="236.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="240.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-4</text>
+<line x1="70.0" y1="203.3" x2="680.0" y2="203.3" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="207.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-3</text>
+<line x1="70.0" y1="170.0" x2="680.0" y2="170.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="174.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-2</text>
+<line x1="70.0" y1="136.7" x2="680.0" y2="136.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="140.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-1</text>
+<line x1="70.0" y1="103.3" x2="680.0" y2="103.3" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="107.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e0</text>
+<line x1="70.0" y1="70.0" x2="680.0" y2="70.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="74.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e1</text>
+<text x="70.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<text x="192.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="314.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="436.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">30</text>
+<text x="558.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">40</text>
+<text x="680.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<polyline points="70.0,103.3 82.2,106.6 94.4,109.8 106.6,113.0 118.8,116.3 131.0,119.5 143.2,122.7 155.4,125.9 167.6,129.2 179.8,132.4 192.0,135.6 204.2,138.9 216.4,142.1 228.6,145.3 240.8,148.6 253.0,151.8 265.2,155.0 277.4,158.2 289.6,161.5 301.8,164.7 314.0,167.9 326.2,171.2 338.4,174.4 350.6,177.6 362.8,180.9 375.0,184.1 387.2,187.3 399.4,190.6 411.6,193.8 423.8,197.0 436.0,200.2 448.2,203.5 460.4,206.7 472.6,209.9 484.8,213.2 497.0,216.4 509.2,219.6 521.4,222.9 533.6,226.1 545.8,229.3 558.0,232.5 570.2,235.8 582.4,239.0 594.6,242.2 606.8,245.5 619.0,248.7 631.2,251.9 643.4,255.2 655.6,258.4 667.8,261.6 680.0,264.9" fill="none" stroke="#c93c37" stroke-width="2.0"/>
+<polyline points="70.0,103.3 82.2,103.2 94.4,103.2 106.6,103.4 118.8,103.6 131.0,103.4 143.2,103.5 155.4,103.5 167.6,103.4 179.8,103.7 192.0,103.9 204.2,104.1 216.4,103.8 228.6,103.9 240.8,104.1 253.0,104.0 265.2,104.2 277.4,104.3 289.6,104.4 301.8,104.7 314.0,104.8 326.2,105.1 338.4,105.1 350.6,105.1 362.8,105.2 375.0,105.0 387.2,105.0 399.4,105.1 411.6,105.3 423.8,105.2 436.0,105.1 448.2,105.4 460.4,105.3 472.6,105.4 484.8,105.5 497.0,105.6 509.2,105.8 521.4,105.8 533.6,105.8 545.8,105.7 558.0,105.7 570.2,105.8 582.4,105.9 594.6,106.0 606.8,106.1 619.0,106.0 631.2,106.0 643.4,106.0 655.6,106.0 667.8,106.3 680.0,106.3" fill="none" stroke="#0f766e" stroke-width="2.0"/>
+<text x="90.0" y="52.0" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="start">verde: con atajo (I + F')</text>
+<text x="400.0" y="52.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="start">rojo: red plana (F')</text>
+<text x="360.0" y="310.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Capas recorridas hacia atrás. Escala logarítmica.</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="278" viewBox="0 0 720 278">
+<title>Rondas de successive halving</title>
+<rect x="0.0" y="0.0" width="720.0" height="278.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Successive halving: menos candidatos, más épocas</text>
+<text x="30.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">Ronda 1</text>
+<rect x="130.0" y="60.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="178.0" y="60.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="226.0" y="60.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="274.0" y="60.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="322.0" y="60.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="370.0" y="60.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="418.0" y="60.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="466.0" y="60.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<text x="540.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">hasta 1 época</text>
+<text x="30.0" y="123.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">Ronda 2</text>
+<rect x="130.0" y="105.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="178.0" y="105.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="226.0" y="105.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="274.0" y="105.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<text x="540.0" y="123.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">hasta 2 épocas</text>
+<text x="30.0" y="168.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">Ronda 3</text>
+<rect x="130.0" y="150.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<rect x="178.0" y="150.0" width="40.0" height="26.0" fill="#0969da" stroke="none"/>
+<text x="540.0" y="168.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">hasta 4 épocas</text>
+<text x="30.0" y="213.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">Ronda 4</text>
+<rect x="130.0" y="195.0" width="40.0" height="26.0" fill="#0f766e" stroke="none"/>
+<text x="540.0" y="213.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">hasta 8 épocas</text>
+<text x="360.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada cuadro es una configuración que sigue viva.</text>
+</svg>

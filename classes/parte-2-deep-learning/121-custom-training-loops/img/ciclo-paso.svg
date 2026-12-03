@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="205" viewBox="0 0 720 205">
+<title>Ciclo de un paso de entrenamiento</title>
+<rect x="0.0" y="0.0" width="720.0" height="205.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Un paso de entrenamiento (primer paso del ejemplo)</text>
+<rect x="20.0" y="60.0" width="150.0" height="70.0" fill="#ffffff" stroke="#0969da"/>
+<text x="95.0" y="88.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">1. Forward</text>
+<text x="95.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ŷ = w·x = [0, 0]</text>
+<line x1="172.0" y1="95.0" x2="193.0" y2="95.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="193.0" y1="95.0" x2="185.0" y2="99.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="193.0" y1="95.0" x2="185.0" y2="91.0" stroke="#57606a" stroke-width="1.6"/>
+<rect x="195.0" y="60.0" width="150.0" height="70.0" fill="#ffffff" stroke="#d9730d"/>
+<text x="270.0" y="88.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle" font-weight="bold">2. Pérdida</text>
+<text x="270.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">MSE = 22.5</text>
+<line x1="347.0" y1="95.0" x2="368.0" y2="95.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="368.0" y1="95.0" x2="360.0" y2="99.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="368.0" y1="95.0" x2="360.0" y2="91.0" stroke="#57606a" stroke-width="1.6"/>
+<rect x="370.0" y="60.0" width="150.0" height="70.0" fill="#ffffff" stroke="#c93c37"/>
+<text x="445.0" y="88.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">3. Backward</text>
+<text x="445.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">dL/dw = −15</text>
+<line x1="522.0" y1="95.0" x2="543.0" y2="95.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="543.0" y1="95.0" x2="535.0" y2="99.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="543.0" y1="95.0" x2="535.0" y2="91.0" stroke="#57606a" stroke-width="1.6"/>
+<rect x="545.0" y="60.0" width="150.0" height="70.0" fill="#ffffff" stroke="#0f766e"/>
+<text x="620.0" y="88.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">4. Step</text>
+<text x="620.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">w = 0 → 1.5</text>
+<line x1="620.0" y1="130.0" x2="620.0" y2="165.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="620.0" y1="165.0" x2="95.0" y2="165.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="95.0" y1="165.0" x2="95.0" y2="132.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="95.0" y1="132.0" x2="99.0" y2="140.0" stroke="#57606a" stroke-width="1.6"/>
+<line x1="95.0" y1="132.0" x2="91.0" y2="140.0" stroke="#57606a" stroke-width="1.6"/>
+<text x="360.0" y="188.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Se borran los gradientes y se repite con el siguiente lote</text>
+</svg>

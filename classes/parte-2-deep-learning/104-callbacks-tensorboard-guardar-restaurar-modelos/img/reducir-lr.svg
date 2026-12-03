@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="305" viewBox="0 0 720 305">
+<title>Reducción del learning rate</title>
+<rect x="0.0" y="0.0" width="720.0" height="305.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El learning rate baja en las mesetas (patience = 2)</text>
+<rect x="45.0" y="90.0" width="55.0" height="130.0" fill="#0969da" stroke="none"/>
+<text x="72.0" y="82.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.01</text>
+<text x="72.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">época 1</text>
+<text x="72.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loss 1.00</text>
+<rect x="125.0" y="90.0" width="55.0" height="130.0" fill="#0969da" stroke="none"/>
+<text x="152.0" y="82.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.01</text>
+<text x="152.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">época 2</text>
+<text x="152.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loss 0.80</text>
+<rect x="205.0" y="90.0" width="55.0" height="130.0" fill="#0969da" stroke="none"/>
+<text x="232.0" y="82.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.01</text>
+<text x="232.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">época 3</text>
+<text x="232.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loss 0.80</text>
+<rect x="285.0" y="155.0" width="55.0" height="65.0" fill="#0969da" stroke="none"/>
+<text x="312.0" y="147.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.005</text>
+<text x="312.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">época 4</text>
+<text x="312.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loss 0.81</text>
+<rect x="365.0" y="155.0" width="55.0" height="65.0" fill="#0969da" stroke="none"/>
+<text x="392.0" y="147.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.005</text>
+<text x="392.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">época 5</text>
+<text x="392.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loss 0.70</text>
+<rect x="445.0" y="155.0" width="55.0" height="65.0" fill="#0969da" stroke="none"/>
+<text x="472.0" y="147.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.005</text>
+<text x="472.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">época 6</text>
+<text x="472.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loss 0.70</text>
+<rect x="525.0" y="187.5" width="55.0" height="32.5" fill="#0969da" stroke="none"/>
+<text x="552.0" y="179.5" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.0025</text>
+<text x="552.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">época 7</text>
+<text x="552.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loss 0.70</text>
+<rect x="605.0" y="187.5" width="55.0" height="32.5" fill="#0969da" stroke="none"/>
+<text x="632.0" y="179.5" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.0025</text>
+<text x="632.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">época 8</text>
+<text x="632.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loss 0.70</text>
+<text x="360.0" y="288.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Altura de la barra: learning rate al terminar cada época.</text>
+</svg>

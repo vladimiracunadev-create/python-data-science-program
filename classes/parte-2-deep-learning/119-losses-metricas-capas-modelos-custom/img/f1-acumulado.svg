@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310">
+<title>F1 por lote frente a F1 acumulado</title>
+<rect x="0.0" y="0.0" width="720.0" height="310.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">F1 por lote frente a F1 acumulado</text>
+<line x1="50.0" y1="250.0" x2="690.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="78.8" y="70.0" width="102.4" height="180.0" fill="#57606a" stroke="none"/>
+<text x="130.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">1.000</text>
+<text x="130.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">lote 1</text>
+<rect x="238.8" y="178.0" width="102.4" height="72.0" fill="#57606a" stroke="none"/>
+<text x="290.0" y="170.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.400</text>
+<text x="290.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">lote 2</text>
+<rect x="398.8" y="124.0" width="102.4" height="126.0" fill="#c93c37" stroke="none"/>
+<text x="450.0" y="116.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.700</text>
+<text x="450.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">promedio (incorrecto)</text>
+<rect x="558.8" y="147.1" width="102.4" height="102.9" fill="#0f766e" stroke="none"/>
+<text x="610.0" y="139.1" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">0.571</text>
+<text x="610.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">acumulado (correcto)</text>
+<text x="360.0" y="295.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El F1 de la epoch se calcula con los conteos TP, FP y FN sumados.</text>
+</svg>
