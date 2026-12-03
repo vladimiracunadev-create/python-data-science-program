@@ -88,8 +88,10 @@ def svg_learning_rate() -> None:
         (0.23, RED, "diverge"),
     ]):
         left = 20 + i * 235
-        sx = lambda t: left + (t + 1.5) / 7.0 * 210  # theta en [-1.5, 5.5]
-        sy = lambda c: 250 - min(c, 60) / 60 * 190
+        def sx(t):  # theta en [-1.5, 5.5]
+            return left + (t + 1.5) / 7.0 * 210
+        def sy(c):
+            return 250 - min(c, 60) / 60 * 190
         body += [line(left, 250, left + 210, 250, SOFT), line(sx(2), 60, sx(2), 250)]
         grid = np.linspace(-1.5, 5.5, 120)
         body.append(poly([(sx(t), sy(c)) for t, c in zip(grid, toy_cost(grid)) if c <= 60], SOFT, 1.5))
@@ -130,8 +132,10 @@ def svg_variantes() -> None:
                  anchor="middle", bold=True)]
     for i, (label, path, color) in enumerate(runs):
         left = 20 + i * 235
-        sx = lambda v: left + (v + 0.5) / 6.0 * 210   # theta0 en [-0.5, 5.5]
-        sy = lambda v: 270 - (v + 0.5) / 5.0 * 200    # theta1 en [-0.5, 4.5]
+        def sx(v):  # theta0 en [-0.5, 5.5]
+            return left + (v + 0.5) / 6.0 * 210
+        def sy(v):  # theta1 en [-0.5, 4.5]
+            return 270 - (v + 0.5) / 5.0 * 200
         body.append(rect(left, 70, 210, 200, "none", GRID))
         body.append(poly([(sx(a), sy(b)) for a, b in path], color, 1.2))
         body += [dot(sx(0), sy(0), INK), dot(sx(best[0]), sy(best[1]), ORANGE, 6),
