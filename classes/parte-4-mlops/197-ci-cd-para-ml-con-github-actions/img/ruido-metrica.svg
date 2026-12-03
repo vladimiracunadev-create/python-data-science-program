@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+<title>Mismo modelo, 30 particiones de Iris</title>
+<rect x="0.0" y="0.0" width="720.0" height="300.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Mismo modelo, 30 particiones de Iris</text>
+<line x1="60.0" y1="240.0" x2="690.0" y2="240.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="70.0" y="204.4" width="86.8" height="35.6" fill="#0969da" stroke="none"/>
+<text x="113.4" y="196.4" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2 veces</text>
+<text x="113.4" y="260.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.867</text>
+<rect x="194.0" y="186.7" width="86.8" height="53.3" fill="#0969da" stroke="none"/>
+<text x="237.4" y="178.7" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3 veces</text>
+<text x="237.4" y="260.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.900</text>
+<rect x="318.0" y="97.8" width="86.8" height="142.2" fill="#0969da" stroke="none"/>
+<text x="361.4" y="89.8" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">8 veces</text>
+<text x="361.4" y="260.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.933</text>
+<rect x="442.0" y="97.8" width="86.8" height="142.2" fill="#0969da" stroke="none"/>
+<text x="485.4" y="89.8" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">8 veces</text>
+<text x="485.4" y="260.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.967</text>
+<rect x="566.0" y="80.0" width="86.8" height="160.0" fill="#0969da" stroke="none"/>
+<text x="609.4" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">9 veces</text>
+<text x="609.4" y="260.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1.000</text>
+<text x="360.0" y="286.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: accuracy en 30 filas de test.</text>
+</svg>

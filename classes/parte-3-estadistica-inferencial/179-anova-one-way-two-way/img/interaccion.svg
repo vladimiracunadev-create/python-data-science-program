@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="305" viewBox="0 0 720 305">
+<title>Gasto medio: el descuento depende del cliente</title>
+<rect x="0.0" y="0.0" width="720.0" height="305.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Gasto medio: el descuento depende del cliente</text>
+<rect x="520.0" y="42.0" width="12.0" height="12.0" fill="#0969da" stroke="none"/>
+<text x="538.0" y="52.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">antiguo</text>
+<rect x="610.0" y="42.0" width="12.0" height="12.0" fill="#d9730d" stroke="none"/>
+<text x="628.0" y="52.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">nuevo</text>
+<line x1="220.0" y1="169.8" x2="500.0" y2="81.1" stroke="#0969da" stroke-width="3"/>
+<circle cx="220.0" cy="169.8" r="5" fill="#0969da"/>
+<circle cx="500.0" cy="81.1" r="5" fill="#0969da"/>
+<text x="205.0" y="173.8" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">24.1</text>
+<text x="515.0" y="85.1" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">31.7</text>
+<line x1="220.0" y1="215.1" x2="500.0" y2="204.7" stroke="#d9730d" stroke-width="3"/>
+<circle cx="220.0" cy="215.1" r="5" fill="#d9730d"/>
+<circle cx="500.0" cy="204.7" r="5" fill="#d9730d"/>
+<text x="205.0" y="219.1" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">20.2</text>
+<text x="515.0" y="208.7" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">21.1</text>
+<text x="220.0" y="265.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">sin descuento</text>
+<text x="500.0" y="265.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">con descuento</text>
+<text x="360.0" y="291.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Líneas no paralelas indican interacción.</text>
+</svg>

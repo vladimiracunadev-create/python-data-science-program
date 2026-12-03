@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240">
+<title>Mismo dataset, distinto formato</title>
+<rect x="0.0" y="0.0" width="720.0" height="240.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Mismo dataset, distinto formato</text>
+<text x="220.0" y="67.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">CSV</text>
+<rect x="230.0" y="50.0" width="360.0" height="24.0" fill="#c93c37" stroke="none"/>
+<text x="598.0" y="67.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">3531 KiB</text>
+<text x="220.0" y="107.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Parquet uncompressed</text>
+<rect x="230.0" y="90.0" width="325.3" height="24.0" fill="#d9730d" stroke="none"/>
+<text x="563.3" y="107.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">3191 KiB</text>
+<text x="220.0" y="147.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Parquet snappy</text>
+<rect x="230.0" y="130.0" width="170.2" height="24.0" fill="#0969da" stroke="none"/>
+<text x="408.2" y="147.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1670 KiB</text>
+<text x="220.0" y="187.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Parquet zstd</text>
+<rect x="230.0" y="170.0" width="79.0" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="317.0" y="187.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">775 KiB</text>
+<text x="360.0" y="226.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">200.000 filas sintéticas escritas con Polars.</text>
+</svg>

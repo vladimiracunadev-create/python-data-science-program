@@ -15,7 +15,7 @@ Al finalizar, el estudiante podrá:
 - Calcular **demographic parity gap** = |P(Ŷ=1|A=0) − P(Ŷ=1|A=1)| sobre predicciones de cualquier clasificador binario.
 - Calcular **equal opportunity** (TPR por grupo) y **equalized odds** (TPR y FPR por grupo) — *Hardt, Price, Srebro 2016*.
 - Verificar **calibración por grupo** con reliability curves: P(Y=1|Ŝ=s, A=a) debe ser igual entre grupos para un mismo score s.
-- Demostrar el **teorema de imposibilidad**: ajustar threshold por grupo para forzar demographic parity rompe calibración.
+- Demostrar el **teorema de imposibilidad**: ajustar threshold por grupo para forzar demographic parity rompe la paridad predictiva (PPV por grupo); la calibración del score no cambia al mover umbrales.
 - Aplicar **mitigación post-processing** con thresholds por grupo (Hardt 2016) y reportar el trade-off accuracy vs fairness gap.
 
 ## 🗺️ Temas
@@ -29,15 +29,161 @@ Al finalizar, el estudiante podrá:
 | 5 | Teorema de imposibilidad (KMR / Chouldechova 2017) | Si las base-rates difieren, DP + equalized odds + calibration son **mutuamente incompatibles**. |
 | 6 | Post-processing: threshold por grupo | Mitigación más simple; revela explícitamente el trade-off. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| `Y`, `Ŷ`, `Ŝ` | Lo que pasó, lo que decide el modelo y el score que produce. |
+| Tasa base | Proporción de positivos reales en un grupo. |
+| Tasa de selección | Proporción a la que el modelo le dice que sí. |
+| TPR / FPR | De los positivos (o negativos) reales, qué fracción recibe un sí. |
+| PPV | De quienes recibieron un sí, qué fracción era positiva. |
+| Calibración | Entre quienes tienen score 0.7, cerca del 70% resulta positivo. |
+
+**Recorrido de la lección:** el problema → tres preguntas → cuentas a mano → código → paridad forzada → cómo elegir.
+
+### 1. El problema
+
+"El modelo es injusto" no se puede verificar. "A un grupo le aprobamos 75% y al otro 26%" sí. Pero hay varias formas razonables de comparar, y pueden contradecirse.
+
+### 2. La intuición
+
+Imaginá dos filas para entrar a un curso. Podés pedir que entre la **misma proporción** de cada fila (paridad demográfica); que, entre quienes lo aprobarían, entre la misma proporción (igualdad de oportunidades); o que la nota de admisión **signifique lo mismo** en las dos filas (calibración). Son tres promesas distintas.
+
+### 3. Cuentas a mano
+
+| Grupo | Personas | Positivos reales | Sí del modelo | Aciertos entre los sí |
+|---|---|---|---|---|
+| A | 100 | 60 | 50 | 40 |
+| B | 100 | 40 | 25 | 20 |
+
+1. Selección: A `50/100 = 0.50`, B `25/100 = 0.25`. Brecha 0.25; razón `0.25/0.50 = 0.50`.
+2. TPR: A `40/60 = 0.67`, B `20/40 = 0.50`.
+3. FPR: A `10/40 = 0.25`, B `5/60 = 0.08`.
+4. PPV: A `40/50 = 0.80`, B `20/25 = 0.80`.
+
+El PPV es idéntico y todo lo demás difiere. Según qué número mires, el modelo parece parejo o no.
+
+Un detalle de nombres: **paridad predictiva** compara el PPV de la decisión; **calibración** compara, para cada valor del score, la fracción real de positivos. Están emparentadas, pero no son lo mismo.
+
+La razón de selección se compara a veces con 0.8 (regla de los cuatro quintos, usada en Estados Unidos en selección de personal). Es una señal de alerta orientativa, no un aprobado legal: confirmá en la fuente oficial qué aplica a tu caso.
+
+### 4. Un score calibrado
+
+En esta simulación el score **es** la probabilidad verdadera, así que no hay error de estimación que culpar. Los grupos solo difieren en cómo se reparten sus probabilidades y, por eso, en sus tasas base.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(42)
+n = 20_000
+a = rng.integers(0, 2, n)
+# score = probabilidad VERDADERA: calibrado por construcción en los dos grupos
+s = np.where(a == 0, rng.beta(6, 4, n), rng.beta(4, 6, n))
+y = (rng.random(n) < s).astype(int)
+
+def metricas(pred):
+    out = []
+    for g in (0, 1):
+        m = a == g
+        out.append((pred[m].mean(), pred[m & (y == 1)].mean(), pred[m & (y == 0)].mean(), y[m & pred].mean()))
+    return out
+
+def mostrar(nombre, pred):
+    print(f"{nombre}: accuracy {(pred == y).mean():.3f}")
+    for g, (sel, tpr, fpr, ppv) in enumerate(metricas(pred)):
+        print(f"  A={g} selección {sel:.3f} | TPR {tpr:.3f} | FPR {fpr:.3f} | PPV {ppv:.3f}")
+
+print("tasa base:", round(float(y[a == 0].mean()), 3), round(float(y[a == 1].mean()), 3))
+mostrar("umbral único 0.5", s >= 0.5)
+```
+
+Con tasas base de 0.606 y 0.410, un umbral único de 0.5 da:
+
+| Grupo | Selección | TPR | FPR | PPV |
+|---|---|---|---|---|
+| A=0 | 0.752 | 0.833 | 0.627 | 0.671 |
+| A=1 | 0.257 | 0.377 | 0.174 | 0.601 |
+
+![Curvas de calibración de los dos grupos, ambas cerca de la diagonal salvo en un extremo con pocos casos](img/calibracion.svg)
+
+Los scores están calibrados y aun así la selección, el TPR y el FPR difieren mucho.
+
+### 5. Forzar paridad demográfica
+
+Elegimos un umbral por grupo para que ambos tengan la misma tasa de selección.
+
+```python
+# umbral propio para que cada grupo tenga la misma tasa de selección
+objetivo = (s >= 0.5).mean()
+t = np.array([np.quantile(s[a == g], 1 - objetivo) for g in (0, 1)])
+print("umbrales:", t.round(3))
+mostrar("paridad demográfica", s >= t[a])
+```
+
+Los umbrales quedan en 0.606 y 0.391. La selección se iguala en 0.506 y las brechas de TPR (0.606 contra 0.654) y FPR (0.353 contra 0.404) se achican mucho. A cambio, la accuracy baja de 0.647 a 0.621 y el PPV queda más separado: 0.725 contra 0.530.
+
+![Comparación de selección, TPR y PPV por grupo con umbral único y con paridad](img/umbrales.svg)
+
+Un punto que se confunde seguido: mover umbrales **no cambia la calibración del score**, porque el score es el mismo. Lo que cambia es la decisión y, con ella, el PPV. Se puede comprobar:
+
+```python
+for g in (0, 1):
+    banda = (a == g) & (s >= 0.6) & (s < 0.7)
+    print(f"A={g}: entre los scores 0.6-0.7 la fracción real de positivos es {y[banda].mean():.3f}")
+```
+
+Las dos fracciones (0.664 y 0.662) siguen coincidiendo. En el ejercicio 4, entonces, mostrá el cambio en PPV por grupo; la curva de calibración del mismo score sale igual antes y después. Lo mismo vale para la columna `calibration_gap` del homework cuando los tres modelos comparten score.
+
+### 6. Por qué no se puede todo
+
+Para cada grupo, estas cantidades están atadas por una identidad:
+
+`FPR = [p / (1 − p)] · [(1 − PPV) / PPV] · TPR`, donde `p` es la tasa base.
+
+Si dos grupos tienen igual PPV e igual TPR (mayor que cero), un PPV menor que 1 y distinto `p`, el FPR **tiene** que diferir. En la tabla a mano, para A es `1.5 · 0.25 · 0.67 = 0.25`. El resultado de Kleinberg y colegas es la versión para scores: calibración y equilibrio de errores solo conviven en casos especiales (tasas base iguales o predicción perfecta).
+
+### 7. Cómo elegir y qué vigilar
+
+- Empezá por el daño: si lo grave es negar algo a quien lo merecía, mirá TPR; si es marcar a quien no correspondía, FPR.
+- Reportá siempre el conteo por grupo. Una brecha medida sobre pocas filas puede ser ruido.
+- Elegí umbrales en validación y medí en test. Acá no se separó porque conocemos las probabilidades verdaderas y buscamos solo ilustrar.
+- Usar umbrales distintos por grupo puede no estar permitido en tu dominio: consultalo antes de desplegarlo.
+- Si `Y` está sesgada (clase 223), todas las métricas que dependen de `Y` heredan el sesgo.
+
+Estas métricas sirven para auditar grupos. No demuestran que una decisión sea justa para una persona concreta.
+
+**Puente:** medir exige acceder a datos sensibles. La clase 225 muestra cómo publicar estadísticas limitando lo que revelan de cada persona.
+
+### Practicá antes de los ejercicios
+
+1. **Selección de 0.30 y 0.45: ¿cuál es la razón?**
+   Respuesta: `0.30/0.45 = 0.67`, por debajo de la referencia orientativa de 0.8.
+2. **¿Equalized odds exige igual PPV?**
+   Respuesta: no. Exige igual TPR e igual FPR.
+3. **¿Puede un score calibrado dar brechas grandes de TPR?**
+   Respuesta: sí; en la simulación son 0.833 contra 0.377.
+4. **¿Qué cambia al mover un umbral: el score o la decisión?**
+   Respuesta: solo la decisión.
+
+### Ideas para llevarte
+
+- Cada métrica responde una pregunta distinta; nombrala antes de calcularla.
+- Calibración, paridad predictiva y equalized odds no son sinónimos.
+- Con tasas base distintas hay que priorizar, y esa decisión se documenta.
+- La elección depende del daño y del contexto, no solo de la matemática.
+
 ## 📖 Definiciones y características
 
 - **Atributo protegido** `A`: variable demográfica sensible (sexo, raza, edad). En la práctica nunca está sola — hay **proxies** (zip code, nombre, historial).
-- **Demographic parity (DP)**: `P(Ŷ=1 | A=0) = P(Ŷ=1 | A=1)`. Métrica: `DP_gap = |selection_rate(A=0) − selection_rate(A=1)|`. **Regla del 80%**: ratio ≥ 0.8 para que la US EEOC no lo considere discriminación.
+- **Demographic parity (DP)**: `P(Ŷ=1 | A=0) = P(Ŷ=1 | A=1)`. Métrica: `DP_gap = |selection_rate(A=0) − selection_rate(A=1)|`. **Regla del 80%**: ratio ≥ 0.8 como señal orientativa usada en Estados Unidos (no es un aprobado legal; confirmalo en la fuente oficial).
 - **Equal opportunity**: `P(Ŷ=1 | Y=1, A=0) = P(Ŷ=1 | Y=1, A=1)`. O sea, **TPR igual**. Solo a los positivos reales se les exige misma tasa de aceptación.
 - **Equalized odds** (Hardt-Price-Srebro 2016): equal opportunity **+ FPR igual**. `EO_gap = max(|TPR_diff|, |FPR_diff|)`.
-- **Calibration** (predictive parity, Chouldechova 2017): `P(Y=1 | Ŝ=s, A=a)` es igual entre grupos para todo score s. Un score 0.7 significa "70% chance" tanto para A=0 como para A=1.
+- **Calibration** (emparentada con predictive parity, que compara PPV; Chouldechova 2017): `P(Y=1 | Ŝ=s, A=a)` es igual entre grupos para todo score s. Un score 0.7 significa "70% chance" tanto para A=0 como para A=1.
 - **Impossibility theorem** (Kleinberg-Mullainathan-Raghavan 2017 + Chouldechova 2017): si `P(Y=1|A=0) ≠ P(Y=1|A=1)` (base rates diferentes) y el clasificador no es perfecto, **no existe** clasificador que sea simultáneamente calibrado por grupo y con equalized odds. Es matemático, no técnico — no se resuelve con más datos.
-- **Accuracy-fairness trade-off**: forzar cualquier paridad sobre un clasificador óptimo de Bayes **baja accuracy**. La pregunta política es cuánta accuracy estamos dispuestos a sacrificar.
+- **Accuracy-fairness trade-off**: forzar una paridad sobre un clasificador óptimo de Bayes no puede subir la accuracy y, con tasas base distintas, suele **bajarla**. La pregunta política es cuánta accuracy estamos dispuestos a sacrificar.
 - **Tooling**: [`fairlearn`](https://fairlearn.org/) (Microsoft) — `MetricFrame`, `ThresholdOptimizer`. [`aif360`](https://aif360.res.ibm.com/) (IBM) — 70+ métricas y mitigadores. Ambas open source.
 
 ## 📂 Dataset / recursos
@@ -51,7 +197,7 @@ Al finalizar, el estudiante podrá:
 1. **Selection rate por grupo**: entrenar `LogisticRegression` baseline. Calcular `P(Ŷ=1|A=0)` y `P(Ŷ=1|A=1)` y el `DP_gap`. ¿Cumple regla del 80%?
 2. **TPR y FPR por grupo**: armar `confusion_matrix` separada por grupo. Calcular `equal_opportunity_gap = |TPR_0 − TPR_1|` y `equalized_odds_gap = max(|TPR_diff|, |FPR_diff|)`.
 3. **Calibration curves por grupo**: binning de scores en 10 bins. Para cada bin y cada grupo, graficar `mean(y_true) vs mean(y_score)`. ¿Las curvas coinciden?
-4. **Romper calibración**: ajustar threshold por grupo (`t_0`, `t_1`) tal que se cumpla DP exacta. Recalcular calibración — debe degradarse. (Demostración numérica del teorema.)
+4. **Romper calibración**: ajustar threshold por grupo (`t_0`, `t_1`) tal que se cumpla DP exacta. Recalcular el PPV por grupo y comparar la brecha (la calibración del score no cambia). (Demostración numérica del teorema.)
 5. **Post-processing Hardt**: buscar `(t_0, t_1)` que **minimicen** `equalized_odds_gap` y reportar el costo en accuracy global. Tabla: baseline vs DP-fixed vs EO-fixed.
 
 ## 📝 Homework verificable
@@ -81,7 +227,7 @@ Notebook con:
 
 **❓ ¿Cuál de las tres métricas uso?**
 
-Depende del **dominio**. Crédito o contratación: **equal opportunity** (no negarle empleo a quien sí calificaría). Justicia penal / riesgo de reincidencia: **calibration** + **FPR equal** (el debate ProPublica vs COMPAS giró exactamente sobre cuál priorizar). Publicidad: **DP** suele alcanzar. Pero la elección es **política, no técnica**.
+Depende del **dominio**. Crédito o contratación: **equal opportunity** (no negarle empleo a quien sí calificaría). Justicia penal / riesgo de reincidencia: **calibration** o **FPR equal**, que con tasas base distintas chocan entre sí (el debate ProPublica vs COMPAS giró exactamente sobre cuál priorizar). Publicidad: **DP** suele alcanzar. Pero la elección es **política, no técnica**.
 
 **❓ ¿Demographic parity no es siempre lo que queremos?**
 
@@ -97,7 +243,7 @@ No — significa que no se pueden satisfacer las **tres simultáneamente** cuand
 
 **❓ ¿Y la fairness individual?**
 
-Otra familia (Dwork et al. 2012): "individuos similares deben recibir predicciones similares". Más difícil de operacionalizar (requiere métrica de similaridad justificable) y queda fuera del alcance de esta clase. Ver Clase 225-227 para privacy y Clase 228 para causal fairness.
+Otra familia (Dwork et al. 2012): "individuos similares deben recibir predicciones similares". Más difícil de operacionalizar (requiere métrica de similaridad justificable) y queda fuera del alcance de esta clase. El programa no la desarrolla en las clases siguientes.
 
 ## 🔗 Referencias
 

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350">
+<title>Elegir la cota B es un compromiso</title>
+<rect x="0.0" y="0.0" width="720.0" height="350.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Elegir la cota B es un compromiso</text>
+<text x="30.0" y="62.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Sesgo por recortar (valor absoluto)</text>
+<text x="250.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">B = 50000</text>
+<rect x="260.0" y="74.0" width="334.4" height="22.0" fill="#c93c37" stroke="none"/>
+<text x="602.4" y="90.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">55731</text>
+<text x="250.0" y="124.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">B = 200000</text>
+<rect x="260.0" y="108.0" width="0.0" height="22.0" fill="#c93c37" stroke="none"/>
+<text x="268.0" y="124.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0</text>
+<text x="250.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">B = 2000000</text>
+<rect x="260.0" y="142.0" width="0.0" height="22.0" fill="#c93c37" stroke="none"/>
+<text x="268.0" y="158.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0</text>
+<text x="30.0" y="204.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Escala del ruido B/n (epsilon = 1)</text>
+<text x="250.0" y="232.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">B = 50000</text>
+<rect x="260.0" y="216.0" width="8.2" height="22.0" fill="#0969da" stroke="none"/>
+<text x="276.2" y="232.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">5</text>
+<text x="250.0" y="266.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">B = 200000</text>
+<rect x="260.0" y="250.0" width="32.7" height="22.0" fill="#0969da" stroke="none"/>
+<text x="300.7" y="266.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">20</text>
+<text x="250.0" y="300.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">B = 2000000</text>
+<rect x="260.0" y="284.0" width="327.3" height="22.0" fill="#0969da" stroke="none"/>
+<text x="595.3" y="300.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">200</text>
+<text x="360.0" y="336.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Media privada de 10 000 salarios sintéticos; cada panel tiene su escala.</text>
+</svg>

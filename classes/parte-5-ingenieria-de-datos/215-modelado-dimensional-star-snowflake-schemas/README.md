@@ -29,6 +29,155 @@ Al finalizar, el estudiante podrá:
 | 5 | Date dimension | La que casi siempre olvidás generar. |
 | 6 | Granularidad de la fact | "Una fila por click" vs "una fila por sesión". |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Hecho (*fact*) | Un suceso medible: una línea de venta. |
+| Dimensión | El contexto: quién, qué, cuándo, dónde. |
+| Grano | Qué representa exactamente una fila de la fact. |
+| Clave subrogada | Identificador propio del warehouse para una fila de dimensión. |
+| SCD | Regla para dimensiones que cambian despacio. |
+
+**Recorrido de la lección:** el problema → el grano → la estrella → historia con SCD 2 → dimensión de fecha → star o snowflake.
+
+### 1. El problema
+
+Las tablas de una aplicación están normalizadas para escribir sin inconsistencias. Para preguntar «ingresos por ciudad y mes» hay que unir varias, y si un cliente se muda y se sobrescribe su ficha, la ciudad vieja se pierde.
+
+### 2. La intuición
+
+Un ticket de compra anota cantidades e importes. Las fichas del cliente y del producto describen a los protagonistas. El ticket es el hecho; las fichas, las dimensiones.
+
+![Esquema estrella: una tabla de hechos de ventas con cuatro dimensiones alrededor](img/estrella.svg)
+
+### 3. El mecanismo paso a paso
+
+1. Elegí el proceso: las ventas.
+2. Declará el grano: **una fila por línea de pedido**.
+3. Elegí las dimensiones que tienen un solo valor en ese grano: fecha, cliente, producto, tienda.
+4. Elegí las medidas: cantidad e ingreso.
+
+Ana vive en Lima y compra por 100 el 10 de enero. Se muda a Quito el 1 de marzo y compra por 50 el 15 de marzo. La respuesta histórica es Lima 100 y Quito 50.
+
+Con **SCD tipo 2** hay dos filas para Ana, con distinta clave subrogada y el mismo identificador de negocio:
+
+| cliente_key | cliente_id | ciudad | desde | hasta |
+|---|---|---|---|---|
+| 1 | ana | Lima | 2026-01-01 | 2026-03-01 |
+| 2 | ana | Quito | 2026-03-01 | 9999-12-31 |
+
+El intervalo incluye `desde` y excluye `hasta`, así ningún día cae en dos versiones ni queda sin ninguna.
+
+![Línea de tiempo con las dos versiones del cliente y cada venta asociada a la suya](img/scd2.svg)
+
+### 4. En código
+
+El ejemplo se simplifica: cada pedido tiene una sola línea y solo modelamos la dimensión cliente.
+
+```python
+import duckdb
+
+con = duckdb.connect()
+con.execute("""
+CREATE TABLE dim_cliente (cliente_key INT, cliente_id TEXT, ciudad TEXT,
+                          desde DATE, hasta DATE);
+INSERT INTO dim_cliente VALUES (1, 'ana', 'Lima', '2026-01-01', '9999-12-31');
+-- la mudanza: cerrar la versión vigente y abrir otra
+UPDATE dim_cliente SET hasta = DATE '2026-03-01'
+ WHERE cliente_id = 'ana' AND hasta = DATE '9999-12-31';
+INSERT INTO dim_cliente VALUES (2, 'ana', 'Quito', '2026-03-01', '9999-12-31');
+
+CREATE TABLE pedidos (fecha DATE, cliente_id TEXT, monto INT);
+INSERT INTO pedidos VALUES ('2026-01-10', 'ana', 100), ('2026-03-15', 'ana', 50);
+
+-- la fact guarda la clave vigente EN LA FECHA del pedido
+CREATE TABLE fact_ventas AS
+SELECT p.fecha, d.cliente_key, p.monto
+FROM pedidos p JOIN dim_cliente d
+  ON p.cliente_id = d.cliente_id AND p.fecha >= d.desde AND p.fecha < d.hasta;
+""")
+historico = """SELECT d.ciudad, SUM(f.monto) FROM fact_ventas f
+               JOIN dim_cliente d USING (cliente_key)
+               GROUP BY d.ciudad ORDER BY d.ciudad"""
+print(con.execute(historico).fetchall())
+```
+
+Devuelve Lima 100 y Quito 50. Mirando solo la ciudad **actual**, como pasaría con **tipo 1** (sobrescribir), todo se muda:
+
+```python
+actual = """SELECT d.ciudad, SUM(p.monto) FROM pedidos p
+            JOIN dim_cliente d ON p.cliente_id = d.cliente_id
+            WHERE d.hasta = DATE '9999-12-31' GROUP BY d.ciudad"""
+print(con.execute(actual).fetchall())
+```
+
+Devuelve Quito 150. No siempre es un error: responde «cuánto compraron quienes hoy viven en Quito». Es otra pregunta.
+
+¿Y si unís por el identificador de negocio sin condición de vigencia?
+
+```python
+mal = """SELECT SUM(p.monto) FROM pedidos p
+         JOIN dim_cliente d ON p.cliente_id = d.cliente_id"""
+print(con.execute(mal).fetchone())
+```
+
+Da **300** en vez de 150: cada pedido coincide con las dos versiones. Después de cargar, comprobá que la fact tenga tantas filas como el origen y la misma suma.
+
+### La dimensión de fecha
+
+```python
+dim = con.execute("""
+SELECT CAST(strftime(dia, '%Y%m%d') AS INT) AS fecha_key, CAST(dia AS DATE) AS fecha,
+       year(dia) AS anio, month(dia) AS mes, isodow(dia) IN (6, 7) AS fin_de_semana
+FROM generate_series(DATE '2026-01-01', DATE '2026-12-31', INTERVAL 1 DAY) t(dia)
+ORDER BY dia
+""").df()
+print(len(dim), int(dim.fin_de_semana.sum()), dim.fecha_key.min())
+```
+
+El año 2026 tiene 365 filas, de las cuales 104 son sábado o domingo. Feriados y calendario fiscal se agregan como columnas: son reglas de negocio que conviene definir en un solo lugar.
+
+### 5. Star o snowflake
+
+En **star**, `dim_producto` repite el nombre de la categoría en cada producto. En **snowflake**, la categoría pasa a su propia tabla y se agrega un join. La repetición suele costar poco en almacenamiento columnar, y la estrella es más fácil de consultar; normalizá cuando mantener la jerarquía por separado aporte algo concreto.
+
+No todas las medidas se suman igual: el ingreso es **aditivo**; un saldo de cuenta no se suma a través del tiempo; un porcentaje se recalcula desde su numerador y denominador.
+
+### Diagnóstico y cuándo usarlo
+
+1. **Totales inflados:** un join multiplica filas o hay grano mezclado.
+2. **La historia cambia al mudarse alguien:** tipo 1 donde hacía falta tipo 2.
+3. **Hechos sin dimensión:** llegó la venta antes que el cliente; usá una fila «desconocido» y corregila después.
+4. **Vigencias solapadas o con huecos:** detectalas con un test.
+
+El modelo dimensional sirve para analítica consultada por muchas personas. No reemplaza al modelo transaccional de la aplicación, y para una exploración puntual puede ser demasiado.
+
+Con esto cierra la Parte 5; la **clase 216** inicia los sistemas de recomendación, que parten de historiales de interacciones.
+
+### Practicá antes de los ejercicios
+
+1. ¿Cuál es el grano de la fact del ejemplo?
+2. ¿Por qué no alcanza `cliente_id` como clave en SCD 2?
+3. ¿Qué versión corresponde a una compra del 1 de marzo?
+4. ¿Sumarías los saldos diarios de todo un mes?
+
+**Respuestas**
+
+1. Una fila por pedido, que en este ejemplo simplificado tiene una sola línea.
+2. Se repite en cada versión del cliente.
+3. Quito, porque `desde` es inclusivo y `hasta` exclusivo.
+4. No: se toma el saldo final o un promedio, según la pregunta.
+
+### Ideas para llevarte
+
+- Definí el grano antes que las columnas.
+- Los hechos miden; las dimensiones describen.
+- SCD 2 preserva la historia con vigencias.
+- Verificá filas y totales después de cada carga.
+
 ## 📖 Definiciones y características
 
 - **Fact table**: tabla con métricas numéricas + foreign keys a dimensions. Ej: `fact_sales(date_key, product_key, customer_key, store_key, qty, revenue)`. Filas chicas, MUCHAS (millones-billones).

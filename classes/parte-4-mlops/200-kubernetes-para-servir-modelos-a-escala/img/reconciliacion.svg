@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="210" viewBox="0 0 720 210">
+<title>El ciclo de reconciliación</title>
+<rect x="0.0" y="0.0" width="720.0" height="210.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El ciclo de reconciliación</text>
+<rect x="55.0" y="60.0" width="170.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="140.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">deseado</text>
+<text x="140.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">replicas: 3</text>
+<line x1="225.0" y1="88.0" x2="275.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="267.8,84.5 275.0,88.0 267.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="275.0" y="60.0" width="170.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">observar</text>
+<text x="360.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">hay 2 pods</text>
+<line x1="445.0" y1="88.0" x2="495.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="487.8,84.5 495.0,88.0 487.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="495.0" y="60.0" width="170.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="580.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">corregir</text>
+<text x="580.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">crear 1 pod</text>
+<line x1="580.0" y1="116.0" x2="580.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="580.0" y1="150.0" x2="140.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="140.0" y1="150.0" x2="140.0" y2="116.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="136.5,123.2 140.0,116.0 143.5,123.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="170.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">se repite sin parar</text>
+<text x="360.0" y="196.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Kubernetes compara lo declarado con lo que existe.</text>
+</svg>

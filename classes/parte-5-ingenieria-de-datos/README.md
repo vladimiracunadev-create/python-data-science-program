@@ -31,12 +31,78 @@ Al finalizar esta parte, el estudiante podrá:
 - Migrar un workflow desde CSV a Parquet y medir la mejora en tiempo y espacio.
 - Diseñar un star schema para un caso de negocio dado.
 
-## 🗺️ Estructura temática
+## 🧭 Antes de empezar
 
-- **Orquestación** — clases 208–209 — Airflow (TaskFlow API), Prefect 3 + Dagster (assets).
-- **Procesamiento distribuido y moderno** — clases 210–211 — PySpark (broadcast, AQE, skew), Polars (lazy, streaming).
-- **Data warehouses y streaming** — clases 212–213 — BigQuery / Snowflake / DuckDB, Kafka + Kinesis (consumer groups, exactly-once).
-- **Formatos y modelado** — clases 214–215 — Parquet/Avro (predicate pushdown, schema evolution), star/snowflake schemas (SCD 2, `dim_date`).
+**¿Qué es esto, en una frase?** Ingeniería de datos es construir el camino que lleva los datos desde donde nacen hasta donde se usan, de forma repetible.
+
+Pensá en las ventas de una cadena de tiendas. Cada caja genera registros; alguien necesita cada mañana un informe, y un modelo necesita el historial. Copiar archivos a mano funciona un día. Después hay que programar, reintentar, ordenar y guardar de manera que consultar no sea lento ni caro.
+
+**Vocabulario mínimo**
+
+| Término | Significado | En el ejemplo |
+|---|---|---|
+| Pipeline | Cadena de pasos sobre los datos | Extraer, limpiar y cargar ventas |
+| ETL / ELT | Transformar antes o después de cargar | Dónde se limpian las ventas |
+| Orquestador | Programa y vigila los pasos | Reintenta la carga nocturna |
+| Batch / streaming | Por lotes o evento por evento | Cierre diario frente a cada venta |
+| Data warehouse | Base preparada para análisis | Historial de todas las tiendas |
+| Partición | Trozo de los datos que se lee o procesa aparte | Ventas de un día |
+| Esquema | Columnas, tipos y relaciones | Qué es una venta |
+
+**Qué conviene traer:** Python, pandas y SQL ([Parte 0](../parte-0-prerrequisitos/README.md)).
+
+### El viaje de un dato
+
+![Ciclo: origen, ingesta, almacenamiento, transformación y consumo](img/ciclo.svg)
+
+El orden de almacenar y transformar cambia según se trabaje con ETL o ELT. En ambos casos conviene que repetir un paso no duplique datos.
+
+### Qué herramienta mirar primero
+
+![Mapa para elegir entre orquestadores, Polars, DuckDB, PySpark, streaming y formatos](img/mapa-herramientas.svg)
+
+No hace falta un clúster por defecto: probá primero lo más simple que soporte tu volumen.
+
+## 🗺️ Recorrido clase por clase
+
+![Los cuatro bloques de la Parte 5 y sus clases](img/recorrido.svg)
+
+En cada clase se indica **qué pregunta responde**.
+
+### Bloque 1 · Orquestar
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**208** Airflow](208-pipelines-etl-elt-con-airflow/README.md) | ¿Cómo ejecuto pasos en orden y a horario? DAGs, dependencias, reintentos, backfill, y ETL frente a ELT. |
+| [**209** Prefect y Dagster](209-pipelines-con-prefect-o-dagster/README.md) | ¿Hay otras formas de hacerlo? Flujos en Python frente a un enfoque centrado en los datos que se producen. |
+
+### Bloque 2 · Procesar más volumen
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**210** PySpark](210-pyspark-para-datasets-grandes/README.md) | ¿Y si no cabe en una máquina? Procesamiento distribuido, particiones y por qué mover datos entre nodos cuesta. |
+| [**211** Polars](211-polars-como-alternativa-moderna/README.md) | ¿Puedo aprovechar mejor una sola máquina? Consultas diferidas, en paralelo y por partes. |
+
+### Bloque 3 · Almacenar y transmitir
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**212** Data warehouses](212-data-warehouses-bigquery-snowflake-duckdb/README.md) | ¿Dónde consulto el historial? BigQuery, Snowflake y DuckDB, y cómo cuidar el costo. |
+| [**213** Kafka y Kinesis](213-streaming-intro-kafka-kinesis/README.md) | ¿Qué hago con datos que no paran de llegar? Productores, consumidores, orden y garantías de entrega. |
+
+### Bloque 4 · Formatos y modelado
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**214** Parquet y Avro](214-formatos-columnares-parquet-avro/README.md) | ¿En qué formato guardo? Por columnas para analizar, por filas para transmitir registros; y cómo cambiar el esquema. |
+| [**215** Modelado dimensional](215-modelado-dimensional-star-snowflake-schemas/README.md) | ¿Cómo organizo las tablas para preguntar fácil? Hechos, dimensiones, granularidad e historial de cambios. |
+
+### Cómo saber que podés avanzar
+
+- Dibujás un pipeline y decís qué ocurre si un paso falla o se ejecuta dos veces.
+- Justificás elegir pandas, Polars o PySpark según el volumen y los recursos.
+- Distinguís cuándo basta un proceso por lotes y cuándo hace falta streaming.
+- Definís qué representa una fila de tu tabla de hechos antes de crear columnas.
 
 ## 📚 Índice de clases (8)
 

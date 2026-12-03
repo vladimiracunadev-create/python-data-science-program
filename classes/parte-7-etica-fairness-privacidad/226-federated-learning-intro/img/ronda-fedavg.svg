@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="190" viewBox="0 0 720 190">
+<title>Una ronda de FedAvg</title>
+<rect x="0.0" y="0.0" width="720.0" height="190.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Una ronda de FedAvg</text>
+<rect x="12.0" y="60.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="87.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Servidor</text>
+<text x="87.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">envía w</text>
+<rect x="194.0" y="60.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="269.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Clientes</text>
+<text x="269.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">entrenan local</text>
+<line x1="164.0" y1="88.0" x2="192.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="184.8,84.5 192.0,88.0 184.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="376.0" y="60.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="451.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Clientes</text>
+<text x="451.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">devuelven pesos</text>
+<line x1="346.0" y1="88.0" x2="374.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="366.8,84.5 374.0,88.0 366.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="558.0" y="60.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="633.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Servidor</text>
+<text x="633.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">promedia por n</text>
+<line x1="528.0" y1="88.0" x2="556.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="548.8,84.5 556.0,88.0 548.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="176.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Los datos crudos no viajan; los pesos sí, y también pueden filtrar información.</text>
+</svg>

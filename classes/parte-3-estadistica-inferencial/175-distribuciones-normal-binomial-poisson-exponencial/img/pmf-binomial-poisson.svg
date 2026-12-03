@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+<title>Probabilidad de cada conteo</title>
+<rect x="0.0" y="0.0" width="720.0" height="300.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Probabilidad de cada conteo</text>
+<line x1="70.0" y1="240.0" x2="680.0" y2="240.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="420.0" y="42.0" width="12.0" height="12.0" fill="#0969da" stroke="none"/>
+<text x="438.0" y="52.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">Binomial(10; 0,2)</text>
+<rect x="560.0" y="42.0" width="12.0" height="12.0" fill="#d9730d" stroke="none"/>
+<text x="578.0" y="52.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">Poisson(2)</text>
+<rect x="80.0" y="184.8" width="22.0" height="55.2" fill="#0969da" stroke="none"/>
+<rect x="104.0" y="170.4" width="22.0" height="69.6" fill="#d9730d" stroke="none"/>
+<text x="103.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="146.0" y="101.9" width="22.0" height="138.1" fill="#0969da" stroke="none"/>
+<rect x="170.0" y="100.8" width="22.0" height="139.2" fill="#d9730d" stroke="none"/>
+<text x="169.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="212.0" y="84.7" width="22.0" height="155.3" fill="#0969da" stroke="none"/>
+<rect x="236.0" y="100.8" width="22.0" height="139.2" fill="#d9730d" stroke="none"/>
+<text x="235.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="278.0" y="136.5" width="22.0" height="103.5" fill="#0969da" stroke="none"/>
+<rect x="302.0" y="147.2" width="22.0" height="92.8" fill="#d9730d" stroke="none"/>
+<text x="301.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="344.0" y="194.7" width="22.0" height="45.3" fill="#0969da" stroke="none"/>
+<rect x="368.0" y="193.6" width="22.0" height="46.4" fill="#d9730d" stroke="none"/>
+<text x="367.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="410.0" y="226.4" width="22.0" height="13.6" fill="#0969da" stroke="none"/>
+<rect x="434.0" y="221.4" width="22.0" height="18.6" fill="#d9730d" stroke="none"/>
+<text x="433.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="476.0" y="237.2" width="22.0" height="2.8" fill="#0969da" stroke="none"/>
+<rect x="500.0" y="233.8" width="22.0" height="6.2" fill="#d9730d" stroke="none"/>
+<text x="499.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">6</text>
+<rect x="542.0" y="239.6" width="22.0" height="0.4" fill="#0969da" stroke="none"/>
+<rect x="566.0" y="238.2" width="22.0" height="1.8" fill="#d9730d" stroke="none"/>
+<text x="565.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">7</text>
+<rect x="608.0" y="240.0" width="22.0" height="0.0" fill="#0969da" stroke="none"/>
+<rect x="632.0" y="239.6" width="22.0" height="0.4" fill="#d9730d" stroke="none"/>
+<text x="631.0" y="258.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">8</text>
+<text x="62.0" y="192.6" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.1</text>
+<text x="62.0" y="141.1" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.2</text>
+<text x="62.0" y="89.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.3</text>
+<text x="360.0" y="286.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: cantidad de eventos. Ambas tienen media 2.</text>
+</svg>

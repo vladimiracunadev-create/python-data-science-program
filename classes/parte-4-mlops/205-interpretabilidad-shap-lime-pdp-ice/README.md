@@ -4,7 +4,7 @@
 >
 > 🎚️ **Nivel:** Avanzado
 
-> 📎 Esta clase es **complementaria** a la Clase 079 (SHAP profundo, Parte 1). Acá el foco es **producción**: cómo integrar interpretabilidad al servicio (`/explain` endpoint), cómo escalar SHAP a grandes datasets, y cómo presentar explicaciones a stakeholders no técnicos.
+> 📎 Esta clase es **complementaria** a la Clase 087 (SHAP profundo, Parte 1). Acá el foco es **producción**: cómo integrar interpretabilidad al servicio (`/explain` endpoint), cómo escalar SHAP a grandes datasets, y cómo presentar explicaciones a stakeholders no técnicos.
 
 ## 🎯 Objetivo
 
@@ -31,6 +31,163 @@ Al finalizar, el estudiante podrá:
 | 5 | Endpoint `/explain` en producción | Latencia, caching, on-demand vs pre-computado. |
 | 6 | Comunicar a stakeholders no técnicos | Bar chart con top 5 features ≠ paper academic. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Explicación local | Por qué salió **esta** predicción. |
+| Explicación global | Cómo se comporta el modelo en general. |
+| Fondo (*background*) | Datos de referencia que representan "no saber nada" del caso. |
+| Valor de Shapley | Reparto del aporte promediando todos los órdenes posibles. |
+| PDP / ICE | Curva promedio / curvas individuales al mover una variable. |
+
+**Recorrido de la lección:** el problema → Shapley a mano → cálculo exacto → PDP e ICE → un sustituto local → producción → práctica.
+
+### El problema
+
+Una persona pregunta por qué el sistema le asignó un riesgo alto. "Porque el bosque tiene 300 árboles" no responde. Necesitamos atribuir el resultado a las entradas, sabiendo que una explicación describe **al modelo** y no demuestra causas del mundo.
+
+Dos personas empujan un auto. Para repartir el mérito, medís cuánto agrega cada una cuando llega primera y cuando llega segunda, y promediás.
+
+### Shapley a mano
+
+Modelo: `f(a, b) = 2a + b + a·b`. El caso a explicar es `(1, 3)` y la referencia es `(0, 0)`.
+
+| Variables conocidas | Valor |
+|---|---|
+| ninguna | `f(0, 0) = 0` |
+| solo `a` | `f(1, 0) = 2` |
+| solo `b` | `f(0, 3) = 3` |
+| ambas | `f(1, 3) = 8` |
+
+- Aporte de `a`: si llega primera, `2 − 0 = 2`; si llega segunda, `8 − 3 = 5`. Promedio **3,5**.
+- Aporte de `b`: `3 − 0 = 3` o `8 − 2 = 6`. Promedio **4,5**.
+
+Suman 8, la distancia entre la predicción y la base. La interacción `a·b = 3` se repartió en partes iguales.
+
+![Del valor base a la predicción sumando las contribuciones de Shapley](img/shapley.svg)
+
+### El cálculo exacto en código
+
+Con pocas variables se pueden recorrer todos los subconjuntos. "No conocer" una variable se simula reemplazándola por los valores del fondo y promediando.
+
+```python
+from itertools import combinations
+from math import factorial
+
+import numpy as np
+
+def shapley(predecir, x, fondo):
+    n = len(x)
+    def valor(conocidas):
+        datos = fondo.copy()
+        datos[:, list(conocidas)] = x[list(conocidas)]
+        return predecir(datos).mean()
+    phi = np.zeros(n)
+    for j in range(n):
+        resto = [k for k in range(n) if k != j]
+        for tam in range(n):
+            peso = factorial(tam) * factorial(n - tam - 1) / factorial(n)
+            for s in combinations(resto, tam):
+                phi[j] += peso * (valor(s + (j,)) - valor(s))
+    return phi, valor(())
+
+def f(X):
+    return 2 * X[:, 0] + X[:, 1] + X[:, 0] * X[:, 1]
+
+phi, base = shapley(f, np.array([1.0, 3.0]), np.zeros((1, 2)))
+print(phi, base)
+```
+
+El costo crece como `2ⁿ`: con 30 variables son más de mil millones de subconjuntos. La librería `shap` usa aproximaciones o aprovecha la estructura de los árboles (clase 087). Sus resultados pueden diferir de este cálculo según cómo trate las variables ausentes.
+
+### PDP e ICE
+
+Para una variable, ICE fija todo lo demás de una fila y la mueve por una grilla. PDP es el promedio de esas curvas. A mano: si una fila sube de 0 a 2 y otra baja de 2 a 0, el promedio vale 1 en ambos extremos y parece que no pasa nada.
+
+```python
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.inspection import partial_dependence
+
+rng = np.random.default_rng(0)
+X = rng.uniform(-1, 1, (1000, 2))
+signo = np.where(X[:, 1] > 0, 1.0, -1.0)
+y = signo * X[:, 0] + rng.normal(0, 0.1, 1000)      # el efecto de x0 depende de x1
+bosque = RandomForestRegressor(50, min_samples_leaf=5, random_state=0).fit(X, y)
+
+res = partial_dependence(bosque, X, [0], kind="both", grid_resolution=11)
+pdp, ice = res["average"][0], res["individual"][0]
+cambio = ice[:, -1] - ice[:, 0]
+print("cambio del PDP:", round(float(pdp[-1] - pdp[0]), 2))
+print("cambio medio, grupo x1>0:", round(float(cambio[X[:, 1] > 0].mean()), 2))
+print("cambio medio, grupo x1<0:", round(float(cambio[X[:, 1] <= 0].mean()), 2))
+```
+
+![Curvas ICE de dos grupos con pendientes opuestas y su promedio casi plano](img/pdp-ice.svg)
+
+El PDP casi no cambia y parece decir que `x0` no importa. ICE muestra dos efectos fuertes y opuestos que se cancelan. Además, con variables muy correlacionadas, ambos evalúan combinaciones que casi no existen en los datos.
+
+### La idea de LIME
+
+Se generan puntos cerca del caso, se pregunta al modelo y se ajusta una recta que pesa más los vecinos cercanos.
+
+```python
+from sklearn.linear_model import Ridge
+
+x = np.array([0.5, 0.5])
+vecinos = x + rng.normal(0, 0.2, (500, 2))
+pesos = np.exp(-np.sum((vecinos - x) ** 2, axis=1) / (2 * 0.2**2))
+sustituto = Ridge(alpha=0.01).fit(vecinos, bosque.predict(vecinos), sample_weight=pesos)
+print("pendientes locales:", sustituto.coef_.round(2))
+```
+
+Alrededor de `(0,5; 0,5)`, subir `x0` aumenta la predicción y mover `x1` casi no cambia nada. El resultado depende del ancho del vecindario y del muestreo: probá varios antes de confiar. Es la idea, no una réplica de la librería `lime`.
+
+### En producción
+
+`shap` no está instalada en este entorno:
+
+```text
+explicador = shap.TreeExplainer(modelo)
+explicacion = explicador(X_nuevo)
+shap.plots.waterfall(explicacion[0])
+```
+
+Un endpoint `/explain` debería devolver la predicción, el valor base, las principales contribuciones, la **unidad de salida** (probabilidad o log-odds) y la versión del modelo. Verificá que la base más todas las contribuciones reconstruya la salida, incluidas las que no mostrás.
+
+### Diagnóstico, cuándo usarlo y qué sigue
+
+- **No suma la predicción:** estás mezclando unidades o sumando solo las principales.
+- **La explicación cambia entre corridas:** fijá la semilla y medí cuánto varía.
+- **Una variable absurda domina:** sospechá *leakage*.
+
+Con un modelo lineal simple, el coeficiente por la diferencia respecto de la referencia suele alcanzar. No uses una atribución como consejo de acción causal. En la **clase 206** vamos antes del modelo: comprobar que los datos que entran tengan sentido.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Base 10, contribuciones `+4` y `−1`. ¿Predicción?
+2. ¿Puede un PDP plano esconder un efecto?
+3. Si cambiás el fondo, ¿pueden cambiar los valores de Shapley?
+4. SHAP alto en "código postal": ¿mudarse cambia el riesgo real?
+
+**Respuestas**
+
+1. 13.
+2. Sí, cuando hay efectos opuestos que se cancelan.
+3. Sí: cambia contra qué se compara.
+4. No se puede concluir; describe al modelo, no una causa.
+
+### Ideas para llevarte
+
+- Toda atribución es relativa a una referencia.
+- Las contribuciones de Shapley suman la diferencia con la base.
+- Mirá ICE además del PDP.
+- Una explicación del modelo no es causalidad.
+
 ## 📖 Definiciones y características
 
 - **Interpretabilidad local**: explica una predicción individual. "¿Por qué a este cliente lo categorizaste como riesgo?".
@@ -47,7 +204,7 @@ Al finalizar, el estudiante podrá:
 ## 📂 Dataset / recursos
 
 - **Dataset**: California Housing.
-- **Modelos**: `XGBRegressor` (TreeSHAP) y `MLPRegressor` (KernelSHAP/DeepSHAP).
+- **Modelos**: `XGBRegressor` (TreeSHAP) y `MLPRegressor` (KernelSHAP; DeepSHAP requiere una red de PyTorch o TensorFlow, no de sklearn).
 - Librerías: `shap>=0.45`, `lime`, `sklearn>=1.5`, `matplotlib`.
 
 ## 🧪 Ejercicios
@@ -106,7 +263,7 @@ Por las propiedades teóricas (axiomas de Shapley: efficiency, symmetry, dummy, 
 
 **❓ ¿Y si el regulador me pide explicabilidad pero el modelo es Black Box?**
 
-Tres opciones: (1) Cambiá a un modelo intrínsecamente interpretable (Logistic Regression, GAM, EBM de `interpret`); (2) Generá SHAP por cada decisión + archivá; (3) Para fairness/compliance, también probá `aequitas` o `fairlearn` (Clase 161).
+Tres opciones: (1) Cambiá a un modelo intrínsecamente interpretable (Logistic Regression, GAM, EBM de `interpret`); (2) Generá SHAP por cada decisión + archivá; (3) Para fairness/compliance, también probá `aequitas` o `fairlearn` (Clase 224).
 
 **❓ ¿PDP o ALE?**
 

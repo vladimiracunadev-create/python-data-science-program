@@ -31,6 +31,153 @@ Al finalizar, el estudiante podrá:
 | 5 | Arrow interop con DuckDB/pandas | Zero-copy → cero overhead. |
 | 6 | `when().then().otherwise()` y `over()` | Window functions sin SQL. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Expresión | Descripción de un cálculo sobre columnas, como `pl.col("fare") * 2`. |
+| Eager | Cada operación se ejecuta al escribirla. |
+| Lazy | Se arma un plan y se ejecuta con `collect()`. |
+| Predicate pushdown | Aplicar el filtro al leer el archivo. |
+| Projection pushdown | Leer solo las columnas necesarias. |
+
+**Recorrido de la lección:** el problema → expresiones → plan diferido → leer menos → ventanas → streaming y límites.
+
+### 1. El problema
+
+Un pipeline típico en pandas lee el archivo entero, crea resultados intermedios y calcula en gran parte con un solo núcleo. Si al final te quedás con una columna de un día, casi todo el trabajo fue desperdicio.
+
+### 2. La intuición
+
+En una biblioteca podés pedir todos los libros, llevarlos a la mesa y recién ahí buscar la página. O entregar el pedido completo al bibliotecario, que trae solo lo necesario. El modo lazy es entregar el pedido completo.
+
+### 3. El mecanismo paso a paso
+
+Cuatro viajes: tarifas `10, 20, 30, 40` en las zonas `norte, sur, norte, sur`. Pregunta: promedio de las tarifas mayores a 15 por zona. El filtro deja `20, 30, 40`; norte promedia `30` y sur `(20 + 40) / 2 = 30`.
+
+```python
+import polars as pl
+
+viajes = pl.DataFrame({"zona": ["norte", "sur", "norte", "sur"],
+                       "fare": [10, 20, 30, 40]})
+resumen = (viajes.lazy()                            # desde acá, solo se anota
+           .filter(pl.col("fare") > 15)
+           .group_by("zona")
+           .agg(pl.col("fare").mean().alias("media"))
+           .sort("zona"))
+print(type(resumen).__name__)
+print(resumen.collect().rows())                     # ahora sí se calcula
+```
+
+El `sort` no es decorativo: `group_by` no garantiza el orden de los grupos.
+
+### 4. Leer menos
+
+![Consulta sin optimizar y optimizada: el filtro y la selección bajan hasta la lectura](img/pushdown.svg)
+
+Escribimos un Parquet en una carpeta temporal y miramos el plan optimizado:
+
+```python
+import tempfile
+from pathlib import Path
+import numpy as np
+
+rng = np.random.default_rng(42)
+n = 100_000
+datos = pl.DataFrame({
+    "dia": np.repeat(np.arange(1, 11), n // 10),
+    "fare": rng.gamma(3.0, 5.0, n).round(2),
+    "tip": rng.random(n).round(2),
+    "nota": ["texto de relleno"] * n,
+})
+with tempfile.TemporaryDirectory() as carpeta:
+    ruta = Path(carpeta) / "viajes.parquet"
+    datos.write_parquet(ruta, row_group_size=10_000, statistics=True)
+    consulta = pl.scan_parquet(ruta).filter(pl.col("dia") == 3).select("fare")
+    plan = consulta.explain()
+    filas = consulta.collect().height
+print("PROJECT 2/4" in plan, "SELECTION" in plan, filas)
+```
+
+El plan lee **2 de 4 columnas** (`fare` para el resultado y `dia` para filtrar) y lleva la selección a la lectura. Devuelve 10.000 filas. Imprimí `plan` para verlo entero.
+
+Los datos están ordenados por `dia`, y eso permite que las estadísticas mínimo/máximo de cada grupo de filas sirvan para saltear los que no contienen el día 3. Con los días mezclados casi ningún grupo se podría descartar. Lo vemos en la clase 214.
+
+![Tamaño en memoria de cada columna del ejemplo y cuáles necesita la consulta](img/columnas.svg)
+
+### Ventanas: calcular por grupo sin colapsar filas
+
+`over()` calcula por grupo y conserva todas las filas. Es útil para comparar cada viaje con su zona:
+
+```python
+con_media = viajes.with_columns(
+    (pl.col("fare") - pl.col("fare").mean().over("zona")).alias("desvio"),
+    pl.when(pl.col("fare") > 25).then(pl.lit("alta")).otherwise(pl.lit("baja")).alias("nivel"),
+)
+print(con_media.select("zona", "fare", "desvio", "nivel").rows())
+```
+
+La media de norte es 20 y la de sur 30, así que los desvíos son `-10, -10, 10, 10`.
+
+Una advertencia con ventanas temporales: `rolling_mean(window_size=7)` promedia las últimas 7 **filas**, no 7 días, y supone que ya ordenaste los datos.
+
+### 5. Streaming y dónde no ayuda
+
+```python
+consulta = datos.lazy().group_by("dia").agg(pl.col("fare").sum()).sort("dia")
+normal = consulta.collect()
+por_lotes = consulta.collect(engine="streaming")
+print(normal.height, np.allclose(normal.get_column("fare"), por_lotes.get_column("fare")))
+```
+
+Ambos motores dan las mismas 10 sumas (se comparan con tolerancia porque sumar decimales en otro orden puede cambiar los últimos dígitos). El motor *streaming* procesa por lotes, pero no convierte cualquier consulta en barata: un resultado enorme igual tiene que caber en memoria, salvo que lo escribas directo a disco con `sink_parquet`. Las operaciones que no soporta pueden caer al motor en memoria. El motor streaming actual es una reescritura **posterior** a la versión 1.0 y siguió madurando; probalo con tu versión y medí la memoria.
+
+La interoperabilidad con DuckDB o pandas suele pasar por Apache Arrow y requerir `pyarrow`, que no está instalado aquí:
+
+```text
+import duckdb
+tabla = datos.to_arrow()                       # requiere pyarrow
+duckdb.sql("SELECT dia, SUM(fare) FROM tabla GROUP BY dia").pl()
+```
+
+«Zero-copy» no es una garantía universal: depende de los tipos de las columnas.
+
+En versiones recientes, `fetch(n)` se reemplaza por `head(n).collect()`, el argumento `dtypes` de la lectura CSV por `schema_overrides`, y el plan de streaming se consulta con `explain(engine="streaming")`.
+
+### Diagnóstico y cuándo usarlo
+
+1. **No es más rápido:** datos chicos, o funciones Python con `map_elements`.
+2. **Error al leer fechas de un CSV:** usá `try_parse_dates=True` o `schema_overrides`.
+3. **Se queda sin memoria:** revisá el plan, el tamaño del resultado y usá `sink_*`.
+4. **El filtro no baja a la lectura:** mirá `explain()`; una función opaca puede impedirlo.
+
+Usá Polars en pipelines de transformación en una máquina. Quedate con pandas si tu código y tus librerías ya funcionan y el volumen es chico; DuckDB si preferís SQL; Spark si necesitás un clúster. La aceleración depende de la consulta y del equipo: medí la tuya.
+
+En la **clase 212**, el mismo principio de leer menos aparece como particiones y costo en un warehouse.
+
+### Practicá antes de los ejercicios
+
+1. ¿Qué hace `scan_parquet` antes de `collect`?
+2. ¿Por qué el plan lee `dia` si solo seleccionás `fare`?
+3. ¿En qué se diferencian `group_by` y `over`?
+4. ¿Streaming garantiza que nunca falte memoria?
+
+**Respuestas**
+
+1. Arma el plan; puede consultar el esquema, pero no carga las filas.
+2. La necesita para filtrar.
+3. `group_by` devuelve una fila por grupo; `over`, todas las filas.
+4. No: el resultado y algunas operaciones pueden exigirla igual.
+
+### Ideas para llevarte
+
+- Escribí expresiones, no bucles.
+- Lazy deja que el optimizador vea toda la consulta.
+- Leer menos depende también de cómo están ordenados los datos.
+- Compará con mediciones propias.
+
 ## 📖 Definiciones y características
 
 - **Polars**: DataFrame library escrita en **Rust**, con Apache Arrow como memory model. Diseñada para columnar + paralelo + lazy.
@@ -71,10 +218,10 @@ Al finalizar, el estudiante podrá:
 |---|---|
 | `Polars not faster than pandas en mi caso` | Probablemente: (1) dataset muy chico (<100 K rows: el overhead de threading no se paga), (2) operación NO paralelizable (loops Python encima). **Fix**: probá lazy + dataset grande. |
 | `to_pandas()` falla con `pyarrow` | Conflicto versiones pyarrow. **Fix**: `pip install pyarrow polars --upgrade` matched. |
-| Lazy query no ejecuta nada | Olvidaste `.collect()`. **Fix**: cualquier query lazy (`pl.scan_*`) requiere `.collect()` o `.fetch(n)` para ejecutar. |
-| `MemoryError` con streaming | Algunos operadores no soportan streaming (joins arbitrarios, ciertos aggregates). **Fix**: `.explain(streaming=True)` muestra qué nodos NO van por streaming engine. Reescribir. |
+| Lazy query no ejecuta nada | Olvidaste `.collect()`. **Fix**: cualquier query lazy (`pl.scan_*`) requiere `.collect()` (o `.head(n).collect()`) para ejecutar. |
+| `MemoryError` con streaming | Algunos operadores no soportan streaming (joins arbitrarios, ciertos aggregates). **Fix**: revisar el plan con `.explain(engine="streaming")`. Reescribir. |
 | API diferente a pandas confunde | `groupby` → `group_by`, `value_counts` → `.value_counts()` igual, `apply` → expressions (`pl.col('x').map_elements(...)`). **Fix**: cheat sheet en docs. |
-| Date parsing devuelve `Object` o `String` | Schema inference falló. **Fix**: `pl.scan_csv("x.csv", try_parse_dates=True)` o pasar `dtypes={'date': pl.Date}`. |
+| Date parsing devuelve `Object` o `String` | Schema inference falló. **Fix**: `pl.scan_csv("x.csv", try_parse_dates=True)` o pasar `schema_overrides={'date': pl.Date}`. |
 
 ## ❓ Preguntas frecuentes
 
@@ -96,7 +243,7 @@ En producción: **lazy** siempre. En notebooks exploratorios: eager está bien (
 
 **❓ ¿Streaming engine es estable?**
 
-Polars 1.0 (julio 2024) lo marcó estable. Algunos operadores aún no lo soportan; el plan con `.explain()` dice qué nodos van streaming y cuáles in-memory.
+El motor streaming actual se reescribió después de Polars 1.0 y siguió madurando. Los operadores no soportados pueden ejecutarse en memoria: probalo con tu versión y medí.
 
 **❓ ¿Cómo manejo NaN/null en Polars vs pandas?**
 

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310">
+<title>Qué detecta la suite del ejemplo</title>
+<rect x="0.0" y="0.0" width="720.0" height="310.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué detecta la suite del ejemplo</text>
+<text x="190.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">columnas</text>
+<text x="295.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">filas</text>
+<text x="400.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">id único</text>
+<text x="505.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">edad nulos</text>
+<text x="610.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">mediana</text>
+<text x="130.0" y="98.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">nulos</text>
+<rect x="140.0" y="78.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="245.0" y="78.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="350.0" y="78.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="455.0" y="78.0" width="100.0" height="30.0" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="505.0" y="98.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">frena</text>
+<rect x="560.0" y="78.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="130.0" y="136.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">carga doble</text>
+<rect x="140.0" y="116.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="245.0" y="116.0" width="100.0" height="30.0" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="295.0" y="136.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">frena</text>
+<rect x="350.0" y="116.0" width="100.0" height="30.0" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="400.0" y="136.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">frena</text>
+<rect x="455.0" y="116.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="560.0" y="116.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="130.0" y="174.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">columna renombrada</text>
+<rect x="140.0" y="154.0" width="100.0" height="30.0" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="190.0" y="174.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">frena</text>
+<rect x="245.0" y="154.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="350.0" y="154.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="455.0" y="154.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="560.0" y="154.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="130.0" y="212.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">ingreso x100</text>
+<rect x="140.0" y="192.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="245.0" y="192.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="350.0" y="192.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="455.0" y="192.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="560.0" y="192.0" width="100.0" height="30.0" fill="#fff1e5" stroke="#d0d7de"/>
+<text x="610.0" y="212.0" font-family="Arial" font-size="12" fill="#d9730d" text-anchor="middle" font-weight="bold">avisa</text>
+<text x="130.0" y="250.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">edad mezclada</text>
+<rect x="140.0" y="230.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="245.0" y="230.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="350.0" y="230.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="455.0" y="230.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="560.0" y="230.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="360.0" y="296.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Se omiten las reglas de rango, que no se activaron en estos cinco casos.</text>
+</svg>

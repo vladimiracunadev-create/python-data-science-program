@@ -24,10 +24,138 @@ Al finalizar, el estudiante podrá:
 - El problema: si m=20 tests independientes con `H₀` verdadera y α=0.05, `P(al menos uno rechaza) = 1 - 0.95²⁰ ≈ 64 %`.
 - **FWER**: probabilidad de **al menos 1** falso positivo en toda la familia.
 - **FDR**: proporción esperada de falsos positivos **entre los rechazos** (no entre todos los tests).
-- **Bonferroni**: rechazar si `p_i ≤ α/m`. Controla FWER exactamente.
+- **Bonferroni**: rechazar si `p_i ≤ α/m`. Garantiza FWER ≤ α.
 - **Holm**: ordenar p-values y comparar `p_(i) ≤ α/(m-i+1)`. Uniformemente más poderoso que Bonferroni.
-- **Benjamini-Hochberg (BH)**: ordenar `p_(1) ≤ ... ≤ p_(m)`; rechazar todos los `p_(i)` tales que `p_(i) ≤ (i/m)·q`. Controla FDR a nivel `q`.
+- **Benjamini-Hochberg (BH)**: ordenar `p_(1) ≤ ... ≤ p_(m)`; buscar el mayor `i` con `p_(i) ≤ (i/m)·q` y rechazar todos hasta ese. Controla FDR a nivel `q`.
 - Cuándo usar cada uno: FWER si **un** falso positivo es catastrófico (drug approval, security). FDR si esperás muchos descubrimientos verdaderos y querés tolerar algunos falsos (genómica, A/B testing masivo).
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Familia | El conjunto de tests que sostienen una misma conclusión. |
+| Falso positivo | Rechazar una `H₀` que era cierta. |
+| FWER | Probabilidad de al menos un falso positivo en la familia. |
+| FDR | Proporción esperada de falsos entre lo que declarás hallazgo. |
+| p ajustado | p-value transformado para compararlo directamente con α o `q`. |
+
+**Recorrido de la lección:** el problema → inflación → tres métodos a mano → código → simulación → elección → práctica.
+
+### 1. El problema
+
+Probás un cambio y mirás 20 métricas. Aunque el cambio no haga nada, cada test al 5 % tiene su oportunidad de "salir". Si son independientes, la probabilidad de al menos un falso positivo es `1 − 0.95²⁰ = 64 %`.
+
+![Probabilidad de al menos un falso positivo según la cantidad de tests, sin corrección y con Bonferroni](img/inflacion.svg)
+
+### 2. La intuición
+
+Comprar un billete de lotería casi nunca da premio; comprar mil, bastante más. Corregir es exigir más a cada billete. **Bonferroni** y **Holm** buscan que casi nunca se cuele ni un falso. **Benjamini-Hochberg** acepta algunos, siempre que en promedio sean una fracción chica de los hallazgos.
+
+### 3. Los tres métodos a mano
+
+Cinco p-values ordenados: `0.001, 0.012, 0.014, 0.039, 0.20`, con `α = q = 0.05`.
+
+| Posición `i` | p | Bonferroni: `α/5` | Holm: `α/(5−i+1)` | BH: `i·q/5` |
+|---|---|---|---|---|
+| 1 | 0.001 | 0.01 | 0.01 | 0.01 |
+| 2 | 0.012 | 0.01 | 0.0125 | 0.02 |
+| 3 | 0.014 | 0.01 | 0.0167 | 0.03 |
+| 4 | 0.039 | 0.01 | 0.025 | 0.04 |
+| 5 | 0.20 | 0.01 | 0.05 | 0.05 |
+
+- **Bonferroni** rechaza solo el primero.
+- **Holm** avanza desde el menor y se detiene en el primer fallo (el 0.039): rechaza tres.
+- **BH** busca la **mayor** posición que cumple (la 4) y rechaza todas hasta ahí: cuatro.
+
+![p-values ordenados frente a los umbrales de Bonferroni, Holm y Benjamini-Hochberg](img/umbrales.svg)
+
+### 4. El mismo ejemplo en código
+
+```python
+import numpy as np
+from statsmodels.stats.multitest import multipletests
+
+p = np.array([0.001, 0.012, 0.014, 0.039, 0.20])
+for metodo in ["bonferroni", "holm", "fdr_bh"]:
+    rechaza, ajustado, _, _ = multipletests(p, alpha=0.05, method=metodo)
+    print(f"{metodo:10s}", rechaza.sum(), ajustado.round(4))
+```
+
+Un p ajustado menor o igual que 0.05 equivale a rechazar. El arreglo de salida respeta el orden en que entregaste los datos.
+
+### 5. Comprobarlo cuando conocés la verdad
+
+En una simulación sabemos qué hipótesis son falsas. Armamos 900 sin efecto y 100 con efecto, y repetimos 400 veces.
+
+```python
+from scipy import stats
+
+nulo = np.r_[np.ones(900, bool), np.zeros(100, bool)]
+
+for metodo in [None, "bonferroni", "holm", "fdr_bh"]:
+    rng = np.random.default_rng(42)                 # mismos datos para cada método
+    algun_falso, fdr, recall = [], [], []
+    for _ in range(400):
+        z = rng.normal(np.where(nulo, 0, 3), 1)
+        pv = 2 * stats.norm.sf(np.abs(z))
+        r = pv < 0.05 if metodo is None else multipletests(pv, method=metodo)[0]
+        falsos = (r & nulo).sum()
+        algun_falso.append(falsos > 0)
+        fdr.append(falsos / max(r.sum(), 1))
+        recall.append((r & ~nulo).sum() / 100)
+    print(f"{str(metodo):10s} FWER={np.mean(algun_falso):.3f} "
+          f"FDR={np.mean(fdr):.3f} recall={np.mean(recall):.3f}")
+```
+
+| Método | FWER | FDR | Efectos encontrados |
+|---|---|---|---|
+| Sin corregir | 1.000 | 0.346 | 84.7 % |
+| Bonferroni | 0.058 | 0.004 | 14.5 % |
+| Holm | 0.060 | 0.004 | 14.6 % |
+| BH | 0.892 | 0.046 | 50.0 % |
+
+El bloque tarda unos segundos. El FWER de Bonferroni sale algo por encima de su cota teórica (`0.9·0.05 = 0.045`) por el azar de simular solo 400 veces.
+
+Sin corregir, cerca de un tercio de los "hallazgos" son falsos. Bonferroni casi no se equivoca, pero pierde la mayoría de los efectos. BH recupera bastante más manteniendo la FDR cerca de `0.9·0.05 = 0.045`; a cambio, casi siempre incluye algún falso.
+
+![Efectos encontrados y proporción de falsos por método en la simulación](img/metodos.svg)
+
+### 6. Elegir antes de mirar
+
+La elección depende del costo de equivocarse y se escribe en el plan de análisis, junto con la lista de tests que forman la familia.
+
+### 7. Diagnóstico, cuándo usar cada uno y qué sigue
+
+1. **¿Un solo falso es grave?** Holm.
+2. **¿Es un filtro previo a otra validación?** BH.
+3. **¿Dependencia arbitraria entre tests?** `fdr_by`, más conservador.
+4. **¿Nada sobrevive?** No cambies de método después de mirar; puede faltar potencia.
+5. **¿Dejaste fuera tests que corriste?** La corrección debe contar la familia completa.
+
+La FDR es un promedio: en una corrida concreta la proporción de falsos puede superar `q`. En la **clase 182** pasamos de decidir a estimar con intervalos de confianza.
+
+### Practicá antes de los ejercicios
+
+1. Con `m = 50`, ¿qué umbral usa Bonferroni?
+2. ¿Puede Holm rechazar menos que Bonferroni?
+3. En BH, ¿un p que supera su propio umbral puede rechazarse?
+4. Con FDR 5 % y 200 hallazgos, ¿cuántos falsos esperás aproximadamente como máximo?
+
+**Respuestas**
+
+1. `0.05/50 = 0.001`.
+2. No.
+3. Sí, si una posición posterior cumple el suyo.
+4. Unos 10, como promedio de largo plazo y no como garantía de esa corrida.
+
+### Ideas para llevarte
+
+- Muchos tests sin corregir fabrican hallazgos.
+- FWER y FDR controlan cosas distintas.
+- Holm mejora a Bonferroni sin supuestos adicionales.
+- Definí la familia y el método antes de ver los resultados.
 
 ## 📖 Definiciones y características
 
@@ -50,7 +178,7 @@ Al finalizar, el estudiante podrá:
 1. **Inflación de α**: simulá 10 000 experimentos. En cada uno, hacé 20 tests con `H₀` verdadera (`scipy.stats.ttest_ind` entre dos grupos `N(0,1)`, n=30). Contá en qué % al menos 1 da p<0.05. Verificá que ≈ 64 %.
 2. **Bonferroni**: con un vector `pvals` de 20 p-values, calculá `pvals_adj = np.minimum(pvals * 20, 1)` y compará contra `multipletests(pvals, method='bonferroni')`.
 3. **Holm**: `multipletests(pvals, alpha=0.05, method='holm')`. Comparar cuántos rechaza vs Bonferroni con el mismo vector.
-4. **BH/FDR**: genera 1000 p-values, 950 de `Uniform(0,1)` y 50 de `Beta(0.5, 5)` (concentrados cerca de 0 — alternativos). Aplicá `multipletests(pvals, alpha=0.05, method='fdr_bh')`. Contá cuántos rechaza y estimá el FDR empírico (rechazos del primer grupo / total rechazos).
+4. **BH/FDR**: genera 1000 p-values, 950 de `Uniform(0,1)` y 50 de `Beta(0.2, 50)` (concentrados cerca de 0 — alternativos). Aplicá `multipletests(pvals, alpha=0.05, method='fdr_bh')`. Contá cuántos rechaza y estimá el FDR empírico (rechazos del primer grupo / total rechazos).
 5. **Comparación**: mismo vector del ej. 4, aplicar Bonferroni, Holm y BH. Tabla con: # rechazos, % de los 50 verdaderos descubiertos (recall), FDR empírico. Verificá que BH descubre mucho más con FDR controlado.
 
 ## 📝 Homework verificable
@@ -86,7 +214,7 @@ Porque rechaza al menos los mismos tests y a veces más, sin perder control del 
 
 **❓ ¿BH controla FDR exactamente al 5 %?**
 
-Controla FDR ≤ `q · (m₀/m)`, donde m₀ es el número de `H₀` verdaderas. En la práctica, m₀ ≤ m, así que `FDR ≤ q`. Si esperás muchos nulos, BH es un poco más conservador de lo que parece.
+Controla FDR ≤ `q · (m₀/m)`, donde m₀ es el número de `H₀` verdaderas. En la práctica, m₀ ≤ m, así que `FDR ≤ q`. Cuando muchas hipótesis son falsas (`m₀/m` chico), BH es más conservador de lo que indica `q`.
 
 **❓ ¿Storey's q-value es lo mismo que BH?**
 

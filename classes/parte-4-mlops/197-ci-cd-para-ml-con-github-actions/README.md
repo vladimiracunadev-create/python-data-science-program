@@ -29,12 +29,191 @@ Al finalizar, el estudiante podrá:
 | 5 | OIDC para deploy (sin secret long-lived) | Federation con AWS/GCP/Azure. |
 | 6 | Branch protection + required status checks | Convierte el lint/test/eval en gate, no en sugerencia. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| CI | Verificar automáticamente cada cambio antes de integrarlo. |
+| CD | Llevar automáticamente lo verificado a un entorno. |
+| Workflow | Archivo YAML que dice cuándo correr y qué hacer. |
+| Job | Grupo de pasos que corre en un mismo runner. |
+| Gate | Condición que, si falla, bloquea el avance. |
+| Código de salida | `0` es éxito; cualquier otro número marca el paso como fallido. |
+
+**Recorrido de la lección:** el problema → la intuición → el ruido de la métrica → un gate → el grafo de jobs → el YAML → práctica.
+
+### 1. El problema
+
+Un cambio "chico" en el preprocesamiento pasa la revisión de código, los tests unitarios están en verde y, dos semanas después, se descubre que el modelo empeoró. Los tests de software preguntan si el código corre; falta preguntar si **el modelo sigue siendo bueno**.
+
+### 2. La intuición
+
+El control de calidad de una fábrica: cada lote pasa por estaciones en orden y, si una lo rechaza, no sigue. En ML se agrega una estación que compara el producto nuevo con el que ya se vende.
+
+![Grafo de jobs con lint y test en paralelo, luego entrenamiento y gate](img/jobs.svg)
+
+### 3. El mecanismo, empezando por el ruido
+
+Antes de escribir "si baja la accuracy, fallar", hay que saber cuánto se mueve sola. Entrenamos el mismo modelo sobre Iris cambiando únicamente la partición:
+
+```python
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+
+X, y = load_iris(return_X_y=True)
+accs = []
+for semilla in range(30):
+    X_tr, X_te, y_tr, y_te = train_test_split(
+        X, y, test_size=0.2, random_state=semilla, stratify=y)
+    modelo = RandomForestClassifier(n_estimators=50, random_state=0).fit(X_tr, y_tr)
+    accs.append(modelo.score(X_te, y_te))
+
+accs = np.array(accs)
+print("min", round(accs.min(), 3), "max", round(accs.max(), 3))
+print("media", round(accs.mean(), 3), "desvío", round(accs.std(), 3))
+```
+
+La accuracy va de 0.867 a 1.000, con media 0.954 y desvío 0.040. El test tiene 30 filas: cada error pesa 3.3 puntos. Un umbral de "no caer más de 3 puntos" haría fallar el CI **con un solo acierto menos**.
+
+![Histograma de la accuracy del mismo modelo en 30 particiones distintas](img/ruido-metrica.svg)
+
+De ahí salen tres reglas: comparar base y candidato **sobre las mismas filas**, fijar semillas y elegir un umbral acorde al tamaño del test.
+
+### 4. El gate
+
+El gate lee dos conjuntos de métricas, aplica tolerancias y termina con un código de salida.
+
+```python
+def gate(base, candidato, caida_maxima=0.02, minimo=0.90):
+    fallas = []
+    for nombre, valor_base in base.items():
+        delta = candidato[nombre] - valor_base
+        print(f"{nombre:8} base={valor_base:.3f} nuevo={candidato[nombre]:.3f} "
+              f"delta={delta:+.3f}")
+        if delta < -caida_maxima:
+            fallas.append(f"{nombre} cayó {-delta:.3f}")
+        if candidato[nombre] < minimo:
+            fallas.append(f"{nombre} bajo el mínimo {minimo}")
+    return (1 if fallas else 0), fallas
+
+base = {"accuracy": 0.950, "f1": 0.940}
+print(gate(base, {"accuracy": 0.945, "f1": 0.938}))   # dentro de la tolerancia
+print(gate(base, {"accuracy": 0.910, "f1": 0.880}))   # regresión
+```
+
+El primer candidato devuelve `0`. El segundo devuelve `1` y tres motivos: dos caídas y un mínimo incumplido. En un script del CI harías `sys.exit(codigo)`. Estas métricas son valores de ejemplo: la tolerancia real sale de medir el ruido de tu problema.
+
+Hay dos límites distintos y conviene tener ambos. El **relativo** evita retrocesos respecto de producción; el **absoluto** evita que muchas caídas pequeñas y sucesivas te dejen muy abajo. Si al candidato le falta una métrica, el gate tiene que fallar, no ignorarla.
+
+### 5. El orden de los jobs
+
+Cada job declara de quién depende con `needs`. Lo barato va primero para fallar rápido.
+
+```python
+from graphlib import TopologicalSorter
+
+needs = {"lint": [], "test": [], "train": ["lint", "test"], "gate": ["train"]}
+orden = TopologicalSorter(needs)
+orden.prepare()
+while orden.is_active():
+    listos = sorted(orden.get_ready())
+    print("en paralelo:", listos)
+    orden.done(*listos)
+```
+
+Salen tres tandas: `lint` y `test` juntos, después `train` y al final `gate`.
+
+### 6. El workflow
+
+Este YAML no se ejecuta acá: lo corre GitHub. El último job usa el código de salida de tu script `src/gate.py`.
+
+```text
+name: ml
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run ruff check .
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && pytest -q
+  train:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && python src/train.py
+      - uses: actions/upload-artifact@v4
+        with: {name: metricas, path: metrics.json}
+  gate:
+    needs: [train]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: metricas}
+      - run: python src/gate.py metrics.json
+```
+
+Cada job de runner hospedado arranca en una máquina nueva: los archivos de `train` no existen en el siguiente salvo que los subas como artefacto y los descargues.
+
+### 7. Diagnóstico y cuándo usarlo
+
+1. **El gate falla al azar:** test chico o semillas sin fijar.
+2. **Nunca falla:** probalo rompiendo el modelo a propósito.
+3. **Falla en CI y no en tu máquina:** versiones sin fijar o un archivo que no está en git.
+4. **Se puede mergear igual:** el check no está marcado como requerido en la rama.
+
+Si el entrenamiento tarda horas, en el PR corré una prueba corta y dejá el entrenamiento completo para un disparo aparte. En la **clase 198** vas a empaquetar el modelo para que CI y producción usen el mismo entorno.
+
+> **Comprobá que entendiste:** ¿por qué un umbral elegido sin conocer el ruido no sirve?
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Con 30 filas de test, ¿cuánto cambia la accuracy por cada error?
+2. ¿Qué hace que un paso quede marcado como fallido?
+3. ¿Por qué `train` declara `needs: [lint, test]`?
+4. ¿Qué problema cubre el mínimo absoluto?
+
+**Respuestas**
+
+1. Unos 3.3 puntos.
+2. Que su comando termine con un código distinto de `0`.
+3. Para no gastar tiempo entrenando código que ya falló.
+4. La degradación acumulada por caídas pequeñas aceptadas una tras otra.
+
+### Ideas para llevarte
+
+- En ML se prueba el código y también el comportamiento del modelo.
+- Medí el ruido antes de fijar umbrales.
+- Compará base y candidato sobre los mismos datos.
+- El gate es un programa que devuelve un código de salida.
+- Sin protección de rama, el check es solo un aviso.
+
 ## 📖 Definiciones y características
 
 - **Workflow**: archivo YAML en `.github/workflows/*.yml`. Disparado por `on:` (push, pull_request, schedule, workflow_dispatch).
 - **Job**: agrupación de **steps** que corren en el mismo runner (VM/container). Jobs corren en paralelo por default; usar `needs: [job1]` para serializar.
 - **Step**: comando individual. Puede ser shell (`run:`) o una `action` reutilizable (`uses: actions/setup-python@v5`).
-- **Runner**: máquina donde corren los jobs. `ubuntu-latest` (gratis para repos públicos, 2 vCPU/7 GB RAM), `windows-latest`, `macos-latest`, o self-hosted (GPU, recursos custom).
+- **Runner**: máquina donde corren los jobs. `ubuntu-latest` (gratis para repos públicos; 4 vCPU/16 GB en públicos y 2 vCPU/8 GB en privados), `windows-latest`, `macos-latest`, o self-hosted (GPU, recursos custom).
 - **CML** (Continuous Machine Learning): CLI de Iterative.ai que postea comentarios en PR con tablas/plots desde el workflow. Hace que las métricas sean visibles al reviewer sin abrir Actions tab.
 - **OIDC** (OpenID Connect): GitHub emite un token efímero firmado que AWS/GCP/Azure aceptan para asumir un rol. Reemplaza guardar `AWS_ACCESS_KEY_ID` como secret. Una vulnerabilidad menos.
 - **Required status checks**: configurable en *Settings → Branches → Branch protection*. Lista de jobs cuyo nombre debe terminar en ✅ para permitir merge.
@@ -72,7 +251,7 @@ Repo público en GitHub con:
 | `Resource not accessible by integration` al postear comentario | El job no tiene permiso `pull-requests: write`. **Fix**: en el workflow, `permissions: { contents: read, pull-requests: write }`. |
 | El cache de pip nunca se reutiliza | El `cache-key` cambia en cada run (probablemente incluye `${{ github.sha }}`). **Fix**: `actions/setup-python@v5` con `cache: pip` lo maneja solo — sacá tu config manual. |
 | Workflow no se dispara en PRs de forks | Es comportamiento de seguridad: PRs de forks no tienen acceso a secrets. **Fix**: usá `pull_request_target` solo si entendés el trade-off de seguridad, o pediles a los contributors que branchen dentro del repo. |
-| `Process completed with exit code 137` | OOM (out of memory). El runner gratis tiene 7 GB. **Fix**: reducir batch size, usar runner más grande (paid), o entrenar en self-hosted con GPU. |
+| `Process completed with exit code 137` | El proceso fue terminado con SIGKILL, casi siempre por falta de memoria (la RAM del runner depende del tipo y del plan). **Fix**: reducir batch size, usar runner más grande (paid), o entrenar en self-hosted con GPU. |
 | `OIDC token unavailable` al asumir rol AWS | Falta `permissions: { id-token: write }` en el job. **Fix**: agregar esa permission y configurar el trust policy en IAM para `repo:user/repo:*`. |
 | El job `train` tarda 25 min en cada push | Falta caché de datasets y modelos pre-entrenados. **Fix**: `actions/cache` con `path: ~/.cache/huggingface` y `key: hf-${{ hashFiles('requirements.txt') }}`. |
 
@@ -92,7 +271,7 @@ GH Actions: integrado con GitHub, marketplace enorme de actions, gratis hasta ci
 
 **❓ ¿Cómo evito que un PR malicioso fugue secrets via CI?**
 
-PRs de forks NO ven secrets por default (correcto). Para repos privados con muchos contributors: `Settings → Actions → General → Fork pull request workflows from outside collaborators: Require approval for all outside collaborators`. Revisar el diff del workflow antes de approve.
+PRs de forks NO ven secrets por default (correcto). Para repos públicos con muchos contributors: `Settings → Actions → General → Fork pull request workflows from outside collaborators: Require approval for all outside collaborators`. Revisar el diff del workflow antes de approve.
 
 **❓ ¿CML es necesario o uso comentarios manuales con `gh pr comment`?**
 
@@ -100,7 +279,7 @@ CML está diseñado para ML (sabe armar tablas de metrics, embedded plots como P
 
 **❓ ¿Cómo manejo CI cuando uso self-hosted runners con GPU?**
 
-Etiquetá runners (`runs-on: [self-hosted, gpu]`). Para jobs cortos sin GPU, dejá `runs-on: ubuntu-latest`. Atención a seguridad: PRs de forks NO deberían correr en self-hosted (pueden ejecutar arbitrary code en tu hardware). Por default GH bloquea esto — no lo deshabilites.
+Etiquetá runners (`runs-on: [self-hosted, gpu]`). Para jobs cortos sin GPU, dejá `runs-on: ubuntu-latest`. Atención a seguridad: PRs de forks NO deberían correr en self-hosted (pueden ejecutar arbitrary code en tu hardware). GitHub no lo bloquea por completo: exigí aprobación y evitá self-hosted en repos públicos.
 
 ## 🔗 Referencias
 

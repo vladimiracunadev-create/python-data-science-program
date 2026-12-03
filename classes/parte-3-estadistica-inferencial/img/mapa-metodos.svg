@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="465" viewBox="0 0 720 465">
+<title>Qué método mirar primero</title>
+<rect x="0.0" y="0.0" width="720.0" height="465.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué método mirar primero</text>
+<rect x="40.0" y="45.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Comparar promedios</text>
+<text x="185.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">dos o más grupos</text>
+<line x1="330.0" y1="72.0" x2="390.0" y2="72.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,68.5 390.0,72.0 382.8,75.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="45.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Test t, ANOVA o rangos</text>
+<text x="535.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 176, 179, 180</text>
+<rect x="40.0" y="115.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="138.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Relacionar categorías</text>
+<text x="185.0" y="157.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">conteos en una tabla</text>
+<line x1="330.0" y1="142.0" x2="390.0" y2="142.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,138.5 390.0,142.0 382.8,145.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="115.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="138.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Chi-cuadrado</text>
+<text x="535.0" y="157.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 178</text>
+<rect x="40.0" y="185.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">No hay fórmula cómoda</text>
+<text x="185.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">mediana, razón, otro</text>
+<line x1="330.0" y1="212.0" x2="390.0" y2="212.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,208.5 390.0,212.0 382.8,215.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="185.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Bootstrap y permutación</text>
+<text x="535.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 183-184</text>
+<rect x="40.0" y="255.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="278.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Puedo asignar al azar</text>
+<text x="185.0" y="297.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">producto o campaña</text>
+<line x1="330.0" y1="282.0" x2="390.0" y2="282.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,278.5 390.0,282.0 382.8,285.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="255.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="278.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Experimento A/B</text>
+<text x="535.0" y="297.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 185-187</text>
+<rect x="40.0" y="325.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="348.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">No puedo asignar al azar</text>
+<text x="185.0" y="367.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">datos observados</text>
+<line x1="330.0" y1="352.0" x2="390.0" y2="352.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,348.5 390.0,352.0 382.8,355.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="325.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="348.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Métodos causales</text>
+<text x="535.0" y="367.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 188-191</text>
+<rect x="40.0" y="395.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="418.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Quiero probabilidades</text>
+<text x="185.0" y="437.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">sobre el parámetro</text>
+<line x1="330.0" y1="422.0" x2="390.0" y2="422.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,418.5 390.0,422.0 382.8,425.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="395.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="418.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Modelo bayesiano</text>
+<text x="535.0" y="437.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 192-193</text>
+</svg>

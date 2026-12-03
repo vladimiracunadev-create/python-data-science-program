@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="290" viewBox="0 0 720 290">
+<title>Qué les hacen tres outliers a la media y la mediana</title>
+<rect x="0.0" y="0.0" width="720.0" height="290.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué les hacen tres outliers a la media y la mediana</text>
+<line x1="200.0" y1="225.0" x2="660.0" y2="225.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="200.0" y1="225.0" x2="200.0" y2="229.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="200.0" y="243.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">46</text>
+<line x1="292.0" y1="225.0" x2="292.0" y2="229.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="292.0" y="243.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">48</text>
+<line x1="384.0" y1="225.0" x2="384.0" y2="229.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="384.0" y="243.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<line x1="476.0" y1="225.0" x2="476.0" y2="229.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="476.0" y="243.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">52</text>
+<line x1="568.0" y1="225.0" x2="568.0" y2="229.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="568.0" y="243.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">54</text>
+<line x1="660.0" y1="225.0" x2="660.0" y2="229.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="660.0" y="243.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">56</text>
+<rect x="480.0" y="42.0" width="12.0" height="12.0" fill="#0969da" stroke="none"/>
+<text x="498.0" y="52.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">media</text>
+<rect x="580.0" y="42.0" width="12.0" height="12.0" fill="#d9730d" stroke="none"/>
+<text x="598.0" y="52.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">mediana</text>
+<text x="30.0" y="89.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">control limpio</text>
+<line x1="200.0" y1="85.0" x2="660.0" y2="85.0" stroke="#d0d7de" stroke-width="1.0"/>
+<circle cx="367.1" cy="85.0" r="7" fill="#0969da"/>
+<circle cx="391.1" cy="85.0" r="5" fill="#d9730d"/>
+<text x="30.0" y="139.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">control + 3 outliers</text>
+<line x1="200.0" y1="135.0" x2="660.0" y2="135.0" stroke="#d0d7de" stroke-width="1.0"/>
+<circle cx="568.5" cy="135.0" r="7" fill="#0969da"/>
+<circle cx="392.2" cy="135.0" r="5" fill="#d9730d"/>
+<text x="30.0" y="189.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">grupo nuevo</text>
+<line x1="200.0" y1="185.0" x2="660.0" y2="185.0" stroke="#d0d7de" stroke-width="1.0"/>
+<circle cx="459.0" cy="185.0" r="7" fill="#0969da"/>
+<circle cx="466.4" cy="185.0" r="5" fill="#d9730d"/>
+<text x="360.0" y="276.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Datos de la simulación del bloque de robustez.</text>
+</svg>

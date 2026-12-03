@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="325" viewBox="0 0 720 325">
+<title>Conversiones incrementales</title>
+<rect x="0.0" y="0.0" width="720.0" height="325.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Conversiones incrementales</text>
+<line x1="70.0" y1="270.0" x2="690.0" y2="270.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="62.0" x2="70.0" y2="270.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="200.7" x2="690.0" y2="200.7" stroke="#d0d7de" stroke-width="1.0"/>
+<polyline points="101.0,175.6 132.0,153.5 163.0,134.7 194.0,117.8 225.0,100.8 256.0,96.1 287.0,90.1 318.0,84.1 349.0,82.3 380.0,85.1 411.0,91.2 442.0,101.0 473.0,112.9 504.0,116.3 535.0,130.1 566.0,147.6 597.0,164.7 628.0,179.8 659.0,207.7 690.0,236.2" fill="none" stroke="#0f766e" stroke-width="3"/>
+<polyline points="101.0,201.2 132.0,202.7 163.0,211.1 194.0,215.0 225.0,221.0 256.0,220.3 287.0,220.7 318.0,214.1 349.0,219.4 380.0,222.0 411.0,220.6 442.0,219.6 473.0,221.5 504.0,224.3 535.0,228.5 566.0,230.5 597.0,237.1 628.0,234.2 659.0,236.1 690.0,236.2" fill="none" stroke="#d9730d" stroke-width="2.0"/>
+<text x="225.0" y="286.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.25</text>
+<text x="380.0" y="286.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.5</text>
+<text x="535.0" y="286.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.75</text>
+<text x="690.0" y="286.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">1</text>
+<text x="64.0" y="274.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">-300</text>
+<text x="64.0" y="204.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0</text>
+<text x="64.0" y="135.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">300</text>
+<text x="64.0" y="66.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">600</text>
+<line x1="80.0" y1="46.0" x2="102.0" y2="46.0" stroke="#0f766e" stroke-width="3"/>
+<text x="108.0" y="50.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">orden del modelo</text>
+<line x1="380.0" y1="46.0" x2="402.0" y2="46.0" stroke="#d9730d" stroke-width="3"/>
+<text x="408.0" y="50.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">orden al azar</text>
+<text x="360.0" y="311.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: fracción tratada. Vertical: conversiones ganadas.</text>
+</svg>

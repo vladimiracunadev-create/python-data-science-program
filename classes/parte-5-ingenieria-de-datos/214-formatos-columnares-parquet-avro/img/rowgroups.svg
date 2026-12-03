@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="190" viewBox="0 0 720 190">
+<title>Filtro: id &gt;= 180000</title>
+<rect x="0.0" y="0.0" width="720.0" height="190.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Filtro: id &gt;= 180000</text>
+<rect x="30.0" y="70.0" width="150.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="105.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">row group 0</text>
+<text x="105.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0 a 49.999</text>
+<text x="105.0" y="148.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">se saltea</text>
+<rect x="200.0" y="70.0" width="150.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="275.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">row group 1</text>
+<text x="275.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50.000 a 99.999</text>
+<text x="275.0" y="148.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">se saltea</text>
+<rect x="370.0" y="70.0" width="150.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="445.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">row group 2</text>
+<text x="445.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">100.000 a 149.999</text>
+<text x="445.0" y="148.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">se saltea</text>
+<rect x="540.0" y="70.0" width="150.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="615.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">row group 3</text>
+<text x="615.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">150.000 a 199.999</text>
+<text x="615.0" y="148.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">se lee</text>
+<text x="360.0" y="176.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada caja muestra el mínimo y el máximo de id del bloque.</text>
+</svg>

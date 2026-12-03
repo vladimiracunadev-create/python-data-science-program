@@ -27,7 +27,157 @@ Al finalizar, el estudiante podrá:
 - **Cross-over**: cada sujeto recibe ambos tratamientos en períodos distintos. Análisis pareado, controla variabilidad inter-sujeto. Riesgo: carry-over effect.
 - **Cluster randomization**: aleatorizar grupos (clases, ciudades) en lugar de individuos cuando hay contaminación social.
 - **Switchback**: alternar tratamiento global en bloques de tiempo (típico de marketplaces de dos lados — Uber, DoorDash).
-- **SUTVA**: cada unidad solo recibe **una** versión del tratamiento; los efectos no se propagan entre unidades.
+- **SUTVA**: hay **una sola** versión de cada tratamiento; los efectos no se propagan entre unidades.
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Factor | Algo que cambiás a propósito, como el color de un botón. |
+| Interacción | El efecto de un factor depende del nivel de otro. |
+| Bloque | Grupo de unidades parecidas dentro del cual sorteás. |
+| Cluster | Grupo completo que recibe el mismo tratamiento. |
+| Aliasing | Dos efectos que el diseño no puede separar. |
+
+**Recorrido de la lección:** el problema → factorial a mano → bloques → clusters → fraccional → elegir diseño → práctica.
+
+### 1. El problema
+
+El A/B simple cambia una cosa y supone que cada persona responde sin influir en las demás. Se queda corto cuando querés probar varias cosas, cuando hay una fuente grande de variación (el día, el país) o cuando los usuarios comparten aula, ciudad o conductores. El diseño se decide **antes** de recoger datos.
+
+### 2. La intuición
+
+Para probar riego y abono podrías hacer dos ensayos separados. Pero si el abono solo funciona con mucha agua, dos ensayos aislados pueden no mostrarlo. Plantar las cuatro combinaciones responde las dos preguntas y además una tercera: ¿se potencian?
+
+### 3. Factorial 2×2 a mano
+
+| A | B | Conversión |
+|---|---|---|
+| bajo | bajo | 10 % |
+| alto | bajo | 12 % |
+| bajo | alto | 11 % |
+| alto | alto | 17 % |
+
+1. **Efecto principal de A:** promedio con A alto menos promedio con A bajo: `(12 + 17)/2 − (10 + 11)/2 = 4`.
+2. **Efecto de B:** `(11 + 17)/2 − (10 + 12)/2 = 3`.
+3. **Interacción:** subir A suma 2 puntos con B bajo y 6 con B alto. La mitad de la diferencia es `(6 − 2)/2 = 2`.
+
+```python
+import numpy as np
+
+A = np.array([-1, 1, -1, 1])                      # -1 = nivel bajo, 1 = alto
+B = np.array([-1, -1, 1, 1])
+y = np.array([10.0, 12.0, 11.0, 17.0])            # conversión (%) por celda
+for nombre, col in (("A", A), ("B", B), ("AB", A * B)):
+    print(nombre, float(y[col == 1].mean() - y[col == -1].mean()))
+```
+
+![Gráfico de interacción con líneas no paralelas](img/interaccion.svg)
+
+Líneas paralelas indican ausencia de interacción; aquí se abren. Decir «A suma 4» es un promedio que no describe ninguno de los dos casos.
+
+Cada celda se usa para estimar **todos** los efectos: por eso el factorial aprovecha mejor la muestra que probar un factor por vez. Si lo que te importa es una interacción chica, planificá más muestra. En un `ols` con codificación 0/1, los coeficientes de A y B son efectos respecto de la celda base (aquí 2 y 1) y la interacción vale 4: no coinciden con las cifras de arriba porque la codificación es otra.
+
+### 4. Bloques: comparar lo comparable
+
+Diez días, cada uno con su nivel de actividad. Dentro de cada día hay una unidad control y una tratada.
+
+```python
+rng = np.random.default_rng(5)
+dia = np.repeat(np.arange(10), 2)                 # 10 bloques de 2 unidades
+trat = np.tile([0, 1], 10)
+base = rng.normal(100, 15, 10)[dia]               # cada día tiene su nivel
+y = base + 4 * trat + rng.normal(0, 3, 20)
+a, b = y[trat == 0], y[trat == 1]
+ee_crd = np.sqrt(a.var(ddof=1) / 10 + b.var(ddof=1) / 10)
+d = b - a                                         # diferencia dentro de cada día
+ee_bloque = d.std(ddof=1) / np.sqrt(10)
+print(round(float(d.mean()), 2), round(float(ee_crd), 2), round(float(ee_bloque), 2))
+```
+
+La diferencia estimada es 4.46 (la simulada es 4). Ignorando el día, el error estándar es 6.05; analizando la diferencia **dentro** de cada día, 1.35. El día dejó de ser ruido porque se cancela al restar. El análisis debe respetar el bloqueo: si bloqueás y después hacés un test no pareado, desperdiciás la ventaja.
+
+### 5. Clusters: el error más caro
+
+Sorteás **escuelas**, no alumnos. Los compañeros se parecen entre sí; esa similitud se mide con el ICC.
+
+```python
+from scipy import stats
+
+def falsos_positivos(reps=2000, k=20, m=30, icc=0.10):
+    ingenuo = correcto = 0
+    for _ in range(reps):
+        escuela = rng.normal(0, np.sqrt(icc), (2 * k, 1))      # efecto compartido
+        notas = escuela + rng.normal(0, np.sqrt(1 - icc), (2 * k, m))
+        ctrl, tr = notas[:k], notas[k:]                         # sin efecto real
+        ingenuo += stats.ttest_ind(ctrl.ravel(), tr.ravel()).pvalue < 0.05
+        correcto += stats.ttest_ind(ctrl.mean(1), tr.mean(1)).pvalue < 0.05
+    return float(ingenuo / reps), float(correcto / reps)
+
+print(falsos_positivos())
+deff = 1 + (30 - 1) * 0.10
+print(round(deff, 2), round(1200 / deff))
+```
+
+![Falsos positivos analizando por alumno y por escuela](img/cluster-falsos-positivos.svg)
+
+Sin efecto real, el t-test por alumno «encuentra» uno en 32.75 % de los experimentos; promediando por escuela, en 4.55 %. El efecto de diseño es `1 + (30 − 1)·0.10 = 3.9`: 1 200 alumnos informan como unos 308 independientes. Sumar alumnos a las mismas escuelas ayuda poco; sumar escuelas ayuda mucho.
+
+### 6. Fraccional: menos corridas, con un costo
+
+Tres factores exigen 8 combinaciones. Si agregás un cuarto sin sumar corridas, lo asignás a la columna `D = A·B·C`:
+
+```python
+from itertools import product
+
+base3 = np.array(list(product([-1, 1], repeat=3)))
+a, b, c = base3.T
+d = a * b * c                                     # generador D = ABC
+print(len(a), np.array_equal(a * b, c * d), np.array_equal(a, b * c * d))
+```
+
+Son 8 corridas en lugar de 16, pero la columna de `AB` es **idéntica** a la de `CD`: si ese contraste sale grande, los datos no dicen cuál de las dos interacciones lo produjo. Y `A` queda mezclado con `BCD`, que suele suponerse despreciable. Elegir un fraccional es aceptar por escrito esos supuestos.
+
+### Interferencia y otros diseños
+
+SUTVA pide que lo que recibe una unidad no cambie el resultado de otra y que cada tratamiento tenga una sola versión.
+
+| Situación | Diseño | Cuidado |
+|---|---|---|
+| Unidades independientes, un factor | Completamente aleatorizado | Verificá el SRM |
+| Variable molesta conocida | Bloques | Analizar con el bloque |
+| Varios factores | Factorial | Muestra por celda |
+| Contagio dentro de grupos | Cluster | Analizar por cluster o con modelo adecuado |
+| Mercado compartido | Switchback (alternar en el tiempo) | Arrastre entre bloques y tendencia |
+| Cada sujeto puede probar ambos | Cross-over | Orden aleatorio y período de lavado |
+
+**Diagnóstico.** Si el control cambia cuando entra el tratamiento, sospechá interferencia. Si un p-value es llamativamente chico, preguntate si la unidad analizada es la unidad sorteada.
+
+En la **clase 188** vas a trabajar cuando no podés aleatorizar y hay que razonar sobre causas con DAGs.
+
+### Practicá antes de los ejercicios
+
+1. Con celdas `10, 14, 13, 17` (mismo orden de la tabla), ¿hay interacción?
+2. ¿Cuántas corridas tiene un `2^(5−2)`?
+3. Con ICC = 0, ¿cuál es el efecto de diseño?
+4. Probás precios en una app de viajes con conductores compartidos. ¿Aleatorizás usuarios?
+
+**Respuestas**
+
+1. No: A suma 4 con B bajo y con B alto.
+2. `2³ = 8`.
+3. 1: los alumnos cuentan como independientes.
+4. Conviene no hacerlo, porque se afectan entre sí; considerá switchback o clusters geográficos.
+
+### Ideas para llevarte
+
+- El análisis no puede rescatar un mal diseño.
+- El factorial estima interacciones y reutiliza la muestra.
+- Bloquear sirve si la variable explica mucha variación.
+- Analizá en la unidad que sorteaste.
+- Un fraccional ahorra corridas confundiendo efectos.
 
 ## 📖 Definiciones y características
 
@@ -50,7 +200,7 @@ Al finalizar, el estudiante podrá:
 
 1. **Factorial 2²**: simulá CTR con `ctr = 0.10 + 0.02·A + 0.015·B + 0.005·A·B + ε`. Hacé el experimento con 1 000 obs por celda. Ajustá `ols('ctr ~ A * B', data).fit()` y reportá los 4 coeficientes (intercepto, A, B, A:B). Verificá contra el verdadero.
 2. **Bloqueo**: simulá un experimento de uplift en tasa de retención por país con `paises = ['AR','BR','MX']` con baselines distintos (`p0 ∈ {0.5, 0.3, 0.4}`). Compará: A/B sin estratificar vs bloqueado por país. Mostrá cómo el SE de `δ` cae con bloqueo.
-3. **Fraccional 2^(4-1)**: usá `pyDOE2.fracfact('a b c d')` y discutí qué interacciones quedan aliased. ¿Cuántas corridas vs full factorial?
+3. **Fraccional 2^(4-1)**: usá `pyDOE2.fracfact('a b c abc')` y discutí qué interacciones quedan aliased. ¿Cuántas corridas vs full factorial?
 4. **Cluster randomization**: simulá 50 escuelas con 30 alumnos c/u, ICC=0.10, efecto verdadero 0.3. Compará t-test ingenuo (n=1500) vs análisis correcto a nivel cluster (n=50). El primero infla α; el segundo es correcto.
 5. **Switchback**: simulá precio dinámico en una ciudad con bloques de 1 h alternando A y B durante 7 días. Análisis: comparar bloques A vs B con tests pareados por hora-del-día.
 
@@ -64,7 +214,7 @@ Sobre un dataset simulado de factorial 2³ (3 factores binarios, ej.: color × t
 4. Verificar gráficamente la interacción A:B con `sns.pointplot(x='A', y='conv', hue='B')`.
 5. Discutir en 3 líneas qué pasaría si hubieras hecho 3 A/B tests separados en vez del factorial.
 
-**Criterio de aceptación**: el OLS recupera los efectos verdaderos; la ANOVA marca A, B y A:B como significativos; el análisis muestra que el factorial requiere menos corridas totales que 3 A/B independientes (típicamente la mitad) y además detecta la interacción.
+**Criterio de aceptación**: el OLS recupera los efectos verdaderos; la ANOVA marca A, B y A:B como significativos; el análisis muestra que el factorial requiere menos corridas totales que 3 A/B independientes (alrededor de un tercio, a igual precisión por efecto principal) y además detecta la interacción.
 
 ## ⚠️ Errores comunes
 
@@ -80,7 +230,7 @@ Sobre un dataset simulado de factorial 2³ (3 factores binarios, ej.: color × t
 
 **❓ ¿Cuándo factorial vs A/B múltiple?**
 
-Casi siempre **factorial**. A/B múltiple (1 factor a la vez) requiere más muestra y **no detecta interacciones**. Factorial 2² con n por celda tiene la misma precisión que dos A/B independientes con ~n total.
+Casi siempre **factorial**. A/B múltiple (1 factor a la vez) requiere más muestra y **no detecta interacciones**. Un factorial 2² con n por celda (4n en total) estima cada efecto principal con la misma precisión que dos A/B independientes de 4n cada uno.
 
 **❓ ¿Cuántos factores antes de necesitar fraccional?**
 

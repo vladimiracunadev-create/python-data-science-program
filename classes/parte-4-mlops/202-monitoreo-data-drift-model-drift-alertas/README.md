@@ -29,6 +29,165 @@ Al finalizar, el estudiante podrá:
 | 5 | Reference window vs current window | El qué se compara con qué. |
 | 6 | Alertas: umbral + cooldown + canal | Sin diseño → alert fatigue. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Referencia | Datos que representan la normalidad, por ejemplo los del entrenamiento. |
+| Actual | Datos recientes de producción que querés comparar. |
+| Data drift | Cambia la distribución de las entradas, `P(X)`. |
+| Concept drift | Cambia la relación entre entradas y respuesta, `P(y dado X)`. |
+| PSI | Número que resume cuánto difieren dos repartos en intervalos (bins). |
+
+**Recorrido de la lección:** el problema → PSI a mano → tests en código → el caso que el drift no ve → alertas → diagnóstico → práctica.
+
+### El problema
+
+Un modelo no avisa cuando deja de servir: sigue respondiendo con el mismo formato. Y la respuesta correcta (¿pagó?, ¿compró?) puede llegar semanas después. Mientras tanto solo podés mirar lo que sí tenés: las entradas y las salidas.
+
+Es como un médico sin diagnóstico confirmado: toma la temperatura y la presión. Un valor raro no dice qué pasa, pero sí que conviene mirar.
+
+### PSI a mano
+
+Se parte la variable en bins, se calcula la proporción de cada bin en la referencia (`q`) y en lo actual (`p`) y se suma `(p − q)·ln(p / q)`.
+
+Con tres bins, referencia `[0,5; 0,3; 0,2]` y actual `[0,3; 0,3; 0,4]`:
+
+| Bin | `p − q` | `ln(p / q)` | Producto |
+|---|---|---|---|
+| bajo | −0,2 | −0,511 | 0,102 |
+| medio | 0 | 0 | 0 |
+| alto | +0,2 | 0,693 | 0,139 |
+
+PSI = **0,241**. Ningún término es negativo, porque la diferencia y el logaritmo tienen el mismo signo. Con la regla habitual (cortes en 0,1 y 0,2) es un cambio para investigar. Son convenciones, no un test estadístico.
+
+![Proporciones por decil de la referencia y de un lote desplazado, con su PSI](img/psi.svg)
+
+### En código
+
+Los bordes de los bins salen **solo de la referencia**, y los extremos se abren a infinito para no perder ningún valor nuevo.
+
+```python
+import numpy as np
+from scipy.stats import ks_2samp, wasserstein_distance
+
+def psi(ref, act, bins=10):
+    bordes = np.quantile(ref, np.linspace(0, 1, bins + 1))
+    bordes[0], bordes[-1] = -np.inf, np.inf
+    q = np.histogram(ref, bordes)[0] / len(ref)
+    p = np.histogram(act, bordes)[0] / len(act)
+    q, p = np.clip(q, 1e-6, None), np.clip(p, 1e-6, None)   # evita ln(0)
+    return float(np.sum((p - q) * np.log(p / q)))
+
+rng = np.random.default_rng(42)
+ref = rng.normal(0, 1, 50_000)
+lotes = {"sin cambio": rng.normal(0, 1, 50_000),
+         "media +0.5": rng.normal(0.5, 1, 50_000),
+         "media +0.05": rng.normal(0.05, 1, 50_000)}
+for nombre, act in lotes.items():
+    ks = ks_2samp(ref, act)
+    print(f"{nombre:12} PSI={psi(ref, act):.3f} KS={ks.statistic:.3f} "
+          f"p={ks.pvalue:.2g} W={wasserstein_distance(ref, act):.3f}")
+```
+
+Mirá la tercera fila: el PSI es casi cero y, sin embargo, el p-valor es diminuto. El p-valor responde "¿hay alguna diferencia?" y con muchas filas detecta diferencias mínimas. PSI, el estadístico KS y Wasserstein responden "¿cuán grande es?". Wasserstein queda en las unidades de la variable, así que su umbral depende de cada columna.
+
+### El caso que el drift no ve
+
+Ahora entrenamos un clasificador y probamos dos cambios: en uno se mueven las entradas; en el otro las entradas quedan igual pero **se invierte parte de la regla**.
+
+```python
+from sklearn.linear_model import LogisticRegression
+
+def mundo(n, desplazamiento=0.0, signo=1.0, semilla=0):
+    g = np.random.default_rng(semilla)
+    X = g.normal(desplazamiento, 1, (n, 2))
+    margen = signo * X[:, 0] + X[:, 1]
+    return X, (margen + g.normal(0, 0.5, n) > 0).astype(int)
+
+X_ref, y_ref = mundo(5000, semilla=1)
+modelo = LogisticRegression().fit(X_ref, y_ref)
+
+casos = {"estable": mundo(5000, semilla=2),
+         "data drift": mundo(5000, desplazamiento=1.0, semilla=3),
+         "concept drift": mundo(5000, signo=-1.0, semilla=4)}
+for nombre, (X, y) in casos.items():
+    proba = modelo.predict_proba(X)[:, 1]
+    estimada = np.mean(np.maximum(proba, 1 - proba))     # idea de CBPE
+    print(f"{nombre:13} PSI x0={psi(X_ref[:, 0], X[:, 0]):.3f} "
+          f"acc={modelo.score(X, y):.3f} acc estimada={estimada:.3f}")
+```
+
+![Accuracy real y estimada sin etiquetas en los escenarios estable, data drift y concept drift](img/tipos-drift.svg)
+
+- Con **data drift** el PSI es enorme y sin embargo el modelo sigue acertando, porque la regla no cambió.
+- Con **concept drift** el PSI es casi cero y la accuracy se derrumba.
+
+La columna "acc estimada" es la idea detrás de CBPE: si las probabilidades están calibradas (clase 076), el promedio de la confianza aproxima la accuracy **mientras `P(y dado X)` no cambie**. En el último escenario la relación cambió y la estimación no se enteró: sigue alta aunque la accuracy real cayó. Para detectar un cambio de regla necesitás etiquetas, aunque sean de una muestra.
+
+Un data drift tampoco es siempre inocuo: si los datos se van a una zona donde el modelo aproxima mal, la accuracy puede bajar. El PSI solo mira las entradas.
+
+### Con las herramientas
+
+Evidently no está instalado en este entorno; su API cambió entre versiones, así que fijá la que uses.
+
+```text
+from evidently import Report
+from evidently.presets import DataDriftPreset
+
+resultado = Report([DataDriftPreset()]).run(current_data=actual, reference_data=referencia)
+resultado.save_html("drift.html")
+```
+
+### De la medición a la alerta
+
+Una alerta útil necesita umbral, persistencia (varias ventanas seguidas), un tiempo mínimo entre avisos y alguien que sepa qué hacer.
+
+```python
+psi_diario = [0.04, 0.31, 0.05, 0.22, 0.27, 0.35, 0.33]
+seguidos = 0
+for dia, valor in enumerate(psi_diario, 1):
+    seguidos = seguidos + 1 if valor > 0.2 else 0
+    if seguidos == 3:                    # avisa una vez, al tercer día seguido
+        print("alerta el día", dia)
+```
+
+El pico aislado del día 2 no avisa. El precio de la persistencia es reaccionar dos días más tarde.
+
+### Diagnóstico, cuándo usarlo y qué sigue
+
+1. **PSI alto en una sola columna:** revisá primero unidades, nulos y cambios en el pipeline.
+2. **PSI alto en muchas:** puede haber cambiado la población.
+3. **Entradas estables y métrica de negocio cayendo:** sospechá concept drift y conseguí etiquetas.
+
+Con pocos datos por ventana el PSI es ruidoso: agrandá la ventana o usá menos bins. En la **clase 203** estas señales pasan a disparar un reentrenamiento.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Si `p` y `q` son iguales en todos los bins, ¿cuánto vale el PSI?
+2. ¿Por qué no recalcular los bordes con los datos actuales?
+3. El p-valor de KS es diminuto y el estadístico es 0,02. ¿Reentrenás?
+4. ¿Qué tipo de drift no se ve mirando solo las entradas?
+
+**Respuestas**
+
+1. Cero.
+2. Los bins se acomodarían al cambio y lo esconderían.
+3. No por ese dato solo: la diferencia es chica. Mirá la métrica y el negocio.
+4. El concept drift.
+
+### Ideas para llevarte
+
+- El drift de entradas es una pista, no una prueba de que el modelo falle.
+- Mirá el tamaño del cambio, no solo la significancia.
+- La referencia debe quedar fija mientras viva el modelo.
+- Sin etiquetas, un cambio de regla puede pasar inadvertido.
+- Una alerta sin acción asociada es ruido.
+
 ## 📖 Definiciones y características
 
 - **Data drift** (covariate shift): `P_train(X) ≠ P_prod(X)`. Ej: en training los users tenían 18-65 años, en prod aparecen muchos >70. El modelo todavía es válido si la relación X→y no cambió, pero las predicciones serán menos confiables en zonas no vistas.
@@ -53,7 +212,7 @@ Al finalizar, el estudiante podrá:
 1. **PSI manual**: bineá `MedInc` en 10 deciles (con bordes del reference). Calculá `p_ref`, `p_cur` y aplicá la fórmula PSI. Verificá que sin shift PSI < 0.05; con shift × 1.5 PSI > 0.5.
 2. **K-S vs Wasserstein**: agregale outliers a 5% de la muestra de producción (multiplicá esos por 100). K-S podría no detectar (la mediana no cambió mucho); Wasserstein sí. Reproducí ambos casos.
 3. **Reporte Evidently**: `Report(metrics=[DataDriftPreset()])` sobre `reference vs current`. Guardalo como HTML, abrilo, identificá qué features driftearon y con qué test.
-4. **Concept drift sin labels (CBPE)**: con NannyML, fit el estimador sobre reference + predicciones. Aplicalo a current. Compará `estimated_accuracy` vs `actual_accuracy` (calculable porque tenés y en este ejercicio).
+4. **Performance estimada sin labels (CBPE)**: CBPE no detecta concept drift (supone que P(y|X) no cambió). Binarizá el target (California Housing es de regresión) y, con NannyML, fit el estimador sobre reference + predicciones. Aplicalo a current. Compará `estimated_accuracy` vs `actual_accuracy` (calculable porque tenés y en este ejercicio).
 5. **Alerta**: escribí un script que (a) calcule PSI por feature, (b) si alguna >0.2 emite un POST a un webhook Slack/Discord, (c) usá cooldown de 4 h con un archivo `last_alert.txt` para evitar spamming.
 
 ## 📝 Homework verificable
@@ -77,7 +236,7 @@ Sistema de monitoreo que produce:
 | Alerta dispara 50 veces / día | Falta cooldown y/o el threshold es muy agresivo. **Fix**: agregar `min_alert_interval=4h`, agregar dedupe por feature, y subir threshold hasta que false positives <10%. |
 | Reference window se actualiza cada deploy → drift "siempre 0" | Si el reference cambia con cada release, perdés la noción de drift. **Fix**: reference fija (el training set del modelo en prod) hasta el próximo retraining oficial. |
 | Detecto drift pero no sé qué hacer | Falta runbook. **Fix**: para cada feature crítica, documentar: "si esto driftea, posible causa A/B/C, action 1/2/3". |
-| CBPE da accuracy muy distinta a la real | El modelo está mal calibrado — CBPE asume probas confiables. **Fix**: calibración (Clase 080), o usar un método que no asuma calibración (DLE, mejorado en NannyML reciente). |
+| CBPE da accuracy muy distinta a la real | El modelo está mal calibrado — CBPE asume probas confiables. **Fix**: calibración (Clase 076), y recordar que CBPE no ve cambios de P(y|X). Para regresión, NannyML ofrece DLE. |
 
 ## ❓ Preguntas frecuentes
 

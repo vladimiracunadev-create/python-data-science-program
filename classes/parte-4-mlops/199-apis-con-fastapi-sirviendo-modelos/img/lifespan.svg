@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="262" viewBox="0 0 720 262">
+<title>Cuántas veces se carga el modelo</title>
+<rect x="0.0" y="0.0" width="720.0" height="262.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cuántas veces se carga el modelo</text>
+<text x="30.0" y="58.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">En lifespan</text>
+<text x="30.0" y="155.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Dentro del endpoint</text>
+<rect x="39.0" y="70.0" width="135.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="106.5" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">cargar</text>
+<text x="106.5" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">una vez</text>
+<line x1="174.0" y1="98.0" x2="208.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="200.8,94.5 208.0,98.0 200.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="208.0" y="70.0" width="135.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="275.5" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">pedido 1</text>
+<text x="275.5" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">predecir</text>
+<line x1="343.0" y1="98.0" x2="377.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="369.8,94.5 377.0,98.0 369.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="377.0" y="70.0" width="135.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="444.5" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">pedido 2</text>
+<text x="444.5" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">predecir</text>
+<line x1="512.0" y1="98.0" x2="546.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="538.8,94.5 546.0,98.0 538.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="546.0" y="70.0" width="135.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="613.5" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">pedido 3</text>
+<text x="613.5" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">predecir</text>
+<rect x="101.0" y="167.0" width="150.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="176.0" y="190.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">pedido 1</text>
+<text x="176.0" y="209.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">cargar y predecir</text>
+<line x1="251.0" y1="195.0" x2="285.0" y2="195.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="277.8,191.5 285.0,195.0 277.8,198.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="285.0" y="167.0" width="150.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="360.0" y="190.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">pedido 2</text>
+<text x="360.0" y="209.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">cargar y predecir</text>
+<line x1="435.0" y1="195.0" x2="469.0" y2="195.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="461.8,191.5 469.0,195.0 461.8,198.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="469.0" y="167.0" width="150.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="544.0" y="190.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">pedido 3</text>
+<text x="544.0" y="209.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">cargar y predecir</text>
+<text x="360.0" y="248.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Esquema del orden de operaciones; no representa tiempos medidos.</text>
+</svg>

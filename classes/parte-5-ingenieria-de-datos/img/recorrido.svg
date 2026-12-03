@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="355" viewBox="0 0 720 355">
+<title>Recorrido de la Parte 5</title>
+<rect x="0.0" y="0.0" width="720.0" height="355.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Recorrido de la Parte 5</text>
+<rect x="180.0" y="45.0" width="360.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">1. Orquestar</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 208-209</text>
+<line x1="360.0" y1="100.0" x2="360.0" y2="125.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,117.8 360.0,125.0 356.5,117.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="180.0" y="125.0" width="360.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="360.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">2. Procesar volumen</text>
+<text x="360.0" y="167.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 210-211</text>
+<line x1="360.0" y1="180.0" x2="360.0" y2="205.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,197.8 360.0,205.0 356.5,197.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="180.0" y="205.0" width="360.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="360.0" y="228.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">3. Almacenar y transmitir</text>
+<text x="360.0" y="247.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 212-213</text>
+<line x1="360.0" y1="260.0" x2="360.0" y2="285.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,277.8 360.0,285.0 356.5,277.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="180.0" y="285.0" width="360.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="308.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">4. Formatos y modelado</text>
+<text x="360.0" y="327.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 214-215</text>
+</svg>

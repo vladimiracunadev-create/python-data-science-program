@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245">
+<title>Tres piezas de un DAG</title>
+<rect x="0.0" y="0.0" width="720.0" height="245.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres piezas de un DAG</text>
+<text x="120.0" y="55.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Cadena</text>
+<text x="120.0" y="205.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">controlar M corta el efecto</text>
+<text x="360.0" y="55.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Confounder</text>
+<text x="360.0" y="205.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">controlar Z quita el sesgo</text>
+<text x="600.0" y="55.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Collider</text>
+<text x="600.0" y="205.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">controlar C crea sesgo</text>
+<rect x="25.0" y="105.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="45.0" y="125.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">T</text>
+<rect x="100.0" y="105.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="120.0" y="125.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">M</text>
+<rect x="175.0" y="105.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="195.0" y="125.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Y</text>
+<line x1="66.0" y1="120.0" x2="98.0" y2="120.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="90.8,116.5 98.0,120.0 90.8,123.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="141.0" y1="120.0" x2="173.0" y2="120.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="165.8,116.5 173.0,120.0 165.8,123.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="340.0" y="75.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="95.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Z</text>
+<rect x="275.0" y="145.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="295.0" y="165.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">T</text>
+<rect x="405.0" y="145.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="425.0" y="165.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Y</text>
+<line x1="342.0" y1="104.0" x2="307.0" y2="143.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="314.4,140.0 307.0,143.0 309.2,135.3" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="378.0" y1="104.0" x2="413.0" y2="143.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="410.8,135.3 413.0,143.0 405.6,140.0" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="515.0" y="75.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="535.0" y="95.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">T</text>
+<rect x="645.0" y="75.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="665.0" y="95.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Y</text>
+<rect x="580.0" y="145.0" width="40.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="600.0" y="165.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">C</text>
+<line x1="547.0" y1="107.0" x2="582.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="580.0,140.3 582.0,148.0 574.7,144.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="653.0" y1="107.0" x2="618.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="625.3,144.8 618.0,148.0 620.0,140.3" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="231.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Las flechas indican causa, no correlación.</text>
+</svg>

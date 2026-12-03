@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="280" viewBox="0 0 720 280">
+<title>Factorización de la matriz de interacciones</title>
+<rect x="0.0" y="0.0" width="720.0" height="280.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Factorización de la matriz de interacciones</text>
+<rect x="70.0" y="70.0" width="190.0" height="150.0" fill="#dbeafe" stroke="#57606a"/>
+<text x="165.0" y="140.0" font-family="Arial" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="bold">R</text>
+<text x="165.0" y="165.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">usuarios × ítems</text>
+<text x="300.0" y="150.0" font-family="Arial" font-size="26" fill="#1f2328" text-anchor="middle">≈</text>
+<rect x="345.0" y="70.0" width="60.0" height="150.0" fill="#dcfce7" stroke="#57606a"/>
+<text x="375.0" y="140.0" font-family="Arial" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="bold">P</text>
+<text x="375.0" y="242.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">usuarios × k</text>
+<text x="440.0" y="150.0" font-family="Arial" font-size="22" fill="#1f2328" text-anchor="middle">×</text>
+<rect x="475.0" y="70.0" width="190.0" height="60.0" fill="#ffedd5" stroke="#57606a"/>
+<text x="570.0" y="106.0" font-family="Arial" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="bold">Qᵀ</text>
+<text x="570.0" y="150.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">k × ítems</text>
+<text x="360.0" y="266.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada puntaje es el producto punto entre una fila de P y una columna de Qᵀ.</text>
+</svg>

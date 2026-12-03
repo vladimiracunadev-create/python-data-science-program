@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330">
+<title>El promedio esconde a los ítems fríos</title>
+<rect x="0.0" y="0.0" width="720.0" height="330.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El promedio esconde a los ítems fríos</text>
+<line x1="80.0" y1="250.0" x2="660.0" y2="250.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="254.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.00</text>
+<line x1="80.0" y1="202.5" x2="660.0" y2="202.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="206.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.15</text>
+<line x1="80.0" y1="155.0" x2="660.0" y2="155.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="159.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.30</text>
+<line x1="80.0" y1="107.5" x2="660.0" y2="107.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="111.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.45</text>
+<line x1="80.0" y1="60.0" x2="660.0" y2="60.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="64.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.60</text>
+<text x="90.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.0</text>
+<text x="202.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.25</text>
+<text x="314.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.5</text>
+<text x="426.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.75</text>
+<text x="538.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.9</text>
+<text x="650.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1.0</text>
+<polyline points="90.0,143.4 202.0,139.2 314.0,136.0 426.0,129.7 538.0,126.5 650.0,132.8" fill="none" stroke="#1f2328" stroke-width="2.5"/>
+<circle cx="90.0" cy="143.4" r="4.0" fill="#1f2328"/>
+<circle cx="202.0" cy="139.2" r="4.0" fill="#1f2328"/>
+<circle cx="314.0" cy="136.0" r="4.0" fill="#1f2328"/>
+<circle cx="426.0" cy="129.7" r="4.0" fill="#1f2328"/>
+<circle cx="538.0" cy="126.5" r="4.0" fill="#1f2328"/>
+<circle cx="650.0" cy="132.8" r="4.0" fill="#1f2328"/>
+<rect x="90.0" y="284.0" width="14.0" height="10.0" fill="#1f2328" stroke="none"/>
+<text x="110.0" y="294.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">Total</text>
+<polyline points="90.0,136.6 202.0,212.2 314.0,216.9 426.0,250.0 538.0,250.0 650.0,250.0" fill="none" stroke="#c93c37" stroke-width="2.5"/>
+<circle cx="90.0" cy="136.6" r="4.0" fill="#c93c37"/>
+<circle cx="202.0" cy="212.2" r="4.0" fill="#c93c37"/>
+<circle cx="314.0" cy="216.9" r="4.0" fill="#c93c37"/>
+<circle cx="426.0" cy="250.0" r="4.0" fill="#c93c37"/>
+<circle cx="538.0" cy="250.0" r="4.0" fill="#c93c37"/>
+<circle cx="650.0" cy="250.0" r="4.0" fill="#c93c37"/>
+<rect x="290.0" y="284.0" width="14.0" height="10.0" fill="#c93c37" stroke="none"/>
+<text x="310.0" y="294.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">Objetivo frío</text>
+<polyline points="90.0,145.4 202.0,118.2 314.0,112.7 426.0,95.1 538.0,91.0 650.0,99.1" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<circle cx="90.0" cy="145.4" r="4.0" fill="#0969da"/>
+<circle cx="202.0" cy="118.2" r="4.0" fill="#0969da"/>
+<circle cx="314.0" cy="112.7" r="4.0" fill="#0969da"/>
+<circle cx="426.0" cy="95.1" r="4.0" fill="#0969da"/>
+<circle cx="538.0" cy="91.0" r="4.0" fill="#0969da"/>
+<circle cx="650.0" cy="99.1" r="4.0" fill="#0969da"/>
+<rect x="490.0" y="284.0" width="14.0" height="10.0" fill="#0969da" stroke="none"/>
+<text x="510.0" y="294.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">Objetivo conocido</text>
+<text x="360.0" y="316.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: α (peso de CF). Eje vertical: hit rate@10.</text>
+</svg>

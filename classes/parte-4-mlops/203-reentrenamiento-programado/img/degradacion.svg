@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+<title>Accuracy cuando la regla cambia mes a mes</title>
+<rect x="0.0" y="0.0" width="720.0" height="360.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Accuracy cuando la regla cambia mes a mes</text>
+<line x1="80.0" y1="260.0" x2="680.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="60.0" x2="80.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="231.4" x2="680.0" y2="231.4" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="235.4" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.4</text>
+<line x1="80.0" y1="174.3" x2="680.0" y2="174.3" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="178.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.6</text>
+<line x1="80.0" y1="117.1" x2="680.0" y2="117.1" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="121.1" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.8</text>
+<line x1="80.0" y1="60.0" x2="680.0" y2="60.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="64.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1</text>
+<polyline points="100.0,97.1 150.0,105.4 200.0,114.3 250.0,128.3 300.0,139.4 350.0,155.7 400.0,163.4 450.0,176.0 500.0,192.0 550.0,202.6 600.0,228.6 650.0,236.6" fill="none" stroke="#d9730d" stroke-width="2.5"/>
+<circle cx="100.0" cy="97.1" r="3" fill="#d9730d"/>
+<circle cx="150.0" cy="105.4" r="3" fill="#d9730d"/>
+<circle cx="200.0" cy="114.3" r="3" fill="#d9730d"/>
+<circle cx="250.0" cy="128.3" r="3" fill="#d9730d"/>
+<circle cx="300.0" cy="139.4" r="3" fill="#d9730d"/>
+<circle cx="350.0" cy="155.7" r="3" fill="#d9730d"/>
+<circle cx="400.0" cy="163.4" r="3" fill="#d9730d"/>
+<circle cx="450.0" cy="176.0" r="3" fill="#d9730d"/>
+<circle cx="500.0" cy="192.0" r="3" fill="#d9730d"/>
+<circle cx="550.0" cy="202.6" r="3" fill="#d9730d"/>
+<circle cx="600.0" cy="228.6" r="3" fill="#d9730d"/>
+<circle cx="650.0" cy="236.6" r="3" fill="#d9730d"/>
+<polyline points="100.0,97.1 150.0,102.6 200.0,101.7 250.0,102.3 300.0,100.6 350.0,109.7 400.0,101.7 450.0,97.7 500.0,101.1 550.0,103.4 600.0,106.6 650.0,109.7" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<circle cx="100.0" cy="97.1" r="3" fill="#0969da"/>
+<circle cx="150.0" cy="102.6" r="3" fill="#0969da"/>
+<circle cx="200.0" cy="101.7" r="3" fill="#0969da"/>
+<circle cx="250.0" cy="102.3" r="3" fill="#0969da"/>
+<circle cx="300.0" cy="100.6" r="3" fill="#0969da"/>
+<circle cx="350.0" cy="109.7" r="3" fill="#0969da"/>
+<circle cx="400.0" cy="101.7" r="3" fill="#0969da"/>
+<circle cx="450.0" cy="97.7" r="3" fill="#0969da"/>
+<circle cx="500.0" cy="101.1" r="3" fill="#0969da"/>
+<circle cx="550.0" cy="103.4" r="3" fill="#0969da"/>
+<circle cx="600.0" cy="106.6" r="3" fill="#0969da"/>
+<circle cx="650.0" cy="109.7" r="3" fill="#0969da"/>
+<text x="100.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">2</text>
+<text x="150.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">3</text>
+<text x="200.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4</text>
+<text x="250.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">5</text>
+<text x="300.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">6</text>
+<text x="350.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">7</text>
+<text x="400.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">8</text>
+<text x="450.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">9</text>
+<text x="500.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="550.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">11</text>
+<text x="600.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">12</text>
+<text x="650.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">13</text>
+<text x="380.0" y="297.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">mes</text>
+<text x="88.0" y="52.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="start">accuracy</text>
+<rect x="160.0" y="312.0" width="12.0" height="12.0" fill="#d9730d" stroke="none"/>
+<text x="178.0" y="322.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">sin reentrenar</text>
+<rect x="360.0" y="312.0" width="12.0" height="12.0" fill="#0969da" stroke="none"/>
+<text x="378.0" y="322.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">reentrenamiento con gate</text>
+<text x="360.0" y="346.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">1.000 casos sintéticos por mes; el eje vertical empieza en 0,3.</text>
+</svg>

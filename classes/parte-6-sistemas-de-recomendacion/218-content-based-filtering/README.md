@@ -29,6 +29,152 @@ Al finalizar, el estudiante podrá:
 | 5 | FAISS para top-N rápido | Cuando items son millones. |
 | 6 | Hybrid con CF (Clase 219) | Content-only sufre serendipia. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Atributo | Dato propio del ítem: texto, género, autor, precio. |
+| Perfil de ítem | Vector que resume sus atributos. |
+| Perfil de usuario | Promedio de los vectores de lo que le gustó. |
+| TF-IDF | Peso alto a palabras frecuentes en un ítem y raras en el resto. |
+| Coseno | Parecido entre dos vectores según su ángulo. |
+| Sobreespecialización | Recomendar siempre variantes de lo mismo. |
+
+**Recorrido de la lección:** el problema → la idea → TF-IDF a mano → perfiles en código → mezclar bloques de atributos → búsqueda de vecinos → diagnóstico → práctica.
+
+### 1. El problema
+
+Publicás un ítem hoy. Nadie lo vio, así que el filtrado colaborativo (clases 216 y 217) no tiene nada que decir. Pero sí sabés **de qué trata**.
+
+### 2. La intuición
+
+Es el librero que te dice: «si te gustaron estas dos novelas policiales, mirá esta otra». No necesita saber qué compraron los demás; compara libros con libros.
+
+![Flujo desde las descripciones hasta el ranking por similitud con el perfil del usuario](img/flujo-contenido.svg)
+
+### 3. TF-IDF a mano
+
+Tres descripciones: «robot espacial», «robot cocinero», «chef cocinero». La rareza de una palabra (IDF) en su versión simple es `ln(N / df)`, con `N = 3` y `df` la cantidad de descripciones que la contienen:
+
+| Palabra | `df` | `ln(3 / df)` |
+|---|---|---|
+| robot | 2 | 0.405 |
+| cocinero | 2 | 0.405 |
+| espacial | 1 | 1.099 |
+| chef | 1 | 1.099 |
+
+«espacial» distingue mucho más que «robot». `TfidfVectorizer` de scikit-learn usa una variante suavizada, `ln((1 + N) / (1 + df)) + 1`, y normaliza cada fila a longitud 1; por eso sus números no son los de la tabla, pero el orden de importancia es el mismo.
+
+### 4. Perfil de usuario y ranking
+
+```python
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+titulos = ["Nave A", "Nave B", "Cocina A", "Cocina B", "Robot chef", "Estreno"]
+textos = ["robot espacial nave galaxia", "nave galaxia batalla espacial",
+          "chef cocina receta restaurante", "receta cocina familia",
+          "robot chef cocina espacial", "batalla galaxia robot"]
+
+vec = TfidfVectorizer()
+X = vec.fit_transform(textos)                  # una fila por ítem
+
+vistos, nota = [0, 1], np.array([5.0, 4.0])    # le gustaron las dos naves
+perfil = nota @ X[vistos].toarray() / nota.sum()
+puntaje = cosine_similarity(perfil[None, :], X).ravel()
+puntaje[vistos] = -1                            # no repetir lo visto
+
+for i in np.argsort(-puntaje, kind="stable")[:4]:
+    print(f"{titulos[i]:11s} {puntaje[i]:.3f}")
+```
+
+«Estreno» queda primero con `0.590` aunque no tenga una sola interacción. Le sigue «Robot chef» con `0.374`; las dos recetas dan `0`, porque no comparten ninguna palabra con el perfil.
+
+![Puntaje de cada ítem no visto frente al perfil del usuario](img/puntajes-perfil.svg)
+
+El vocabulario manda: TF-IDF no sabe que «cohete» y «nave» se parecen. Ese salto lo dan los embeddings semánticos.
+
+### 5. Cuando hay varios tipos de atributos
+
+Texto, género y precio tienen escalas distintas. Si los pegás tal cual, el bloque con números más grandes decide solo. Normalizá cada bloque y dale un **peso explícito**:
+
+```python
+from scipy.sparse import csr_matrix, hstack
+from sklearn.preprocessing import normalize
+
+genero = csr_matrix([[1, 0], [1, 0], [0, 1], [0, 1], [0, 1], [1, 0]], dtype=float)
+for w in [0.0, 0.5, 1.0]:                       # peso del género
+    mezcla = hstack([normalize(X) * (1 - w), normalize(genero) * w]).tocsr()
+    perfil = nota @ mezcla[vistos].toarray() / nota.sum()
+    s = cosine_similarity(perfil[None, :], mezcla).ravel()
+    print(w, s[[5, 4, 2]].round(3))             # Estreno, Robot chef, Cocina A
+```
+
+Con peso 0 solo cuenta el texto (`0.59`, `0.374`, `0`). Con peso 0.5 «Estreno» sube a `0.802` y «Robot chef» baja a `0.18`. Con peso 1 solo cuenta el género: `1`, `0`, `0`. El peso es un hiperparámetro que se valida.
+
+### 6. Embeddings y búsqueda de vecinos
+
+Los embeddings y la búsqueda con FAISS requieren librerías y un modelo descargado, que no están disponibles acá:
+
+```text
+from sentence_transformers import SentenceTransformer
+import faiss
+
+modelo = SentenceTransformer("all-MiniLM-L6-v2")
+E = modelo.encode(textos, normalize_embeddings=True)   # vectores de norma 1
+indice = faiss.IndexFlatIP(E.shape[1])                 # producto punto = coseno
+indice.add(E)
+```
+
+Lo que hace un índice plano equivale a un producto matriz por vector seguido de un top-k:
+
+```python
+rng = np.random.default_rng(0)
+E = rng.standard_normal((10_000, 64))
+E /= np.linalg.norm(E, axis=1, keepdims=True)   # norma 1
+consulta = E[123]
+sim = E @ consulta                              # coseno contra todo el catálogo
+top = np.argpartition(-sim, 5)[:5]              # sin ordenar los 10.000
+top = top[np.argsort(-sim[top])]
+print(top[0], round(float(sim[top[0]]), 3), len(top))
+```
+
+El vecino más cercano de un vector es él mismo (índice 123, similitud 1.0). El costo crece en línea con el tamaño del catálogo; los índices aproximados lo reducen a cambio de perder algún resultado (clase 222).
+
+### 7. Diagnóstico, cuándo usarlo y qué sigue
+
+1. **¿Aparecen similitudes por palabras vacías?** Agregá una lista de *stop words* en el idioma del texto.
+2. **¿Todo el top es casi igual?** Reordená penalizando el parecido con lo ya elegido (MMR).
+3. **¿Casi todo da 0?** Descripciones demasiado cortas o vocabulario que no se cruza.
+
+Usalo con ítems nuevos, catálogos con buenas descripciones o cuando hay que explicar el porqué. No lo uses solo si querés descubrimiento fuera de lo conocido. La **clase 219** lo combina con la señal colaborativa.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Si una palabra está en todas las descripciones, ¿cuánto vale `ln(N / df)`?
+2. ¿Un ítem nuevo puede recomendarse con este método?
+3. Un usuario sin historial, ¿qué perfil tiene?
+4. ¿Por qué hay que normalizar los embeddings antes de usar producto punto como coseno?
+
+**Respuestas**
+
+1. `ln(1) = 0`: no distingue nada.
+2. Sí, alcanza con sus atributos.
+3. Ninguno: hace falta preguntar preferencias o usar popularidad (clase 221).
+4. Porque sin norma 1 los vectores largos puntúan más aunque apunten a otro lado.
+
+### Ideas para llevarte
+
+- Content-based compara ítems por lo que son, no por quién los consumió.
+- La calidad de los atributos pone el techo.
+- Cada bloque de atributos se normaliza y se pondera a propósito.
+- Resuelve el ítem nuevo, no el usuario nuevo.
+
 ## 📖 Definiciones y características
 
 - **Content-based**: usa **atributos del item** (texto, género, autor, año, precio) para recomendar. NO usa interacciones de otros usuarios (a diferencia de CF).
@@ -50,7 +196,7 @@ Al finalizar, el estudiante podrá:
 2. **Item-item similarity**: `cosine_similarity(tfidf_matrix)`. Para *Toy Story*, mostrar top-10 más similares — deberían ser otras animaciones.
 3. **User profile**: para `user_id=42`, tomar items rateados ≥4. `user_profile = mean(item_profiles)` (ponderado por rating). Recomendar top-10.
 4. **Embeddings modernos**: `model = SentenceTransformer('all-MiniLM-L6-v2')`. Generar embeddings de cada movie. Comparar top-10 de TF-IDF vs embeddings — los embeddings entienden semántica.
-5. **FAISS rápido**: `index = faiss.IndexFlatIP(384); index.add(embeddings)`. `index.search(user_profile, k=10)` → top-10 en <1 ms aunque haya 1M items.
+5. **FAISS rápido**: `index = faiss.IndexFlatIP(384); index.add(embeddings)`. `index.search(user_profile, k=10)` → top-10 exacto; con índice plano el costo crece linealmente con la cantidad de items (medilo).
 
 ## 📝 Homework verificable
 
@@ -99,7 +245,7 @@ Tres opciones: (1) concatenar TF-IDF + one-hot (escalado), (2) entrenar un model
 
 **❓ ¿FAISS es necesario?**
 
-Si tenés <10K items: cosine_similarity con sklearn alcanza. Si tenés >100K items y querés top-N en <50 ms: FAISS obligatorio. Para 1M+ items y escala: FAISS con índices avanzados (HNSW, IVF) o Milvus/Pinecone (managed vector DBs).
+Si tenés <10K items: cosine_similarity con sklearn alcanza. Si tenés >100K items y latencia estricta: conviene FAISS (medí antes contra NumPy). Para 1M+ items y escala: FAISS con índices avanzados (HNSW, IVF) o Milvus/Pinecone (managed vector DBs).
 
 **❓ ¿Y los embeddings de OpenAI?**
 

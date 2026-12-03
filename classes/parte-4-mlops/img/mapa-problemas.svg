@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="465" viewBox="0 0 720 465">
+<title>Qué herramienta mirar según el problema</title>
+<rect x="0.0" y="0.0" width="720.0" height="465.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué herramienta mirar según el problema</text>
+<rect x="40.0" y="45.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">No puedo repetir un resultado</text>
+<text x="185.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">¿qué datos y parámetros?</text>
+<line x1="330.0" y1="72.0" x2="390.0" y2="72.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,68.5 390.0,72.0 382.8,75.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="45.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">DVC y MLflow</text>
+<text x="535.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 194-195</text>
+<rect x="40.0" y="115.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="138.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">En producción llega otra cosa</text>
+<text x="185.0" y="157.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">features distintas</text>
+<line x1="330.0" y1="142.0" x2="390.0" y2="142.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,138.5 390.0,142.0 382.8,145.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="115.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="138.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Feature store</text>
+<text x="535.0" y="157.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 196</text>
+<rect x="40.0" y="185.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Funciona solo en mi equipo</text>
+<text x="185.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">entorno distinto</text>
+<line x1="330.0" y1="212.0" x2="390.0" y2="212.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,208.5 390.0,212.0 382.8,215.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="185.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Docker y CI/CD</text>
+<text x="535.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 197-198</text>
+<rect x="40.0" y="255.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="278.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Otros deben usar el modelo</text>
+<text x="185.0" y="297.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">pedidos por red</text>
+<line x1="330.0" y1="282.0" x2="390.0" y2="282.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,278.5 390.0,282.0 382.8,285.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="255.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="278.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">API, Kubernetes, serverless</text>
+<text x="535.0" y="297.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 199-201</text>
+<rect x="40.0" y="325.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="348.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Se degrada sin avisar</text>
+<text x="185.0" y="367.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">los datos cambian</text>
+<line x1="330.0" y1="352.0" x2="390.0" y2="352.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,348.5 390.0,352.0 382.8,355.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="325.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="348.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Monitoreo y reentrenamiento</text>
+<text x="535.0" y="367.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 202-203</text>
+<rect x="40.0" y="395.0" width="290.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="185.0" y="418.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Cambiarlo da miedo</text>
+<text x="185.0" y="437.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">riesgo para usuarios</text>
+<line x1="330.0" y1="422.0" x2="390.0" y2="422.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="382.8,418.5 390.0,422.0 382.8,425.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="390.0" y="395.0" width="290.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="535.0" y="418.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Shadow y canary</text>
+<text x="535.0" y="437.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 204</text>
+</svg>

@@ -6,7 +6,7 @@
 
 ## 🎯 Objetivo
 
-Entender **privacidad diferencial (DP)** como la única definición formal de privacidad con garantías matemáticas — no "anonimización" heurística que se rompe con un join. Implementar el **mecanismo de Laplace** desde cero, observar el trade-off **privacy-utility** vía el **presupuesto ε (epsilon)**, y mirar conceptualmente **DP-SGD** (Abadi et al. 2016): cómo se entrena un modelo sin que un atacante pueda inferir si tu registro estuvo en el training set.
+Entender **privacidad diferencial (DP)** como la definición formal de referencia, con garantías matemáticas — no "anonimización" heurística que se rompe con un join. Implementar el **mecanismo de Laplace** desde cero, observar el trade-off **privacy-utility** vía el **presupuesto ε (epsilon)**, y mirar conceptualmente **DP-SGD** (Abadi et al. 2016): cómo se entrena un modelo sin que un atacante pueda inferir si tu registro estuvo en el training set.
 
 ## 📚 Resultados de aprendizaje
 
@@ -29,10 +29,139 @@ Al finalizar, el estudiante podrá:
 | 5 | Composición y post-processing | Cada query gasta presupuesto; cualquier f(salida DP) sigue siendo DP. |
 | 6 | DP-SGD (Abadi 2016) | Clip per-sample + ruido gaussiano. Es el estándar para deep learning privado. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Datasets vecinos | Dos bases que difieren en los datos de una sola persona. |
+| Sensibilidad (`Δf`) | Cuánto puede cambiar el resultado como máximo entre vecinos. |
+| `ε` (épsilon) | Cota de cuánto puede notarse una persona; menor es más protector. |
+| Ruido de Laplace | Número aleatorio centrado en cero que se suma al resultado. |
+| Presupuesto | El `ε` total que aceptás gastar sobre los mismos datos. |
+
+**Recorrido de la lección:** el problema → la intuición → la cuenta a mano → conteos → medias → composición → límites.
+
+### 1. El problema
+
+Publicás "hay 41 personas con cierta condición en la oficina". Entra alguien y publicás 42. Restando, sabés su condición. Quitar los nombres no evita este ataque por diferencia.
+
+### 2. La intuición
+
+La idea es responder con un poco de azar, de modo que las respuestas "41 más ruido" y "42 más ruido" se parezcan tanto que, viendo una, no puedas decidir con confianza si esa persona estaba. Sobre grupos grandes el ruido molesta poco; sobre un individuo lo tapa.
+
+La garantía formal dice que ningún conjunto de salidas es más de `e^ε` veces más probable con un dataset que con su vecino (más un margen `δ` en la versión aproximada). No promete que nadie aprenda nada sobre vos: promete que tu participación cambia poco lo que se puede aprender.
+
+### 3. La cuenta a mano
+
+Un conteo cambia como máximo en 1 al agregar o quitar una persona: `Δf = 1`. El mecanismo de Laplace usa escala `b = Δf / ε`.
+
+| `ε` | Escala `b` | `e^ε` |
+|---|---|---|
+| 0.1 | 10 | 1.11 |
+| 1 | 1 | 2.72 |
+| 10 | 0.1 | 22 026 |
+
+El valor absoluto medio del ruido es `b`, y su varianza `2b²`.
+
+![Dos densidades de Laplace: con epsilon menor la curva es más ancha](img/laplace.svg)
+
+### 4. Conteos
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(42)
+salarios = rng.uniform(0, 200_000, 10_000)
+conteo = int((salarios > 100_000).sum())
+
+def laplace(valor, sensibilidad, epsilon, size=None):
+    return valor + rng.laplace(0.0, sensibilidad / epsilon, size)
+
+print("conteo real:", conteo)
+for eps in (0.1, 1.0, 10.0):
+    ruidoso = laplace(conteo, 1, eps, 100_000)
+    print(f"eps={eps:>4}: error medio absoluto {np.abs(ruidoso - conteo).mean():.3f}")
+```
+
+El conteo real es 4985. El error medio absoluto resulta 9.999, 1.001 y 0.100, muy cerca de las escalas de la tabla. Sobre un conteo de miles, un error de 10 casi no se nota; sobre un conteo de 3, lo destruye.
+
+En el código usamos 100 000 repeticiones para **estudiar** el mecanismo. En una publicación real respondés una vez: cada respuesta adicional gasta presupuesto.
+
+### 5. Medias: recortar antes de sumar
+
+Sin una cota, un solo salario enorme puede mover la media sin límite. Fijás `[0, B]`, recortás cada valor y, si `n` es público y vecino significa **reemplazar** a una persona, la sensibilidad de la media es `B/n`.
+
+```python
+print("media real:", round(float(salarios.mean())))
+for B in (50_000, 200_000, 2_000_000):
+    recortada = np.clip(salarios, 0, B).mean()
+    ruidosas = laplace(recortada, B / len(salarios), 1.0, 100_000)
+    print(f"B={B:>9}: sesgo {recortada - salarios.mean():>9.0f} | ruido típico {np.abs(ruidosas - recortada).mean():6.1f}")
+```
+
+| `B` | Sesgo | Ruido típico |
+|---|---|---|
+| 50 000 | −55 731 | 5.0 |
+| 200 000 | 0 | 20.0 |
+| 2 000 000 | 0 | 199.0 |
+
+La media real es 99 424. Una cota baja da poco ruido y una respuesta muy equivocada; una cota enorme no sesga, pero multiplica el ruido.
+
+![Barras que comparan sesgo y escala del ruido para tres cotas de recorte](img/recorte.svg)
+
+`B` debe salir del conocimiento del dominio, no del máximo observado: elegirlo mirando los datos privados también filtra información. La tabla de sesgos es una herramienta de estudio con datos sintéticos; publicarla sobre datos reales sería otro acceso sin protección.
+
+La definición de "vecino" importa. En un histograma, si agregás o quitás a alguien cambia un solo bin en 1; si lo reemplazás, pueden cambiar dos bins y la sensibilidad L1 pasa a ser 2. Escribí siempre cuál usás.
+
+### 6. Composición: el presupuesto se gasta
+
+```python
+# un atacante repite la misma consulta y promedia
+for k in (1, 100, 10_000):
+    estimacion = laplace(conteo, 1, 0.1, k).mean()
+    print(f"{k:>6} consultas, eps total {0.1 * k:>6.1f}: error {abs(estimacion - conteo):.3f}")
+```
+
+Con una consulta el error fue 5.011 (`ε` total 0.1). Promediando 100 respuestas bajó a 0.175, y con 10 000 quedó en 0.210: en ambos casos el atacante recupera el conteo al redondear. El `ε` total, 10 y 1000, avisa que la protección se diluyó. Por composición básica, los `ε` se **suman**.
+
+Existen cuentas más ajustadas (composición avanzada, Rényi) que pueden dar cotas mejores para muchas consultas, a cambio de un `δ` mayor que cero.
+
+### 7. Diagnóstico, uso y límites
+
+- Si el resultado es inútil, revisá primero la sensibilidad y la cantidad de consultas, antes de subir `ε`.
+- La fórmula del mecanismo gaussiano que aparece en las definiciones tiene su demostración clásica para `ε < 1`.
+- Este código es didáctico. En producción usá una biblioteca revisada: el muestreo en coma flotante y un generador con semilla conocida pueden romper la garantía.
+- DP no cifra los datos ni controla quién accede a la base original.
+- En DP-SGD el recorte es **por ejemplo**, y el `ε` final se calcula con un contador de privacidad; sumar ruido sin esa cuenta no permite afirmar ningún `ε`.
+
+Usala para estadísticas agregadas y modelos que se van a compartir. No sirve para responder sobre una persona concreta ni para obtener cifras útiles de grupos diminutos.
+
+**Puente:** hasta acá alguien de confianza junta los datos. En la clase 226 los datos se quedan donde están.
+
+### Practicá antes de los ejercicios
+
+1. **Conteo con `ε = 0.5`: ¿qué escala de ruido usás?**
+   Respuesta: `1 / 0.5 = 2`.
+2. **Cinco consultas con `ε = 0.2`: ¿cuánto gastaste?**
+   Respuesta: `ε = 1` por composición básica.
+3. **Media de 1000 valores en [0, 100], reemplazando una persona: ¿sensibilidad?**
+   Respuesta: `100 / 1000 = 0.1`.
+4. **¿Podés redondear la salida ruidosa sin gastar más?**
+   Respuesta: sí; es post-procesamiento, mientras no vuelvas a mirar los datos.
+
+### Ideas para llevarte
+
+- El ruido se calibra con la sensibilidad y con `ε`.
+- Sin cota sobre los datos no hay sensibilidad finita para sumas o medias.
+- Cada acceso a los datos gasta presupuesto.
+- Un `ε` se interpreta junto con su definición de vecino y su unidad de protección.
+
 ## 📖 Definiciones y características
 
 - **(ε, δ)-Differential Privacy** (Dwork 2006): mecanismo aleatorizado `M` es (ε, δ)-DP si para todo par de datasets **vecinos** `D, D'` (que difieren en 1 registro) y todo conjunto de salidas `S`: `P[M(D) ∈ S] ≤ e^ε · P[M(D') ∈ S] + δ`. Si `δ = 0` se llama **ε-DP puro**.
-- **Privacy budget ε**: chico = más privacidad, menos utilidad. Valores típicos en la práctica: `ε=0.1` (fuerte), `ε=1` (estándar de la US Census 2020), `ε=10` (débil — más marketing que garantía).
+- **Privacy budget ε**: chico = más privacidad, menos utilidad. Valores típicos en la práctica: `ε=0.1` (fuerte), `ε=1` (punto de partida intermedio), `ε=10` (débil — más marketing que garantía).
 - **δ**: probabilidad de fallar la garantía. Regla: `δ << 1/n` (con n = tamaño del dataset).
 - **Sensibilidad `Δf`** (L1): `Δf = max_{D,D' vecinos} |f(D) − f(D')|`. Conteo de registros: `Δf=1`. Suma de valores en `[0, B]`: `Δf=B`. Media sobre n fijo y valores en `[0, B]`: `Δf = B/n`.
 - **Mecanismo de Laplace**: `M(D) = f(D) + Lap(0, Δf/ε)`. Cumple **ε-DP puro**.

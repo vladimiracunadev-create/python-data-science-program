@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="375" viewBox="0 0 720 375">
+<title>Costo mensual según el volumen</title>
+<rect x="0.0" y="0.0" width="720.0" height="375.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Costo mensual según el volumen</text>
+<line x1="80.0" y1="270.0" x2="680.0" y2="270.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="60.0" x2="80.0" y2="270.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="270.0" x2="680.0" y2="270.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="274.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0</text>
+<line x1="80.0" y1="222.3" x2="680.0" y2="222.3" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="226.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">50</text>
+<line x1="80.0" y1="174.5" x2="680.0" y2="174.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="178.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">100</text>
+<line x1="80.0" y1="126.8" x2="680.0" y2="126.8" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="130.8" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">150</text>
+<line x1="80.0" y1="79.1" x2="680.0" y2="79.1" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="83.1" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">200</text>
+<polyline points="80.0,270.0 111.6,259.6 143.2,249.1 174.7,238.7 206.3,228.2 237.9,217.8 269.5,207.3 301.1,196.9 332.6,186.4 364.2,176.0 395.8,165.5 427.4,155.1 458.9,144.6 490.5,134.2 522.1,123.7 553.7,113.3 585.3,102.8 616.8,92.4 648.4,81.9 680.0,71.5" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<line x1="80.0" y1="155.5" x2="680.0" y2="155.5" stroke="#d9730d" stroke-width="2.5"/>
+<circle cx="426.2" cy="155.5" r="5" fill="#1f2328"/>
+<text x="434.2" y="173.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">cruce: 4.6 millones/día</text>
+<text x="80.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<text x="230.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">2</text>
+<text x="380.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4</text>
+<text x="530.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">6</text>
+<text x="680.0" y="288.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">8</text>
+<text x="380.0" y="306.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">millones de pedidos por día</text>
+<text x="30.0" y="50.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="start">USD/mes</text>
+<rect x="150.0" y="325.0" width="12.0" height="12.0" fill="#0969da" stroke="none"/>
+<text x="168.0" y="335.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">serverless por demanda</text>
+<rect x="380.0" y="325.0" width="12.0" height="12.0" fill="#d9730d" stroke="none"/>
+<text x="398.0" y="335.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">servidor fijo (supuesto)</text>
+<text x="360.0" y="361.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">512 MB, 80 ms, precios de ejemplo; no incluye otros servicios.</text>
+</svg>

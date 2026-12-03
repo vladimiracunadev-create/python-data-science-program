@@ -29,6 +29,175 @@ Al finalizar, el estudiante podrá:
 | 5 | Model Registry + stages | El camino entre "entrené esto" y "esto sirve la API". |
 | 6 | MLflow Models flavor (`pyfunc`, `sklearn`, `pytorch`, ...) | Un mismo modelo se puede cargar en N runtimes. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Run | Una corrida de entrenamiento con todo lo que se anotó de ella. |
+| Parámetro | Lo que elegiste antes de entrenar, por ejemplo `max_depth`. |
+| Métrica | Lo que mediste después, por ejemplo el RMSE de validación. |
+| Artefacto | Archivo producido por la corrida: modelo, gráfico, reporte. |
+| Alias | Etiqueta móvil, como `champion`, que apunta a una versión del modelo. |
+
+**Recorrido de la lección:** el problema → la intuición → un tracker mínimo → comparar corridas → registro y alias → MLflow real → práctica.
+
+### 1. El problema
+
+Probaste doce combinaciones. Los resultados quedaron en celdas del notebook, algunas ya sobrescritas, y hay archivos `modelo_final.pkl` y `modelo_final_v2.pkl`. Nadie puede decir con qué parámetros se entrenó el que está en producción.
+
+### 2. La intuición
+
+Es el cuaderno de laboratorio. Cada experimento ocupa una página con fecha, condiciones, resultado y la muestra guardada. El **registro de modelos** es la vitrina: algunas páginas se promueven y un cartel dice cuál está en uso.
+
+### 3. El mecanismo paso a paso
+
+1. **Abrir un run** y darle un identificador.
+2. **Anotar parámetros** antes de entrenar.
+3. **Entrenar y anotar métricas.**
+4. **Guardar el modelo** como artefacto del run.
+5. **Buscar** el mejor run según una métrica elegida de antemano.
+6. **Registrar** ese modelo como versión y mover el alias.
+
+Esto es un tracker en memoria sobre el dataset de diabetes incluido en `scikit-learn`.
+
+```python
+import hashlib
+import pickle
+from sklearn.datasets import load_diabetes
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import train_test_split
+
+X, y = load_diabetes(return_X_y=True)
+X_tr, X_va, y_tr, y_va = train_test_split(X, y, random_state=42)
+runs = []
+
+for depth in (2, 4, None):
+    params = {"max_depth": depth, "n_estimators": 100, "random_state": 42}
+    modelo = RandomForestRegressor(**params).fit(X_tr, y_tr)
+    runs.append({
+        "run_id": f"run-{len(runs) + 1}",
+        "params": params,
+        "metrics": {
+            "rmse_train": root_mean_squared_error(y_tr, modelo.predict(X_tr)),
+            "rmse_val": root_mean_squared_error(y_va, modelo.predict(X_va)),
+        },
+        "tags": {"data_md5": hashlib.md5(X_tr.tobytes()).hexdigest()[:8]},
+        "artifact": pickle.dumps(modelo),
+    })
+
+for r in runs:
+    m = r["metrics"]
+    print(r["run_id"], r["params"]["max_depth"],
+          round(m["rmse_train"], 2), round(m["rmse_val"], 2))
+```
+
+| Run | `max_depth` | RMSE train | RMSE validación |
+|---|---|---|---|
+| run-1 | 2 | 55.19 | 54.00 |
+| run-2 | 4 | 45.20 | 53.15 |
+| run-3 | sin límite | 21.90 | 54.86 |
+
+![RMSE de entrenamiento y de validación de los tres runs](img/runs.svg)
+
+Si ordenaras por entrenamiento ganaría `run-3`, que sobreajusta. En validación gana `run-2`. Las diferencias de validación son de menos de 2 puntos sobre 53: con otra partición el orden podría cambiar. El tracker conserva los números; **interpretarlos** sigue siendo tu trabajo. Y como acá se eligió mirando validación, hace falta un test aparte para informar el resultado final.
+
+### 4. El registro: versiones y alias
+
+El registro separa "qué versiones existen" de "cuál se usa". El servicio pide `champion` y nunca menciona un número de versión.
+
+```python
+versiones = {}                     # numero -> run_id
+alias = {}                         # nombre -> numero
+
+def registrar(run):
+    numero = len(versiones) + 1
+    versiones[numero] = run["run_id"]
+    return numero
+
+def cargar(nombre):
+    run_id = versiones[alias[nombre]]
+    run = next(r for r in runs if r["run_id"] == run_id)
+    return run_id, pickle.loads(run["artifact"])
+
+alias["champion"] = registrar(runs[0])             # primera versión en uso
+mejor = min(runs, key=lambda r: r["metrics"]["rmse_val"])
+nueva = registrar(mejor)
+print("antes:", cargar("champion")[0])
+alias["champion"] = nueva                          # promover
+print("después:", cargar("champion")[0])
+alias["champion"] = 1                              # volver atrás
+print("rollback:", cargar("champion")[0])
+```
+
+La salida es `run-1`, `run-2`, `run-1`. Promover y deshacer son cambios de un puntero: no se reentrena nada.
+
+![El alias champion pasa de la versión 1 a la versión 2 sin cambiar el código del servicio](img/alias-registro.svg)
+
+Un detalle de seguridad: `pickle.loads` puede ejecutar código al cargar. Solo cargá artefactos de un registro que controlás.
+
+### 5. Cómo se ve con MLflow
+
+Este bloque no se ejecuta acá porque MLflow no está instalado.
+
+```text
+import mlflow
+from mlflow import MlflowClient
+
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
+mlflow.set_experiment("diabetes")
+
+with mlflow.start_run():
+    mlflow.log_params(params)
+    mlflow.log_metric("rmse_val", rmse_val)
+    info = mlflow.sklearn.log_model(modelo, "model")
+
+version = mlflow.register_model(info.model_uri, "diabetes-rf")
+MlflowClient().set_registered_model_alias("diabetes-rf", "champion", version.version)
+servido = mlflow.pyfunc.load_model("models:/diabetes-rf@champion")
+```
+
+Los **stages** (`Staging`, `Production`) que aparecen en los objetivos y ejercicios están marcados como obsoletos desde MLflow 2.9. En proyectos nuevos usá alias, como arriba.
+
+### 6. Diagnóstico y cuándo usarlo
+
+1. **No aparecen los runs:** el script y la interfaz apuntan a almacenes distintos. Compará la URI de ambos.
+2. **Dos runs "iguales" dan distinto:** compará el hash de datos, la semilla y las versiones de librerías.
+3. **El mejor run no se puede cargar:** se anotaron métricas pero no se guardó el modelo.
+4. **La métrica no es comparable:** cambió la partición de validación entre corridas.
+
+Usalo en cuanto compares más de un puñado de corridas o alguien más deba reproducirlas. Para un análisis único que no se va a desplegar, una tabla basta. MLflow no reemplaza a DVC: puede anotar qué datos usaste, pero no es un almacén de versiones de tus datasets.
+
+En la **clase 196** vas a ver cómo asegurar que las features con las que entrenaste sean las mismas que recibe el modelo al servir.
+
+> **Comprobá que entendiste:** ¿por qué conviene que el servicio cargue un alias y no un número de versión?
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. ¿`max_depth` es parámetro o métrica? ¿Y el RMSE de validación?
+2. ¿Qué run habrías elegido mirando solo entrenamiento y por qué es mala idea?
+3. ¿Qué cambia en el registro al hacer rollback?
+4. ¿Para qué sirve anotar el hash de los datos en el run?
+
+**Respuestas**
+
+1. `max_depth` es parámetro; el RMSE es métrica.
+2. `run-3` (21.90), pero es el peor en validación.
+3. Solo a qué versión apunta el alias.
+4. Para saber si dos runs usaron los mismos datos antes de comparar sus métricas.
+
+### Ideas para llevarte
+
+- Un run reúne parámetros, métricas, artefacto y contexto.
+- Se compara con la misma partición y la misma métrica.
+- El registro separa versiones guardadas de versión en uso.
+- Los alias permiten promover y volver atrás sin tocar código.
+- Cargar un pickle es ejecutar código: cuidá de dónde viene.
+
 ## 📖 Definiciones y características
 
 - **MLflow Tracking**: API + UI para registrar **runs** (params, metrics, artifacts, código source). Cada run pertenece a un **experiment** (agrupación lógica, ej. "fraud-detection-v2").
@@ -70,10 +239,10 @@ Notebook + carpeta `mlruns/` que contenga:
 | Síntoma / mensaje | Causa y cómo arreglar |
 |---|---|
 | Los runs van a `./mlruns` y no aparecen en la UI | La UI está leyendo otro `--backend-store-uri`. **Fix**: lanzá `mlflow ui` desde el mismo directorio que el script, o explicitamente `mlflow ui --backend-store-uri ./mlruns`. |
-| `mlflow.sklearn.autolog()` no registra el modelo | El modelo se loguea solo si el `.fit()` ocurre **dentro** del scope de un run activo. **Fix**: envolvé en `with mlflow.start_run():` o llamá autolog antes y dejá que MLflow abra el run implícito. |
+| `mlflow.sklearn.autolog()` no registra el modelo | Suele pasar si se llama después del `.fit()`, con `log_models=False` o con una versión de scikit-learn no soportada. **Fix**: llamá a autolog antes de entrenar (si no hay run activo, MLflow crea uno). |
 | `ConnectionRefusedError` contra el tracking server | El `MLFLOW_TRACKING_URI` apunta a un server que no está corriendo. **Fix**: chequeá `echo $MLFLOW_TRACKING_URI`. Si no querés server: `unset` esa variable, MLflow usa filesystem local. |
 | Artefactos vacíos en la UI cuando uso S3 | El cliente no tiene credenciales AWS. **Fix**: `aws sts get-caller-identity` desde donde corre el script. Configurar `~/.aws/credentials` o variables `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`. |
-| `RestException: RESOURCE_ALREADY_EXISTS` al registrar | Ya existe un modelo con ese nombre. **Fix**: usá `mlflow.register_model(model_uri, name)` igual — agrega una versión nueva. Si querés borrar: `MlflowClient().delete_registered_model(name)` (cuidado: irreversible). |
+| `RestException: RESOURCE_ALREADY_EXISTS` al crear el modelo registrado | `create_registered_model` falla si el nombre existe. **Fix**: usá `mlflow.register_model(model_uri, name)`, que agrega una versión nueva. Si querés borrar: `MlflowClient().delete_registered_model(name)` (cuidado: irreversible). |
 | El stage `Production` está deprecated en logs | Desde MLflow 2.9+ se recomienda **aliases** (`@champion`) sobre stages. Stages siguen funcionando, pero migrar a `set_registered_model_alias(name, "champion", version)`. |
 
 ## ❓ Preguntas frecuentes
@@ -88,7 +257,7 @@ Resuelven cosas distintas. **DVC** (Clase 194): versionado de datos + pipeline r
 
 **❓ ¿Debo usar `mlflow server` o `mlflow ui`?**
 
-`mlflow ui` es la UI sobre un backend filesystem (local). `mlflow server` levanta también una **REST API** para que otros procesos/máquinas registren runs remotamente. Para equipo: `server`. Para vos solo: `ui` alcanza.
+`mlflow ui` es el atajo para uso local. `mlflow server` permite configurar host, backend store y artifact store para que otros procesos o máquinas registren runs por su **API REST**. Para equipo: `server`. Para vos solo: `ui` alcanza.
 
 **❓ ¿`pyfunc` o el flavor nativo (`sklearn`, `pytorch`)?**
 
@@ -100,7 +269,7 @@ Perdés metadatos (params, metrics, run history). Los artefactos sobreviven si e
 
 **❓ ¿Cómo versionar el código junto al run?**
 
-MLflow registra automáticamente el commit git (`mlflow.source.git.commit` tag) si corrés desde un repo git limpio. Si tenés cambios sin commitear, el tag dice `dirty`. Política sana: el CI registra runs solo desde commits firmados.
+MLflow puede registrar el commit git (tag `mlflow.source.git.commit`) si corrés un script desde un repo y tiene GitPython disponible. Ese tag no avisa si hay cambios sin commitear: comprobalo vos. Política sana: el CI registra runs solo desde commits firmados.
 
 ## 🔗 Referencias
 

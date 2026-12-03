@@ -14,7 +14,7 @@ Al finalizar, el estudiante podrá:
 
 - Escribir manifests YAML para `Deployment`, `Service`, `ConfigMap`, `Secret`, `HPA`, `Ingress`.
 - Diferenciar `livenessProbe` (reinicia pod) de `readinessProbe` (saca del LB) de `startupProbe` (gracia inicial para modelos lentos).
-- Configurar `resources.requests`/`limits` y entender por qué un pod sin requests es OOM-killable y sin limits es noisy-neighbor.
+- Configurar `resources.requests`/`limits` y entender por qué un pod sin requests ni limits es de los primeros en ser desalojado y sin limits puede ser noisy-neighbor.
 - Hacer `kubectl rollout`/`rollback` y entender los `maxSurge`/`maxUnavailable` del rolling update.
 - Diagnosticar `CrashLoopBackOff`, `ImagePullBackOff`, `Pending`, `Evicted` con `kubectl describe` y `kubectl logs`.
 
@@ -29,6 +29,191 @@ Al finalizar, el estudiante podrá:
 | 5 | Rolling update + rollback | Deploy sin downtime y vuelta atrás. |
 | 6 | Ingress + service mesh (mention) | Cómo expone tráfico externo. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Pod | Uno o más contenedores que se programan juntos. |
+| Deployment | "Quiero N copias de este pod"; las repone y las actualiza. |
+| Service | Dirección estable que reparte pedidos entre pods listos. |
+| Probe | Pregunta periódica sobre la salud de un contenedor. |
+| `requests` / `limits` | Lo que se reserva y el máximo permitido. |
+| HPA | Ajusta la cantidad de pods según una métrica. |
+
+**Recorrido de la lección:** el problema → la intuición → reconciliar → probes → autoescalado → actualización sin cortes → manifiestos → práctica.
+
+### 1. El problema
+
+Tu contenedor atiende bien con poco tráfico. A mediodía llegan muchos más pedidos; de noche el proceso se cae y nadie lo repone; y publicar una versión nueva corta el servicio.
+
+### 2. La intuición
+
+Un termostato. No le decís "encendé la estufa": le decís "quiero 21 grados" y él compara y corrige sin parar. En Kubernetes declarás el **estado deseado** y unos controladores acercan el estado real a él.
+
+![Ciclo de reconciliación: estado deseado, observación y corrección](img/reconciliacion.svg)
+
+### 3. Reconciliar y repartir
+
+```python
+def reconciliar(deseados, pods):
+    vivos = [p for p in pods if p["vivo"]]
+    while len(vivos) < deseados:
+        vivos.append({"vivo": True, "listo": False})   # nace sin estar listo
+    return vivos[:deseados]
+
+pods = [{"vivo": True, "listo": True} for _ in range(3)]
+pods[1]["vivo"] = False                                # se cae uno
+pods = reconciliar(3, pods)
+destinos = [i for i, p in enumerate(pods) if p["listo"]]
+print("pods:", len(pods), "| reciben tráfico:", destinos)
+```
+
+Hay tres pods otra vez, pero solo dos reciben tráfico: el nuevo todavía no está listo. Para decidirlo existen las probes:
+
+| Probe | Pregunta | Si falla |
+|---|---|---|
+| `startupProbe` | ¿Terminó de arrancar? | Reinicia al agotar los intentos; hasta que pase, las otras no corren. |
+| `readinessProbe` | ¿Puede atender ahora? | Sale del Service, sin reiniciar. |
+| `livenessProbe` | ¿Sigue funcionando? | Reinicia el contenedor. |
+
+No hagas que `liveness` dependa de una base externa: si la base cae, se reinician todos los pods sin arreglar nada.
+
+### 4. El autoescalado, a mano
+
+El HPA calcula `deseadas = ceil(actuales × métrica / objetivo)`. Si la razón difiere de 1 en 10% o menos (tolerancia por defecto), no hace nada. Después aplica el mínimo y el máximo.
+
+Con 3 pods, 90% de CPU y objetivo 50%: `3 × 90 / 50 = 5.4`, que se redondea hacia arriba a **6**. El porcentaje de CPU se mide sobre el `requests`, no sobre el límite.
+
+```python
+import math
+
+def hpa(actuales, metrica, objetivo=50, minimo=3, maximo=10, tolerancia=0.1):
+    razon = metrica / objetivo
+    if abs(razon - 1) <= tolerancia:
+        return actuales
+    return max(minimo, min(maximo, math.ceil(actuales * razon)))
+
+pods_hpa = 3
+for demanda in [40, 90, 180, 300, 300, 120, 40]:    # uso que habría con 3 pods
+    uso = demanda * 3 / pods_hpa                    # uso medio por pod
+    nuevo = hpa(pods_hpa, uso)
+    print(f"uso={uso:6.1f}%  pods {pods_hpa} -> {nuevo}")
+    pods_hpa = nuevo
+```
+
+El número de pods sube 3 → 6 → 10 y queda en el máximo aunque con el pico el uso siga en 90%. Al bajar la carga vuelve a reducirse hasta 3. La simulación es simplificada: el HPA real aplica por defecto una ventana de estabilización de 5 minutos antes de achicar, y los pods nuevos tardan en estar listos.
+
+![Uso por pod y cantidad de pods durante un pico de carga](img/hpa.svg)
+
+### 5. Actualizar sin cortar
+
+Con `replicas = 4`, `maxSurge = 25%` y `maxUnavailable = 25%`: el primero redondea hacia arriba (1) y el segundo hacia abajo (1). Durante la actualización puede haber **hasta 5** pods y **al menos 3** disponibles.
+
+```python
+for replicas in (3, 4, 10):
+    surge = math.ceil(replicas * 0.25)
+    no_disp = math.floor(replicas * 0.25)
+    print(replicas, "máximo:", replicas + surge, "mínimo disponible:", replicas - no_disp)
+```
+
+Con 3 réplicas el mínimo disponible es 3, porque `floor(0.75)` es 0. Si la versión nueva nunca pasa `readiness`, el despliegue se estanca y los pods viejos siguen atendiendo. Sin esa probe, un pod que arranca pero no sabe predecir cuenta como listo.
+
+### 6. Los manifiestos
+
+No se aplican acá porque requieren un clúster.
+
+```text
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: iris-api}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: iris-api}}
+  template:
+    metadata: {labels: {app: iris-api}}
+    spec:
+      containers:
+        - name: api
+          image: iris-api:v1
+          ports: [{containerPort: 8000}]
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          startupProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: iris-api}
+spec:
+  selector: {app: iris-api}
+  ports: [{port: 80, targetPort: 8000}]
+```
+
+```text
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: iris-api}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: iris-api}
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 50}}
+```
+
+```text
+kubectl apply -f k8s/
+kubectl rollout status deployment/iris-api
+kubectl rollout undo deployment/iris-api
+```
+
+La `startupProbe` de ejemplo concede hasta 30 × 5 = 150 segundos para arrancar.
+
+### 7. Diagnóstico y cuándo usarlo
+
+1. **`Pending`:** ningún nodo puede alojar el pod; mirá `kubectl describe pod`.
+2. **Reinicios repetidos:** `kubectl logs --previous` muestra el intento anterior.
+3. **Corre pero no recibe tráfico:** falla `readiness` o el selector no coincide.
+4. **El HPA muestra `unknown`:** faltan métricas o `requests.cpu`.
+
+Si tenés un solo servicio con poco tráfico, una plataforma gestionada de contenedores da mucho menos trabajo. En la **clase 201** vas a ver la alternativa serverless.
+
+> **Comprobá que entendiste:** ¿qué probe protege a los usuarios de una versión que arranca pero no puede predecir?
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Con 4 pods, 80% de uso y objetivo 50%, ¿cuántos pide el HPA?
+2. ¿Y con 53% de uso?
+3. ¿Qué probe reinicia y cuál solo saca del tráfico?
+4. Con 10 réplicas y `maxSurge` 25%, ¿cuántos pods puede haber como máximo?
+
+**Respuestas**
+
+1. `ceil(6.4) = 7`.
+2. Los mismos 4: está dentro de la tolerancia.
+3. `liveness` reinicia; `readiness` saca del Service.
+4. 13.
+
+### Ideas para llevarte
+
+- Declarás el estado deseado y el clúster lo sostiene.
+- Vivo y listo son cosas distintas.
+- El HPA es una proporción con tolerancia y topes.
+- `requests` condiciona dónde entra el pod y cómo escala.
+- Sin una `readiness` honesta no hay actualización segura.
+
 ## 📖 Definiciones y características
 
 - **Pod**: unidad de scheduling. 1+ containers que comparten network + storage. Para ML: típicamente 1 container por pod.
@@ -37,11 +222,11 @@ Al finalizar, el estudiante podrá:
 - **livenessProbe**: si falla, K8s **reinicia** el container. Apuntar a `/health` con timeouts generosos.
 - **readinessProbe**: si falla, K8s **saca el pod del Service** (no recibe tráfico) pero NO lo reinicia. Apuntar a `/ready` que chequee modelo cargado + deps disponibles.
 - **startupProbe**: ventana de gracia para containers lentos en arrancar (modelos grandes). Mientras corre, liveness/readiness no se ejecutan. Una vez OK, pasan a evaluarse normalmente.
-- **resources.requests**: lo que el scheduler **reserva** para el pod. Sin requests, el pod va a "Best Effort" → primero en ser killed con presión de memoria.
+- **resources.requests**: lo que el scheduler **reserva** para el pod. Sin requests ni limits, el pod queda en "BestEffort" → de los primeros en ser desalojados con presión de memoria.
 - **resources.limits**: tope duro. Si memoria > limit: OOMKill. Si CPU > limit: throttling (no kill).
-- **HPA** (Horizontal Pod Autoscaler): escala réplicas entre `minReplicas` y `maxReplicas` según métrica (default: CPU%). Custom metrics (latency p99, queue depth) requieren `metrics-server` + adapter (Prometheus Adapter).
+- **HPA** (Horizontal Pod Autoscaler): escala réplicas entre `minReplicas` y `maxReplicas` según métrica (default: CPU%). CPU y memoria usan `metrics-server`; las custom metrics (latency p99, queue depth) requieren un adapter (por ejemplo, Prometheus Adapter).
 - **Rolling update**: estrategia default. Crea pods nuevos (`maxSurge`), espera readiness, mata viejos (`maxUnavailable`). Garantiza disponibilidad continua.
-- **Rollback**: `kubectl rollout undo deployment/<name>`. Vuelve al último ReplicaSet exitoso. Casi instantáneo si los pods viejos siguen referenciados.
+- **Rollback**: `kubectl rollout undo deployment/<name>`. Vuelve a la revisión anterior del Deployment. Casi instantáneo si los pods viejos siguen referenciados.
 
 ## 📂 Dataset / recursos
 
@@ -52,9 +237,9 @@ Al finalizar, el estudiante podrá:
 ## 🧪 Ejercicios
 
 1. **Cluster local**: `kind create cluster --name ml`. Pusheá la imagen local con `kind load docker-image iris-api:v1 --name ml`. Verificá con `kubectl get nodes`.
-2. **Deployment + Service**: aplicá los YAML del notebook. `kubectl get pods -w` mientras los 3 pods arrancan. `kubectl port-forward svc/iris-api 8000:80` y pegale con `curl localhost:8000/predict`.
+2. **Deployment + Service**: aplicá los YAML del notebook. `kubectl get pods -w` mientras los 3 pods arrancan. `kubectl port-forward svc/iris-api 8000:80` y pegale con `curl -X POST localhost:8000/predict -H 'content-type: application/json' -d '{"features":[5.1,3.5,1.4,0.2]}'`.
 3. **Probes**: cambiá `livenessProbe` a apuntar a `/wrong-endpoint`. Observá con `kubectl get pods -w` cómo entra en `CrashLoopBackOff`. Revertí.
-4. **HPA**: `kubectl apply -f hpa.yaml` con `targetCPUUtilizationPercentage: 50`. Generá carga con `kubectl run loadtester --image=busybox -it --rm -- /bin/sh -c "while true; do wget -q -O- iris-api/predict; done"`. Observá `kubectl get hpa -w` escalar de 3 → 10.
+4. **HPA**: `kubectl apply -f hpa.yaml` con `targetCPUUtilizationPercentage: 50`. Generá carga con `kubectl run loadtester --image=busybox -it --rm -- /bin/sh -c "while true; do wget -q -O- --header='content-type: application/json' --post-data='{\"features\":[5.1,3.5,1.4,0.2]}' http://iris-api/predict; done"`. Observá `kubectl get hpa -w` escalar de 3 → 10.
 5. **Rolling update + rollback**: cambiá la imagen a `iris-api:v2` (versión rota a propósito). `kubectl rollout status deployment/iris-api` debería timeoutear. `kubectl rollout undo deployment/iris-api` y verificá recuperación.
 
 ## 📝 Homework verificable

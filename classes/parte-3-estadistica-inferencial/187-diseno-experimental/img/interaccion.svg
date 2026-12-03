@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310">
+<title>Factorial 2x2: las líneas no son paralelas</title>
+<rect x="0.0" y="0.0" width="720.0" height="310.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Factorial 2x2: las líneas no son paralelas</text>
+<line x1="180.0" y1="250.0" x2="500.0" y2="250.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="170.0" y="254.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">8 %</text>
+<line x1="180.0" y1="211.0" x2="500.0" y2="211.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="170.0" y="215.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">10 %</text>
+<line x1="180.0" y1="172.0" x2="500.0" y2="172.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="170.0" y="176.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">12 %</text>
+<line x1="180.0" y1="133.0" x2="500.0" y2="133.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="170.0" y="137.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">14 %</text>
+<line x1="180.0" y1="94.0" x2="500.0" y2="94.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="170.0" y="98.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">16 %</text>
+<line x1="180.0" y1="55.0" x2="500.0" y2="55.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="170.0" y="59.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">18 %</text>
+<line x1="220.0" y1="211.0" x2="460.0" y2="172.0" stroke="#0969da" stroke-width="2.5"/>
+<circle cx="220.0" cy="211.0" r="4.0" fill="#0969da"/>
+<circle cx="460.0" cy="172.0" r="4.0" fill="#0969da"/>
+<text x="472.0" y="176.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="start">B bajo</text>
+<line x1="220.0" y1="191.5" x2="460.0" y2="74.5" stroke="#d9730d" stroke-width="2.5"/>
+<circle cx="220.0" cy="191.5" r="4.0" fill="#d9730d"/>
+<circle cx="460.0" cy="74.5" r="4.0" fill="#d9730d"/>
+<text x="472.0" y="78.5" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="start">B alto</text>
+<text x="220.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A bajo</text>
+<text x="460.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A alto</text>
+<text x="360.0" y="296.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Subir A suma 2 puntos con B bajo y 6 con B alto: hay interacción.</text>
+</svg>

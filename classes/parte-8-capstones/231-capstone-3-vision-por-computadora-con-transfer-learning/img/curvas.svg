@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="342" viewBox="0 0 720 342">
+<title>Accuracy en test (promedio de 10 muestras)</title>
+<rect x="0.0" y="0.0" width="720.0" height="342.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Accuracy en test (promedio de 10 muestras)</text>
+<line x1="60.0" y1="260.0" x2="340.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="60.0" y1="70.0" x2="60.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="60.0" y1="260.0" x2="340.0" y2="260.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="54.0" y="264.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.4</text>
+<line x1="60.0" y1="196.7" x2="340.0" y2="196.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="54.0" y="200.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.6</text>
+<line x1="60.0" y1="133.3" x2="340.0" y2="133.3" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="54.0" y="137.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.8</text>
+<line x1="60.0" y1="70.0" x2="340.0" y2="70.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="54.0" y="74.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1.0</text>
+<text x="200.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Imágenes centradas</text>
+<polyline points="100.0,99.4 200.0,83.9 300.0,79.5" fill="none" stroke="#d9730d" stroke-width="2.0"/>
+<circle cx="100.0" cy="99.4" r="4.0" fill="#d9730d"/>
+<circle cx="200.0" cy="83.9" r="4.0" fill="#d9730d"/>
+<circle cx="300.0" cy="79.5" r="4.0" fill="#d9730d"/>
+<polyline points="100.0,110.2 200.0,83.3 300.0,77.6" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<circle cx="100.0" cy="110.2" r="4.0" fill="#0969da"/>
+<circle cx="200.0" cy="83.3" r="4.0" fill="#0969da"/>
+<circle cx="300.0" cy="77.6" r="4.0" fill="#0969da"/>
+<text x="100.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">5</text>
+<text x="200.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="300.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<line x1="410.0" y1="260.0" x2="690.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="410.0" y1="70.0" x2="410.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="410.0" y1="260.0" x2="690.0" y2="260.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="404.0" y="264.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.4</text>
+<line x1="410.0" y1="196.7" x2="690.0" y2="196.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="404.0" y="200.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.6</text>
+<line x1="410.0" y1="133.3" x2="690.0" y2="133.3" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="404.0" y="137.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.8</text>
+<line x1="410.0" y1="70.0" x2="690.0" y2="70.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="404.0" y="74.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1.0</text>
+<text x="550.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Imágenes desplazadas</text>
+<polyline points="450.0,228.9 550.0,177.1 650.0,157.9" fill="none" stroke="#d9730d" stroke-width="2.0"/>
+<circle cx="450.0" cy="228.9" r="4.0" fill="#d9730d"/>
+<circle cx="550.0" cy="177.1" r="4.0" fill="#d9730d"/>
+<circle cx="650.0" cy="157.9" r="4.0" fill="#d9730d"/>
+<polyline points="450.0,219.5 550.0,153.1 650.0,116.7" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<circle cx="450.0" cy="219.5" r="4.0" fill="#0969da"/>
+<circle cx="550.0" cy="153.1" r="4.0" fill="#0969da"/>
+<circle cx="650.0" cy="116.7" r="4.0" fill="#0969da"/>
+<text x="450.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">5</text>
+<text x="550.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="650.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<circle cx="250.0" cy="300.0" r="4.0" fill="#d9730d"/>
+<text x="262.0" y="304.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">píxeles</text>
+<circle cx="390.0" cy="300.0" r="4.0" fill="#0969da"/>
+<text x="402.0" y="304.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">features transferidas</text>
+<text x="360.0" y="328.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: ejemplos etiquetados por clase. El eje vertical empieza en 0.4.</text>
+</svg>

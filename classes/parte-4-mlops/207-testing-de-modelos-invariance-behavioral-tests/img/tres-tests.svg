@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230">
+<title>Tres preguntas distintas al mismo modelo</title>
+<rect x="0.0" y="0.0" width="720.0" height="230.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres preguntas distintas al mismo modelo</text>
+<rect x="20.0" y="55.0" width="210.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="125.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">MFT</text>
+<text x="125.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">caso obvio</text>
+<rect x="20.0" y="135.0" width="210.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="125.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ingreso alto, poca deuda</text>
+<text x="125.0" y="177.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">debe aprobar</text>
+<line x1="125.0" y1="113.0" x2="125.0" y2="133.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="128.5,125.8 125.0,133.0 121.5,125.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="255.0" y="55.0" width="210.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Invarianza</text>
+<text x="360.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">cambio irrelevante</text>
+<rect x="255.0" y="135.0" width="210.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="360.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Juan -&gt; María</text>
+<text x="360.0" y="177.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">misma decisión</text>
+<line x1="360.0" y1="113.0" x2="360.0" y2="133.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,125.8 360.0,133.0 356.5,125.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="490.0" y="55.0" width="210.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="595.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Direccional</text>
+<text x="595.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">cambio con sentido</text>
+<rect x="490.0" y="135.0" width="210.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="595.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ingreso 60 -&gt; 70</text>
+<text x="595.0" y="177.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">p no baja</text>
+<line x1="595.0" y1="113.0" x2="595.0" y2="133.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="598.5,125.8 595.0,133.0 591.5,125.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="216.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Invarianza y direccional comparan el modelo consigo mismo.</text>
+</svg>

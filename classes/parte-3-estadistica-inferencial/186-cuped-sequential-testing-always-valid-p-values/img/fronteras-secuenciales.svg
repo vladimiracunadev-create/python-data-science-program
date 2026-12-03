@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310">
+<title>Cuánto debe valer |z| para parar en cada mirada</title>
+<rect x="0.0" y="0.0" width="720.0" height="310.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cuánto debe valer |z| para parar en cada mirada</text>
+<line x1="100.0" y1="250.0" x2="560.0" y2="250.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="90.0" y="254.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0</text>
+<line x1="100.0" y1="211.0" x2="560.0" y2="211.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="90.0" y="215.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1</text>
+<line x1="100.0" y1="172.0" x2="560.0" y2="172.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="90.0" y="176.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">2</text>
+<line x1="100.0" y1="133.0" x2="560.0" y2="133.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="90.0" y="137.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">3</text>
+<line x1="100.0" y1="94.0" x2="560.0" y2="94.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="90.0" y="98.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">4</text>
+<line x1="100.0" y1="55.0" x2="560.0" y2="55.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="90.0" y="59.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">5</text>
+<polyline points="100.0,73.3 215.0,125.1 330.0,148.0 445.0,161.7 560.0,171.0" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<text x="570.0" y="169.0" font-family="Arial" font-size="12" fill="#0969da" text-anchor="start">O'Brien-Fleming</text>
+<polyline points="100.0,155.7 215.0,155.7 330.0,155.7 445.0,155.7 560.0,155.7" fill="none" stroke="#d9730d" stroke-width="2.5"/>
+<text x="570.0" y="151.7" font-family="Arial" font-size="12" fill="#d9730d" text-anchor="start">Pocock</text>
+<polyline points="100.0,173.6 215.0,173.6 330.0,173.6 445.0,173.6 560.0,173.6" fill="none" stroke="#c93c37" stroke-width="2.5"/>
+<text x="570.0" y="189.6" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="start">ingenuo 1.96</text>
+<line x1="100.0" y1="250.0" x2="560.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="100.0" y1="250.0" x2="100.0" y2="255.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="100.0" y="269.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">1</text>
+<line x1="215.0" y1="250.0" x2="215.0" y2="255.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="215.0" y="269.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">2</text>
+<line x1="330.0" y1="250.0" x2="330.0" y2="255.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="330.0" y="269.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">3</text>
+<line x1="445.0" y1="250.0" x2="445.0" y2="255.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="445.0" y="269.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4</text>
+<line x1="560.0" y1="250.0" x2="560.0" y2="255.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="560.0" y="269.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">5</text>
+<text x="360.0" y="296.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cinco miradas equiespaciadas; fronteras calculadas por simulación.</text>
+</svg>

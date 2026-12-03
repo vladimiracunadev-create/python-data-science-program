@@ -29,6 +29,156 @@ Al finalizar, el estudiante podrá:
 | 5 | Análisis de shadow data | Comparación distribucional (KS) + métricas estimadas. |
 | 6 | A/B test riguroso | Effect size + poder + duración mínima. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Shadow | El modelo nuevo calcula en paralelo y su respuesta no se usa. |
+| Canary | Una fracción chica de usuarios recibe de verdad el modelo nuevo. |
+| Asignación estable | El mismo usuario cae siempre en el mismo grupo. |
+| Rollback | Volver al modelo anterior. |
+| Poder estadístico | Probabilidad de detectar un efecto que realmente existe. |
+
+**Recorrido de la lección:** el problema → shadow → canary → cuántos datos hacen falta → rollback → infraestructura → práctica.
+
+### El problema
+
+Un challenger que gana offline (clase 203) todavía puede fallar en producción: recibe campos vacíos que no había visto, tarda demasiado o mejora la accuracy y empeora las ventas. Hay que probarlo con tráfico real **limitando el daño posible**.
+
+Un piloto nuevo primero observa desde la cabina (shadow) y después vuela pocos tramos supervisados (canary).
+
+![Comparación del flujo de pedidos en shadow y en canary](img/estrategias.svg)
+
+### Shadow: mirar sin tocar
+
+Cada pedido va a los dos modelos. Al usuario le llega solo el champion; ambas salidas se registran.
+
+A mano, con cinco pedidos: champion `[1, 0, 1, 1, 0]` y challenger `[1, 0, 0, 1, 0]`. Coinciden en 4 de 5, un acuerdo del 80 %.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(7)
+score = rng.uniform(0, 1, 1000)
+champion = (score > 0.50).astype(int)
+challenger = (score > 0.55).astype(int)       # candidato más exigente
+
+respuesta = champion                          # lo único que ve el usuario
+print("acuerdo:", np.mean(champion == challenger))
+print("aprobados:", champion.mean(), "->", challenger.mean())
+```
+
+El desacuerdo no dice quién tiene razón: dice **dónde mirar**. Shadow detecta errores, latencia y cambios grandes de comportamiento, pero no puede medir cómo reacciona el usuario, porque este nunca ve la respuesta nueva.
+
+### Canary: asignar de forma estable
+
+Sortear en cada pedido haría que una persona salte entre modelos. En cambio, se calcula un hash del identificador y se lo convierte en un número de 0 a 99, el "balde".
+
+```python
+import hashlib
+
+def grupo(usuario, porcentaje, experimento="modelo-v2"):
+    clave = f"{experimento}:{usuario}".encode()
+    balde = int(hashlib.sha256(clave).hexdigest(), 16) % 100
+    return "challenger" if balde < porcentaje else "champion"
+
+usuarios = [f"u{i}" for i in range(10_000)]
+al_5 = {u for u in usuarios if grupo(u, 5) == "challenger"}
+al_25 = {u for u in usuarios if grupo(u, 25) == "challenger"}
+print(len(al_5), len(al_25), al_5 <= al_25)
+```
+
+Al subir del 5 % al 25 %, quienes ya estaban se quedan. El nombre del experimento entra en la clave para que otro experimento reparta distinto. No uses `hash()` de Python para esto: con textos cambia entre procesos.
+
+### Cuántos datos hacen falta
+
+Para comparar dos proporciones, con significancia 0,05 y poder 0,8, una aproximación del tamaño **por grupo** es `(1,96 + 0,84)² · [p1(1−p1) + p2(1−p2)] / (p2 − p1)²`.
+
+A mano, para pasar de 0,80 a 0,82: `7,84 × (0,16 + 0,1476) / 0,0004`, unas 6.000 observaciones por grupo.
+
+```python
+from scipy.stats import norm
+
+def muestra_por_grupo(p1, p2, alfa=0.05, poder=0.8):
+    z = norm.ppf(1 - alfa / 2) + norm.ppf(poder)
+    return int(np.ceil(z**2 * (p1 * (1 - p1) + p2 * (1 - p2)) / (p2 - p1) ** 2))
+
+for mejora in (0.04, 0.02, 0.01):
+    print(mejora, muestra_por_grupo(0.80, 0.80 + mejora))
+```
+
+![Muestra necesaria por grupo según el tamaño de la mejora a detectar](img/muestra.svg)
+
+Detectar la mitad de efecto exige cerca de **cuatro veces** más datos. Con un canary del 5 %, el grupo chico es el que marca el reloj: si recibe 300 observaciones por día, juntar 6.000 lleva unos 20 días. El diseño del test se desarrolla en la clase 185.
+
+### Rollback con reglas escritas antes
+
+Un canary sirve si hay una condición de salida. Exigir varias ventanas malas seguidas evita reaccionar a un pico.
+
+```python
+latencia_champion = [100, 102, 99, 101, 100, 103]
+latencia_canary = [105, 180, 104, 135, 140, 150]
+
+malas, peso = 0, 5
+for ventana, (a, b) in enumerate(zip(latencia_champion, latencia_canary), 1):
+    malas = malas + 1 if b > 1.2 * a else 0
+    if malas == 3:
+        peso = 0
+        print("rollback en la ventana", ventana)
+        break
+print("peso final del canary:", peso)
+```
+
+La ventana 2 es mala pero aislada. Estas reglas protegen **métricas de guarda** (errores, latencia). No reemplazan el análisis de la métrica principal, y mirar el p-valor a cada rato para frenar cuando "da significativo" infla los falsos positivos.
+
+### En la infraestructura
+
+Requiere un cluster con Istio; es un fragmento de `VirtualService` y no se ejecutó.
+
+```text
+http:
+- route:
+  - destination: {host: modelo, subset: champion}
+    weight: 95
+  - destination: {host: modelo, subset: challenger}
+    weight: 5
+```
+
+Un peso de Istio reparte pedidos, no usuarios: para que sea estable hay que agregar enrutado por cabecera o cookie, o hacer la asignación en la aplicación.
+
+### Diagnóstico, cuándo usarlo y qué sigue
+
+- **El canary recibe mucho más o menos de lo esperado:** revisá la asignación antes de leer métricas.
+- **Los grupos ya diferían antes del cambio:** no son comparables.
+- **Shadow vuelve lento al sistema:** ejecutalo de forma asíncrona o sobre una muestra.
+
+No uses shadow si el modelo produce efectos (cobrar, enviar correos) que no podés aislar. Con poco tráfico, un canary detecta fallas groseras, no mejoras finas. En la **clase 205** el foco pasa de si el modelo funciona a **por qué** decide lo que decide.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. ¿Qué estrategia no muestra a ningún usuario la salida del modelo nuevo?
+2. Un usuario cae en el balde 12. ¿Está en el canary al 10 %? ¿Y al 25 %?
+3. Si querés detectar una mejora cinco veces menor, ¿cuánto crece la muestra, aproximadamente?
+4. ¿Por qué exigir tres ventanas malas?
+
+**Respuestas**
+
+1. Shadow.
+2. Al 10 % no; al 25 % sí.
+3. Unas 25 veces.
+4. Para no volver atrás por un pico aislado, a cambio de reaccionar más tarde.
+
+### Ideas para llevarte
+
+- Shadow prueba el funcionamiento; canary expone y mide.
+- La asignación debe ser estable y reproducible.
+- Los efectos chicos necesitan muchos datos.
+- Las condiciones de rollback se escriben antes de empezar.
+
 ## 📖 Definiciones y características
 
 - **Shadow deployment**: el modelo nuevo recibe el mismo tráfico que el viejo, predice, pero su predicción **NO se devuelve al usuario**. Se loggea para análisis. Ventaja: cero riesgo. Costo: 2× compute.
@@ -106,7 +256,7 @@ Análisis por segmento siempre. Si segmento A mejora 10% y segmento B empeora 5%
 
 **❓ ¿Stat test correcto para A/B con accuracy?**
 
-Para **proporciones** (CTR, conversion): test de proporciones con corrección de continuidad. Para **medias** (latencia, revenue/user): t-test de Welch (no asume varianzas iguales). Para **counts** (clicks/usuario): Mann-Whitney o bootstrap (típicamente no-normal). Ver Partes 3 (clases 176-178) para más detalle.
+Para **proporciones** (CTR, conversion): test de proporciones con corrección de continuidad. Para **medias** (latencia, revenue/user): t-test de Welch (no asume varianzas iguales). Para **counts** (clicks/usuario): Mann-Whitney o bootstrap (típicamente no-normal). Ver Parte 3 (clases 176-178 y 185) para más detalle.
 
 ## 🔗 Referencias
 

@@ -29,6 +29,176 @@ Al finalizar, el estudiante podrá:
 | 5 | Content-based para item cold-start | Embeddings de texto/imágenes. |
 | 6 | Bandits para explorar | Cuando offline metrics no alcanzan. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Cold-start | No hay historial suficiente para personalizar. |
+| Prior | Lo que suponés antes de ver datos. |
+| Shrinkage | Acercar al promedio las estimaciones con pocos datos. |
+| Onboarding | Preguntar preferencias al empezar. |
+| Fold-in | Calcular el vector de un usuario nuevo sin reentrenar todo. |
+| Bandit | Método que reparte oportunidades entre explorar y explotar. |
+
+**Recorrido de la lección:** el problema → la idea → shrinkage a mano → el usuario con 0, 1, 3… interacciones → explorar ítems nuevos → diagnóstico → práctica.
+
+### 1. El problema
+
+Un usuario recién llegado, un ítem recién publicado o un producto recién lanzado no tienen una fila o una columna útil en `R`.
+
+### 2. La intuición
+
+Un mozo que no te conoce primero sugiere el plato de la casa, después pregunta qué te gusta y, a medida que volvés, ajusta. El sistema hace lo mismo por **etapas**.
+
+![Estrategia según la cantidad de interacciones del usuario](img/etapas.svg)
+
+### 3. Shrinkage a mano
+
+`puntaje = (suma de notas + m·C) / (n + m)`, con `C = 3.5` (media global) y `m = 10`:
+
+- Ítem X: 2 notas de 5. `(10 + 35) / 12 = 3.75`.
+- Ítem Y: 200 notas con media 4.5. `(900 + 35) / 210 = 4.45`.
+
+Por promedio simple ganaba X (5.0 contra 4.5). Con shrinkage gana Y: dos notas no alcanzan para despegarse mucho del promedio.
+
+```python
+import numpy as np
+
+C, m = 3.5, 10
+for nombre, n, media in [("X", 2, 5.0), ("Y", 200, 4.5), ("Z", 0, 0.0)]:
+    print(nombre, round((n * media + m * C) / (n + m), 2))
+```
+
+Sin notas (Z), el puntaje es exactamente el prior.
+
+![Puntaje con shrinkage según la cantidad de notas para dos medias observadas](img/shrinkage.svg)
+
+### 4. El usuario nuevo, interacción por interacción
+
+Usamos datos sintéticos (300 usuarios, 100 ítems, 5 temas ocultos, un ítem escondido por usuario). Los factores de ítem salen de 200 usuarios; los otros 100 hacen de recién llegados. Para cada uno resolvemos **solo su vector** (fold-in), igual que un paso de ALS de la clase 217.
+
+```python
+import numpy as np
+
+def datos(seed=0, n_users=300, n_items=100, n_grupos=5):
+    rng = np.random.default_rng(seed)
+    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario
+    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem
+    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares
+    R = np.zeros((n_users, n_items))
+    test = np.zeros(n_users, dtype=int)
+    for u in range(n_users):
+        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema
+        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())
+        R[u, vistos[:-1]] = 1                    # 12 para entrenar
+        test[u] = vistos[-1]                     # 1 escondido para evaluar
+    return R, test, gu, gi
+
+def hit_rate(scores, R, test, k=10):
+    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto
+    top = np.argsort(-scores, axis=1, kind="stable")[:, :k]
+    return (top == test[:, None]).any(axis=1).mean()
+
+R, test, gu, gi = datos()
+
+viejos, nuevos = R[:200], R[200:]
+objetivo = test[200:]
+Vt = np.linalg.svd(viejos, full_matrices=False)[2]
+Q = Vt[:5].T                                   # 5 factores por ítem
+popular = viejos.sum(axis=0)
+
+desempate = 1e-9 * np.random.default_rng(5).random(nuevos.shape)
+
+def acierto(scores, historial):
+    s = np.where(historial > 0, -np.inf, scores + desempate)
+    top = np.argsort(-s, axis=1, kind="stable")[:, :10]
+    return round(float((top == objetivo[:, None]).any(axis=1).mean()), 2)
+
+rng = np.random.default_rng(0)
+orden = [rng.permutation(np.flatnonzero(fila)) for fila in nuevos]
+for n in [0, 1, 3, 6, 12]:
+    H = np.zeros_like(nuevos)
+    for u in range(100):
+        H[u, orden[u][:n]] = 1
+    P = np.linalg.solve(Q.T @ Q + 0.1 * np.eye(5), Q.T @ H.T).T     # fold-in
+    declarado = np.eye(5)[gu[200:]][:, gi] * 1000 + popular         # tema + popularidad
+    print(n, acierto(np.tile(popular, (100, 1)), H),
+          acierto(P @ Q.T, H), acierto(declarado, H))
+```
+
+| Interacciones | Popularidad | Fold-in | Tema declarado + popularidad |
+|---|---|---|---|
+| 0 | 0.28 | 0.08 | 0.36 |
+| 1 | 0.28 | 0.23 | 0.36 |
+| 3 | 0.29 | 0.30 | 0.36 |
+| 6 | 0.30 | 0.33 | 0.38 |
+| 12 | 0.33 | 0.45 | 0.46 |
+
+Sin historial, el fold-in da el vector cero y su lista es azar (`0.08`). Con 1 interacción todavía pierde contra la popularidad; con 3 apenas la iguala; con 12 la supera con claridad. Los valores de popularidad suben un poco porque al excluir más ítems vistos quedan menos competidores. Son 100 usuarios: diferencias de uno o dos centésimos no significan nada.
+
+El onboarding simulado es **optimista**: suponemos que la persona declara exactamente su tema oculto. En la realidad las respuestas son parciales y con ruido.
+
+### 5. El ítem nuevo: explorar
+
+El contenido (clase 218) permite ubicar un ítem sin historial. Para saber si gusta hay que **mostrarlo**. Thompson sampling guarda para cada ítem una distribución Beta de su tasa de clics, sortea un valor de cada una y muestra el mayor.
+
+```python
+tasas = np.array([0.05, 0.08, 0.15])      # reales, desconocidas para el sistema
+
+def simular(politica, rondas=3000):
+    rng = np.random.default_rng(7)
+    exitos, intentos = np.zeros(3), np.zeros(3)
+    for _ in range(rondas):
+        if politica == "thompson":
+            arm = np.argmax(rng.beta(1 + exitos, 1 + intentos - exitos))
+        elif rng.random() < 0.1:                       # epsilon-greedy: explora
+            arm = rng.integers(3)
+        else:                                          # explota lo mejor estimado
+            arm = np.argmax((exitos + 1) / (intentos + 2))
+        intentos[arm] += 1
+        exitos[arm] += rng.random() < tasas[arm]
+    return intentos.astype(int), int(exitos.sum())
+
+for politica in ["epsilon", "thompson"]:
+    intentos, clics = simular(politica)
+    print(politica, intentos, clics)
+```
+
+En esta corrida las dos concentran la mayoría de las 3.000 rondas en el mejor ítem: epsilon-greedy reparte `111`, `117` y `2772` y logra `426` clics; Thompson reparte `103`, `282` y `2615` y logra `414`. Una sola corrida con una semilla no decide qué política es mejor: para comparar hay que repetir muchas veces.
+
+### 6. Diagnóstico, cuándo usarlo y qué sigue
+
+1. **¿Los ítems nuevos nunca aparecen?** Reservales posiciones o usá exploración.
+2. **¿Todo converge al prior?** `m` es demasiado grande.
+3. **¿La personalización temprana es peor que la popularidad?** Retrasá el cambio de etapa; medilo por cantidad de interacciones.
+
+No explores sin límites donde un error sea costoso o riesgoso. La **clase 222** muestra qué librerías implementan estas piezas.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Con `C = 3`, `m = 5` y 5 notas de 5, ¿cuál es el puntaje?
+2. ¿Qué vector produce el fold-in para un historial vacío?
+3. ¿Por qué epsilon-greedy sigue gastando tráfico en opciones malas?
+4. ¿Cómo distinguís item cold-start de system cold-start?
+
+**Respuestas**
+
+1. `(25 + 15) / 10 = 4`.
+2. El vector cero: no ordena nada.
+3. Porque explora con la misma probabilidad aunque ya tenga mucha evidencia.
+4. En el primero falta historial de un ítem; en el segundo, de casi todo.
+
+### Ideas para llevarte
+
+- Cold-start se maneja con etapas y respaldos explícitos.
+- Con pocos datos, acercá la estimación a un prior.
+- El fold-in personaliza sin reentrenar el modelo completo.
+- Sin exploración, un ítem nuevo no puede demostrar que sirve.
+
 ## 📖 Definiciones y características
 
 - **User cold-start**: usuario sin historial (recién registrado). El modelo no tiene `p_u`. Estrategias: popularity, onboarding, demographics.
@@ -89,7 +259,7 @@ Híbrido: pregunta directa básica (1-2 items) + observar primeras N.
 
 **❓ ¿Mostrar items "Nuevo" boost por cuánto tiempo?**
 
-Depende del catálogo. News: minutos-horas. Movies: días-semanas. Productos e-commerce: días. Decay logarítmico: `boost = 1 / (1 + days)`.
+Depende del catálogo. News: minutos-horas. Movies: días-semanas. Productos e-commerce: días. Decay hiperbólico: `boost = 1 / (1 + days)`.
 
 **❓ ¿Bandits valen la pena vs A/B test?**
 

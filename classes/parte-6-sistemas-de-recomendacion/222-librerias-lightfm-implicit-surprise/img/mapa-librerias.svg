@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330">
+<title>Primera elección de librería</title>
+<rect x="0.0" y="0.0" width="720.0" height="330.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Primera elección de librería</text>
+<rect x="260.0" y="50.0" width="200.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">¿Qué dato tenés?</text>
+<text x="360.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">punto de partida</text>
+<rect x="40.0" y="150.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="130.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Notas</text>
+<text x="130.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">feedback explícito</text>
+<line x1="360.0" y1="108.0" x2="130.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="137.7,150.2 130.0,148.0 136.5,143.3" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="40.0" y="240.0" width="180.0" height="56.0" fill="#dbeafe" stroke="#57606a"/>
+<text x="130.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">surprise</text>
+<text x="130.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">vecinos, SVD</text>
+<line x1="130.0" y1="208.0" x2="130.0" y2="238.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="133.5,230.8 130.0,238.0 126.5,230.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="270.0" y="150.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Conducta</text>
+<text x="360.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">sin atributos</text>
+<line x1="360.0" y1="108.0" x2="360.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,140.8 360.0,148.0 356.5,140.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="270.0" y="240.0" width="180.0" height="56.0" fill="#dbeafe" stroke="#57606a"/>
+<text x="360.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">implicit</text>
+<text x="360.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ALS, BPR</text>
+<line x1="360.0" y1="208.0" x2="360.0" y2="238.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,230.8 360.0,238.0 356.5,230.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="500.0" y="150.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="590.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Conducta</text>
+<text x="590.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">con atributos</text>
+<line x1="360.0" y1="108.0" x2="590.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="583.5,143.3 590.0,148.0 582.3,150.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="500.0" y="240.0" width="180.0" height="56.0" fill="#dbeafe" stroke="#57606a"/>
+<text x="590.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lightfm</text>
+<text x="590.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">híbrido</text>
+<line x1="590.0" y1="208.0" x2="590.0" y2="238.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="593.5,230.8 590.0,238.0 586.5,230.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="316.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Es un punto de partida: confirmalo con un benchmark propio.</text>
+</svg>

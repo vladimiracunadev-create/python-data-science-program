@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="325" viewBox="0 0 720 325">
+<title>Qué demuestra cada entrega</title>
+<rect x="0.0" y="0.0" width="720.0" height="325.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué demuestra cada entrega</text>
+<rect x="40.0" y="45.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Filas y columnas</text>
+<text x="180.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">datos tabulares</text>
+<line x1="320.0" y1="72.0" x2="400.0" y2="72.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,68.5 400.0,72.0 392.8,75.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="45.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Capstone 1</text>
+<text x="540.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 229</text>
+<rect x="40.0" y="115.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="138.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Texto o fechas</text>
+<text x="180.0" y="157.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">elegís una rama</text>
+<line x1="320.0" y1="142.0" x2="400.0" y2="142.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,138.5 400.0,142.0 392.8,145.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="115.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="138.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Capstone 2</text>
+<text x="540.0" y="157.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 230</text>
+<rect x="40.0" y="185.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Imágenes</text>
+<text x="180.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">modelo preentrenado</text>
+<line x1="320.0" y1="212.0" x2="400.0" y2="212.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,208.5 400.0,212.0 392.8,215.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="185.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Capstone 3</text>
+<text x="540.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 231</text>
+<rect x="40.0" y="255.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="278.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres proyectos listos</text>
+<text x="180.0" y="297.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">para mostrar</text>
+<line x1="320.0" y1="282.0" x2="400.0" y2="282.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,278.5 400.0,282.0 392.8,285.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="255.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="278.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Portafolio público</text>
+<text x="540.0" y="297.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 232</text>
+</svg>

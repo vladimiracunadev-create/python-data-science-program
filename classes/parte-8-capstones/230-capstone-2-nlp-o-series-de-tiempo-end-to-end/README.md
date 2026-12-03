@@ -29,10 +29,196 @@ Al finalizar, el estudiante podrá:
 | 5 | Backtesting + intervalos | NLP: slice analysis (longitud, idioma, clase). Series: expanding window + cuantiles P10/P90. |
 | 6 | Empaquetado + endpoint + drift | Docker + FastAPI (`/predict` o `/forecast`) + reporte de drift + Model Card final. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Horizonte | Cuántos pasos hacia adelante pronosticás. |
+| Backtesting | Repetir el pronóstico desde varios momentos del pasado. |
+| Naive estacional | Predecir lo mismo que en el período anterior (la semana pasada). |
+| Cuantil P10 / P90 | Valores bajo los cuales debería caer el real el 10 % / 90 % de las veces. |
+| Slice | Subconjunto donde medís por separado. |
+
+**Recorrido de la lección:** elegir rama → fases → series de punta a punta → texto mínimo → calidad → errores.
+
+### 1. El problema y la intuición
+
+En series y en texto es fácil obtener un número que engaña. Es como estudiar con el examen resuelto al lado: si el modelo ve el futuro, o si el test repite las frases del train, la nota no dice nada sobre lo que pasará después.
+
+### 2. Cómo planificar
+
+Elegí **una** rama según los datos que puedas conseguir, no según la moda:
+
+| Pregunta | Rama NLP | Rama series |
+|---|---|---|
+| ¿Qué es una fila? | Un texto con etiqueta | Un valor en una fecha |
+| ¿Cómo separo? | Estratificado y sin textos repetidos | Por tiempo |
+| ¿Contra qué comparo? | TF-IDF + logística | Naive estacional |
+| ¿Dónde se rompe? | Negaciones, textos largos, otro idioma | Cambios de nivel, feriados |
+
+Fijá además, **antes** de modelar, para qué se usa la salida, cada cuánto se actualiza y, en series, el horizonte.
+
+### 3. Fases y decisiones
+
+![Backtesting con ventana que crece: cada fila entrena con el pasado y evalúa los 14 días siguientes](img/backtesting.svg)
+
+El orden es: definición → EDA → separación y baselines → modelo → intervalos o slices → endpoint. No pases al modelo moderno sin tener los baselines funcionando con el mismo evaluador.
+
+### 4. Un ejemplo a mano
+
+Valores reales `[10, 12]` y pronóstico `[11, 15]`: los errores son 1 y 3, y el MAE es 2. Si en train el naive estacional se equivocó 4 en promedio, `MASE = 2 / 4 = 0.5`.
+
+Cuidado: la escala del MASE sale del **entrenamiento**. Que sea menor que 1 no garantiza ganarle al naive estacional en el período evaluado, y que sea mayor no implica perder. Compará siempre los dos en las mismas ventanas.
+
+### 5. Proyecto mínimo ejecutable (series)
+
+```python
+import numpy as np
+from sklearn.linear_model import Ridge
+
+rng = np.random.default_rng(7)
+t = np.arange(730)                                       # dos años diarios sintéticos
+semana = np.array([0, 2, 3, 4, 8, 15, 11])[t % 7]
+y = 100 + 0.05 * t + semana + rng.normal(0, 3, len(t))
+H = 14                                                   # horizonte: dos semanas
+
+def naive(hist):
+    return np.repeat(hist[-1], H)
+
+def naive_estacional(hist):
+    return np.resize(hist[-7:], H)                       # repite la última semana
+
+def ridge_con_lags(hist):
+    lags = [1, 7, 14]
+    X = np.array([[hist[i - k] for k in lags] for i in range(14, len(hist))])
+    modelo = Ridge(alpha=1.0).fit(X, hist[14:])
+    serie = list(hist)
+    for _ in range(H):                                   # recursivo: usa sus propias predicciones
+        serie.append(modelo.predict([[serie[-k] for k in lags]])[0])
+    return np.array(serie[-H:])
+```
+
+```python
+def mase(real, pred, hist):
+    escala = np.mean(np.abs(hist[7:] - hist[:-7]))       # error del naive estacional en train
+    return np.mean(np.abs(real - pred)) / escala
+
+def smape(real, pred):
+    return np.mean(2 * np.abs(real - pred) / (np.abs(real) + np.abs(pred)))
+
+cortes = [len(y) - H * k for k in range(8, 0, -1)]       # 8 ventanas que avanzan en el tiempo
+modelos = {"naive": naive, "estacional": naive_estacional, "ridge": ridge_con_lags}
+errores = {}
+for nombre, f in modelos.items():
+    m, s = [], []
+    for c in cortes:
+        hist, real = y[:c], y[c:c + H]                   # nunca se mira el futuro
+        pred = f(hist)
+        m.append(mase(real, pred, hist))
+        s.append(smape(real, pred))
+    errores[nombre] = m
+    print(f"{nombre:10s} MASE={np.mean(m):.3f} sMAPE={100 * np.mean(s):.2f} %")
+```
+
+Ridge queda en MASE 1.048: mayor que 1 y, aun así, mejor que el naive estacional medido en las mismas ventanas (1.089). La ventaja es chica; antes de elegirlo, preguntate si justifica mantenerlo. Con el criterio «MASE < 1.0» del homework, este modelo no aprobaría.
+
+Ahora los intervalos. El margen se calibra con los errores de las primeras ventanas y se evalúa en las posteriores:
+
+```python
+def pinball(real, q, tau):
+    d = real - q
+    return float(np.mean(np.maximum(tau * d, (tau - 1) * d)))
+
+# Calibración: residuos de las primeras 4 ventanas. Evaluación: las 4 siguientes.
+residuos = np.concatenate([y[c:c + H] - ridge_con_lags(y[:c]) for c in cortes[:4]])
+q10, q90 = np.quantile(residuos, [0.1, 0.9])
+reales = np.concatenate([y[c:c + H] for c in cortes[4:]])
+preds = np.concatenate([ridge_con_lags(y[:c]) for c in cortes[4:]])
+cobertura = np.mean((reales >= preds + q10) & (reales <= preds + q90))
+print(f"margen: {q10:.2f} a {q90:+.2f}")
+print(f"cobertura={cobertura:.2f} (objetivo 0.80)")
+print(f"pinball P10={pinball(reales, preds + q10, 0.1):.3f} P90={pinball(reales, preds + q90, 0.9):.3f}")
+```
+
+![Valores reales de las últimas cuatro ventanas junto al pronóstico y su banda P10 a P90](img/intervalos.svg)
+
+La banda debía cubrir el 80 % y cubrió el 75 % de 56 días. Con tan pocos puntos, y errores que pueden estar relacionados entre sí, no alcanza para afirmar que está mal calibrada; se informa y se vigila.
+
+### 6. La rama NLP en chico
+
+Frases sintéticas, para mostrar por qué existen los slices:
+
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import f1_score
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+
+cosas = ["producto", "envío", "servicio", "precio", "empaque"]
+buenas = ["excelente", "bueno", "rápido", "genial"]
+malas = ["pésimo", "malo", "lento", "horrible"]
+def frases(adjetivos, plantilla):
+    return [plantilla.format(c, a) for c in cosas for a in adjetivos]
+
+train = frases(buenas, "el {} fue {}") + frases(malas, "el {} fue {}")
+y_train = [1] * 20 + [0] * 20
+simples = frases(buenas, "{}: {}") + frases(malas, "{}: {}")
+negadas = frases(buenas, "el {} no fue {}") + frases(malas, "el {} no fue {}")
+
+clf = make_pipeline(TfidfVectorizer(), LogisticRegression()).fit(train, y_train)
+print("simples F1 =", round(f1_score(y_train, clf.predict(simples), average="macro"), 2))
+etiq_neg = [0] * 20 + [1] * 20                           # «no fue bueno» es negativo
+print("negadas F1 =", round(f1_score(etiq_neg, clf.predict(negadas), average="macro"), 2))
+```
+
+F1 1.0 en frases simples y 0.0 en las negadas: el modelo suma pesos de palabras y no aprendió que «no» invierte el sentido, porque nunca lo vio. Un promedio de ambos grupos escondería el problema. Con datos reales los números no serán tan extremos.
+
+### 7. Criterios de calidad
+
+- Los baselines y el modelo pasan por el **mismo** evaluador.
+- Se reporta el error por ventana, horizonte o slice, además del promedio.
+- Los intervalos informan su cobertura observada.
+- El endpoint rechaza entradas imposibles (horizonte negativo, texto vacío).
+- La Model Card dice cuándo reentrenar.
+
+### 8. Diagnóstico, cuándo usarlo y qué sigue
+
+| Señal | Qué revisar primero |
+|---|---|
+| El error casi desaparece | Una feature usa el valor que querés predecir. |
+| El error crece con el horizonte | Es habitual al pronosticar en forma recursiva; informalo por horizonte. |
+| Cobertura muy baja | Residuos medidos sobre train, o de un período más tranquilo. |
+| Buen F1 y quejas | Slices que no mediste. |
+
+Si el naive estacional ya cumple el objetivo del negocio, usalo. Si necesitás explicar causas, un pronóstico no alcanza. En la **clase 231** pasás a imágenes, donde en lugar de crear las features reutilizás las de un modelo preentrenado.
+
+### Practicá antes de los ejercicios
+
+1. ¿Por qué no se mezclan las filas de una serie?
+2. Real 20, cuantil P90 estimado 18. ¿Cuál es la pinball loss?
+3. Tu MASE es 0.9 y el del naive estacional es 0.8 en las mismas ventanas. ¿Quién gana?
+4. ¿Por qué un lag de 1 obliga a pronosticar en forma recursiva a 14 días?
+
+**Respuestas**
+
+1. Porque el modelo entrenaría con datos posteriores a los que predice.
+2. `0.9 · (20 − 18) = 1.8`.
+3. El naive estacional: su error es menor.
+4. Porque para el día 2 hace falta el valor del día 1, que todavía no existe.
+
+### Ideas para llevarte
+
+- La separación debe imitar el momento de uso.
+- El baseline define si hay proyecto.
+- Un intervalo sin cobertura medida no dice cuánto confiar.
+- Los slices muestran lo que el promedio tapa.
+
 ## 📖 Definiciones y características
 
 - **sMAPE** (symmetric MAPE): `mean(2·|y−ŷ| / (|y|+|ŷ|))`. Acotada en [0, 2], no estalla cuando `y=0` (a diferencia de MAPE).
-- **MASE** (Mean Absolute Scaled Error): error escalado por el error del **naive estacional in-sample**. `MASE<1` ⇒ mejor que naive; comparable entre series de distinta escala.
+- **MASE** (Mean Absolute Scaled Error): error escalado por el error del **naive estacional in-sample**. `MASE<1` ⇒ error menor que el del naive estacional **in-sample** (no garantiza ganarle en el test); comparable entre series de distinta escala.
 - **Pinball loss** (quantile loss): `max(τ·(y−ŷ), (τ−1)·(y−ŷ))`. Loss correcta para **predicción de cuantiles** (intervalos P10/P90).
 - **Backtesting expanding window**: `train[0:T₀] → predict[T₀:T₀+h]`, luego `train[0:T₀+h] → predict[...]`, etc. No re-mezcla; respeta el orden temporal.
 - **Slice analysis (NLP)**: medir métricas por subconjunto (longitud del texto, idioma, clase) — un F1 global de 0.92 puede esconder F1=0.40 en textos largos.
@@ -70,7 +256,7 @@ Repositorio con:
 
 | Síntoma / mensaje | Causa y cómo arreglar |
 |---|---|
-| sMAPE = 200% en algunos puntos | `y=0` con `ŷ>0`. **Fix**: usar sMAPE simétrica `2·|y−ŷ|/(|y|+|ŷ|+ε)`, o cambiar a MASE. |
+| sMAPE = 200% en algunos puntos | `y=0` con `ŷ>0`. Es el máximo de la métrica y un ε no lo evita. **Fix**: con ceros frecuentes, usar MAE o MASE. |
 | Modelo de forecast "perfecto" en test | Hiciste `train_test_split` con `shuffle=True`. **Fix**: split temporal: `train = df[:T₀]`, `test = df[T₀:]`. Nunca shuffle en series. |
 | `transformers` no carga pesos en Docker | Falta caché o no hay internet. **Fix**: descargar pesos en build (`RUN python -c "from transformers import ..."`) o montar volumen `~/.cache/huggingface`. |
 | F1 global alto pero el cliente reclama | No hiciste slice analysis. **Fix**: reportar F1 por longitud/idioma/clase; un slice débil explica las quejas. |
@@ -89,7 +275,7 @@ Sí — es válido como baseline en RAG o clasificación zero-shot, pero el caps
 
 **❓ ¿Por qué MASE además de sMAPE?**
 
-Porque MASE es **comparable entre series** (escala-invariante vs el naive estacional). Si reportás solo sMAPE, no podés saber si 12% es bueno o malo sin contexto. MASE < 1 ⇒ mejor que naive, en cualquier serie.
+Porque MASE es **comparable entre series** (escala-invariante vs el naive estacional). Si reportás solo sMAPE, no podés saber si 12% es bueno o malo sin contexto. MASE < 1 ⇒ error menor que el del naive estacional in-sample; para saber si le gana en el test, medí los dos en las mismas ventanas.
 
 **❓ ¿FastAPI o BentoML?**
 

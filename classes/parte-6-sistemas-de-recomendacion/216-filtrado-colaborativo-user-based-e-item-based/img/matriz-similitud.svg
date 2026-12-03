@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260">
+<title>De la matriz usuario-ítem a las similitudes</title>
+<rect x="0.0" y="0.0" width="720.0" height="260.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">De la matriz usuario-ítem a las similitudes</text>
+<text x="172.0" y="58.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">Interacciones</text>
+<text x="522.0" y="58.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">Coseno entre columnas</text>
+<text x="103.0" y="82.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">A</text>
+<text x="149.0" y="82.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">B</text>
+<text x="195.0" y="82.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">C</text>
+<text x="241.0" y="82.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">D</text>
+<text x="72.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end" font-weight="bold">U1</text>
+<rect x="80.0" y="90.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="103.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="126.0" y="90.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="149.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="172.0" y="90.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="195.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="218.0" y="90.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="241.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<text x="72.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end" font-weight="bold">U2</text>
+<rect x="80.0" y="122.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="103.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="126.0" y="122.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="149.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="172.0" y="122.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="195.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="218.0" y="122.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="241.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<text x="72.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end" font-weight="bold">U3</text>
+<rect x="80.0" y="154.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="103.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="126.0" y="154.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="149.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="172.0" y="154.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="195.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="218.0" y="154.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="241.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<text x="72.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end" font-weight="bold">U4</text>
+<rect x="80.0" y="186.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="103.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="126.0" y="186.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="149.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="172.0" y="186.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="195.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="218.0" y="186.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="241.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<text x="453.0" y="82.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">A</text>
+<text x="499.0" y="82.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">B</text>
+<text x="545.0" y="82.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">C</text>
+<text x="591.0" y="82.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">D</text>
+<text x="422.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end" font-weight="bold">A</text>
+<rect x="430.0" y="90.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="453.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="476.0" y="90.0" width="46.0" height="32.0" fill="#dbeafe" stroke="#d0d7de"/>
+<text x="499.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.82</text>
+<rect x="522.0" y="90.0" width="46.0" height="32.0" fill="#dbeafe" stroke="#d0d7de"/>
+<text x="545.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.41</text>
+<rect x="568.0" y="90.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="591.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<text x="422.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end" font-weight="bold">B</text>
+<rect x="430.0" y="122.0" width="46.0" height="32.0" fill="#dbeafe" stroke="#d0d7de"/>
+<text x="453.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.82</text>
+<rect x="476.0" y="122.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="499.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="522.0" y="122.0" width="46.0" height="32.0" fill="#dbeafe" stroke="#d0d7de"/>
+<text x="545.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.5</text>
+<rect x="568.0" y="122.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="591.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<text x="422.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end" font-weight="bold">C</text>
+<rect x="430.0" y="154.0" width="46.0" height="32.0" fill="#dbeafe" stroke="#d0d7de"/>
+<text x="453.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.41</text>
+<rect x="476.0" y="154.0" width="46.0" height="32.0" fill="#dbeafe" stroke="#d0d7de"/>
+<text x="499.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.5</text>
+<rect x="522.0" y="154.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="545.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="568.0" y="154.0" width="46.0" height="32.0" fill="#dbeafe" stroke="#d0d7de"/>
+<text x="591.0" y="175.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.71</text>
+<text x="422.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end" font-weight="bold">D</text>
+<rect x="430.0" y="186.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="453.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="476.0" y="186.0" width="46.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="499.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="522.0" y="186.0" width="46.0" height="32.0" fill="#dbeafe" stroke="#d0d7de"/>
+<text x="545.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.71</text>
+<rect x="568.0" y="186.0" width="46.0" height="32.0" fill="#b6d4fe" stroke="#d0d7de"/>
+<text x="591.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<line x1="290.0" y1="154.0" x2="385.0" y2="154.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="377.8,150.5 385.0,154.0 377.8,157.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="246.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">A y B comparten dos usuarios, por eso su similitud es la mayor fuera de la diagonal.</text>
+</svg>

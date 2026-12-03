@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350">
+<title>Los dos grupos están calibrados</title>
+<rect x="0.0" y="0.0" width="720.0" height="350.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Los dos grupos están calibrados</text>
+<line x1="100.0" y1="300.0" x2="620.0" y2="300.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="100.0" y1="300.0" x2="100.0" y2="60.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="100.0" y1="300.0" x2="620.0" y2="60.0" stroke="#d0d7de" stroke-width="1.5"/>
+<polyline points="188.2,226.2 235.9,233.5 286.6,213.6 335.8,190.8 386.8,167.0 437.3,140.7 487.1,121.5 535.6,103.5" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<circle cx="188.2" cy="226.2" r="4.0" fill="#0969da"/>
+<circle cx="235.9" cy="233.5" r="4.0" fill="#0969da"/>
+<circle cx="286.6" cy="213.6" r="4.0" fill="#0969da"/>
+<circle cx="335.8" cy="190.8" r="4.0" fill="#0969da"/>
+<circle cx="386.8" cy="167.0" r="4.0" fill="#0969da"/>
+<circle cx="437.3" cy="140.7" r="4.0" fill="#0969da"/>
+<circle cx="487.1" cy="121.5" r="4.0" fill="#0969da"/>
+<circle cx="535.6" cy="103.5" r="4.0" fill="#0969da"/>
+<polyline points="183.3,255.8 232.6,237.9 282.0,214.4 333.5,188.9 383.7,169.3 434.8,141.2 484.3,113.5 529.4,98.7" fill="none" stroke="#d9730d" stroke-width="2.0"/>
+<circle cx="183.3" cy="255.8" r="4.0" fill="#d9730d"/>
+<circle cx="232.6" cy="237.9" r="4.0" fill="#d9730d"/>
+<circle cx="282.0" cy="214.4" r="4.0" fill="#d9730d"/>
+<circle cx="333.5" cy="188.9" r="4.0" fill="#d9730d"/>
+<circle cx="383.7" cy="169.3" r="4.0" fill="#d9730d"/>
+<circle cx="434.8" cy="141.2" r="4.0" fill="#d9730d"/>
+<circle cx="484.3" cy="113.5" r="4.0" fill="#d9730d"/>
+<circle cx="529.4" cy="98.7" r="4.0" fill="#d9730d"/>
+<text x="130.0" y="80.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="start" font-weight="bold">A = 0</text>
+<text x="130.0" y="100.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="start" font-weight="bold">A = 1</text>
+<text x="92.0" y="64.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">1</text>
+<text x="92.0" y="304.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">0</text>
+<text x="360.0" y="320.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">score medio del tramo (0 a 1)</text>
+<text x="100.0" y="50.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">fracción real de positivos</text>
+<text x="360.0" y="336.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La diagonal gris es la calibración perfecta.</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240">
+<title>Columnas que necesita la consulta</title>
+<rect x="0.0" y="0.0" width="720.0" height="240.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Columnas que necesita la consulta</text>
+<text x="220.0" y="67.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">dia (se lee)</text>
+<rect x="230.0" y="50.0" width="180.0" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="418.0" y="67.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">781 KiB</text>
+<text x="220.0" y="107.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">fare (se lee)</text>
+<rect x="230.0" y="90.0" width="180.0" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="418.0" y="107.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">781 KiB</text>
+<text x="220.0" y="147.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">tip (se omite)</text>
+<rect x="230.0" y="130.0" width="180.0" height="24.0" fill="#d0d7de" stroke="none"/>
+<text x="418.0" y="147.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">781 KiB</text>
+<text x="220.0" y="187.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">nota (se omite)</text>
+<rect x="230.0" y="170.0" width="360.0" height="24.0" fill="#d0d7de" stroke="none"/>
+<text x="598.0" y="187.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1562 KiB</text>
+<text x="360.0" y="226.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Tamaño estimado en memoria por Polars; no es el tamaño en disco.</text>
+</svg>

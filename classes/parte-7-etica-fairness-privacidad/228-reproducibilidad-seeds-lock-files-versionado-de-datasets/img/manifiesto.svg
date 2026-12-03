@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="210" viewBox="0 0 720 210">
+<title>Qué fija un manifiesto de experimento</title>
+<rect x="0.0" y="0.0" width="720.0" height="210.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué fija un manifiesto de experimento</text>
+<rect x="22.0" y="52.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="97.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Código</text>
+<text x="97.0" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">commit o hash</text>
+<rect x="197.0" y="52.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="272.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Datos</text>
+<text x="272.0" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">hash</text>
+<rect x="372.0" y="52.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="447.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Ambiente</text>
+<text x="447.0" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">lock file</text>
+<rect x="547.0" y="52.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="622.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Azar</text>
+<text x="622.0" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">semillas</text>
+<line x1="97.0" y1="112.0" x2="360.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="353.2,135.8 360.0,140.0 352.5,142.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="272.0" y1="112.0" x2="360.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="354.2,134.5 360.0,140.0 352.1,141.1" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="447.0" y1="112.0" x2="360.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="367.9,141.1 360.0,140.0 365.8,134.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="622.0" y1="112.0" x2="360.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="367.5,142.7 360.0,140.0 366.8,135.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="285.0" y="140.0" width="150.0" height="40.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">manifest.json</text>
+<text x="360.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle"></text>
+<text x="360.0" y="196.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Si cambia cualquiera de las cuatro entradas, puede cambiar el resultado.</text>
+</svg>

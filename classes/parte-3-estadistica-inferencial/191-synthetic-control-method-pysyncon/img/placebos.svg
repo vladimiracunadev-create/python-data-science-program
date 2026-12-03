@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+<title>Razón RMSPE posterior / previo</title>
+<rect x="0.0" y="0.0" width="720.0" height="360.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Razón RMSPE posterior / previo</text>
+<text x="200.0" y="61.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">tratada</text>
+<rect x="210.0" y="46.0" width="365.5" height="20.0" fill="#0969da" stroke="none"/>
+<text x="583.5" y="61.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">12.18</text>
+<text x="200.0" y="91.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">donante 1</text>
+<rect x="210.0" y="76.0" width="55.2" height="20.0" fill="#57606a" stroke="none"/>
+<text x="273.2" y="91.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1.84</text>
+<text x="200.0" y="121.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">donante 2</text>
+<rect x="210.0" y="106.0" width="13.1" height="20.0" fill="#57606a" stroke="none"/>
+<text x="231.1" y="121.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.44</text>
+<text x="200.0" y="151.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">donante 3</text>
+<rect x="210.0" y="136.0" width="69.3" height="20.0" fill="#57606a" stroke="none"/>
+<text x="287.3" y="151.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">2.31</text>
+<text x="200.0" y="181.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">donante 4</text>
+<rect x="210.0" y="166.0" width="32.2" height="20.0" fill="#57606a" stroke="none"/>
+<text x="250.2" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1.07</text>
+<text x="200.0" y="211.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">donante 5</text>
+<rect x="210.0" y="196.0" width="42.4" height="20.0" fill="#57606a" stroke="none"/>
+<text x="260.4" y="211.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1.41</text>
+<text x="200.0" y="241.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">donante 6</text>
+<rect x="210.0" y="226.0" width="119.8" height="20.0" fill="#57606a" stroke="none"/>
+<text x="337.8" y="241.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">3.99</text>
+<text x="200.0" y="271.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">donante 7</text>
+<rect x="210.0" y="256.0" width="66.4" height="20.0" fill="#57606a" stroke="none"/>
+<text x="284.4" y="271.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">2.21</text>
+<text x="200.0" y="301.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">donante 8</text>
+<rect x="210.0" y="286.0" width="64.2" height="20.0" fill="#57606a" stroke="none"/>
+<text x="282.2" y="301.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">2.14</text>
+<text x="360.0" y="346.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada donante se analiza como si hubiera sido tratado.</text>
+</svg>

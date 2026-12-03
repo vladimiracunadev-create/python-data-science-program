@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220">
+<title>Mismos aciertos, distinto orden</title>
+<rect x="0.0" y="0.0" width="720.0" height="220.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Mismos aciertos, distinto orden</text>
+<text x="130.0" y="85.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold">Lista 1</text>
+<rect x="150.0" y="60.0" width="76.0" height="40.0" fill="#bbf7d0" stroke="#57606a"/>
+<text x="188.0" y="85.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1: sí</text>
+<rect x="240.0" y="60.0" width="76.0" height="40.0" fill="#bbf7d0" stroke="#57606a"/>
+<text x="278.0" y="85.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2: sí</text>
+<rect x="330.0" y="60.0" width="76.0" height="40.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="368.0" y="85.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3: no</text>
+<rect x="420.0" y="60.0" width="76.0" height="40.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="458.0" y="85.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4: no</text>
+<rect x="510.0" y="60.0" width="76.0" height="40.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="548.0" y="85.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">5: no</text>
+<text x="130.0" y="145.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold">Lista 2</text>
+<rect x="150.0" y="120.0" width="76.0" height="40.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="188.0" y="145.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1: no</text>
+<rect x="240.0" y="120.0" width="76.0" height="40.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="278.0" y="145.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2: no</text>
+<rect x="330.0" y="120.0" width="76.0" height="40.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="368.0" y="145.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3: no</text>
+<rect x="420.0" y="120.0" width="76.0" height="40.0" fill="#bbf7d0" stroke="#57606a"/>
+<text x="458.0" y="145.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4: sí</text>
+<rect x="510.0" y="120.0" width="76.0" height="40.0" fill="#bbf7d0" stroke="#57606a"/>
+<text x="548.0" y="145.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">5: sí</text>
+<text x="360.0" y="206.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Precision@5 y recall@5 coinciden; AP y NDCG no.</text>
+</svg>

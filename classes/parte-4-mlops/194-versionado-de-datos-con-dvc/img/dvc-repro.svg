@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="265" viewBox="0 0 720 265">
+<title>Qué se vuelve a ejecutar</title>
+<rect x="0.0" y="0.0" width="720.0" height="265.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué se vuelve a ejecutar</text>
+<rect x="20.0" y="45.0" width="340.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="190.0" y="65.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">Corrida</text>
+<rect x="360.0" y="45.0" width="170.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="445.0" y="65.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">prepare</text>
+<rect x="530.0" y="45.0" width="170.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="615.0" y="65.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">train</text>
+<rect x="20.0" y="75.0" width="340.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="190.0" y="95.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1. primera corrida</text>
+<rect x="360.0" y="75.0" width="170.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="445.0" y="95.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ejecuta</text>
+<rect x="530.0" y="75.0" width="170.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="615.0" y="95.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ejecuta</text>
+<rect x="20.0" y="105.0" width="340.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="190.0" y="125.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2. sin cambios</text>
+<rect x="360.0" y="105.0" width="170.0" height="30.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="445.0" y="125.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">saltea</text>
+<rect x="530.0" y="105.0" width="170.0" height="30.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="615.0" y="125.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">saltea</text>
+<rect x="20.0" y="135.0" width="340.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="190.0" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3. cambia test_size</text>
+<rect x="360.0" y="135.0" width="170.0" height="30.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="445.0" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">saltea</text>
+<rect x="530.0" y="135.0" width="170.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="615.0" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ejecuta</text>
+<rect x="20.0" y="165.0" width="340.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="190.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4. cambia código, misma salida</text>
+<rect x="360.0" y="165.0" width="170.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="445.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ejecuta</text>
+<rect x="530.0" y="165.0" width="170.0" height="30.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="615.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">saltea</text>
+<rect x="20.0" y="195.0" width="340.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="190.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">5. cambian los datos</text>
+<rect x="360.0" y="195.0" width="170.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="445.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ejecuta</text>
+<rect x="530.0" y="195.0" width="170.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="615.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ejecuta</text>
+<text x="360.0" y="251.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La decisión depende del contenido de las entradas de cada stage.</text>
+</svg>

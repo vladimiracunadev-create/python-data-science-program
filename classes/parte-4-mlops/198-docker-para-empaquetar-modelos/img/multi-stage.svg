@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="285" viewBox="0 0 720 285">
+<title>Build multi-stage</title>
+<rect x="0.0" y="0.0" width="720.0" height="285.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Build multi-stage</text>
+<text x="30.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Etapa builder (no se publica)</text>
+<rect x="101.0" y="68.0" width="150.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="176.0" y="91.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">base</text>
+<text x="176.0" y="110.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">python slim</text>
+<line x1="251.0" y1="96.0" x2="285.0" y2="96.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="277.8,92.5 285.0,96.0 277.8,99.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="285.0" y="68.0" width="150.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="360.0" y="91.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">compilar</text>
+<text x="360.0" y="110.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">solo para build</text>
+<line x1="435.0" y1="96.0" x2="469.0" y2="96.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="461.8,92.5 469.0,96.0 461.8,99.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="469.0" y="68.0" width="150.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="544.0" y="91.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">librerías</text>
+<text x="544.0" y="110.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">en /install</text>
+<text x="30.0" y="172.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Etapa final (se publica)</text>
+<rect x="101.0" y="188.0" width="150.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="176.0" y="211.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">base limpia</text>
+<text x="176.0" y="230.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">python slim</text>
+<line x1="251.0" y1="216.0" x2="285.0" y2="216.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="277.8,212.5 285.0,216.0 277.8,219.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="285.0" y="188.0" width="150.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="360.0" y="211.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">librerías</text>
+<text x="360.0" y="230.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">COPY --from</text>
+<line x1="435.0" y1="216.0" x2="469.0" y2="216.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="461.8,212.5 469.0,216.0 461.8,219.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="469.0" y="188.0" width="150.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="544.0" y="211.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">app y modelo</text>
+<text x="544.0" y="230.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">usuario app</text>
+<line x1="544.0" y1="124.0" x2="544.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="544.0" y1="148.0" x2="360.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="360.0" y1="148.0" x2="360.0" y2="188.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,180.8 360.0,188.0 356.5,180.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="271.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El compilador queda fuera de la imagen final.</text>
+</svg>

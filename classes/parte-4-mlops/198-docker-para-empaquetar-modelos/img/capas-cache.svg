@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="295" viewBox="0 0 720 295">
+<title>Después de cambiar solo app.py</title>
+<rect x="0.0" y="0.0" width="720.0" height="295.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Después de cambiar solo app.py</text>
+<text x="185.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Orden malo</text>
+<text x="535.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Orden bueno</text>
+<rect x="50.0" y="70.0" width="270.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="185.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">COPY . /app</text>
+<text x="185.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">se reconstruye</text>
+<rect x="50.0" y="135.0" width="270.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="185.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">RUN pip install</text>
+<text x="185.0" y="177.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">se reconstruye</text>
+<rect x="400.0" y="70.0" width="270.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="535.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">COPY requirements.txt</text>
+<text x="535.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">cache</text>
+<rect x="400.0" y="135.0" width="270.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="535.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">RUN pip install</text>
+<text x="535.0" y="177.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">cache</text>
+<rect x="400.0" y="200.0" width="270.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="535.0" y="223.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">COPY app.py</text>
+<text x="535.0" y="242.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">se reconstruye</text>
+<text x="360.0" y="281.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Una capa que cambia invalida todas las que vienen después.</text>
+</svg>

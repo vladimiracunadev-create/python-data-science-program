@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230">
+<title>Cobertura real de la media lognormal con n = 30</title>
+<rect x="0.0" y="0.0" width="720.0" height="230.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cobertura real de la media lognormal con n = 30</text>
+<text x="210.0" y="72.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">percentile</text>
+<rect x="220.0" y="55.0" width="329.8" height="24.0" fill="#0969da" stroke="none"/>
+<text x="519.8" y="72.0" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="end" font-weight="bold">86.8 %</text>
+<text x="210.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">basic</text>
+<rect x="220.0" y="95.0" width="319.6" height="24.0" fill="#d9730d" stroke="none"/>
+<text x="509.6" y="112.0" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="end" font-weight="bold">84.1 %</text>
+<text x="210.0" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">BCa</text>
+<rect x="220.0" y="135.0" width="333.3" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="523.3" y="152.0" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="end" font-weight="bold">87.7 %</text>
+<line x1="581.0" y1="45.0" x2="581.0" y2="175.0" stroke="#1f2328" stroke-width="1.5"/>
+<text x="581.0" y="190.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">nominal 95 %</text>
+<text x="360.0" y="216.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">2 000 muestras simuladas: ningún método llega al 95 %.</text>
+</svg>

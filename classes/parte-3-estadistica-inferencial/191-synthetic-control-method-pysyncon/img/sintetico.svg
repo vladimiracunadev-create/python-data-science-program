@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="325" viewBox="0 0 720 325">
+<title>Observado frente a control sintético</title>
+<rect x="0.0" y="0.0" width="720.0" height="325.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Observado frente a control sintético</text>
+<line x1="70.0" y1="270.0" x2="690.0" y2="270.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="62.0" x2="70.0" y2="270.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="486.9" y1="62.0" x2="486.9" y2="270.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="492.9" y="262.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">intervención</text>
+<polyline points="70.0,245.3 91.4,228.1 112.8,215.8 134.1,200.1 155.5,189.7 176.9,191.1 198.3,187.1 219.7,181.7 241.0,191.2 262.4,176.1 283.8,189.2 305.2,192.6 326.6,188.7 347.9,192.3 369.3,194.2 390.7,177.0 412.1,170.9 433.4,160.6 454.8,149.7 476.2,134.3 497.6,173.6 519.0,157.6 540.3,142.1 561.7,143.7 583.1,140.3 604.5,134.4 625.9,136.0 647.2,127.4 668.6,133.4 690.0,134.1" fill="none" stroke="#0969da" stroke-width="3"/>
+<polyline points="70.0,247.4 91.4,223.4 112.8,217.5 134.1,200.9 155.5,193.4 176.9,189.5 198.3,186.0 219.7,182.6 241.0,183.7 262.4,187.1 283.8,186.1 305.2,189.7 326.6,190.8 347.9,192.3 369.3,188.2 390.7,179.4 412.1,174.4 433.4,158.7 454.8,149.1 476.2,137.6 497.6,122.1 519.0,112.8 540.3,92.8 561.7,94.2 583.1,87.4 604.5,85.2 625.9,86.5 647.2,83.2 668.6,85.3 690.0,88.9" fill="none" stroke="#d9730d" stroke-width="2.0"/>
+<text x="70.0" y="286.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<text x="283.8" y="286.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="497.6" y="286.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="690.0" y="286.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">29</text>
+<text x="64.0" y="274.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">13</text>
+<text x="64.0" y="176.1" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">21</text>
+<text x="64.0" y="66.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">30</text>
+<line x1="80.0" y1="46.0" x2="102.0" y2="46.0" stroke="#0969da" stroke-width="3"/>
+<text x="108.0" y="50.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">tratada</text>
+<line x1="380.0" y1="46.0" x2="402.0" y2="46.0" stroke="#d9730d" stroke-width="3"/>
+<text x="408.0" y="50.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">sintética</text>
+<text x="360.0" y="311.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: período. Vertical: resultado.</text>
+</svg>

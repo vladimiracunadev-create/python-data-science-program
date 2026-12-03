@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310">
+<title>Probabilidad de al menos un falso positivo</title>
+<rect x="0.0" y="0.0" width="720.0" height="310.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Probabilidad de al menos un falso positivo</text>
+<line x1="70.0" y1="230.0" x2="660.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="230.0" x2="70.0" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="70.0" y="248.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">1</text>
+<line x1="178.4" y1="230.0" x2="178.4" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="178.4" y="248.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<line x1="298.8" y1="230.0" x2="298.8" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="298.8" y="248.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<line x1="419.2" y1="230.0" x2="419.2" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="419.2" y="248.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">30</text>
+<line x1="539.6" y1="230.0" x2="539.6" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="539.6" y="248.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">40</text>
+<line x1="660.0" y1="230.0" x2="660.0" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="660.0" y="248.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<polyline points="70.0,221.2 82.0,212.9 94.1,205.0 106.1,197.5 118.2,190.4 130.2,183.6 142.2,177.2 154.3,171.1 166.3,165.3 178.4,159.8 190.4,154.5 202.4,149.6 214.5,144.8 226.5,140.3 238.6,136.1 250.6,132.0 262.7,128.2 274.7,124.5 286.7,121.0 298.8,117.7 310.8,114.6 322.9,111.6 334.9,108.8 346.9,106.1 359.0,103.5 371.0,101.1 383.1,98.8 395.1,96.6 407.1,94.5 419.2,92.6 431.2,90.7 443.3,88.9 455.3,87.2 467.3,85.6 479.4,84.1 491.4,82.6 503.5,81.2 515.5,79.9 527.6,78.7 539.6,77.5 551.6,76.4 563.7,75.3 575.7,74.3 587.8,73.3 599.8,72.4 611.8,71.5 623.9,70.7 635.9,69.9 648.0,69.2 660.0,68.5" fill="none" stroke="#c93c37" stroke-width="2.0"/>
+<polyline points="70.0,221.2 82.0,221.4 94.1,221.4 106.1,221.4 118.2,221.4 130.2,221.4 142.2,221.4 154.3,221.4 166.3,221.4 178.4,221.4 190.4,221.4 202.4,221.4 214.5,221.4 226.5,221.5 238.6,221.5 250.6,221.5 262.7,221.5 274.7,221.5 286.7,221.5 298.8,221.5 310.8,221.5 322.9,221.5 334.9,221.5 346.9,221.5 359.0,221.5 371.0,221.5 383.1,221.5 395.1,221.5 407.1,221.5 419.2,221.5 431.2,221.5 443.3,221.5 455.3,221.5 467.3,221.5 479.4,221.5 491.4,221.5 503.5,221.5 515.5,221.5 527.6,221.5 539.6,221.5 551.6,221.5 563.7,221.5 575.7,221.5 587.8,221.5 599.8,221.5 611.8,221.5 623.9,221.5 635.9,221.5 648.0,221.5 660.0,221.5" fill="none" stroke="#0f766e" stroke-width="2.0"/>
+<text x="55.0" y="234.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0</text>
+<text x="55.0" y="146.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.5</text>
+<text x="55.0" y="59.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1</text>
+<circle cx="298.8" cy="117.7" r="4.0" fill="#c93c37"/>
+<text x="306.8" y="133.7" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="start">20 tests: 64 %</text>
+<rect x="220.0" y="260.0" width="12.0" height="12.0" fill="#c93c37" stroke="none"/>
+<text x="238.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">sin corregir</text>
+<rect x="380.0" y="260.0" width="12.0" height="12.0" fill="#0f766e" stroke="none"/>
+<text x="398.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">Bonferroni</text>
+<text x="360.0" y="296.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: cantidad de tests independientes con H0 cierta.</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+<title>Accuracy por grupo al reducir B en el train</title>
+<rect x="0.0" y="0.0" width="720.0" height="300.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Accuracy por grupo al reducir B en el train</text>
+<text x="30.0" y="66.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">B = 50.0% del train</text>
+<text x="250.0" y="66.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">grupo A</text>
+<rect x="260.0" y="50.0" width="247.5" height="22.0" fill="#0969da" stroke="none"/>
+<text x="515.5" y="66.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.688</text>
+<text x="250.0" y="100.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">grupo B</text>
+<rect x="260.0" y="84.0" width="242.3" height="22.0" fill="#d9730d" stroke="none"/>
+<text x="510.3" y="100.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.673</text>
+<text x="30.0" y="142.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">B = 20.0% del train</text>
+<text x="250.0" y="142.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">grupo A</text>
+<rect x="260.0" y="126.0" width="320.8" height="22.0" fill="#0969da" stroke="none"/>
+<text x="588.8" y="142.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.891</text>
+<text x="250.0" y="176.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">grupo B</text>
+<rect x="260.0" y="160.0" width="163.0" height="22.0" fill="#d9730d" stroke="none"/>
+<text x="431.0" y="176.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.453</text>
+<text x="30.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">B = 2.4% del train</text>
+<text x="250.0" y="218.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">grupo A</text>
+<rect x="260.0" y="202.0" width="331.1" height="22.0" fill="#0969da" stroke="none"/>
+<text x="599.1" y="218.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.920</text>
+<text x="250.0" y="252.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">grupo B</text>
+<rect x="260.0" y="236.0" width="140.1" height="22.0" fill="#d9730d" stroke="none"/>
+<text x="408.1" y="252.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.389</text>
+<text x="360.0" y="286.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Test balanceado, datos sintéticos, regresión logística.</text>
+</svg>

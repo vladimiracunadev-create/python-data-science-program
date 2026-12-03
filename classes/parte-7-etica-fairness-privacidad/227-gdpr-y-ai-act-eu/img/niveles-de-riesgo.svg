@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330">
+<title>AI Act: esquema simplificado por riesgo</title>
+<rect x="0.0" y="0.0" width="720.0" height="330.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">AI Act: esquema simplificado por riesgo</text>
+<rect x="220.0" y="48.0" width="280.0" height="56.0" fill="#fde2e1" stroke="#57606a"/>
+<text x="360.0" y="71.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Prácticas prohibidas</text>
+<text x="360.0" y="90.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">no se pueden usar</text>
+<rect x="165.0" y="110.0" width="390.0" height="56.0" fill="#fdebd3" stroke="#57606a"/>
+<text x="360.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Alto riesgo</text>
+<text x="360.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">obligaciones extensas</text>
+<rect x="110.0" y="172.0" width="500.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Transparencia</text>
+<text x="360.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">avisar a las personas</text>
+<rect x="55.0" y="234.0" width="610.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="360.0" y="257.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Resto</text>
+<text x="360.0" y="276.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">sin obligaciones específicas de nivel</text>
+<text x="360.0" y="316.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Esquema didáctico. Confirmá cada caso en el texto oficial (EUR-Lex).</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="395" viewBox="0 0 720 395">
+<title>Qué mirar según la preocupación</title>
+<rect x="0.0" y="0.0" width="720.0" height="395.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué mirar según la preocupación</text>
+<rect x="40.0" y="45.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">¿Trata peor a un grupo?</text>
+<text x="180.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">decisiones sobre personas</text>
+<line x1="320.0" y1="72.0" x2="400.0" y2="72.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,68.5 400.0,72.0 392.8,75.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="45.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Sesgo y fairness</text>
+<text x="540.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 223-224</text>
+<rect x="40.0" y="115.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="138.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">¿Revela a un individuo?</text>
+<text x="180.0" y="157.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">estadísticas o modelos</text>
+<line x1="320.0" y1="142.0" x2="400.0" y2="142.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,138.5 400.0,142.0 392.8,145.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="115.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="138.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Privacidad diferencial</text>
+<text x="540.0" y="157.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 225</text>
+<rect x="40.0" y="185.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Datos que no se mueven</text>
+<text x="180.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">hospitales, teléfonos</text>
+<line x1="320.0" y1="212.0" x2="400.0" y2="212.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,208.5 400.0,212.0 392.8,215.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="185.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="208.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Federated learning</text>
+<text x="540.0" y="227.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 226</text>
+<rect x="40.0" y="255.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="278.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">¿Qué exige la norma?</text>
+<text x="180.0" y="297.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">Unión Europea</text>
+<line x1="320.0" y1="282.0" x2="400.0" y2="282.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,278.5 400.0,282.0 392.8,285.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="255.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="278.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">GDPR y AI Act</text>
+<text x="540.0" y="297.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 227</text>
+<rect x="40.0" y="325.0" width="280.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="348.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">¿Se puede repetir?</text>
+<text x="180.0" y="367.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">auditar un resultado</text>
+<line x1="320.0" y1="352.0" x2="400.0" y2="352.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,348.5 400.0,352.0 392.8,355.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="325.0" width="280.0" height="55.0" fill="#dafbe1" stroke="#57606a"/>
+<text x="540.0" y="348.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Reproducibilidad</text>
+<text x="540.0" y="367.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clase 228</text>
+</svg>

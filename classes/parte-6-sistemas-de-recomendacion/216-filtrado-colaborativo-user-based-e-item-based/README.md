@@ -29,6 +29,181 @@ Al finalizar, el estudiante podrá:
 | 5 | Implicit vs explicit feedback | Rating 1-5 vs "vio/no vio". Cambia loss y métrica. |
 | 6 | Mean centering | Restar `user_mean` antes de calcular similitud — controla sesgo de usuarios "duros". |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Matriz usuario-ítem (`R`) | Tabla con un usuario por fila y un ítem por columna. |
+| Feedback implícito | Señales como «vio» o «compró», sin nota explícita. |
+| Similitud | Número que dice cuánto se parecen dos filas o dos columnas. |
+| Vecinos | Los `k` usuarios (o ítems) más similares. |
+| Top-N | Los `N` ítems con mayor puntaje que el usuario todavía no vio. |
+| Hit rate@10 | Fracción de usuarios cuyo ítem escondido aparece en su top-10. |
+
+**Recorrido de la lección:** el problema → la idea de vecinos → un ejemplo a mano → los dos recomendadores en código → cuántos vecinos → diagnóstico → práctica.
+
+### 1. El problema
+
+Tenés miles de ítems y cada persona vio muy pocos. Querés adivinar cuáles de los que **no** vio le van a interesar, y no tenés descripciones: solo quién consumió qué.
+
+### 2. La intuición
+
+Es la recomendación de un conocido. Hay dos maneras de pensarla:
+
+- **User-based:** «la gente con gustos como los tuyos también vio esto».
+- **Item-based:** «esto suele consumirse junto con lo que ya elegiste».
+
+![Matriz usuario-ítem de ejemplo y similitud coseno entre sus columnas](img/matriz-similitud.svg)
+
+### 3. Un ejemplo para seguir a mano
+
+Cuatro usuarios, cuatro ítems (A, B, C, D) y un 1 cuando hubo interacción:
+
+| Usuario | A | B | C | D |
+|---|---|---|---|---|
+| U1 | 1 | 1 | 0 | 0 |
+| U2 | 1 | 1 | 1 | 0 |
+| U3 | 0 | 0 | 1 | 1 |
+| U4 | 1 | 0 | 0 | 0 |
+
+**Item-based.** El coseno entre dos columnas binarias es `usuarios en común / √(usuarios de uno × usuarios del otro)`.
+
+- A y B: comparten 2 usuarios; A tiene 3 y B tiene 2. `2 / √6 = 0.816`.
+- A y C: comparten 1; `1 / √(3·2) = 0.408`.
+- A y D: no comparten ninguno: `0`.
+
+U4 solo vio A, así que cada puntaje es la similitud con A: gana **B** (0.816), después C (0.408) y D queda en 0.
+
+**User-based.** Ahora se comparan filas. U4 se parece a U1 en `0.707`, a U2 en `0.577` y a U3 en `0`. Cada vecino «vota» por lo que vio, con su similitud como peso: B recibe `0.707 + 0.577 = 1.284`; C recibe `0.577`; D recibe `0`.
+
+En este ejemplo los dos caminos ordenan igual. No siempre pasa.
+
+### 4. El mismo ejemplo en código
+
+```python
+import numpy as np
+from scipy import sparse
+from sklearn.metrics.pairwise import cosine_similarity
+
+A = sparse.csr_matrix([[1, 1, 0, 0],
+                       [1, 1, 1, 0],
+                       [0, 0, 1, 1],
+                       [1, 0, 0, 0]], dtype=float)
+
+S_items = cosine_similarity(A.T)        # columnas contra columnas
+S_users = cosine_similarity(A)          # filas contra filas
+visto = A[3].toarray().ravel()          # lo que ya vio U4
+
+print((visto @ S_items).round(3))       # item-based
+print((S_users[3] @ A.toarray() - visto).round(3))  # user-based, sin contarse
+```
+
+En el puntaje item-based, la posición de A vale 1 porque es el ítem ya visto: al armar el top-N se **excluye**.
+
+En ambos casos usamos la suma ponderada sin dividir por la suma de similitudes. Para ordenar ítems con feedback implícito es lo habitual. La fórmula con división de más abajo sirve para predecir una **nota**.
+
+### 5. A escala: datos sintéticos y evaluación
+
+Generamos 300 usuarios y 100 ítems. Cada usuario tiene un tema preferido oculto; escondemos una interacción por usuario y miramos si el recomendador la recupera.
+
+```python
+import numpy as np
+
+def datos(seed=0, n_users=300, n_items=100, n_grupos=5):
+    rng = np.random.default_rng(seed)
+    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario
+    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem
+    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares
+    R = np.zeros((n_users, n_items))
+    test = np.zeros(n_users, dtype=int)
+    for u in range(n_users):
+        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema
+        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())
+        R[u, vistos[:-1]] = 1                    # 12 para entrenar
+        test[u] = vistos[-1]                     # 1 escondido para evaluar
+    return R, test, gu, gi
+
+def hit_rate(scores, R, test, k=10):
+    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto
+    top = np.argsort(-scores, axis=1, kind="stable")[:, :k]
+    return (top == test[:, None]).any(axis=1).mean()
+
+R, test, gu, gi = datos()
+
+print(f"celdas vacías: {1 - R.sum() / R.size:.2%}")
+popular = np.tile(R.sum(axis=0), (300, 1))
+print("popularidad:", round(float(hit_rate(popular, R, test)), 3))
+```
+
+La popularidad (lo mismo para todos, salvo lo ya visto) acierta en `0.243` de los casos. Es la vara que hay que superar. Ahora los vecinos:
+
+```python
+def top_k(S, k):
+    S = S.copy()
+    np.fill_diagonal(S, 0)                       # nadie es su propio vecino
+    resto = np.argsort(-S, axis=1)[:, k:]
+    np.put_along_axis(S, resto, 0, axis=1)       # se anula todo salvo k vecinos
+    return S
+
+for k in [5, 20, 50]:
+    item = R @ top_k(cosine_similarity(R.T), k).T
+    user = top_k(cosine_similarity(R), k) @ R
+    print(k, round(float(hit_rate(item, R, test)), 3), round(float(hit_rate(user, R, test)), 3))
+```
+
+| Vecinos `k` | Item-based | User-based |
+|---|---|---|
+| 5 | 0.353 | 0.340 |
+| 20 | 0.430 | 0.410 |
+| 50 | 0.423 | 0.413 |
+
+![Hit rate según la cantidad de vecinos para item-based, user-based y popularidad](img/vecinos.svg)
+
+Los dos superan con claridad a la popularidad. Con muy pocos vecinos cada puntaje depende de unas pocas coincidencias. La diferencia entre item y user es chica en estos datos: la ventaja principal de item-based suele ser **operativa** (sus similitudes se pueden precalcular), no necesariamente de calidad.
+
+**Cuidado con Pearson.** Restar la media solo tiene sentido sobre las celdas **observadas**. Si restás la media a toda la fila, los ceros («no sé») pasan a ser valores negativos y la matriz deja de ser dispersa.
+
+Con librería (no está instalada en este entorno, por eso no se muestran salidas), `surprise` ofrece vecinos sobre notas explícitas:
+
+```text
+from surprise import KNNWithMeans
+algo = KNNWithMeans(k=30, sim_options={"name": "pearson", "user_based": False})
+algo.fit(trainset)
+```
+
+### 6. Diagnóstico, cuándo usarlo y qué sigue
+
+1. **¿Todos reciben lo mismo?** Compará contra popularidad: quizá los vecinos solo reflejan los éxitos.
+2. **¿Hit rate cero o rarísimo?** Revisá que excluís lo visto y que el ítem escondido **no** quedó en entrenamiento.
+3. **¿Similitudes de 1.0 por todos lados?** Pares con una sola coincidencia: exigí un mínimo de usuarios en común.
+
+Usalo cuando tenés historial razonable y querés un recomendador explicable y rápido de armar. No sirve para un ítem o usuario sin interacciones. Cuando casi no hay coincidencias entre filas, conviene comprimirlas en pocos factores: es la **clase 217**.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Dos ítems tienen 4 y 9 usuarios y comparten 3. ¿Cuál es su coseno?
+2. ¿Por qué un 0 en feedback implícito no significa «no me gusta»?
+3. ¿Qué similitudes conviene precalcular si hay millones de usuarios y pocos miles de ítems?
+4. ¿Qué pasa con un ítem recién publicado en item-based?
+
+**Respuestas**
+
+1. `3 / √36 = 0.5`.
+2. Porque puede significar simplemente que la persona nunca lo vio.
+3. Las de ítem contra ítem: la matriz es mucho más chica y cambia más despacio.
+4. Su columna es toda cero: similitud 0 con todos, así que no se recomienda.
+
+### Ideas para llevarte
+
+- El filtrado colaborativo usa solo el patrón de quién consumió qué.
+- Item-based y user-based son la misma idea mirada por columnas o por filas.
+- Siempre excluí lo ya visto y compará contra popularidad.
+- La cantidad de vecinos se elige midiendo, no de memoria.
+
 ## 📖 Definiciones y características
 
 - **Matriz usuario-item** `R[u, i]`: rating del user `u` sobre item `i`. Para implicit: 1 si interactuó, 0 si no.
@@ -42,7 +217,7 @@ Al finalizar, el estudiante podrá:
 
 ## 📂 Dataset / recursos
 
-- **Dataset**: MovieLens 100K (`ml-100k`, ~1 MB, ~100K ratings de 943 users × 1682 movies). El clásico para empezar.
+- **Dataset**: MovieLens 100K (`ml-100k`, ~5 MB, ~100K ratings de 943 users × 1682 movies). El clásico para empezar.
 - Librerías: `scipy.sparse`, `numpy`, `pandas`, `scikit-learn` (para cosine_similarity).
 
 ## 🧪 Ejercicios
@@ -51,7 +226,7 @@ Al finalizar, el estudiante podrá:
 2. **User similarity**: `sim_users = cosine_similarity(R)` — devuelve `(n_users, n_users)`. Encontrar los 5 más similares a `user_id=42`.
 3. **User-based top-10**: para `user_id=42`, predecir score para items no vistos como `R.T @ sim_users[42]` (broadcasting). Recomendar top-10 que aún no vio.
 4. **Item-based top-10**: `sim_items = cosine_similarity(R.T)` (ahora `(n_items, n_items)`). Para `user_id=42`, score = `R[42] @ sim_items`. Mostrar top-10.
-5. **Pearson + mean centering**: `R_centered = R - user_means.reshape(-1, 1)` (cuidado con sparse — usar `sklearn`). Comparar recomendaciones con coseno vanilla.
+5. **Pearson + mean centering**: restar a cada usuario su media **solo en las celdas observadas** (en sparse, operar sobre `R.data`; no restar a los ceros). Comparar recomendaciones con coseno vanilla.
 
 ## 📝 Homework verificable
 

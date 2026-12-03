@@ -33,13 +33,87 @@ Al finalizar esta parte, el estudiante podrá:
 - Configurar alertas de drift que avisen *antes* de que la métrica de negocio caiga.
 - Generar un reporte de interpretabilidad para stakeholders no técnicos.
 
-## 🗺️ Estructura temática
+## 🧭 Antes de empezar
 
-- **Versionado** — clases 194–196 — DVC para datos, MLflow para modelos/experimentos, Feast como feature store.
-- **CI/CD y packaging** — clases 197–199 — GitHub Actions para ML, Docker, FastAPI.
-- **Escala y serving** — clases 200–201 — Kubernetes, serverless (AWS Lambda / GCP Functions).
-- **Monitoreo y operación** — clases 202–204 — data/model drift, reentrenamiento programado, shadow/canary.
-- **Interpretabilidad y testing** — clases 205–207 — SHAP/LIME/PDP/ICE, testing de datos, testing de modelos.
+**¿Qué es esto, en una frase?** MLOps es el conjunto de prácticas para que un modelo siga siendo útil y reparable cuando otras personas dependen de él.
+
+Pensá en un modelo que aprueba o rechaza solicitudes de crédito. Entrenarlo en un notebook es el comienzo: después hay que poder reconstruirlo, ofrecerlo como servicio, notar si empieza a fallar y reemplazarlo sin interrumpir a nadie.
+
+**Vocabulario mínimo**
+
+| Término | Significado | En el ejemplo |
+|---|---|---|
+| Producción | Entorno que usan personas o sistemas reales | Las solicitudes de hoy |
+| Artefacto | Archivo que resulta de un proceso | El modelo entrenado |
+| Despliegue | Poner una versión a funcionar | Publicar el modelo nuevo |
+| Inferencia | Usar el modelo para predecir | Evaluar una solicitud |
+| Contenedor | Paquete con la aplicación y sus dependencias | Imagen con modelo y librerías |
+| Drift | Cambio en los datos o en su relación con la respuesta | Llegan solicitantes distintos |
+| Rollback | Volver a la versión anterior | Restaurar el modelo previo |
+
+**Qué conviene traer:** Python, Git, línea de comandos ([Parte 0](../parte-0-prerrequisitos/README.md)) y haber entrenado y evaluado un modelo ([Parte 1](../parte-1-machine-learning-clasico/README.md)).
+
+### El ciclo de operación
+
+![Ciclo: versionar, probar, desplegar, vigilar y reentrenar](img/ciclo.svg)
+
+Un servicio puede responder sin errores y aun así predecir mal. Por eso se vigilan los datos y las predicciones, no solo que el servidor esté encendido.
+
+### Qué herramienta mirar según el problema
+
+![Mapa que relaciona problemas de operación con herramientas y clases](img/mapa-problemas.svg)
+
+## 🗺️ Recorrido clase por clase
+
+![Los cinco bloques de la Parte 4 y sus clases](img/recorrido.svg)
+
+El orden sigue el camino de un modelo hacia producción. En cada clase se indica **qué pregunta responde**.
+
+### Bloque 1 · Poder repetir lo que hiciste
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**194** DVC](194-versionado-de-datos-con-dvc/README.md) | ¿Con qué datos entrené? Git guarda un puntero y el archivo pesado vive en un almacenamiento aparte. |
+| [**195** MLflow](195-versionado-de-modelos-y-experimentos-con-mlflow/README.md) | ¿Qué prueba dio este resultado? Registro de parámetros, métricas, artefactos y versiones de modelo. |
+| [**196** Feature stores](196-feature-stores-feast/README.md) | ¿Ve el modelo en producción las mismas features que al entrenar? Definiciones compartidas con Feast. |
+
+### Bloque 2 · Automatizar y empaquetar
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**197** CI/CD con GitHub Actions](197-ci-cd-para-ml-con-github-actions/README.md) | ¿Cómo evitar publicar algo peor? Pruebas, entrenamiento y comparación automáticos en cada cambio. |
+| [**198** Docker](198-docker-para-empaquetar-modelos/README.md) | ¿Por qué funciona en mi equipo y no en otro? Una imagen fija el entorno de ejecución. |
+| [**199** FastAPI](199-apis-con-fastapi-sirviendo-modelos/README.md) | ¿Cómo lo usan otros programas? Una API que valida entradas, predice e informa su estado. |
+
+### Bloque 3 · Atender más demanda
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**200** Kubernetes](200-kubernetes-para-servir-modelos-a-escala/README.md) | ¿Cómo mantener varias copias y actualizarlas? Despliegues, comprobaciones de salud, recursos y autoescalado. |
+| [**201** Serverless](201-serverless-ml-aws-lambda-gcp-cloud-functions/README.md) | ¿Puedo no administrar servidores? Funciones que escalan con la demanda, con costos como el arranque en frío. |
+
+### Bloque 4 · Operar sin sorpresas
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**202** Monitoreo y drift](202-monitoreo-data-drift-model-drift-alertas/README.md) | ¿Cómo me entero de que algo cambió? Distingue drift de datos, de predicciones y de concepto, y define alertas. |
+| [**203** Reentrenamiento](203-reentrenamiento-programado/README.md) | ¿Cuándo y cómo actualizar? Por calendario o por señal, promoviendo solo si el modelo nuevo mejora. |
+| [**204** Shadow y canary](204-shadow-deployment-y-canary-releases/README.md) | ¿Cómo probar con tráfico real? Primero sin afectar respuestas y después con una fracción creciente. |
+
+### Bloque 5 · Explicar y probar
+
+| Clase | Qué vas a entender |
+|---|---|
+| [**205** Interpretabilidad](205-interpretabilidad-shap-lime-pdp-ice/README.md) | ¿Por qué predijo eso? SHAP y LIME para casos; PDP e ICE para ver el efecto de una variable. Explican el modelo, no prueban causalidad. |
+| [**206** Pruebas de datos](206-testing-de-datos-great-expectations-deequ/README.md) | ¿Llegó la tabla que esperaba? Reglas sobre columnas, nulos y rangos antes de usar los datos. |
+| [**207** Pruebas de modelos](207-testing-de-modelos-invariance-behavioral-tests/README.md) | ¿Se comporta como debe? Invariancia, dirección esperada, casos mínimos y subgrupos. |
+
+### Cómo saber que podés avanzar
+
+- Reconstruís un modelo anterior sabiendo qué código, datos y parámetros usó.
+- Empaquetás un modelo y lo consultás a través de una API con entradas validadas.
+- Decís qué vigilarías, con qué umbral y qué harías si salta la alerta.
+- Explicás la diferencia entre shadow y canary, y cómo volverías atrás.
 
 ## 🛡️ Las 6 capas de protección que dejás armadas
 

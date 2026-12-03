@@ -29,6 +29,155 @@ Al finalizar, el estudiante podrá:
 | 5 | DuckDB: el DW que entra en `pip install` | Análisis local, ETL liviano, embed en app. |
 | 6 | Costo: cómo NO gastar miles | `SELECT *` sin partition filter = bankruptcy. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| OLTP | Base para muchas operaciones chicas: crear un pedido, cambiar un correo. |
+| OLAP | Base para resumir muchas filas: ventas por mes y región. |
+| Almacenamiento columnar | Cada columna se guarda junta. |
+| Particionado | Dividir la tabla según una columna para saltear partes. |
+| Clustering | Mantener cerca las filas con valores parecidos. |
+
+**Recorrido de la lección:** el problema → DuckDB → leer menos con particiones → calcular el costo → los warehouses de nube → diagnóstico.
+
+> Dos precisiones: el *time travel* no es exclusivo de Snowflake (BigQuery ofrece `FOR SYSTEM_TIME AS OF` con una ventana de días), y los límites de particiones de BigQuery han ido subiendo: consultá el vigente en su documentación.
+
+### 1. El problema
+
+La base que atiende tu tienda está pensada para leer y escribir filas sueltas. Si le pedís sumar años de ventas, compite con los clientes que están comprando. Un warehouse separa ese trabajo analítico.
+
+### 2. La intuición
+
+Un archivo con una carpeta por mes: para saber qué pasó en febrero abrís una carpeta. Con todas las hojas mezcladas en una caja, revisás todo. La carpeta es la **partición**.
+
+### 3. El mecanismo con DuckDB
+
+DuckDB es un motor analítico que corre dentro de tu proceso, sin servidor. Creamos 90 días con 1.000 ventas cada uno:
+
+```python
+import duckdb
+
+con = duckdb.connect()                     # en memoria: no crea archivos
+con.execute("""
+    CREATE TABLE ventas AS
+    SELECT DATE '2026-01-01' + CAST(i // 1000 AS INTEGER) AS fecha,
+           CAST(i % 4 AS INTEGER) AS tienda,
+           CAST(i % 100 AS INTEGER) AS monto
+    FROM range(90000) t(i)
+""")
+print(con.execute("SELECT COUNT(*), SUM(monto) FROM ventas").fetchone())
+print(con.execute("""
+    SELECT tienda, SUM(monto) FROM ventas
+    WHERE fecha = DATE '2026-02-15' GROUP BY tienda ORDER BY tienda
+""").fetchall())
+```
+
+Son 90.000 filas que suman 4.455.000. La segunda consulta resume un solo día por tienda.
+
+Ahora lo guardamos como Parquet **particionado por mes** en una carpeta temporal y miramos cuántos archivos hacen falta:
+
+```python
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as carpeta:
+    destino = Path(carpeta).as_posix() + "/ventas"
+    con.execute(f"""
+        COPY (SELECT *, month(fecha) AS mes FROM ventas)
+        TO '{destino}' (FORMAT PARQUET, PARTITION_BY (mes))
+    """)
+    carpetas = sorted(p.name for p in Path(destino).iterdir())
+    tabla = f"read_parquet('{destino}/*/*.parquet', hive_partitioning = true)"
+    plan = con.execute(f"EXPLAIN ANALYZE SELECT SUM(monto) FROM {tabla} WHERE mes = 2").fetchall()[0][1]
+    febrero = con.execute(f"SELECT COUNT(*), SUM(monto) FROM {tabla} WHERE mes = 2").fetchone()
+print(carpetas)
+print(febrero, "Total Files Read: 1" in plan)
+```
+
+Hay tres carpetas (`mes=1`, `mes=2`, `mes=3`) y para febrero el plan lee **un solo archivo**: 28.000 filas.
+
+![Tres particiones mensuales; la consulta de febrero abre una y saltea dos](img/particiones.svg)
+
+Cuidado con la granularidad: particionar por una columna con millones de valores genera muchísimos archivos diminutos.
+
+### 4. El modelo de costo, a mano
+
+En el modelo a demanda de BigQuery pagás por **bytes procesados**. Se estima sumando el tamaño de las columnas que tocás, en las particiones que no se descartan. Supongamos, para el cálculo, 365 días, 20 columnas de 8 bytes, 10 millones de filas por día y un precio **ilustrativo** de 6 USD por TiB (verificá la tarifa vigente de tu región):
+
+```python
+FILAS_DIA, DIAS, BYTES, PRECIO = 10_000_000, 365, 8, 6.0
+
+def costo(columnas, dias):
+    tib = FILAS_DIA * dias * columnas * BYTES / 2**40
+    return round(tib, 4), round(tib * PRECIO, 4)
+
+for nombre, columnas, dias in [("SELECT *", 20, DIAS),
+                               ("2 columnas", 2, DIAS),
+                               ("2 columnas, 1 día", 2, 1)]:
+    print(nombre, costo(columnas, dias))
+```
+
+Salen unos 0,531 TiB (3,19 USD), 0,0531 TiB (0,32 USD) y 0,0001 TiB (menos de 0,001 USD). Es un modelo simplificado: ignora mínimos de facturación y tipos de ancho variable.
+
+![Datos procesados por tres versiones de la misma consulta](img/costo.svg)
+
+`LIMIT 10` **no** es un control de costo: en una tabla sin clustering, BigQuery procesa las columnas pedidas completas igual. Usá filtro de partición, pocas columnas, `dry_run` y un máximo de bytes facturables. En Snowflake el modelo de cómputo es distinto: pagás por el tiempo de *warehouse* encendido según su tamaño, así que importa la suspensión automática.
+
+### 5. En la nube
+
+Estos bloques requieren cuenta y credenciales, así que no se ejecutan:
+
+```text
+# BigQuery: estimar antes de ejecutar
+from google.cloud import bigquery
+cliente = bigquery.Client()
+config = bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
+trabajo = cliente.query("SELECT fare_amount FROM dataset.trips", job_config=config)
+print(trabajo.total_bytes_processed)
+```
+
+```text
+-- Snowflake: ver la tabla como estaba hace 60 segundos
+SELECT * FROM ventas AT(OFFSET => -60);
+```
+
+En el ejercicio con la tabla pública de taxis de 2018, revisá primero el esquema: identifica las zonas con un código (`pickup_location_id`), no con una columna `borough`, así que para agrupar por distrito hay que unirla con una tabla de zonas.
+
+### Diagnóstico y cómo elegir
+
+1. **La factura sube:** buscá consultas sin filtro de partición.
+2. **El filtro no reduce la lectura:** filtrá por la columna de partición y confirmalo en el plan.
+3. **Consulta lenta:** mirá el plan antes de agrandar el cómputo.
+4. **DuckDB sin memoria:** ajustá `memory_limit` y un directorio temporal en disco.
+
+DuckDB va muy bien para análisis local y pipelines con un solo proceso escritor. Un warehouse de nube conviene con muchos usuarios, permisos centralizados y volúmenes grandes. Para las transacciones de una aplicación, usá una base OLTP.
+
+La **clase 213** deja de procesar tablas completas y trabaja con eventos a medida que llegan.
+
+### Practicá antes de los ejercicios
+
+1. ¿Por qué una base columnar favorece `SUM(monto)`?
+2. ¿Por qué columna particionarías una tabla de eventos?
+3. ¿`LIMIT` abarata siempre una consulta?
+4. ¿Qué hace distinto el costo en Snowflake?
+
+**Respuestas**
+
+1. Lee la columna `monto` sin cargar las demás.
+2. Por la fecha, si las consultas filtran por fecha.
+3. No.
+4. Se paga el tiempo de cómputo según el tamaño del warehouse.
+
+### Ideas para llevarte
+
+- Analítica y transacciones piden diseños distintos.
+- Particionar sirve si tus consultas filtran por esa columna.
+- Estimá bytes o tiempo antes de ejecutar.
+- Precios y límites cambian: consultá la documentación vigente.
+
 ## 📖 Definiciones y características
 
 - **Data warehouse**: DB OLAP optimizada para queries analíticas (agregados sobre millones/billones de filas). Diferente de OLTP (Postgres, MySQL) optimizada para transacciones.
@@ -50,7 +199,7 @@ Al finalizar, el estudiante podrá:
 ## 🧪 Ejercicios
 
 1. **DuckDB local**: `con = duckdb.connect("warehouse.duckdb")`. Cargá un parquet con `CREATE TABLE trips AS SELECT * FROM 'trips.parquet'`. Hacé `SELECT COUNT(*), AVG(fare) FROM trips`. Compará tiempo vs Polars (Clase 211).
-2. **BigQuery query**: `from google.cloud import bigquery; client = bigquery.Client(project="...")`. `client.query("SELECT borough, COUNT(*) FROM bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2018 GROUP BY borough")`. **Crítico**: usar `LIMIT` en exploración, no escanear 100 GB sin querer.
+2. **BigQuery query**: `from google.cloud import bigquery; client = bigquery.Client(project="...")`. `client.query("SELECT borough, COUNT(*) FROM bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2018 GROUP BY borough")`. **Crítico**: `LIMIT` no reduce los bytes facturados en una tabla sin clustering; usar `dry_run`, pocas columnas y filtro de partición.
 3. **Particionado en BQ**: crear tabla `mi_proyecto.dataset.trips_partitioned` con `PARTITION BY DATE(pickup_datetime)`. Query con `WHERE DATE(pickup_datetime) = '2018-01-15'` → mostrá "bytes processed" con/sin partition filter.
 4. **Snowflake time travel**: `CREATE TABLE x AS SELECT ...`. Insertá data. `DELETE FROM x WHERE ...`. `SELECT * FROM x AT(OFFSET => -60)` (60s atrás) — los datos vuelven.
 5. **DuckDB queryando S3 directo**: `con.execute("SELECT * FROM 's3://bucket/path/*.parquet' LIMIT 10")` sin descargar nada — DuckDB lee remoto con HTTPFS.
@@ -77,7 +226,7 @@ Proyecto con:
 | `Permission denied` BigQuery | El service account no tiene rol. **Fix**: en GCP IAM, agregar `BigQuery Data Viewer` + `BigQuery Job User` al SA. |
 | Snowflake `Statement timeout` | Tu VW es chico. **Fix**: subir tamaño temporalmente (`USE WAREHOUSE my_l_wh`) o optimizar query. |
 | `JOIN` lento entre dos tablas grandes | Falta cluster key compartida. **Fix**: cluster ambas por la JOIN key. |
-| Particionado por columna high-cardinality (BQ) | BQ permite max 4000 particiones. **Fix**: particionar por `DATE` (no por `user_id`); clusterar por `user_id`. |
+| Particionado por columna high-cardinality (BQ) | BQ limita la cantidad de particiones por tabla (hoy 10.000). **Fix**: particionar por `DATE` (no por `user_id`); clusterar por `user_id`. |
 
 ## ❓ Preguntas frecuentes
 

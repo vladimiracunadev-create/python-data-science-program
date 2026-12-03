@@ -29,6 +29,172 @@ Al finalizar, el estudiante podrá:
 | 5 | Delivery semantics: at-most/at-least/exactly-once | Trade-offs reales con código. |
 | 6 | Kinesis comparison | Mismo modelo, vendor-specific. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Evento | Un hecho con hora: «el usuario 7 hizo clic». |
+| Topic y partición | Un log con nombre, dividido en varios logs ordenados. |
+| Offset | La posición de un mensaje dentro de una partición. |
+| Commit | Anotar hasta dónde leyó un grupo de consumidores. |
+| Lag | Mensajes escritos que todavía no se confirmaron como leídos. |
+
+**Recorrido de la lección:** el problema → el log y las claves → commits y duplicados → lag → eventos tardíos → Kafka y Kinesis.
+
+> Kafka necesita un broker y no está instalado aquí: los bloques `python` simulan el mecanismo con la biblioteca estándar. No miden rendimiento ni reproducen el hash exacto de Kafka.
+
+### 1. El problema
+
+Un proceso nocturno detecta un fraude al día siguiente. Para reaccionar en segundos, los datos tienen que procesarse a medida que llegan, y el que produce no debería quedarse esperando al que consume.
+
+### 2. La intuición
+
+Un cuaderno de bitácora donde solo se agrega al final. Cada lector usa su propio señalador. Leer no borra nada: se puede volver atrás mientras la página no haya vencido según la política de retención.
+
+### 3. El mecanismo paso a paso
+
+El productor elige la partición a partir de un hash de la clave: `hash(clave) % particiones`. La misma clave cae en la misma partición (si no cambia la cantidad de particiones), así que sus eventos conservan el orden. **Entre** particiones no hay orden global.
+
+```python
+import zlib
+
+PARTICIONES = 3
+log = [[] for _ in range(PARTICIONES)]
+
+def producir(clave, valor):
+    p = zlib.crc32(clave.encode()) % PARTICIONES
+    destino = log.__getitem__(p)
+    destino.append((clave, valor))
+    return p, len(destino) - 1                # partición y offset
+
+for clave, valor in [("ana", "login"), ("beto", "login"), ("ana", "compra"),
+                     ("caro", "login"), ("ana", "logout")]:
+    print(clave, valor, producir(clave, valor))
+```
+
+Los tres eventos de `ana` caen en la misma partición con offsets crecientes.
+
+![Topic con tres particiones repartidas entre dos consumidores de un grupo](img/particiones.svg)
+
+Dentro de un **grupo**, cada partición la lee un solo consumidor. Con 3 particiones y 2 consumidores, uno atiende dos. Con 4 consumidores, uno queda ocioso.
+
+### 4. Cuándo confirmar: perder o repetir
+
+El consumidor procesa y confirma. Si se cae entre una cosa y la otra, el orden decide qué pasa. Simulamos una caída en el mensaje de offset 2:
+
+```python
+mensajes = [(0, 10), (1, 20), (2, 30), (3, 40)]        # (id, monto)
+
+def consumir(confirmar_antes, idempotente=False):
+    confirmado, cobros, vistos, cayo = 0, [], set(), False
+    while confirmado < len(mensajes):
+        for offset in range(confirmado, len(mensajes)):
+            ident, monto = mensajes[offset]
+            if confirmar_antes:
+                confirmado = offset + 1
+                if offset == 2 and not cayo:           # cae antes de procesar
+                    cayo = True
+                    break
+            if not idempotente or ident not in vistos:
+                cobros.append(monto)
+                vistos.add(ident)
+            if not confirmar_antes:
+                if offset == 2 and not cayo:           # cae antes de confirmar
+                    cayo = True
+                    break
+                confirmado = offset + 1
+    return sum(cobros)
+
+print("at-most-once:", consumir(True))
+print("at-least-once:", consumir(False))
+print("at-least-once idempotente:", consumir(False, idempotente=True))
+```
+
+El total correcto es 100. Confirmar antes da **70** (se perdió un cobro). Confirmar después da **130** (se repitió). Confirmar después y descartar identificadores ya vistos da **100**.
+
+![Totales cobrados con tres estrategias frente al total correcto de 100](img/entregas.svg)
+
+El `set` de la simulación vive en memoria. En un sistema real, el identificador y el efecto tienen que guardarse **juntos**, por ejemplo con una clave primaria en la misma base. Usá un identificador único del evento: dos eventos distintos pueden compartir usuario y hora.
+
+El *producer idempotente* de Kafka evita duplicados causados por reintentos del envío; no evita que tu consumidor reprocese. Las transacciones, disponibles en el propio productor, permiten *exactly-once* dentro de Kafka (leer, escribir y confirmar offsets); un efecto externo, como mandar un correo, necesita su propia protección.
+
+### Lag y eventos tardíos
+
+```python
+lag, historia = 0, []
+for segundo in range(1, 11):
+    capacidad = 80 if segundo <= 5 else 150      # a los 5 s sumamos capacidad
+    lag = max(0, lag + 100 - capacidad)          # llegan 100 por segundo
+    historia.append(lag)
+print(historia)
+```
+
+El lag sube 20 por segundo hasta 100 y, al ampliar la capacidad, baja a 0. Lo que importa es la tendencia.
+
+Además, los eventos pueden llegar desordenados. La **hora del evento** no es la hora de llegada:
+
+```python
+from collections import Counter
+
+llegadas = [5, 20, 55, 65, 40, 70, 130, 58]     # segundo en que ocurrió, en orden de llegada
+ventanas = Counter(60 * (t // 60) for t in llegadas)
+print(sorted(ventanas.items()))
+```
+
+Los eventos de los segundos 40 y 58 llegan tarde, pero se cuentan en la ventana que empieza en 0, que suma 5. Un motor de streaming necesita decidir cuánto esperar antes de cerrar una ventana (*watermark*) y qué hacer con lo que llega después.
+
+### 5. Kafka y Kinesis reales
+
+```text
+from confluent_kafka import Consumer
+c = Consumer({"bootstrap.servers": "localhost:9092", "group.id": "cobros",
+              "enable.auto.commit": False, "auto.offset.reset": "earliest"})
+c.subscribe(["clicks"])
+while True:
+    msg = c.poll(1.0)
+    if msg is None or msg.error():
+        continue                      # en producción, registrar el error
+    procesar(msg.value())             # idempotente
+    c.commit(message=msg, asynchronous=False)
+```
+
+En Kinesis, el *shard* cumple el papel de la partición y el *sequence number* el del offset; el *shard iterator* es el cursor para leer. La biblioteca KCL coordina consumidores.
+
+Sobre el productor: activar la idempotencia no obliga a usar claves ni destruye el paralelismo. En el cliente Java viene activada por defecto desde Kafka 3.0; en `confluent-kafka` hay que pedirla con `enable.idempotence`.
+
+### Diagnóstico y cuándo usarlo
+
+1. **Lag creciente:** optimizá el procesamiento o sumá consumidores, hasta el número de particiones.
+2. **Una sola partición atrasada:** clave desbalanceada.
+3. **Duplicados:** son esperables en *at-least-once*; hacé idempotente el efecto.
+
+Usá streaming si la demora cambia el valor del dato. Si un resumen diario alcanza, batch es más simple y barato.
+
+La **clase 214** trata cómo se guardan los datos para consultarlos después.
+
+### Practicá antes de los ejercicios
+
+1. ¿Dónde se garantiza el orden?
+2. Con 6 particiones y 8 consumidores en un grupo, ¿cuántos quedan ociosos?
+3. ¿Qué riesgo tiene confirmar antes de procesar?
+4. ¿Qué indica un lag que crece sin parar?
+
+**Respuestas**
+
+1. Dentro de cada partición.
+2. Dos.
+3. Perder mensajes.
+4. Que se produce más rápido de lo que se consume.
+
+### Ideas para llevarte
+
+- Un topic es un log, no una cola que borra al leer.
+- La clave decide partición y orden.
+- *At-least-once* con efectos idempotentes cubre muchos casos.
+- Distinguí hora del evento y hora de llegada.
+
 ## 📖 Definiciones y características
 
 - **Topic**: log durable, particionado, append-only. Análogo a una "tabla" en streaming.
@@ -39,9 +205,9 @@ Al finalizar, el estudiante podrá:
 - **Consumer group**: lógicamente "un consumidor". 3 consumers en el mismo grupo se dividen las partitions; 3 grupos distintos cada uno ve todos los mensajes.
 - **At-most-once**: mensaje se pierde si falla algo. `acks=0`.
 - **At-least-once**: mensaje puede llegar duplicado. `acks=all` + `enable_auto_commit=False` + commit después de procesar. **Default razonable**.
-- **Exactly-once**: requiere idempotent producer (`enable.idempotence=true`) + transactional API (Kafka Streams o Flink). Caro, complejo, no siempre necesario.
+- **Exactly-once**: requiere idempotent producer (`enable.idempotence=true`) + transactional API (directa o vía Kafka Streams o Flink). Caro, complejo, no siempre necesario.
 - **Backpressure**: cuando consumer no procesa tan rápido como producer escribe → lag crece. Acción: escalar consumers, o aplicar throttling al producer.
-- **Kinesis Data Stream**: AWS-managed. "Shard" ≈ partition, "iterator" ≈ offset, KCL (Kinesis Client Library) ≈ consumer group. Mismo modelo conceptual, distintos nombres.
+- **Kinesis Data Stream**: AWS-managed. "Shard" ≈ partition, "sequence number" ≈ offset, KCL (Kinesis Client Library) ≈ consumer group. Mismo modelo conceptual, distintos nombres.
 
 ## 📂 Dataset / recursos
 
@@ -78,7 +244,7 @@ Sistema con:
 | Consumer lag crece infinito | Consumer no procesa rápido suficiente. **Fix**: (a) más consumers (hasta = N partitions), (b) más partitions en el topic, (c) optimizar el processing. |
 | Mensajes duplicados al reiniciar consumer | Falta commit del último offset procesado. **Fix**: `enable.auto.commit=False` + commit manual post-process. |
 | `UnknownTopicOrPartitionError` intermitente | Rebalancing en curso. **Fix**: catch y reintentar; o usar `RebalanceListener` para hacer cleanup. |
-| Performance horrible con `enable.idempotence=True` | Idempotente requiere ordering por key, baja paralelismo. **Fix**: usar solo si necesitás exactly-once real; sino dejarlo off. |
+| Performance horrible con `enable.idempotence=True` | La idempotencia suele costar poco y no exige keys. **Fix**: medir y revisar `acks`, `linger.ms`, tamaño de lote y red antes de desactivarla. |
 | `Producer.flush()` se cuelga | Network unreachable. **Fix**: agregar timeout, configurar `delivery.timeout.ms`. |
 | Kafka UI no muestra topics | UI conectada a broker antes que esté ready. **Fix**: agregar healthcheck en docker-compose, depends_on con condition. |
 

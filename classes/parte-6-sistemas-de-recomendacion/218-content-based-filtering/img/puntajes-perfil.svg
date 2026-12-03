@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260">
+<title>Similitud de cada ítem no visto con el perfil</title>
+<rect x="0.0" y="0.0" width="720.0" height="260.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Similitud de cada ítem no visto con el perfil</text>
+<text x="170.0" y="77.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Estreno</text>
+<rect x="180.0" y="60.0" width="236.2" height="24.0" fill="#0969da" stroke="none"/>
+<text x="424.2" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.590</text>
+<text x="170.0" y="117.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Robot chef</text>
+<rect x="180.0" y="100.0" width="149.5" height="24.0" fill="#0969da" stroke="none"/>
+<text x="337.5" y="117.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.374</text>
+<text x="170.0" y="157.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Cocina A</text>
+<rect x="180.0" y="140.0" width="0.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="188.0" y="157.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.000</text>
+<text x="170.0" y="197.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Cocina B</text>
+<rect x="180.0" y="180.0" width="0.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="188.0" y="197.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.000</text>
+<text x="360.0" y="246.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El usuario vio Nave A (nota 5) y Nave B (nota 4).</text>
+</svg>

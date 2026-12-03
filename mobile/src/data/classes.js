@@ -12802,12 +12802,37 @@ export const CLASSES = [
     ],
     "exercises": [
       "Simulación y PDF/PMF: con rng = np.random.default_rng(42), generá 10 000 muestras de cada una de las 4 distribuciones con parámetros razonables. Para cada una: histograma con density=True superpuesto con la PDF/PMF teórica de scipy.stats.",
-      "Cuantiles: calculá scipy.stats.norm(loc=100, scale=15).ppf([0.025, 0.5, 0.975]) (IQ test → IC 95 % poblacional) y verificá que el 2.5 % y 97.5 % muestrales de una simulación con n=100_000 se acerquen.",
+      "Cuantiles: calculá scipy.stats.norm(loc=100, scale=15).ppf([0.025, 0.5, 0.975]) (IQ test → intervalo que contiene el 95 % de la población; no es un intervalo de confianza) y verificá que el 2.5 % y 97.5 % muestrales de una simulación con n=100_000 se acerquen.",
       "TCL en acción: tomá Exp(λ=1) (claramente no normal). Generá 5 000 promedios de tamaños n ∈ {1, 5, 30, 100} y graficá los 4 histogramas lado a lado. Verificá cómo se va volviendo simétrico y campaniforme.",
       "Q-Q plot: scipy.stats.probplot(tips.total_bill, dist='norm', plot=plt). Anotá qué muestra el extremo derecho (asimetría positiva → cola larga arriba de la diagonal).",
       "¿Poisson o no?: con los conteos por hora del dataset sintético, calculá mean() y var(). Si var/mean ∈ [0.8, 1.2], equidispersión → Poisson plausible. Probá con lam=4.2 (deberías ver ratio ≈ 1) y con datos contaminados (mezclá con rng.poisson(20, size=200) para ver overdispersión)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/175-distribuciones-normal-binomial-poisson-exponencial-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\ncompras = stats.binom(n=10, p=0.2)\nprint(round(compras.pmf(3), 3), round(compras.cdf(3), 3))   # exacto 3 / hasta 3\n\nllamados = stats.poisson(mu=2)\nespera = stats.expon(scale=1 / 2)                           # scale = 1 / tasa\nprint(round(llamados.pmf(0), 3), round(espera.sf(1), 3))    # sf = 1 - cdf\n\n# Muchos ensayos y p chica: la binomial se acerca a Poisson\nprint(round(stats.binom.pmf(2, 1000, 0.002), 4), round(llamados.pmf(2), 4))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/175-distribuciones-normal-binomial-poisson-exponencial-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\nfor n in [1, 5, 30, 100]:\n    medias = rng.exponential(1, size=(20_000, n)).mean(axis=1)\n    print(n, round(medias.mean(), 2), round(medias.std(), 3), round(stats.skew(medias), 2))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/175-distribuciones-normal-binomial-poisson-exponencial-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(7)\nlimpio = rng.poisson(4.2, size=10_000)\nmezcla = np.r_[limpio, rng.poisson(20, size=500)]      # otra población escondida\n\nfor nombre, x in [(\"limpio\", limpio), (\"mezcla\", mezcla)]:\n    print(nombre, round(x.mean(), 2), round(x.var(ddof=1) / x.mean(), 2))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/175-distribuciones-normal-binomial-poisson-exponencial/notebook.ipynb"
   },
   {
@@ -12845,10 +12870,35 @@ export const CLASSES = [
       "Una muestra: con tips.total_bill, testá H₀: μ = 20 vs H₁: μ ≠ 20 con scipy.stats.ttest_1samp(tips.total_bill, popmean=20). Reportá t, p y el IC95 % (.confidence_interval()).",
       "Dos muestras (Welch): testá si tip difiere entre sex='Male' y sex='Female' con ttest_ind(equal_var=False). Calculá Cohen's d a mano y verificá contra pingouin.ttest.",
       "Pareado: simulá presión arterial antes/después de un fármaco con rng = np.random.default_rng(0): antes = rng.normal(140, 12, 30), despues = antes - rng.normal(5, 3, 30). Aplicá ttest_rel(antes, despues) y comparalo contra hacer ttest_ind mal (verás cómo el pareado tiene mucho más poder).",
-      "Bilateral vs unilateral: para el ejercicio 2, repetí con alternative='greater' y 'less'. Observá cómo el p-value se divide ≈ 2.",
-      "Significativo vs relevante: generá grupo_a = rng.normal(100, 15, 10_000) y grupo_b = rng.normal(100.5, 15, 10_000). El test va a dar p < 0.001; calculá Cohen's d y discutí en 2 líneas por qué el resultado \"no importa\"."
+      "Bilateral vs unilateral: para el ejercicio 2, repetí con alternative='greater' y 'less'. Observá que en la dirección del efecto observado el p-value es la mitad del bilateral, y en la opuesta es 1 - p/2.",
+      "Significativo vs relevante: generá grupo_a = rng.normal(100, 15, 10_000) y grupo_b = rng.normal(100.5, 15, 10_000). Con esos tamaños el test suele dar p < 0.05 (el valor cambia mucho con la semilla); calculá Cohen's d y discutí en 2 líneas por qué el resultado \"no importa\"."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/176-test-t-una-muestra-dos-muestras-pareado-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\nx = np.array([31, 35, 32, 34, 33])\nres = stats.ttest_1samp(x, popmean=30)\nic = res.confidence_interval()                      # IC 95 % de la media\nprint(round(res.statistic, 3), round(res.pvalue, 4))\nprint(round(ic.low, 2), round(ic.high, 2))\nprint(round(stats.t.ppf(0.975, df=4), 3))           # valor crítico"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/176-test-t-una-muestra-dos-muestras-pareado-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nantes = rng.normal(140, 12, 30)\ndespues = antes - rng.normal(5, 3, 30)\n\npareado = stats.ttest_rel(antes, despues)\nmal = stats.ttest_ind(antes, despues, equal_var=False)   # ignora el pareo\ndif = antes - despues\nprint(round(dif.mean(), 2), round(dif.std(ddof=1), 2))\nprint(f\"pareado p={pareado.pvalue:.1e}   independiente p={mal.pvalue:.3f}\")"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/176-test-t-una-muestra-dos-muestras-pareado-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\na = rng.normal(100, 15, 10_000)\nb = rng.normal(100.5, 15, 10_000)\nd = (b.mean() - a.mean()) / np.sqrt((a.var(ddof=1) + b.var(ddof=1)) / 2)\nprint(f\"p={stats.ttest_ind(b, a, equal_var=False).pvalue:.1e}  d={d:.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/176-test-t-una-muestra-dos-muestras-pareado/notebook.ipynb"
   },
   {
@@ -12889,7 +12939,32 @@ export const CLASSES = [
       "Cliff's δ: para datos Likert ordinales o muy asimétricos, calcular y interpretar.",
       "Effect size + IC: bootstrap del Cohen's d → IC95 %."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/177-effect-size-cohen-d-hedges-g-cliff-delta-pingouin-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef cohen_d(x, y):\n    nx, ny = len(x), len(y)\n    sp2 = ((nx - 1) * np.var(x, ddof=1) + (ny - 1) * np.var(y, ddof=1)) / (nx + ny - 2)\n    return (np.mean(x) - np.mean(y)) / np.sqrt(sp2)\n\ndef cliff_delta(x, y):\n    signos = np.sign(np.subtract.outer(x, y))    # +1 gana x, -1 gana y, 0 empate\n    return signos.mean()\n\nA = np.array([2, 4, 6])\nB = np.array([5, 7, 9])\nd = cohen_d(B, A)\ng = d * (1 - 3 / (4 * (len(A) + len(B) - 2) - 1))\nprint(round(d, 3), round(g, 3), round(cliff_delta(B, A), 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/177-effect-size-cohen-d-hedges-g-cliff-delta-pingouin-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "from scipy import stats\n\nfor d_teo in [0.2, 0.5, 0.8]:\n    u3 = stats.norm.cdf(d_teo)                  # supera la mediana del control\n    cles = stats.norm.cdf(d_teo / np.sqrt(2))   # gana en un par al azar\n    print(d_teo, round(u3, 3), round(cles, 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/177-effect-size-cohen-d-hedges-g-cliff-delta-pingouin-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\ncontrol = rng.normal(100, 15, 25)\ntrat = rng.normal(108, 15, 25)\n\nboot = [cohen_d(rng.choice(trat, 25), rng.choice(control, 25)) for _ in range(5000)]\nbajo, alto = np.percentile(boot, [2.5, 97.5])\nprint(round(cohen_d(trat, control), 2), round(bajo, 2), round(alto, 2))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/177-effect-size-cohen-d-hedges-g-cliff-delta-pingouin/notebook.ipynb"
   },
   {
@@ -12905,7 +12980,7 @@ export const CLASSES = [
     "outcomes": [
       "Construir una tabla de contingencia con pd.crosstab y aplicar scipy.stats.chi2_contingency interpretando chi2, dof, pvalue y expected.",
       "Verificar el supuesto de frecuencias esperadas mínimas (regla de Cochran: ≥ 5 en ≥ 80 % de celdas).",
-      "Decidir entre chi-cuadrado, Fisher exact (scipy.stats.fisher_exact, tablas 2×2 con conteos chicos) y chi-cuadrado con simulación (lambda_='log-likelihood' o montecarlo).",
+      "Decidir entre chi-cuadrado, Fisher exact (scipy.stats.fisher_exact, tablas 2×2 con conteos chicos) y chi-cuadrado con simulación (method=scipy.stats.MonteCarloMethod() con correction=False).",
       "Calcular Cramér's V como effect size para tablas r×c (análogo al Cohen's d categórico).",
       "Aplicar bondad de ajuste con scipy.stats.chisquare para validar dados, ruedas de roulette o conteos en bins."
     ],
@@ -12927,11 +13002,36 @@ export const CLASSES = [
     "exercises": [
       "Tabla cruzada: pd.crosstab(titanic.survived, titanic['class']). Aplicá chi2, p, dof, expected = scipy.stats.chi2_contingency(tabla). Reportá los cuatro valores e interpretá.",
       "Effect size: calculá Cramér's V manualmente: V = sqrt(chi2 / (n * min(r-1, c-1))). Verificá contra pingouin.chi2_independence(titanic, x='survived', y='class').",
-      "Cochran check: imprimí la matriz expected y contá cuántas celdas tienen E < 5. Si supera el 20 %, recalculá con chi2_contingency(tabla, lambda_='log-likelihood') (G-test, mejor para celdas chicas).",
+      "Cochran check: imprimí la matriz expected y contá cuántas celdas tienen E < 5. Si supera el 20 %, recalculá con chi2_contingency(tabla, lambda_='log-likelihood') (G-test; compará, pero no resuelve el problema de las celdas chicas: para eso usá simulación).",
       "Fisher exact (2×2): tomá la subtabla survived × sex y aplicá scipy.stats.fisher_exact(tabla_2x2). Comparalo con chi-cuadrado.",
       "Bondad de ajuste: simulá rng = np.random.default_rng(7); tiros = rng.choice([1,2,3,4,5,6], size=600, p=[0.18, 0.16, 0.17, 0.17, 0.16, 0.16]). Hipótesis: el dado es justo (p uniforme). Aplicá scipy.stats.chisquare(observado, f_exp=esperado) con esperado = [100]*6. ¿Rechazás H₀?"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/178-test-chi-cuadrado-de-independencia-y-bondad-de-ajuste-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\ntabla = np.array([[30, 70], [45, 55]])\nsin = stats.chi2_contingency(tabla, correction=False)\ncon = stats.chi2_contingency(tabla)              # Yates por defecto en 2x2\nprint(sin.expected_freq)\nprint(round(sin.statistic, 2), round(sin.pvalue, 4))\nprint(round(con.statistic, 2), round(con.pvalue, 4))\nprint(round(np.sqrt(sin.statistic / tabla.sum()), 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/178-test-chi-cuadrado-de-independencia-y-bondad-de-ajuste-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(7)\ncaras = rng.choice(6, size=600, p=[0.18, 0.16, 0.17, 0.17, 0.16, 0.16])\nobs = np.bincount(caras, minlength=6)\nres = stats.chisquare(obs, f_exp=np.full(6, 100))\nprint(obs, round(res.statistic, 2), round(res.pvalue, 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/178-test-chi-cuadrado-de-independencia-y-bondad-de-ajuste-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "chica = np.array([[7, 1], [2, 6]])\nasint = stats.chi2_contingency(chica, correction=False)\nfisher = stats.fisher_exact(chica)\nprint(asint.expected_freq.min(), round(asint.pvalue, 4), round(fisher.pvalue, 4))\n\nsimulado = stats.chi2_contingency(\n    chica, correction=False,\n    method=stats.MonteCarloMethod(n_resamples=9999, rng=np.random.default_rng(0)))\nprint(round(simulado.pvalue, 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/178-test-chi-cuadrado-de-independencia-y-bondad-de-ajuste/notebook.ipynb"
   },
   {
@@ -12943,7 +13043,7 @@ export const CLASSES = [
     "description": "Que el alumno aplique ANOVA de una vía (≥ 3 grupos, una variable categórica) y ANOVA de dos vías (dos factores categóricos + interacción), entienda por qué no se hacen \"t-tests todos contra todos\" (inflación de α) y sep…",
     "level": "Intermedio-Avanzado",
     "duration": "80 min",
-    "theory": "Que el alumno aplique ANOVA de una vía (≥ 3 grupos, una variable categórica) y ANOVA de dos vías (dos factores categóricos + interacción), entienda por qué no se hacen \"t-tests todos contra todos\" (inflación de α) y sepa hacer post-hoc con Tukey HSD. Reconocer los supuestos (independencia, normalidad por grupo, homogeneidad de varianzas) y cuándo usar la alternativa robusta Welch ANOVA o el no paramétrico Kruskal-Wallis (Clase 150).",
+    "theory": "Que el alumno aplique ANOVA de una vía (≥ 3 grupos, una variable categórica) y ANOVA de dos vías (dos factores categóricos + interacción), entienda por qué no se hacen \"t-tests todos contra todos\" (inflación de α) y sepa hacer post-hoc con Tukey HSD. Reconocer los supuestos (independencia, normalidad por grupo, homogeneidad de varianzas) y cuándo usar la alternativa robusta Welch ANOVA o el no paramétrico Kruskal-Wallis (Clase 180).",
     "outcomes": [
       "Plantear H₀: μ₁ = μ₂ = ... = μ_k vs H₁: al menos uno difiere y aplicar scipy.stats.f_oneway o pingouin.anova.",
       "Interpretar F = MS_between / MS_within y su relación con la F-distribution (F(k-1, n-k)).",
@@ -12968,13 +13068,38 @@ export const CLASSES = [
       "Librerías: scipy.stats, pingouin, statsmodels.api as sm, statsmodels.formula.api as smf."
     ],
     "exercises": [
-      "One-way: aplicá scipy.stats.f_oneway(*[grupo for grupo in penguins.groupby('species').body_mass_g]). Reportá F, p y dof_between, dof_within.",
+      "One-way: aplicá scipy.stats.f_oneway(*[g.dropna() for _, g in penguins.groupby('species').body_mass_g]). Reportá F, p y dof_between, dof_within.",
       "Supuestos: testá normalidad por grupo (pingouin.normality(penguins, dv='body_mass_g', group='species')) y homocedasticidad (pingouin.homoscedasticity). Si Levene rechaza, repetí con pingouin.welch_anova.",
       "Post-hoc Tukey: pingouin.pairwise_tukey(data=penguins, dv='body_mass_g', between='species'). Identificá qué pares de especies difieren significativamente.",
       "Two-way con interacción: pingouin.anova(data=tips, dv='total_bill', between=['day', 'time']). Mirá las tres filas de la tabla (day, time, day×time).",
       "Interaction plot: sns.pointplot(data=tips, x='day', y='total_bill', hue='time'). Si las líneas se cruzan o no son paralelas → hay interacción visual; cruzala con el p-value del término day*time."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/179-anova-one-way-two-way-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\na, b, c = np.array([4, 5, 6]), np.array([6, 7, 8]), np.array([8, 9, 10])\nres = stats.f_oneway(a, b, c)\nprint(round(res.statistic, 2), round(res.pvalue, 4))\n\ntodo = np.r_[a, b, c]\nentre = sum(len(g) * (g.mean() - todo.mean()) ** 2 for g in [a, b, c])\ndentro = sum(((g - g.mean()) ** 2).sum() for g in [a, b, c])\nms_d = dentro / 6\nprint(entre, dentro, round(entre / (entre + dentro), 2))\nprint(round((entre - 2 * ms_d) / (entre + dentro + ms_d), 2))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/179-anova-one-way-two-way-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "tukey = stats.tukey_hsd(a, b, c)\nprint(tukey.pvalue.round(3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/179-anova-one-way-two-way-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import pandas as pd\nimport statsmodels.formula.api as smf\nfrom statsmodels.stats.anova import anova_lm\n\nrng = np.random.default_rng(42)\nfilas = []\nfor cliente, descuento, media in [(\"nuevo\", \"no\", 20), (\"nuevo\", \"si\", 21),\n                                  (\"antiguo\", \"no\", 25), (\"antiguo\", \"si\", 32)]:\n    for gasto in rng.normal(media, 4, 40):\n        filas.append((cliente, descuento, gasto))\ndatos = pd.DataFrame(filas, columns=[\"cliente\", \"descuento\", \"gasto\"])\n\nmodelo = smf.ols(\"gasto ~ C(cliente) * C(descuento)\", data=datos).fit()\nprint(anova_lm(modelo, typ=2).round(4))\nprint(datos.groupby([\"cliente\", \"descuento\"]).gasto.mean().round(1))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/179-anova-one-way-two-way/notebook.ipynb"
   },
   {
@@ -13008,13 +13133,38 @@ export const CLASSES = [
       "Librerías: scipy.stats, pingouin, scikit-posthocs (pip install scikit-posthocs)."
     ],
     "exercises": [
-      "Mann-Whitney: comparar tip entre sex con scipy.stats.mannwhitneyu(a, b, alternative='two-sided'). Compará el p con el del t-test del ejercicio 2 de la Clase 147. Calculá rank-biserial r.",
-      "Wilcoxon signed-rank: con el dataset simulado de presión arterial antes/después de la Clase 147, aplicá scipy.stats.wilcoxon(antes, despues). Verificá supuesto de simetría con un histograma de las diferencias.",
+      "Mann-Whitney: comparar tip entre sex con scipy.stats.mannwhitneyu(a, b, alternative='two-sided'). Compará el p con el del t-test del ejercicio 2 de la Clase 176. Calculá rank-biserial r.",
+      "Wilcoxon signed-rank: con el dataset simulado de presión arterial antes/después de la Clase 176, aplicá scipy.stats.wilcoxon(antes, despues). Verificá supuesto de simetría con un histograma de las diferencias.",
       "Outliers: a un dataset normal rng.normal(50, 5, 100) agregale 3 outliers de valor 200. Compará Welch's t-test vs Mann-Whitney contra otro grupo normal — el Mann-Whitney es mucho más robusto.",
-      "Kruskal-Wallis: aplicalo a body_mass_g por species en penguins. Comparalo con el ANOVA de la Clase 149.",
+      "Kruskal-Wallis: aplicalo a body_mass_g por species en penguins. Comparalo con el ANOVA de la Clase 179.",
       "Post-hoc Dunn: con scikit_posthocs.posthoc_dunn(penguins, val_col='body_mass_g', group_col='species', p_adjust='holm') identificá qué pares difieren."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/180-tests-no-parametricos-mann-whitney-wilcoxon-kruskal-wallis-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\nA = np.array([3, 5, 8])\nB = np.array([1, 2, 4])\nres = stats.mannwhitneyu(A, B, alternative=\"two-sided\", method=\"exact\")\nprint(res.statistic, round(res.pvalue, 3))\nprint(round(2 * res.statistic / (len(A) * len(B)) - 1, 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/180-tests-no-parametricos-mann-whitney-wilcoxon-kruskal-wallis-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(1)\ncontrol = rng.normal(50, 5, 100)\nnuevo = rng.normal(52, 5, 100)\nsucio = np.r_[control, [200, 200, 200]]        # tres valores extremos en control\n\nfor nombre, c in [(\"limpio\", control), (\"con outliers\", sucio)]:\n    t = stats.ttest_ind(nuevo, c, equal_var=False).pvalue\n    u = stats.mannwhitneyu(nuevo, c).pvalue\n    print(f\"{nombre:13s} t: p={t:.4f}   Mann-Whitney: p={u:.4f}\")"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/180-tests-no-parametricos-mann-whitney-wilcoxon-kruskal-wallis-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "dif = np.array([4, -1, 6, 3, 5, 2, 7, 8])\nw = stats.wilcoxon(dif)\nprint(w.statistic, round(w.pvalue, 4))\n\nrng = np.random.default_rng(3)\ng1, g2, g3 = (rng.lognormal(m, 0.8, 30) for m in [3.0, 3.1, 3.8])\nkw = stats.kruskal(g1, g2, g3)\nprint(round(kw.statistic, 2), f\"{kw.pvalue:.1e}\")\nprint([round(float(np.median(g)), 1) for g in [g1, g2, g3]])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/180-tests-no-parametricos-mann-whitney-wilcoxon-kruskal-wallis/notebook.ipynb"
   },
   {
@@ -13039,9 +13189,9 @@ export const CLASSES = [
       "El problema: si m=20 tests independientes con H₀ verdadera y α=0.05, P(al menos uno rechaza) = 1 - 0.95²⁰ ≈ 64 %.",
       "FWER: probabilidad de al menos 1 falso positivo en toda la familia.",
       "FDR: proporción esperada de falsos positivos entre los rechazos (no entre todos los tests).",
-      "Bonferroni: rechazar si p_i ≤ α/m. Controla FWER exactamente.",
+      "Bonferroni: rechazar si p_i ≤ α/m. Garantiza FWER ≤ α.",
       "Holm: ordenar p-values y comparar p_(i) ≤ α/(m-i+1). Uniformemente más poderoso que Bonferroni.",
-      "Benjamini-Hochberg (BH): ordenar p_(1) ≤ ... ≤ p_(m); rechazar todos los p_(i) tales que p_(i) ≤ (i/m)·q. Controla FDR a nivel q.",
+      "Benjamini-Hochberg (BH): ordenar p_(1) ≤ ... ≤ p_(m); buscar el mayor i con p_(i) ≤ (i/m)·q y rechazar todos hasta ese. Controla FDR a nivel q.",
       "Cuándo usar cada uno: FWER si un falso positivo es catastrófico (drug approval, security). FDR si esperás muchos descubrimientos verdaderos y querés tolerar algunos falsos (genómica, A/B testing masivo)."
     ],
     "materials": [
@@ -13053,10 +13203,27 @@ export const CLASSES = [
       "Inflación de α: simulá 10 000 experimentos. En cada uno, hacé 20 tests con H₀ verdadera (scipy.stats.ttest_ind entre dos grupos N(0,1), n=30). Contá en qué % al menos 1 da p<0.05. Verificá que ≈ 64 %.",
       "Bonferroni: con un vector pvals de 20 p-values, calculá pvals_adj = np.minimum(pvals * 20, 1) y compará contra multipletests(pvals, method='bonferroni').",
       "Holm: multipletests(pvals, alpha=0.05, method='holm'). Comparar cuántos rechaza vs Bonferroni con el mismo vector.",
-      "BH/FDR: genera 1000 p-values, 950 de Uniform(0,1) y 50 de Beta(0.5, 5) (concentrados cerca de 0 — alternativos). Aplicá multipletests(pvals, alpha=0.05, method='fdr_bh'). Contá cuántos rechaza y estimá el FDR empírico (rechazos del primer grupo / total rechazos).",
+      "BH/FDR: genera 1000 p-values, 950 de Uniform(0,1) y 50 de Beta(0.2, 50) (concentrados cerca de 0 — alternativos). Aplicá multipletests(pvals, alpha=0.05, method='fdr_bh'). Contá cuántos rechaza y estimá el FDR empírico (rechazos del primer grupo / total rechazos).",
       "Comparación: mismo vector del ej. 4, aplicar Bonferroni, Holm y BH. Tabla con: # rechazos, % de los 50 verdaderos descubiertos (recall), FDR empírico. Verificá que BH descubre mucho más con FDR controlado."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/181-correccion-de-comparaciones-multiples-bonferroni-fdr-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom statsmodels.stats.multitest import multipletests\n\np = np.array([0.001, 0.012, 0.014, 0.039, 0.20])\nfor metodo in [\"bonferroni\", \"holm\", \"fdr_bh\"]:\n    rechaza, ajustado, _, _ = multipletests(p, alpha=0.05, method=metodo)\n    print(f\"{metodo:10s}\", rechaza.sum(), ajustado.round(4))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/181-correccion-de-comparaciones-multiples-bonferroni-fdr-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "from scipy import stats\n\nnulo = np.r_[np.ones(900, bool), np.zeros(100, bool)]\n\nfor metodo in [None, \"bonferroni\", \"holm\", \"fdr_bh\"]:\n    rng = np.random.default_rng(42)                 # mismos datos para cada método\n    algun_falso, fdr, recall = [], [], []\n    for _ in range(400):\n        z = rng.normal(np.where(nulo, 0, 3), 1)\n        pv = 2 * stats.norm.sf(np.abs(z))\n        r = pv < 0.05 if metodo is None else multipletests(pv, method=metodo)[0]\n        falsos = (r & nulo).sum()\n        algun_falso.append(falsos > 0)\n        fdr.append(falsos / max(r.sum(), 1))\n        recall.append((r & ~nulo).sum() / 100)\n    print(f\"{str(metodo):10s} FWER={np.mean(algun_falso):.3f} \"\n          f\"FDR={np.mean(fdr):.3f} recall={np.mean(recall):.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/181-correccion-de-comparaciones-multiples-bonferroni-fdr/notebook.ipynb"
   },
   {
@@ -13072,7 +13239,7 @@ export const CLASSES = [
     "outcomes": [
       "Construir un IC para la media usando la distribución t: x̄ ± t_{α/2, n-1} · (s/√n) con scipy.stats.t.interval.",
       "Construir un IC para la proporción con tres métodos y entender cuándo cada uno falla (Wald falla con p cerca de 0/1; Wilson y Clopper-Pearson son robustos).",
-      "Usar scipy.stats.bootstrap (≥ 1.7) para IC sin supuestos paramétricos (anticipa Clase 153).",
+      "Usar scipy.stats.bootstrap (≥ 1.7) para IC sin supuestos paramétricos (anticipa Clase 183).",
       "Interpretar correctamente la frase \"intervalo de confianza al 95 %\" (es una propiedad del procedimiento, no del intervalo específico).",
       "Relacionar IC y test de hipótesis: si el IC95 % de la diferencia no incluye 0, el test bilateral al α=5 % rechaza H₀."
     ],
@@ -13080,7 +13247,7 @@ export const CLASSES = [
       "IC para la media (varianza desconocida): t de Student con n-1 gl.",
       "IC para la media (varianza conocida o n grande): z.",
       "IC para proporción: Wald (p̂ ± z·√(p̂(1-p̂)/n)) vs Wilson score (recomendado por Agresti & Coull 1998) vs Clopper-Pearson (exacto, conservador).",
-      "IC bootstrap percentil (anticipa Clase 153).",
+      "IC bootstrap percentil (anticipa Clase 183).",
       "IC del odds ratio, riesgo relativo (medicina/epidemiología).",
       "Margen de error (ME = z·SE) y cómo determina n."
     ],
@@ -13091,12 +13258,37 @@ export const CLASSES = [
     ],
     "exercises": [
       "IC t para la media: con tips.total_bill, calculá el IC95 % con scipy.stats.t.interval(0.95, n-1, loc=mean, scale=sem). Verificá contra pingouin.compute_bootci.",
-      "IC para proporción extrema: con rng.binomial(1, 0.03, 100) (proporción de eventos raros), calculá IC con statsmodels.stats.proportion.proportion_confint(count, n, method='normal') (Wald), 'wilson' y 'beta' (Clopper-Pearson). Observá cómo Wald da límite inferior negativo (¡imposible!) y los otros dos no.",
+      "IC para proporción extrema: con rng.binomial(1, 0.03, 100) (proporción de eventos raros), calculá IC con statsmodels.stats.proportion.proportion_confint(count, n, method='normal') (Wald), 'wilson' y 'beta' (Clopper-Pearson). Observá que la fórmula de Wald puede dar un límite inferior negativo (¡imposible!; statsmodels lo recorta a 0) y que los otros dos no tienen ese problema.",
       "Cobertura empírica: simulá 5 000 muestras de tamaño 30 de N(50, 10). Para cada una, construí IC95 % t. Contá qué % contiene μ=50. Debería ser ≈ 95 %.",
       "Bootstrap IC: con tips.total_bill, aplicá scipy.stats.bootstrap((tips.total_bill,), statistic=np.mean, n_resamples=10_000, method='percentile'). Compará con el IC t.",
       "Sample size: querés estimar una proporción con margen de error de ±2 %, asumiendo p̂ ≈ 0.5 (peor caso). Calculá el n requerido para 95 % de confianza."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/182-intervalos-de-confianza-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\nx = np.array([8.0, 10.0, 11.0, 12.0, 14.0])\nn, media, s = len(x), x.mean(), x.std(ddof=1)     # ddof=1: estimamos sigma\nse = s / np.sqrt(n)\nt_crit = stats.t.ppf(0.975, df=n - 1)             # 2.5 % en cada cola\nprint(round(float(media), 2), round(float(s), 3), round(float(se), 3), round(float(t_crit), 3))\nprint(np.round([media - t_crit * se, media + t_crit * se], 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/182-intervalos-de-confianza-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "from statsmodels.stats.proportion import proportion_confint\n\nfor metodo in (\"normal\", \"wilson\", \"beta\"):       # Wald, Wilson, Clopper-Pearson\n    bajo, alto = proportion_confint(1, 100, method=metodo)\n    print(metodo, round(float(bajo), 4), round(float(alto), 4))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/182-intervalos-de-confianza-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\nn, p, reps = 100, 0.03, 20_000\nexitos = rng.binomial(n, p, size=reps)            # 20 000 encuestas repetidas\nfor metodo in (\"normal\", \"wilson\", \"beta\"):\n    bajo, alto = proportion_confint(exitos, n, method=metodo)\n    cubre = np.mean((bajo <= p) & (p <= alto))    # cuántos atrapan el valor real\n    print(metodo, round(float(cubre), 3), round(float(np.mean(alto - bajo)), 4))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/182-intervalos-de-confianza/notebook.ipynb"
   },
   {
@@ -13108,7 +13300,7 @@ export const CLASSES = [
     "description": "Sustituir los supuestos paramétricos (normalidad, homocedasticidad, fórmulas cerradas) por resampling: el bootstrap estima la distribución muestral de cualquier estadístico re-muestreando con reemplazo, y los permutatio…",
     "level": "Intermedio-Avanzado",
     "duration": "85 min",
-    "theory": "Sustituir los supuestos paramétricos (normalidad, homocedasticidad, fórmulas cerradas) por resampling: el bootstrap estima la distribución muestral de cualquier estadístico re-muestreando con reemplazo, y los permutation tests calculan un p-value re-mezclando etiquetas de tratamiento. Aprender a usar las APIs modernas de scipy (bootstrap, permutation_test, ≥ 1.9) y a interpretar las tres variantes de IC bootstrap (percentil, basic, BCa).",
+    "theory": "Sustituir los supuestos paramétricos (normalidad, homocedasticidad, fórmulas cerradas) por resampling: el bootstrap estima la distribución muestral de cualquier estadístico re-muestreando con reemplazo, y los permutation tests calculan un p-value re-mezclando etiquetas de tratamiento. Aprender a usar las APIs modernas de scipy (bootstrap ≥ 1.7, permutation_test ≥ 1.8) y a interpretar las tres variantes de IC bootstrap (percentil, basic, BCa).",
     "outcomes": [
       "Implementar bootstrap a mano: B resamples con reemplazo del mismo tamaño que la muestra original, calcular el estadístico en cada uno, sacar cuantiles α/2 y 1-α/2.",
       "Usar scipy.stats.bootstrap(data, statistic, n_resamples=9_999, method='BCa') y entender por qué BCa corrige sesgo y asimetría.",
@@ -13123,21 +13315,54 @@ export const CLASSES = [
       "Permutation test: intercambiar etiquetas de tratamiento bajo H₀ de \"no diferencia\".",
       "Diferencia conceptual: bootstrap estima variabilidad del estadístico; permutación produce un p-value exacto condicional a los datos.",
       "Block bootstrap para series temporales (preserva autocorrelación).",
-      "Complemento moderno: APIs scipy.stats.bootstrap y permutation_test desde scipy 1.9, vectorizadas y con BCa por default."
+      "Complemento moderno: APIs scipy.stats.bootstrap y permutation_test (bootstrap desde scipy 1.7, permutation_test desde 1.8), vectorizadas y con BCa por default."
     ],
     "materials": [
       "seaborn.load_dataset('diamonds'): bootstrap del mediana del precio por cut.",
       "Modelos: AUC de un clasificador entrenado — IC bootstrap sobre la AUC en test.",
-      "Librerías: scipy.stats (≥ 1.9), numpy, sklearn."
+      "Librerías: scipy.stats (≥ 1.8), numpy, sklearn."
     ],
     "exercises": [
       "Bootstrap a mano: para tips.tip, hacé B=10_000 resamples con rng.choice(x, size=len(x), replace=True), calculá la media, sacá los cuantiles 2.5 y 97.5. Verificá contra scipy.stats.bootstrap(..., method='percentile').",
       "BCa vs percentile: con datos lognormales rng.lognormal(0, 1, 50), calculá IC de la mediana con method='percentile' y con method='BCa'. Comprobá que BCa es asimétrico hacia la cola derecha (refleja la asimetría real).",
       "IC para AUC: entrenar un LogisticRegression en breast cancer, calcular AUC en test. Bootstrap n_resamples=2_000 sobre (y_true_test, y_proba_test) con un statistic que devuelva roc_auc_score. Reportar IC95 % BCa.",
-      "Permutation test bilateral: con tips.tip por sex, ejecutá scipy.stats.permutation_test y comparalo con el mannwhitneyu de la Clase 150.",
-      "Cobertura: simulá 1 000 datasets de Exp(1) con n=25. Para cada uno, calculá IC95 % de la mediana con BCa y con percentile. Contá la cobertura empírica. BCa debería estar más cerca de 95 % que percentile."
+      "Permutation test bilateral: con tips.tip por sex, ejecutá scipy.stats.permutation_test y comparalo con el mannwhitneyu de la Clase 180.",
+      "Cobertura: simulá 1 000 datasets de Exp(1) con n=25. Para cada uno, calculá IC95 % de la mediana con BCa y con percentile. Contá la cobertura empírica. Compará cuál queda más cerca de 95 %; con la mediana la diferencia puede ser mínima."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/183-bootstrap-y-permutation-tests-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom itertools import combinations\n\nmuestra = np.array([2.0, 3.0, 5.0, 8.0, 12.0])\nrng = np.random.default_rng(0)\nfor i in range(3):\n    r = rng.choice(muestra, size=len(muestra), replace=True)   # con reemplazo\n    print(r, r.mean())"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/183-bootstrap-y-permutation-tests-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "boot = rng.choice(muestra, size=(10_000, len(muestra))).mean(axis=1)\nprint(round(float(muestra.mean()), 2), round(float(boot.std()), 3))\nprint(np.round(np.quantile(boot, [0.025, 0.975]), 2))   # percentil"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/183-bootstrap-y-permutation-tests-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "a, b = np.array([12.0, 14.0, 15.0]), np.array([8.0, 9.0, 11.0])\njuntos = np.concatenate([a, b])\nobservado = a.mean() - b.mean()\ndifs = []\nfor idx in combinations(range(6), 3):             # las 20 formas de etiquetar\n    grupo_a = juntos[list(idx)]\n    resto = np.delete(juntos, list(idx))\n    difs.append(grupo_a.mean() - resto.mean())\ndifs = np.array(difs)\nextremos = np.sum(np.abs(difs) >= abs(observado) - 1e-9)   # tolerancia numérica\nprint(len(difs), round(float(observado), 3), int(extremos), float(extremos / len(difs)))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/183-bootstrap-y-permutation-tests-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "from scipy import stats\n\ndef diferencia(x, y, axis=-1):\n    return x.mean(axis=axis) - y.mean(axis=axis)\n\nres = stats.permutation_test((a, b), diferencia, vectorized=True,\n                             n_resamples=np.inf, alternative=\"two-sided\")\nprint(round(float(res.pvalue), 3), len(res.null_distribution))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/183-bootstrap-y-permutation-tests/notebook.ipynb"
   },
   {
@@ -13146,10 +13371,10 @@ export const CLASSES = [
     "slug": "184-bca-bootstrap-scipy-permutation-test-moderno",
     "partSlug": "parte-3-estadistica-inferencial",
     "title": "BCa bootstrap y APIs modernas de scipy",
-    "description": "Profundizar el BCa (Bias-Corrected and accelerated) bootstrap —el default moderno (Efron 1987)— y las APIs modernas de scipy (scipy.stats.bootstrap ≥ 1.9, scipy.stats.permutation_test ≥ 1.8).",
+    "description": "Profundizar el BCa (Bias-Corrected and accelerated) bootstrap —el default moderno (Efron 1987)— y las APIs modernas de scipy (scipy.stats.bootstrap ≥ 1.7, scipy.stats.permutation_test ≥ 1.8).",
     "level": "Intermedio-Avanzado",
     "duration": "75 min",
-    "theory": "Profundizar el BCa (Bias-Corrected and accelerated) bootstrap —el default moderno (Efron 1987)— y las APIs modernas de scipy (scipy.stats.bootstrap ≥ 1.9, scipy.stats.permutation_test ≥ 1.8). Cubrir las correcciones que BCa hace sobre percentile clásico: bias correction (z₀) y acceleration (a) vía jackknife.",
+    "theory": "Profundizar el BCa (Bias-Corrected and accelerated) bootstrap —el default moderno (Efron 1987)— y las APIs modernas de scipy (scipy.stats.bootstrap ≥ 1.7, scipy.stats.permutation_test ≥ 1.8). Cubrir las correcciones que BCa hace sobre percentile clásico: bias correction (z₀) y acceleration (a) vía jackknife.",
     "outcomes": [
       "Diferenciar bootstrap percentile vs basic vs BCa.",
       "Calcular z₀ (bias correction) y a (acceleration) manualmente.",
@@ -13161,7 +13386,7 @@ export const CLASSES = [
       "Percentile bootstrap: cuantiles directos. Sub-cubre con asimetría.",
       "Basic bootstrap: reflexión 2θ̂ - q_{1-α/2}.",
       "BCa: corrige bias (z₀) y aceleración (a vía jackknife).",
-      "Studentized bootstrap: estandariza con SE bootstrap del SE.",
+      "Studentized bootstrap: estandariza cada remuestra con su propio SE (bootstrap-t).",
       "Scipy.stats.bootstrap API.",
       "Permutation test exacto."
     ],
@@ -13177,7 +13402,32 @@ export const CLASSES = [
       "Cobertura empírica: 1000 datasets Exp(1), n=25; cobertura percentile vs BCa. BCa más cerca de 95 %.",
       "Permutation_test: comparar dos lognormales con tamaño efecto chico. P-value exacto."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/184-bca-bootstrap-scipy-permutation-test-moderno-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\nx = np.random.default_rng(3).lognormal(0, 1, 40)  # muy asimétrica\nfor metodo in (\"percentile\", \"basic\", \"BCa\"):\n    ci = stats.bootstrap((x,), np.mean, n_resamples=10_000, method=metodo,\n                         rng=np.random.default_rng(1)).confidence_interval\n    print(metodo, round(float(ci.low), 3), round(float(ci.high), 3))\nprint(\"media\", round(float(x.mean()), 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/184-bca-bootstrap-scipy-permutation-test-moderno-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(1)\nboot = rng.choice(x, size=(10_000, len(x))).mean(axis=1)\nhat = x.mean()\n\nz0 = stats.norm.ppf(np.mean(boot < hat))                  # sesgo\njack = np.array([np.delete(x, i).mean() for i in range(len(x))])\nd = jack.mean() - jack\na = np.sum(d**3) / (6 * np.sum(d**2) ** 1.5)              # aceleración\nz = stats.norm.ppf([0.025, 0.975])\nniveles = stats.norm.cdf(z0 + (z0 + z) / (1 - a * (z0 + z)))\nprint(round(float(z0), 3), round(float(a), 3), np.round(niveles, 4))\nprint(np.round(np.quantile(boot, niveles), 3))            # intervalo BCa"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/184-bca-bootstrap-scipy-permutation-test-moderno-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(10)\ndatos = rng.lognormal(0, 1, (2000, 30))           # 2 000 muestras de n = 30\nreal = np.exp(0.5)                                # media verdadera\nfor metodo in (\"percentile\", \"basic\", \"BCa\"):\n    ci = stats.bootstrap((datos,), np.mean, axis=-1, n_resamples=2000,\n                         method=metodo, rng=np.random.default_rng(2)).confidence_interval\n    cubre = np.mean((ci.low <= real) & (real <= ci.high))\n    print(metodo, round(float(cubre), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/184-bca-bootstrap-scipy-permutation-test-moderno/notebook.ipynb"
   },
   {
@@ -13215,12 +13465,45 @@ export const CLASSES = [
     ],
     "exercises": [
       "Sample size: querés detectar un uplift de tasa de conversión de 10 % → 11 % con poder 0.8 y α=0.05. Usá statsmodels.stats.proportion.samplesize_proportions_2indep_onetail o power.NormalIndPower().solve_power. ¿Cuánto necesitás por grupo?",
-      "Análisis clásico: simulá el experimento (n=8 000 por grupo, p_A=0.10, p_B=0.108), aplicá z-test de proporciones, reportá p, IC95 % de la diferencia y poder post-hoc.",
+      "Análisis clásico: simulá el experimento (n=8 000 por grupo, p_A=0.10, p_B=0.108), aplicá z-test de proporciones, reportá p, IC95 % de la diferencia y poder para el efecto planificado (no el observado).",
       "CUPED: simulá X = rng.normal(50, 10, 2000) y Y = X + ε + 2·tratamiento con ε ~ N(0,5). Calculá n requerido con y sin CUPED para detectar el efecto de 2.",
-      "Peeking simulado: bajo H₀ verdadera, simulá 1 000 experimentos donde \"parás temprano\" si p < 0.05 mirando cada 100 obs hasta 5 000. Mostrá cómo el α real se infla a ≈ 0.25.",
+      "Peeking simulado: bajo H₀ verdadera, simulá 1 000 experimentos donde \"parás temprano\" si p < 0.05 mirando cada 100 obs hasta 5 000. Mostrá cómo el α real se infla (con 50 miradas, a ≈ 0.33).",
       "A/B bayesiano: con A=(1000, 80), B=(1000, 100), calculá P(p_B > p_A) con priors Beta(1,1). Interpretá."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/185-a-b-testing-tamano-de-muestra-poder-estadistico-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\nalfa, poder = 0.05, 0.80\nza, zb = stats.norm.ppf(1 - alfa / 2), stats.norm.ppf(poder)\nprint(round(float(za), 3), round(float(zb), 3))\nfor delta in (0.04, 0.02, 0.01):                  # efecto mínimo sobre una base de 10 %\n    var = 0.10 * 0.90 + (0.10 + delta) * (0.90 - delta)   # varianza de ambos brazos\n    print(delta, int(np.ceil((za + zb) ** 2 * var / delta**2)))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/185-a-b-testing-tamano-de-muestra-poder-estadistico-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "from statsmodels.stats.proportion import proportions_ztest, confint_proportions_2indep\n\nn = 3839\nconv_a, conv_b = 384, 457                         # resultado observado\nz, p = proportions_ztest([conv_b, conv_a], [n, n])\nic = confint_proportions_2indep(conv_b, n, conv_a, n, method=\"wald\")\nprint(round(float(z), 2), round(float(p), 4))\nprint(round((conv_b - conv_a) / n, 3), np.round(ic, 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/185-a-b-testing-tamano-de-muestra-poder-estadistico-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "def srm(a, b):                                    # ¿el reparto es 50/50?\n    return float(stats.chisquare([a, b]).pvalue)\n\nprint(round(srm(5000, 5100), 2), round(srm(50000, 51000), 4))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/185-a-b-testing-tamano-de-muestra-poder-estadistico-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(1)\nR, miradas, paso = 20_000, 10, 500\na = rng.binomial(paso, 0.10, (R, miradas)).cumsum(axis=1)   # A/A: sin efecto\nb = rng.binomial(paso, 0.10, (R, miradas)).cumsum(axis=1)\nn_acum = paso * np.arange(1, miradas + 1)\npool = (a + b) / (2 * n_acum)\nz = (b - a) / n_acum / np.sqrt(2 * pool * (1 - pool) / n_acum)\nrechaza = np.abs(z) > 1.96\nprint(round(float(rechaza[:, -1].mean()), 3), round(float(rechaza.any(axis=1).mean()), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/185-a-b-testing-tamano-de-muestra-poder-estadistico/notebook.ipynb"
   },
   {
@@ -13255,11 +13538,44 @@ export const CLASSES = [
     "exercises": [
       "CUPED implementation: simular X_pre, Y_post = α·X_pre + tratamiento + ε. Calcular θ. Comparar Var(Y) vs Var(Y_cuped).",
       "Variance reduction: con ρ=0.7, calcular reducción esperada (= 51 %); verificar con simulación.",
-      "Peeking inflado: bajo H₀, simular 1000 experimentos con 5 looks naïve, contar % de rejects. Debería ser ≈ 18 %.",
+      "Peeking inflado: bajo H₀, simular 1000 experimentos con 5 looks naïve, contar % de rejects. Debería ser ≈ 14 % (con looks equiespaciados).",
       "O'Brien-Fleming: implementar boundaries con rpy2 + gsDesign (o aproximación). Verificar α controlled.",
       "Always-valid CI: confseq.bounds.normal_log_mixture_bound sobre stream simulado. Plotear CI a lo largo del tiempo."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/186-cuped-sequential-testing-always-valid-p-values-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nx = np.array([2.0, 4.0, 6.0, 8.0])                # gasto previo\ny = np.array([3.0, 6.0, 7.0, 10.0])               # gasto durante el test\ntheta = np.cov(x, y)[0, 1] / np.var(x, ddof=1)\ny_cuped = y - theta * (x - x.mean())\nprint(round(float(theta), 3), y_cuped.round(2))\nprint(round(float(y.var(ddof=1)), 3), round(float(y_cuped.var(ddof=1)), 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/186-cuped-sequential-testing-always-valid-p-values-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(7)\nn = 2000\npre = rng.normal(50, 10, 2 * n)\ntrat = np.repeat([0, 1], n)\npost = pre + rng.normal(0, 5, 2 * n) + 1.0 * trat\nth = np.cov(pre, post)[0, 1] / pre.var(ddof=1)\najustada = post - th * (pre - pre.mean())         # theta común a ambos grupos\nfor nombre, m in ((\"sin ajustar\", post), (\"CUPED\", ajustada)):\n    dif = m[trat == 1].mean() - m[trat == 0].mean()\n    ee = np.sqrt(m[trat == 1].var(ddof=1) / n + m[trat == 0].var(ddof=1) / n)\n    print(nombre, round(float(dif), 3), round(float(ee), 3))\nprint(round(float(np.corrcoef(pre, post)[0, 1] ** 2), 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/186-cuped-sequential-testing-always-valid-p-values-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "R, K, m = 40_000, 5, 200                          # 5 miradas, datos sin efecto\nsumas = rng.normal(0, np.sqrt(m), (R, K)).cumsum(axis=1)\nz = sumas / np.sqrt(m * np.arange(1, K + 1))\nt = np.arange(1, K + 1) / K                       # fracción de información\nc_obf = np.quantile(np.max(np.abs(z) * np.sqrt(t), axis=1), 0.95)\nc_poc = np.quantile(np.max(np.abs(z), axis=1), 0.95)\nprint(round(float((np.abs(z) > 1.96).any(axis=1).mean()), 3))\nprint(round(float(c_poc), 2), (c_obf / np.sqrt(t)).round(2))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/186-cuped-sequential-testing-always-valid-p-values-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "def p_siempre_valido(suma, n, sigma=1.0, tau=0.2):\n    \"\"\"mSPRT normal: razón de mezcla con efecto ~ N(0, tau^2).\"\"\"\n    v = sigma**2 + n * tau**2\n    razon = np.sqrt(sigma**2 / v) * np.exp(tau**2 * suma**2 / (2 * sigma**2 * v))\n    p = np.minimum(1.0, 1.0 / razon)\n    return np.minimum.accumulate(p, axis=-1)      # nunca vuelve a subir\n\nlargo = 1000\nnulos = rng.normal(0, 1, (4000, largo)).cumsum(axis=1)\nnn = np.arange(1, largo + 1)\nprint(round(float((p_siempre_valido(nulos, nn)[:, -1] < 0.05).mean()), 3))\nprint(round(float((np.abs(nulos / np.sqrt(nn))[:, 19:] > 1.96).any(axis=1).mean()), 3))\ncon_efecto = rng.normal(0.2, 1, (4000, largo)).cumsum(axis=1)\ncruza = p_siempre_valido(con_efecto, nn) < 0.05\nprint(round(float(cruza[:, -1].mean()), 3), int(np.median(cruza.argmax(axis=1)[cruza[:, -1]] + 1)))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/186-cuped-sequential-testing-always-valid-p-values/notebook.ipynb"
   },
   {
@@ -13287,7 +13603,7 @@ export const CLASSES = [
       "Cross-over: cada sujeto recibe ambos tratamientos en períodos distintos. Análisis pareado, controla variabilidad inter-sujeto. Riesgo: carry-over effect.",
       "Cluster randomization: aleatorizar grupos (clases, ciudades) en lugar de individuos cuando hay contaminación social.",
       "Switchback: alternar tratamiento global en bloques de tiempo (típico de marketplaces de dos lados — Uber, DoorDash).",
-      "SUTVA: cada unidad solo recibe una versión del tratamiento; los efectos no se propagan entre unidades."
+      "SUTVA: hay una sola versión de cada tratamiento; los efectos no se propagan entre unidades."
     ],
     "materials": [
       "Sintéticos para factorial 2² (e.g., A=color botón, B=texto botón → CTR).",
@@ -13297,11 +13613,44 @@ export const CLASSES = [
     "exercises": [
       "Factorial 2²: simulá CTR con ctr = 0.10 + 0.02·A + 0.015·B + 0.005·A·B + ε. Hacé el experimento con 1 000 obs por celda. Ajustá ols('ctr ~ A * B', data).fit() y reportá los 4 coeficientes (intercepto, A, B, A:B). Verificá contra el verdadero.",
       "Bloqueo: simulá un experimento de uplift en tasa de retención por país con paises = ['AR','BR','MX'] con baselines distintos (p0 ∈ {0.5, 0.3, 0.4}). Compará: A/B sin estratificar vs bloqueado por país. Mostrá cómo el SE de δ cae con bloqueo.",
-      "Fraccional 2^(4-1): usá pyDOE2.fracfact('a b c d') y discutí qué interacciones quedan aliased. ¿Cuántas corridas vs full factorial?",
+      "Fraccional 2^(4-1): usá pyDOE2.fracfact('a b c abc') y discutí qué interacciones quedan aliased. ¿Cuántas corridas vs full factorial?",
       "Cluster randomization: simulá 50 escuelas con 30 alumnos c/u, ICC=0.10, efecto verdadero 0.3. Compará t-test ingenuo (n=1500) vs análisis correcto a nivel cluster (n=50). El primero infla α; el segundo es correcto.",
       "Switchback: simulá precio dinámico en una ciudad con bloques de 1 h alternando A y B durante 7 días. Análisis: comparar bloques A vs B con tests pareados por hora-del-día."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/187-diseno-experimental-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nA = np.array([-1, 1, -1, 1])                      # -1 = nivel bajo, 1 = alto\nB = np.array([-1, -1, 1, 1])\ny = np.array([10.0, 12.0, 11.0, 17.0])            # conversión (%) por celda\nfor nombre, col in ((\"A\", A), (\"B\", B), (\"AB\", A * B)):\n    print(nombre, float(y[col == 1].mean() - y[col == -1].mean()))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/187-diseno-experimental-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(5)\ndia = np.repeat(np.arange(10), 2)                 # 10 bloques de 2 unidades\ntrat = np.tile([0, 1], 10)\nbase = rng.normal(100, 15, 10)[dia]               # cada día tiene su nivel\ny = base + 4 * trat + rng.normal(0, 3, 20)\na, b = y[trat == 0], y[trat == 1]\nee_crd = np.sqrt(a.var(ddof=1) / 10 + b.var(ddof=1) / 10)\nd = b - a                                         # diferencia dentro de cada día\nee_bloque = d.std(ddof=1) / np.sqrt(10)\nprint(round(float(d.mean()), 2), round(float(ee_crd), 2), round(float(ee_bloque), 2))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/187-diseno-experimental-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "from scipy import stats\n\ndef falsos_positivos(reps=2000, k=20, m=30, icc=0.10):\n    ingenuo = correcto = 0\n    for _ in range(reps):\n        escuela = rng.normal(0, np.sqrt(icc), (2 * k, 1))      # efecto compartido\n        notas = escuela + rng.normal(0, np.sqrt(1 - icc), (2 * k, m))\n        ctrl, tr = notas[:k], notas[k:]                         # sin efecto real\n        ingenuo += stats.ttest_ind(ctrl.ravel(), tr.ravel()).pvalue < 0.05\n        correcto += stats.ttest_ind(ctrl.mean(1), tr.mean(1)).pvalue < 0.05\n    return float(ingenuo / reps), float(correcto / reps)\n\nprint(falsos_positivos())\ndeff = 1 + (30 - 1) * 0.10\nprint(round(deff, 2), round(1200 / deff))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/187-diseno-experimental-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "from itertools import product\n\nbase3 = np.array(list(product([-1, 1], repeat=3)))\na, b, c = base3.T\nd = a * b * c                                     # generador D = ABC\nprint(len(a), np.array_equal(a * b, c * d), np.array_equal(a, b * c * d))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/187-diseno-experimental/notebook.ipynb"
   },
   {
@@ -13334,7 +13683,7 @@ export const CLASSES = [
     ],
     "materials": [
       "Ejemplos simulados de Pearl: smoking-cancer con tar como mediator.",
-      "econml.tests.dgps para datos sintéticos con efectos heterogéneos conocidos.",
+      "econml.data.dgps para datos sintéticos con efectos heterogéneos conocidos.",
       "Lalonde 1986 (NSW job training program) — clásico de causal inference.",
       "Librerías: doubleml, econml, linearmodels, pgmpy (DAG inference), dowhy (Microsoft, framework completo)."
     ],
@@ -13343,9 +13692,26 @@ export const CLASSES = [
       "Sesgo del collider: simulá T ~ N(0,1), Y ~ N(T, 1), C = T + Y + ε. Estimá Y ~ T sin controlar C y controlando C. Mostrá que controlar el collider destruye la relación causal.",
       "Backdoor ajustando confounder: simulá Z, T = f(Z) + ε, Y = 2T + 3Z + δ. OLS Y ~ T sesgado. OLS Y ~ T + Z recupera el 2.",
       "2SLS: simular un IV Z → T → Y con confounder no observado entre T y Y. Aplicar linearmodels.iv.IV2SLS.from_formula('Y ~ 1 + [T ~ Z]', data).fit(). Recuperar el efecto verdadero.",
-      "DML con random forest: dataset sintético con confounders no lineales. Comparar OLS ingenuo vs OLS con polinomios vs DoubleMLPLR(ml_g=RF, ml_m=RF). Verificar que DML es el menos sesgado."
+      "DML con random forest: dataset sintético con confounders no lineales. Comparar OLS ingenuo vs OLS con polinomios vs DoubleMLPLR(ml_l=RF, ml_m=RF). Verificar que DML es el menos sesgado."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/188-inferencia-causal-dags-confounders-instrumentos-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nn = 20_000\nz = rng.normal(size=n)                      # confounder: causa t y también y\nt = z + rng.normal(size=n)\ny = 2 * t + 3 * z + rng.normal(size=n)      # el efecto verdadero de t es 2\nc = t + y + rng.normal(size=n)              # collider: lo causan t e y\n\ndef coef(objetivo, *columnas):\n    \"\"\"Coeficiente de la primera columna en una regresión lineal.\"\"\"\n    X = np.column_stack([np.ones(len(objetivo)), *columnas])\n    return np.linalg.lstsq(X, objetivo, rcond=None)[0][1]\n\nprint(\"sin controlar:\", round(coef(y, t), 3))\nprint(\"controlando z:\", round(coef(y, t, z), 3))\nprint(\"controlando z y c:\", round(coef(y, t, z, c), 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/188-inferencia-causal-dags-confounders-instrumentos-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "u = rng.normal(size=n)                      # confounder NO observado\nw = rng.normal(size=n)                      # instrumento: sorteado, solo mueve a t2\nt2 = 0.8 * w + u + rng.normal(size=n)\ny2 = 2 * t2 + 3 * u + rng.normal(size=n)\n\ningenuo = coef(y2, t2)\nprimera = coef(t2, w)                       # cuánto mueve w a t2\nreducida = coef(y2, w)                      # cuánto mueve w a y2\nprint(\"OLS:\", round(ingenuo, 3))\nprint(\"primera etapa:\", round(primera, 3), \"forma reducida:\", round(reducida, 3))\nprint(\"IV:\", round(reducida / primera, 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/188-inferencia-causal-dags-confounders-instrumentos/notebook.ipynb"
   },
   {
@@ -13359,7 +13725,7 @@ export const CLASSES = [
     "duration": "95 min",
     "theory": "Aplicar Double Machine Learning (Chernozhukov 2018) y EconML (Microsoft Research) para estimar ATE y CATE (Conditional ATE — heterogeneidad del efecto) usando cualquier ML como nuisance estimator (Random Forest, XGBoost, neural net). Inference válida (CI, p-value) sin asumir linearidad de los confounders.",
     "outcomes": [
-      "Explicar Neyman-orthogonal score y por qué DML es doubly robust.",
+      "Explicar el score Neyman-orthogonal y en qué se diferencia de ser doubly robust.",
       "Aplicar DoubleMLPLR para ATE con ML nuisance.",
       "Usar CausalForestDML de EconML para CATE personalizado.",
       "Cross-fitting: K-fold para evitar overfitting del nuisance.",
@@ -13374,19 +13740,60 @@ export const CLASSES = [
       "Policy learning: decidir a quién tratar."
     ],
     "materials": [
-      "Sintético con efectos conocidos (de econml.tests.dgps).",
+      "Sintético con efectos conocidos (de econml.data.dgps).",
       "Lalonde 1986 (NSW training program) — clásico.",
       "IHDP (Infant Health and Development).",
       "Librerías: doubleml, econml, scikit-learn, xgboost."
     ],
     "exercises": [
       "Sintético: simular Y = 2·T + 3·X1 + X2² + ε, T = P(...|X). ATE verdadero = 2.",
-      "DML básico: DoubleMLPLR(data, ml_g=RF, ml_m=RF, n_folds=5). Reportar θ̂.",
+      "DML básico: DoubleMLPLR(data, ml_l=RF, ml_m=RF, n_folds=5). Reportar θ̂.",
       "Comparar OLS vs DML: OLS lineal con Y ~ T + X1 + X2 sesgado por X2 no lineal. DML lo recupera.",
       "CausalForestDML: con dataset heterogéneo, estimar CATE. Mapa por X1.",
       "Policy tree: econml.policy.PolicyTree para decidir a quién tratar."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/189-doubleml-econml-ml-para-causalidad-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import KFold, cross_val_predict\n\nrng = np.random.default_rng(0)\nn = 3000\nX = rng.uniform(-2, 2, size=(n, 3))\nconfusion = X[:, 0] ** 2 + np.sin(2 * X[:, 1])      # relación no lineal\nt = confusion + rng.normal(size=n)\ny = 2 * t + 3 * confusion + rng.normal(size=n)      # theta verdadero = 2\n\nols = LinearRegression().fit(np.column_stack([t, X]), y).coef_[0]\nprint(\"OLS lineal:\", round(ols, 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/189-doubleml-econml-ml-para-causalidad-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "folds = KFold(5, shuffle=True, random_state=0)\nbosque = RandomForestRegressor(n_estimators=100, min_samples_leaf=5, random_state=0)\n\n# Cada fila se predice con un modelo que no la vio (cross-fitting)\nres_y = y - cross_val_predict(bosque, X, y, cv=folds)\nres_t = t - cross_val_predict(bosque, X, t, cv=folds)\n\ntheta = (res_t @ res_y) / (res_t @ res_t)           # regresión residuo contra residuo\npsi = res_t * (res_y - theta * res_t)\nse = np.sqrt(np.mean(psi ** 2) / n) / np.mean(res_t ** 2)\nprint(\"DML:\", round(theta, 3), \"IC95:\", np.round([theta - 1.96 * se, theta + 1.96 * se], 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/189-doubleml-econml-ml-para-causalidad-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "# Efecto heterogéneo: ahora theta(x) = 1 + x3\ny_het = (1 + X[:, 2]) * t + 3 * confusion + rng.normal(size=n)\nres_h = y_het - cross_val_predict(bosque, X, y_het, cv=folds)\n\n# theta(x) = a + b*x3  ->  res_h = a*res_t + b*res_t*x3\nD = np.column_stack([res_t, res_t * X[:, 2]])\na, b = np.linalg.lstsq(D, res_h, rcond=None)[0]\nprint(\"theta(x3) =\", round(a, 3), \"+\", round(b, 3), \"* x3\")"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/189-doubleml-econml-ml-para-causalidad-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "# DoubleML (en PLR: ml_l aprende E[Y|X] y ml_m aprende E[T|X])\ndatos = DoubleMLData(df, y_col=\"y\", d_cols=\"t\", x_cols=[\"x1\", \"x2\", \"x3\"])\nmodelo = DoubleMLPLR(datos, ml_l=bosque_y, ml_m=bosque_t, n_folds=5)\nmodelo.fit()\nmodelo.summary"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/189-doubleml-econml-ml-para-causalidad-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "# EconML\nest = CausalForestDML(model_y=bosque_y, model_t=bosque_t, cv=5)\nest.fit(y, T, X=X_efecto, W=X_control)\nest.effect(X_nuevo)\nest.effect_interval(X_nuevo)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/189-doubleml-econml-ml-para-causalidad/notebook.ipynb"
   },
   {
@@ -13417,7 +13824,7 @@ export const CLASSES = [
     ],
     "materials": [
       "DiD clásico: Card & Krueger 1994 (mínimum wage en NJ vs PA).",
-      "Uplift: Hillstrom email dataset (criteo), Lenta uplift dataset.",
+      "Uplift: Hillstrom email dataset (MineThatData), Criteo y Lenta uplift datasets.",
       "Synthetic Control: California Prop 99 (smoking) — clásico de Abadie.",
       "Librerías: linearmodels (PanelOLS), econml, causalml (Uber), pysyncon, SparseSC."
     ],
@@ -13425,10 +13832,43 @@ export const CLASSES = [
       "DiD ingenuo: simulá panel con 2 grupos y 2 períodos. Aplicá DiD con OLS y verificá que β₃ recupera el efecto verdadero. Probá violar parallel trends y ver el sesgo.",
       "Event study: con panel 10 períodos (5 pre, 5 post), graficá coeficientes por período. Si los pre son ≈ 0 → parallel trends plausible.",
       "T-learner: en Hillstrom (binario tratamiento email), entrená dos RandomForestClassifier y predecí uplift = p₁(x) - p₀(x).",
-      "Qini curve: con las predicciones del ej. 3, calculá Qini con sklift.metrics.qini_score o a mano. Compará contra \"tratar al azar\".",
-      "Synthetic Control: con un dataset panel simulado (10 estados × 20 años, tratamiento en California año 11), ajustá pesos con pysyncon y graficá path_plot + gaps_plot. Aplicá placebo_test."
+      "Qini curve: con las predicciones del ej. 3, calculá Qini con sklift.metrics.qini_auc_score o a mano. Compará contra \"tratar al azar\".",
+      "Synthetic Control: con un dataset panel simulado (10 estados × 20 años, tratamiento en California año 11), ajustá pesos con pysyncon y graficá path_plot + gaps_plot. Hacé un placebo test (PlaceboTest)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/190-uplift-modeling-did-difference-in-differences-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\n# Empleo medio de dos regiones, antes y después (números de juguete)\ntratada = np.array([20.0, 21.0])\ncontrol = np.array([23.0, 21.0])\ndid = (tratada[1] - tratada[0]) - (control[1] - control[0])\nprint(\"DiD:\", did)\n\nrng = np.random.default_rng(0)\nperiodos = np.arange(8)                       # el tratamiento empieza en t = 5\nbase_c = 10 + 0.5 * periodos\nbase_t = 14 + 0.5 * periodos                  # otro nivel, misma pendiente\ny_c = base_c + rng.normal(0, 0.2, 8)\ny_t = base_t + 3.0 * (periodos >= 5) + rng.normal(0, 0.2, 8)\nbrecha = y_t - y_c\nefecto = brecha - brecha[4]                   # referencia: último período previo\nprint(\"event study:\", np.round(efecto, 2))\nprint(\"DiD agregado:\", round(brecha[5:].mean() - brecha[:5].mean(), 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/190-uplift-modeling-did-difference-in-differences-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "from sklearn.linear_model import LogisticRegression\n\ndef datos(n):\n    X = rng.uniform(-1, 1, size=(n, 2))\n    T = rng.integers(0, 2, size=n)                    # tratamiento aleatorio\n    uplift = 0.3 * X[:, 0]                            # ayuda a unos, daña a otros\n    p = 0.4 + 0.2 * X[:, 1] + uplift * T\n    return X, T, (rng.uniform(size=n) < p).astype(int), uplift\n\nX_tr, T_tr, y_tr, _ = datos(8000)\nX_te, T_te, y_te, real = datos(8000)\n\n# T-learner: un modelo por grupo y se restan las probabilidades\nm1 = LogisticRegression().fit(X_tr[T_tr == 1], y_tr[T_tr == 1])\nm0 = LogisticRegression().fit(X_tr[T_tr == 0], y_tr[T_tr == 0])\npred = m1.predict_proba(X_te)[:, 1] - m0.predict_proba(X_te)[:, 1]\nprint(\"correlación con el uplift real:\", round(np.corrcoef(pred, real)[0, 1], 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/190-uplift-modeling-did-difference-in-differences-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def ganancia(puntaje, fraccion):\n    \"\"\"Conversiones incrementales al tratar la fracción con mayor puntaje.\"\"\"\n    top = np.argsort(-puntaje)[: int(fraccion * len(puntaje))]\n    yt, tt = y_te[top], T_te[top]\n    return (yt[tt == 1].mean() - yt[tt == 0].mean()) * len(top)\n\nazar = rng.uniform(size=len(y_te))\nfor f in (0.25, 0.5, 0.75, 1.0):\n    print(f, \"modelo:\", round(ganancia(pred, f)), \"azar:\", round(ganancia(azar, f)))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/190-uplift-modeling-did-difference-in-differences-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 4 líneas",
+        "language": "text",
+        "code": "est = CausalForestDML(discrete_treatment=True, cv=5)\nest.fit(y, T, X=X)\nuplift = est.effect(X_nuevo)\ninferior, superior = est.effect_interval(X_nuevo)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/190-uplift-modeling-did-difference-in-differences/notebook.ipynb"
   },
   {
@@ -13464,11 +13904,36 @@ export const CLASSES = [
     "exercises": [
       "California Prop 99: cargar dataset, definir tratado California, donors otros estados, pre 1970-1988, post 1989-2000.",
       "Path plot: synth.path_plot() — California real vs sintética. Visualizar gap post-1989.",
-      "Pesos: imprimir synth.weights. Verificar que solo few estados tienen peso > 0.",
+      "Pesos: imprimir synth.weights(). Verificar que solo few estados tienen peso > 0.",
       "Placebo in-space: aplicar a cada otro estado; plot de gaps. California debe destacar.",
-      "Placebo in-time: tratamiento artificial en 1980 (5 años antes del real). Gap debería ser ≈ 0."
+      "Placebo in-time: tratamiento artificial en 1980 (9 años antes del real, 1989). Gap debería ser ≈ 0."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/191-synthetic-control-method-pysyncon-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 27 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy.optimize import minimize\n\nrng = np.random.default_rng(1)\nT, T0, J = 30, 20, 8                          # períodos, períodos previos, donantes\ntiempo = np.arange(T)\nfactores = np.column_stack([np.ones(T), tiempo / 10, np.sin(tiempo / 3)])\ncargas = rng.uniform(0.5, 2.0, size=(J, 3)) * [10, 3, 2]\ndonantes = factores @ cargas.T + rng.normal(0, 0.3, size=(T, J))\nw_real = np.array([0.5, 0.3, 0.2, 0, 0, 0, 0, 0])\nefecto = np.where(tiempo >= T0, -4.0, 0.0)\ntratada = donantes @ w_real + rng.normal(0, 0.3, T) + efecto\n\ndef pesos(objetivo, pool, hasta):\n    \"\"\"Pesos no negativos que suman 1 y ajustan el tramo previo.\"\"\"\n    k = pool.shape[1]\n    perdida = lambda w: np.mean((objetivo[:hasta] - pool[:hasta] @ w) ** 2)\n    res = minimize(perdida, np.full(k, 1 / k), method=\"SLSQP\", bounds=[(0, 1)] * k,\n                   constraints={\"type\": \"eq\", \"fun\": lambda w: w.sum() - 1},\n                   options={\"ftol\": 1e-12, \"maxiter\": 500})\n    return res.x\n\nw = pesos(tratada, donantes, T0)\nbrecha = tratada - donantes @ w\nprint(\"pesos:\", np.round(w, 2))\nprint(\"RMSPE previo:\", round(float(np.sqrt(np.mean(brecha[:T0] ** 2))), 3))\nprint(\"efecto medio posterior:\", round(float(brecha[T0:].mean()), 2))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/191-synthetic-control-method-pysyncon-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "def razon(brecha, corte):\n    \"\"\"RMSPE posterior dividido por RMSPE previo.\"\"\"\n    return float(np.sqrt(np.mean(brecha[corte:] ** 2) / np.mean(brecha[:corte] ** 2)))\n\nunidades = np.column_stack([tratada, donantes])\nrazones = []\nfor i in range(unidades.shape[1]):            # placebo: cada unidad hace de \"tratada\"\n    pool = np.delete(donantes, i - 1, axis=1) if i else donantes\n    gap = unidades[:, i] - pool @ pesos(unidades[:, i], pool, T0)\n    razones.append(razon(gap, T0))\n\nposicion = sum(r >= razones[0] for r in razones)\nprint(\"razones:\", np.round(razones, 1))\nprint(\"p de permutación:\", posicion, \"/\", len(razones), \"=\", round(posicion / len(razones), 3))\n\n# Placebo en el tiempo: fingir que la intervención fue en t = 14\nw14 = pesos(tratada, donantes, 14)\nfalsa = tratada[14:T0] - donantes[14:T0] @ w14\nprint(\"efecto falso:\", round(float(falsa.mean()), 2))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/191-synthetic-control-method-pysyncon-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 10 líneas",
+        "language": "text",
+        "code": "prep = Dataprep(foo=df, predictors=[\"gdp\"], predictors_op=\"mean\",\n                dependent=\"y\", unit_variable=\"region\", time_variable=\"year\",\n                treatment_identifier=\"A\", controls_identifier=[\"B\", \"C\"],\n                time_predictors_prior=range(1980, 1990),\n                time_optimize_ssr=range(1980, 1990))\nsynth = Synth()\nsynth.fit(dataprep=prep)\nsynth.weights()\nsynth.path_plot(time_period=range(1980, 2000), treatment_time=1990)\nsynth.gaps_plot(time_period=range(1980, 2000), treatment_time=1990)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/191-synthetic-control-method-pysyncon/notebook.ipynb"
   },
   {
@@ -13505,13 +13970,46 @@ export const CLASSES = [
       "Librerías: pymc (≥ 5), arviz, numpyro, seaborn, matplotlib."
     ],
     "exercises": [
-      "Conjugado a mano: 100 visitas, 8 conversiones. Prior Beta(1,1). Posterior = Beta(9, 93). Graficá prior y posterior; calculá HDI 94 % con scipy.stats.beta.ppf.",
+      "Conjugado a mano: 100 visitas, 8 conversiones. Prior Beta(1,1). Posterior = Beta(9, 93). Graficá prior y posterior; calculá con scipy.stats.beta.ppf el intervalo de colas iguales de 94 % y el HDI (el más corto).",
       "Regresión bayesiana: ajustá el modelo PyMC del ejemplo sobre tips. Reportá summary y plot_trace. Verificá r_hat ≤ 1.01.",
       "Comparación: compará los coeficientes bayesianos (mean del posterior) con OLS de statsmodels sobre el mismo dataset. Con priors débiles, deberían ser casi idénticos.",
       "Posterior predictive check: ejecutá sample_posterior_predictive y az.plot_ppc. Discutí si el modelo captura la asimetría de tips (probablemente no — sugerir cambiar a likelihood Gamma o lognormal).",
       "NumPyro: traducí el modelo a NumPyro, ajustá, convertí con az.from_numpyro y verificá que los resultados son equivalentes. Comparar tiempo de ejecución."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/192-bayes-intro-priors-posterior-mcmc-con-pymc-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import stats\n\nvisitas, conversiones = 100, 8\na, b = 1 + conversiones, 1 + visitas - conversiones     # prior Beta(1, 1)\npost = stats.beta(a, b)\nprint(\"posterior: Beta\", (a, b))\nprint(\"media:\", round(post.mean(), 4))\nprint(\"intervalo 94 % de colas iguales:\", np.round(post.ppf([0.03, 0.97]), 4))\n\ncolas = np.linspace(0, 0.06, 6001)                      # HDI: el intervalo más corto\nanchos = post.ppf(colas + 0.94) - post.ppf(colas)\ni = anchos.argmin()\nprint(\"HDI 94 %:\", np.round(post.ppf([colas[i], colas[i] + 0.94]), 4))\nprint(\"P(tasa > 0.05):\", round(post.sf(0.05), 3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/192-bayes-intro-priors-posterior-mcmc-con-pymc-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 22 líneas",
+        "language": "python",
+        "code": "def log_post(theta):\n    if not 0 < theta < 1:\n        return -np.inf                                  # fuera del soporte\n    return conversiones * np.log(theta) + (visitas - conversiones) * np.log1p(-theta)\n\ndef metropolis(inicio, paso, n, semilla):\n    rng = np.random.default_rng(semilla)\n    theta, cadena, aceptados = inicio, np.empty(n), 0\n    for i in range(n):\n        propuesta = theta + rng.normal(0, paso)\n        if np.log(rng.uniform()) < log_post(propuesta) - log_post(theta):\n            theta, aceptados = propuesta, aceptados + 1\n        cadena[i] = theta\n    return cadena, aceptados / n\n\ncadenas = []\nfor semilla, inicio in enumerate([0.02, 0.2, 0.5, 0.9]):\n    cadena, tasa = metropolis(inicio, 0.05, 6000, semilla)\n    cadenas.append(cadena[1000:])                       # descartar el calentamiento\n    print(\"inicio\", inicio, \"aceptación\", round(tasa, 2))\ncadenas = np.array(cadenas)\nprint(\"media MCMC:\", round(float(cadenas.mean()), 4))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/192-bayes-intro-priors-posterior-mcmc-con-pymc-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "def r_hat(c):\n    \"\"\"Gelman-Rubin con cada cadena partida en dos (versión sin rangos).\"\"\"\n    mitad = c.shape[1] // 2\n    c = np.concatenate([c[:, :mitad], c[:, mitad:2 * mitad]])\n    dentro = c.var(axis=1, ddof=1).mean()\n    entre = mitad * c.mean(axis=1).var(ddof=1)\n    return float(np.sqrt(((mitad - 1) / mitad * dentro + entre / mitad) / dentro))\n\nprint(\"R-hat:\", round(r_hat(cadenas), 4))\nmalas = np.array([metropolis(x, 0.001, 600, k)[0] for k, x in enumerate([0.02, 0.2, 0.5, 0.9])])\nprint(\"R-hat con paso diminuto:\", round(r_hat(malas), 2))\n\nrng = np.random.default_rng(10)\nfuturas = rng.binomial(100, rng.choice(cadenas.ravel(), 20_000))   # posterior predictive\nprint(\"conversiones en 100 visitas futuras, 94 %:\", np.quantile(futuras, [0.03, 0.97]))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/192-bayes-intro-priors-posterior-mcmc-con-pymc-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "with pm.Model() as modelo:\n    tasa = pm.Beta(\"tasa\", 1, 1)\n    pm.Binomial(\"compras\", n=100, p=tasa, observed=8)\n    idata = pm.sample(1000, tune=1000, chains=4)\n    pm.sample_posterior_predictive(idata, extend_inferencedata=True)\naz.summary(idata)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/192-bayes-intro-priors-posterior-mcmc-con-pymc/notebook.ipynb"
   },
   {
@@ -13528,8 +14026,8 @@ export const CLASSES = [
       "Construir modelo jerárquico no-centered en PyMC v5.",
       "Diagnosticar: r_hat ≤ 1.01, ess_bulk ≥ 400, divergences = 0.",
       "Aplicar non-centered parameterization para evitar funnel posteriors.",
-      "Comparar modelos con az.compare([m1, m2], ic='loo').",
-      "Migrar modelo de PyMC a NumPyro para 10-50× speedup en CPU.",
+      "Comparar modelos con az.compare({\"m1\": idata1, \"m2\": idata2}).",
+      "Migrar modelo de PyMC a NumPyro y medir si hay speedup en tu caso.",
       "Aplicar SVI (Stochastic Variational Inference) en NumPyro como alternativa rápida a MCMC."
     ],
     "topics": [
@@ -13552,7 +14050,56 @@ export const CLASSES = [
       "NumPyro version: traducir, comparar tiempo.",
       "LOO compare: 3 modelos (intercepto solo, + slope, + jerárquico). az.compare."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-3-estadistica-inferencial/193-pymc-v5-numpyro-arviz-stack-bayesiano-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 37 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\n# Embudo: log_tau ~ N(0, 1.5) y a ~ N(0, tau)\ndef logp_centrada(q):\n    lt, a = q\n    return -lt**2 / 4.5 - lt - a**2 * np.exp(-2 * lt) / 2\n\ndef grad_centrada(q):\n    lt, a = q\n    r = a**2 * np.exp(-2 * lt)\n    return np.array([-lt / 2.25 - 1 + r, -a * np.exp(-2 * lt)])\n\ndef logp_no_centrada(q):                       # q = (log_tau, z), con a = tau * z\n    return -q[0]**2 / 4.5 - q[1]**2 / 2\n\ndef grad_no_centrada(q):\n    return np.array([-q[0] / 2.25, -q[1]])\n\ndef hmc(logp, grad, n=3000, eps=0.2, pasos=15, semilla=0):\n    rng = np.random.default_rng(semilla)\n    q, muestras, divergencias = np.array([0.0, 0.5]), np.empty((n, 2)), 0\n    for i in range(n):\n        p = rng.normal(size=2)\n        qn, pn = q.copy(), p + eps / 2 * grad(q)          # leapfrog\n        for k in range(pasos):\n            qn = qn + eps * pn\n            pn = pn + (eps if k < pasos - 1 else eps / 2) * grad(qn)\n            if not np.isfinite(qn).all() or abs(qn[0]) > 30:\n                break\n        with np.errstate(all=\"ignore\"):\n            error = (logp(q) - p @ p / 2) - (logp(qn) - pn @ pn / 2)\n        if not np.isfinite(error) or error > 50:          # la energía explotó\n            divergencias += 1\n        elif np.log(rng.uniform()) < -error:\n            q = qn\n        muestras[i] = q\n    return muestras, divergencias"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/193-pymc-v5-numpyro-arviz-stack-bayesiano-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "cen, div_c = hmc(logp_centrada, grad_centrada)\nnoc, div_n = hmc(logp_no_centrada, grad_no_centrada)\nfor nombre, m, d in [(\"centrada\", cen, div_c), (\"no centrada\", noc, div_n)]:\n    lt = m[:, 0]\n    print(nombre, \"| divergencias:\", d, \"| media:\", round(float(lt.mean()), 2),\n          \"| desvío:\", round(float(lt.std()), 2), \"| P(log_tau < -2):\", round(float((lt < -2).mean()), 3))\nprint(\"teórico | media: 0 | desvío: 1.5 | P(log_tau < -2): 0.091\")"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/193-pymc-v5-numpyro-arviz-stack-bayesiano-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "from scipy import stats\nfrom scipy.special import logsumexp\n\nrng = np.random.default_rng(3)\nx = rng.uniform(-2, 2, 60)\ny = 1 + 0.8 * x + rng.normal(0, 1, 60)\n\ndef waic(X, S=4000):\n    \"\"\"Regresión con sigma = 1 conocida y prior plano: posterior exacta.\"\"\"\n    cov = np.linalg.inv(X.T @ X)\n    betas = rng.multivariate_normal(cov @ X.T @ y, cov, S)\n    ll = stats.norm.logpdf(y, betas @ X.T, 1.0)              # (muestras, datos)\n    lppd = logsumexp(ll, axis=0) - np.log(S)\n    penal = ll.var(axis=0, ddof=1)\n    elpd = lppd - penal\n    return elpd, penal.sum()\n\nuno = np.ones_like(x)\nmodelos = {\"solo intercepto\": np.c_[uno], \"lineal\": np.c_[uno, x], \"grado 5\": np.vander(x, 6)}\npuntos = {}\nfor nombre, X in modelos.items():\n    puntos[nombre], p = waic(X)\n    print(nombre, \"| elpd:\", round(float(puntos[nombre].sum()), 1), \"| p efectivo:\", round(float(p), 2))\ndif = puntos[\"lineal\"] - puntos[\"grado 5\"]\nprint(\"lineal - grado 5:\", round(float(dif.sum()), 2), \"error estándar:\", round(float(np.sqrt(60 * dif.var(ddof=1))), 2))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/193-pymc-v5-numpyro-arviz-stack-bayesiano-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "# Aproximación variacional: posterior normal correlacionada contra su mejor normal factorizada\nrho = 0.9\ncov = np.array([[1, rho], [rho, 1]])\nprecision = np.linalg.inv(cov)\ndesvio_vi = 1 / np.sqrt(np.diag(precision))      # óptimo de mean-field para una gaussiana\nprint(\"desvío real:\", np.sqrt(np.diag(cov)), \"desvío mean-field:\", desvio_vi.round(3))"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/193-pymc-v5-numpyro-arviz-stack-bayesiano-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 10 líneas",
+        "language": "text",
+        "code": "# PyMC\nwith pm.Model(coords={\"dia\": dias}) as jerarquico:\n    mu = pm.Normal(\"mu\", 3, 2)\n    tau = pm.HalfNormal(\"tau\", 1)\n    z = pm.Normal(\"z\", 0, 1, dims=\"dia\")\n    alpha = pm.Deterministic(\"alpha\", mu + tau * z, dims=\"dia\")\n    beta = pm.Normal(\"beta\", 0, 1)\n    sigma = pm.HalfNormal(\"sigma\", 2)\n    pm.Normal(\"tip\", alpha[dia_idx] + beta * cuenta, sigma, observed=propina)\n    idata = pm.sample(target_accept=0.95)"
+      },
+      {
+        "id": "parte-3-estadistica-inferencial/193-pymc-v5-numpyro-arviz-stack-bayesiano-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 7 líneas",
+        "language": "text",
+        "code": "# NumPyro: la misma idea\nmcmc = MCMC(NUTS(modelo), num_warmup=1000, num_samples=1000, num_chains=4)\nmcmc.run(random.PRNGKey(0), datos)\n\nguia = AutoNormal(modelo)\nsvi = SVI(modelo, guia, numpyro.optim.Adam(0.01), Trace_ELBO())\nresultado = svi.run(random.PRNGKey(1), 5000, datos)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-3-estadistica-inferencial/193-pymc-v5-numpyro-arviz-stack-bayesiano/notebook.ipynb"
   },
   {
@@ -13561,10 +14108,10 @@ export const CLASSES = [
     "slug": "194-versionado-de-datos-con-dvc",
     "partSlug": "parte-4-mlops",
     "title": "Versionado de datos con DVC",
-    "description": "Versionar datasets pesados (>100 MB, que git rechaza) con DVC 3.x, separando qué dato se usó (puntero en git, ~200 bytes) de dónde vive el blob real (S3, GCS, Azure, disco local).",
+    "description": "Versionar datasets pesados (>100 MB, que GitHub rechaza) con DVC 3.x, separando qué dato se usó (puntero en git, ~200 bytes) de dónde vive el blob real (S3, GCS, Azure, disco local).",
     "level": "Avanzado",
     "duration": "75 min",
-    "theory": "Versionar datasets pesados (>100 MB, que git rechaza) con DVC 3.x, separando qué dato se usó (puntero en git, ~200 bytes) de dónde vive el blob real (S3, GCS, Azure, disco local). Reproducir un entrenamiento de hace 3 meses con git checkout <sha> && dvc pull y entender por qué dvc.lock es a los datos lo que package-lock.json es a npm.",
+    "theory": "Versionar datasets pesados (>100 MB, que GitHub rechaza) con DVC 3.x, separando qué dato se usó (puntero en git, ~200 bytes) de dónde vive el blob real (S3, GCS, Azure, disco local). Reproducir un entrenamiento de hace 3 meses con git checkout <sha> && dvc pull y entender por qué dvc.lock es a los datos lo que package-lock.json es a npm.",
     "outcomes": [
       "Inicializar un repo con dvc init y rastrear un dataset con dvc add data/raw.csv (entiende que git solo guarda el .dvc pointer).",
       "Configurar un remote (dvc remote add -d origin s3://bucket/path) y sincronizar con dvc push / dvc pull.",
@@ -13589,10 +14136,43 @@ export const CLASSES = [
       "Setup mínimo: inicializá un repo git + DVC (git init && dvc init). Generá data/raw/titanic.csv, hacelo trackear con dvc add data/raw/titanic.csv. Inspeccioná el .dvc resultante con cat data/raw/titanic.csv.dvc y entendé los campos md5, size, path.",
       "Remote local: configurá un remote en /tmp/dvc-remote-demo con dvc remote add -d local /tmp/dvc-remote-demo. Hacé dvc push y verificá con ls /tmp/dvc-remote-demo/files/md5/ que el blob aparece como <2-char-prefix>/<resto-del-hash>.",
       "Pipeline declarativo: creá dvc.yaml con dos stages — prepare (lee raw/titanic.csv, elimina nulos, escribe data/processed/clean.csv) y train (entrena un LogisticRegression, escribe model.pkl y metrics.json). Corré dvc repro y observá dvc.lock.",
-      "Reproducción: tocá un parámetro en params.yaml (test_size: 0.2 → 0.3). Volvé a correr dvc repro y verificá que ambos stages se re-ejecutan (porque prepare no depende de params, pero train sí — y el output de train cambió). Compará con dvc repro --dry.",
+      "Reproducción: tocá un parámetro en params.yaml (test_size: 0.2 → 0.3). Volvé a correr dvc repro y verificá que se re-ejecuta solo train, porque prepare no declara ese parámetro. Compará con dvc repro --dry.",
       "Experimentos sin branching: dvc exp run -S 'train.C=0.1' tres veces con valores distintos de C. Listalos con dvc exp show. Aplicá el mejor con dvc exp apply <hash>."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/194-versionado-de-datos-con-dvc-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "import hashlib\n\ncache = {}                                   # huella -> contenido\n\ndef agregar(path, contenido):\n    huella = hashlib.md5(contenido).hexdigest()\n    cache[huella] = contenido                # mismo contenido, una sola copia\n    return {\"md5\": huella, \"size\": len(contenido), \"path\": path}\n\nv1 = b\"id,monto\\n1,100\\n2,250\\n\"\nv2 = b\"id,monto\\n1,100\\n2,999\\n\"            # cambia una sola fila\n\np1 = agregar(\"train.csv\", v1)\np2 = agregar(\"train.csv\", v2)\np3 = agregar(\"copia.csv\", v1)                # mismo contenido, otro nombre\n\nprint(p1[\"md5\"][:8], p1[\"size\"])\nprint(p2[\"md5\"][:8], p2[\"size\"])\nprint(\"blobs en cache:\", len(cache))\nprint(\"recupero v1:\", cache[p1[\"md5\"]] == v1)"
+      },
+      {
+        "id": "parte-4-mlops/194-versionado-de-datos-con-dvc-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 28 líneas",
+        "language": "python",
+        "code": "def firma(valores):\n    return hashlib.md5(repr(valores).encode()).hexdigest()\n\nlock = {}\nestado = {\"raw\": v1, \"code_prepare\": \"v1\", \"test_size\": 0.2}\n\ndef correr(nombre, entradas, funcion):\n    marca = firma(entradas)\n    if nombre in lock and lock[nombre][0] == marca:\n        return lock[nombre][1], \"salteado\"\n    salida = funcion()\n    lock[nombre] = (marca, salida)\n    return salida, \"ejecutado\"\n\ndef repro():\n    limpio, a = correr(\"prepare\", (estado[\"raw\"], estado[\"code_prepare\"]),\n                       lambda: estado[\"raw\"].lower())\n    _, b = correr(\"train\", (limpio, estado[\"test_size\"]), lambda: \"modelo\")\n    print(f\"prepare={a:9} train={b}\")\n\nrepro()                                      # primera vez\nrepro()                                      # nada cambió\nestado[\"test_size\"] = 0.3\nrepro()                                      # cambió un parámetro de train\nestado[\"code_prepare\"] = \"v2\"\nrepro()                                      # cambió prepare, misma salida\nestado[\"raw\"] = v2\nrepro()                                      # cambiaron los datos"
+      },
+      {
+        "id": "parte-4-mlops/194-versionado-de-datos-con-dvc-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 10 líneas",
+        "language": "text",
+        "code": "dvc init\ndvc add data/raw/titanic.csv\ngit add data/raw/titanic.csv.dvc data/raw/.gitignore\ndvc remote add -d origin s3://mi-bucket/dvc\ndvc push\n\n# Volver a una versión anterior\ngit checkout <sha>\ndvc checkout        # desde el cache local\ndvc pull            # si falta en el cache, lo baja del remote"
+      },
+      {
+        "id": "parte-4-mlops/194-versionado-de-datos-con-dvc-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 12 líneas",
+        "language": "text",
+        "code": "# dvc.yaml\nstages:\n  prepare:\n    cmd: python src/prepare.py\n    deps: [src/prepare.py, data/raw/titanic.csv]\n    outs: [data/processed/clean.csv]\n  train:\n    cmd: python src/train.py\n    deps: [src/train.py, data/processed/clean.csv]\n    params: [test_size]\n    outs: [model.pkl]\n    metrics: [metrics.json]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/194-versionado-de-datos-con-dvc/notebook.ipynb"
   },
   {
@@ -13633,7 +14213,32 @@ export const CLASSES = [
       "Registry: registrá el mejor modelo (mlflow.register_model(model_uri, \"housing-rf\")). Transicionalo a Staging, después a Production desde la API (MlflowClient.transition_model_version_stage).",
       "Carga en \"producción\": en una celda nueva, simulá un servicio que carga el modelo Production y predice una fila: model = mlflow.pyfunc.load_model(\"models:/housing-rf/Production\"); model.predict(X_one)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/195-versionado-de-modelos-y-experimentos-con-mlflow-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 29 líneas",
+        "language": "python",
+        "code": "import hashlib\nimport pickle\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_diabetes(return_X_y=True)\nX_tr, X_va, y_tr, y_va = train_test_split(X, y, random_state=42)\nruns = []\n\nfor depth in (2, 4, None):\n    params = {\"max_depth\": depth, \"n_estimators\": 100, \"random_state\": 42}\n    modelo = RandomForestRegressor(**params).fit(X_tr, y_tr)\n    runs.append({\n        \"run_id\": f\"run-{len(runs) + 1}\",\n        \"params\": params,\n        \"metrics\": {\n            \"rmse_train\": root_mean_squared_error(y_tr, modelo.predict(X_tr)),\n            \"rmse_val\": root_mean_squared_error(y_va, modelo.predict(X_va)),\n        },\n        \"tags\": {\"data_md5\": hashlib.md5(X_tr.tobytes()).hexdigest()[:8]},\n        \"artifact\": pickle.dumps(modelo),\n    })\n\nfor r in runs:\n    m = r[\"metrics\"]\n    print(r[\"run_id\"], r[\"params\"][\"max_depth\"],\n          round(m[\"rmse_train\"], 2), round(m[\"rmse_val\"], 2))"
+      },
+      {
+        "id": "parte-4-mlops/195-versionado-de-modelos-y-experimentos-con-mlflow-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "versiones = {}                     # numero -> run_id\nalias = {}                         # nombre -> numero\n\ndef registrar(run):\n    numero = len(versiones) + 1\n    versiones[numero] = run[\"run_id\"]\n    return numero\n\ndef cargar(nombre):\n    run_id = versiones[alias[nombre]]\n    run = next(r for r in runs if r[\"run_id\"] == run_id)\n    return run_id, pickle.loads(run[\"artifact\"])\n\nalias[\"champion\"] = registrar(runs[0])             # primera versión en uso\nmejor = min(runs, key=lambda r: r[\"metrics\"][\"rmse_val\"])\nnueva = registrar(mejor)\nprint(\"antes:\", cargar(\"champion\")[0])\nalias[\"champion\"] = nueva                          # promover\nprint(\"después:\", cargar(\"champion\")[0])\nalias[\"champion\"] = 1                              # volver atrás\nprint(\"rollback:\", cargar(\"champion\")[0])"
+      },
+      {
+        "id": "parte-4-mlops/195-versionado-de-modelos-y-experimentos-con-mlflow-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 14 líneas",
+        "language": "text",
+        "code": "import mlflow\nfrom mlflow import MlflowClient\n\nmlflow.set_tracking_uri(\"sqlite:///mlflow.db\")\nmlflow.set_experiment(\"diabetes\")\n\nwith mlflow.start_run():\n    mlflow.log_params(params)\n    mlflow.log_metric(\"rmse_val\", rmse_val)\n    info = mlflow.sklearn.log_model(modelo, \"model\")\n\nversion = mlflow.register_model(info.model_uri, \"diabetes-rf\")\nMlflowClient().set_registered_model_alias(\"diabetes-rf\", \"champion\", version.version)\nservido = mlflow.pyfunc.load_model(\"models:/diabetes-rf@champion\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/195-versionado-de-modelos-y-experimentos-con-mlflow/notebook.ipynb"
   },
   {
@@ -13674,7 +14279,48 @@ export const CLASSES = [
       "TTL en acción: configurá ttl=timedelta(days=1). Materializá datos viejos de 3 días atrás. Pedí features online → debería devolver None (porque expiró). Cambiá ttl=timedelta(days=7) y reintentá.",
       "Skew check: comparé el feature offline (parquet) y el online (SQLite) para el mismo driver_id. Si difieren después de materialize, hay un bug."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/196-feature-stores-feast-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "historial = [                       # (conductor, día, acc_rate)\n    (1001, 1, 0.90), (1001, 4, 0.70), (1001, 8, 0.40),\n    (1002, 2, 0.55),\n]\n\ndef valor_en(conductor, dia, ttl=None):\n    previas = [(d, v) for c, d, v in historial if c == conductor and d <= dia]\n    if not previas:\n        return None                             # todavía no se conocía\n    d, v = max(previas)\n    if ttl is not None and dia - d > ttl:\n        return None                             # demasiado viejo\n    return v\n\ndef ultimo_valor(conductor):                    # el join ingenuo\n    return max((d, v) for c, d, v in historial if c == conductor)[1]\n\nfor conductor, dia in [(1001, 5), (1001, 8), (1002, 1), (1002, 9)]:\n    print(conductor, dia, \"ingenuo:\", ultimo_valor(conductor),\n          \"correcto:\", valor_en(conductor, dia))"
+      },
+      {
+        "id": "parte-4-mlops/196-feature-stores-feast-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\nfeatures = pd.DataFrame(historial, columns=[\"driver_id\", \"dia\", \"acc_rate\"])\nejemplos = pd.DataFrame({\"driver_id\": [1001, 1002, 1002], \"dia\": [5, 1, 9]})\nunido = pd.merge_asof(ejemplos.sort_values(\"dia\"), features.sort_values(\"dia\"),\n                      on=\"dia\", by=\"driver_id\", direction=\"backward\")\nprint(unido.to_string(index=False))"
+      },
+      {
+        "id": "parte-4-mlops/196-feature-stores-feast-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "online = {}\n\ndef materializar(hasta):\n    for conductor, dia, v in sorted(historial, key=lambda f: f[1]):\n        if dia <= hasta:\n            online[conductor] = (dia, v)\n\ndef servir(conductor, hoy, ttl):\n    if conductor not in online:\n        return None\n    dia, v = online[conductor]\n    return v if hoy - dia <= ttl else None\n\nmaterializar(hasta=5)\nprint(\"hoy 9, ttl 7:\", servir(1001, 9, 7), \"| offline:\", valor_en(1001, 9, 7))\nmaterializar(hasta=9)\nprint(\"hoy 9, ttl 7:\", servir(1001, 9, 7), \"| offline:\", valor_en(1001, 9, 7))\nprint(\"ttl 3 para 1002:\", servir(1002, 9, 3))"
+      },
+      {
+        "id": "parte-4-mlops/196-feature-stores-feast-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 10 líneas",
+        "language": "text",
+        "code": "conductor = Entity(name=\"driver\", join_keys=[\"driver_id\"])\n\nstats = FeatureView(\n    name=\"driver_hourly_stats\",\n    entities=[conductor],\n    ttl=timedelta(days=7),\n    schema=[Field(name=\"acc_rate\", dtype=Float32)],\n    source=FileSource(path=\"data/driver_stats.parquet\",\n                      timestamp_field=\"event_timestamp\"),\n)"
+      },
+      {
+        "id": "parte-4-mlops/196-feature-stores-feast-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 7 líneas",
+        "language": "text",
+        "code": "feast apply\nfeast materialize-incremental 2026-01-09T00:00:00\n\nstore.get_historical_features(entity_df=entity_df,\n                              features=[\"driver_hourly_stats:acc_rate\"])\nstore.get_online_features(features=[\"driver_hourly_stats:acc_rate\"],\n                          entity_rows=[{\"driver_id\": 1001}])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/196-feature-stores-feast/notebook.ipynb"
   },
   {
@@ -13714,7 +14360,40 @@ export const CLASSES = [
       "Comparación contra main: en el mismo job, git fetch origin main && python src/train.py desde main, guardás metrics_main.json, y agregás al reporte una tabla con Δaccuracy, Δf1.",
       "Branch protection: en Settings → Branches → Add rule → main, marcá Require status checks to pass before merging y seleccioná lint, test, train. PR con tests rotos = no podés mergear."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/197-ci-cd-para-ml-con-github-actions-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_iris\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_iris(return_X_y=True)\naccs = []\nfor semilla in range(30):\n    X_tr, X_te, y_tr, y_te = train_test_split(\n        X, y, test_size=0.2, random_state=semilla, stratify=y)\n    modelo = RandomForestClassifier(n_estimators=50, random_state=0).fit(X_tr, y_tr)\n    accs.append(modelo.score(X_te, y_te))\n\naccs = np.array(accs)\nprint(\"min\", round(accs.min(), 3), \"max\", round(accs.max(), 3))\nprint(\"media\", round(accs.mean(), 3), \"desvío\", round(accs.std(), 3))"
+      },
+      {
+        "id": "parte-4-mlops/197-ci-cd-para-ml-con-github-actions-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "def gate(base, candidato, caida_maxima=0.02, minimo=0.90):\n    fallas = []\n    for nombre, valor_base in base.items():\n        delta = candidato[nombre] - valor_base\n        print(f\"{nombre:8} base={valor_base:.3f} nuevo={candidato[nombre]:.3f} \"\n              f\"delta={delta:+.3f}\")\n        if delta < -caida_maxima:\n            fallas.append(f\"{nombre} cayó {-delta:.3f}\")\n        if candidato[nombre] < minimo:\n            fallas.append(f\"{nombre} bajo el mínimo {minimo}\")\n    return (1 if fallas else 0), fallas\n\nbase = {\"accuracy\": 0.950, \"f1\": 0.940}\nprint(gate(base, {\"accuracy\": 0.945, \"f1\": 0.938}))   # dentro de la tolerancia\nprint(gate(base, {\"accuracy\": 0.910, \"f1\": 0.880}))   # regresión"
+      },
+      {
+        "id": "parte-4-mlops/197-ci-cd-para-ml-con-github-actions-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from graphlib import TopologicalSorter\n\nneeds = {\"lint\": [], \"test\": [], \"train\": [\"lint\", \"test\"], \"gate\": [\"train\"]}\norden = TopologicalSorter(needs)\norden.prepare()\nwhile orden.is_active():\n    listos = sorted(orden.get_ready())\n    print(\"en paralelo:\", listos)\n    orden.done(*listos)"
+      },
+      {
+        "id": "parte-4-mlops/197-ci-cd-para-ml-con-github-actions-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 37 líneas",
+        "language": "text",
+        "code": "name: ml\non:\n  pull_request:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pipx run ruff check .\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: {python-version: \"3.12\", cache: pip}\n      - run: pip install -r requirements.txt && pytest -q\n  train:\n    needs: [lint, test]\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: {python-version: \"3.12\", cache: pip}\n      - run: pip install -r requirements.txt && python src/train.py\n      - uses: actions/upload-artifact@v4\n        with: {name: metricas, path: metrics.json}\n  gate:\n    needs: [train]\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/download-artifact@v4\n        with: {name: metricas}\n      - run: python src/gate.py metrics.json"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/197-ci-cd-para-ml-con-github-actions/notebook.ipynb"
   },
   {
@@ -13751,10 +14430,51 @@ export const CLASSES = [
       "Dockerfile básico: empaquetá un script predict.py que carga model.pkl y predice una fila random. FROM python:3.12-slim, instalá deps de requirements.txt, COPY . /app, CMD [\"python\", \"predict.py\"]. Build con docker build -t miml:v1 . y corré.",
       "Layer caching: cambiá una línea en predict.py sin tocar requirements.txt. Rebuildá. Confirmá que la capa de pip install se reusa (mensaje \"CACHED\").",
       "Multi-stage: separá en dos stages: builder (FROM python:3.12 AS builder, instalá deps con compiladores) y runtime (FROM python:3.12-slim, copiá solo site-packages del builder). Compará tamaño con docker images.",
-      "Non-root: agregá RUN useradd -m app && USER app antes del CMD. Verificá con docker run --rm miml:v3 whoami.",
-      "Tags y digest: hacé docker push miml:v1 a Docker Hub. Obtené el digest con docker inspect miml:v1 --format '{{index .RepoDigests 0}}'. Discutí por qué deploys de producción referencian el digest."
+      "Non-root: agregá RUN useradd -m app y, en otra línea, USER app antes del CMD. Verificá con docker run --rm miml:v3 whoami.",
+      "Tags y digest: hacé docker tag miml:v1 <usuario>/miml:v1 y docker push <usuario>/miml:v1 a Docker Hub. Obtené el digest con docker inspect <usuario>/miml:v1 --format '{{index .RepoDigests 0}}'. Discutí por qué deploys de producción referencian el digest."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/198-docker-para-empaquetar-modelos-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "import hashlib\n\ndef construir(pasos, archivos, cache):\n    padre, estados = \"base\", []\n    for instruccion, copiados in pasos:\n        material = padre + instruccion + \"\".join(archivos[f] for f in copiados)\n        clave = hashlib.sha256(material.encode()).hexdigest()\n        estados.append(\"cache\" if clave in cache else \"build\")\n        cache.add(clave)\n        padre = clave                   # la siguiente capa depende de esta\n    return estados\n\narchivos = {\"requirements.txt\": \"fastapi==0.1\", \"app.py\": \"print('v1')\"}\n\nmalo = [(\"COPY . /app\", [\"requirements.txt\", \"app.py\"]),\n        (\"RUN pip install -r requirements.txt\", [])]\nbueno = [(\"COPY requirements.txt /app/\", [\"requirements.txt\"]),\n         (\"RUN pip install -r requirements.txt\", []),\n         (\"COPY app.py /app/\", [\"app.py\"])]\n\nfor nombre, pasos in ((\"malo\", malo), (\"bueno\", bueno)):\n    cache = set()\n    construir(pasos, archivos, cache)                       # primer build\n    nuevos = dict(archivos, **{\"app.py\": \"print('v2')\"})    # tocás solo código\n    print(nombre, construir(pasos, nuevos, cache))"
+      },
+      {
+        "id": "parte-4-mlops/198-docker-para-empaquetar-modelos-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "capas = [(\"base\", 120),\n         (\"RUN instalar compilador\", 200),\n         (\"RUN pip install\", 180),\n         (\"RUN borrar compilador\", 0)]\n\nprint(\"una sola etapa:\", sum(mb for _, mb in capas), \"MB\")\n\nruntime = 120 + 180                 # base nueva + solo lo copiado del builder\nprint(\"multi-stage:\", runtime, \"MB\")"
+      },
+      {
+        "id": "parte-4-mlops/198-docker-para-empaquetar-modelos-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 13 líneas",
+        "language": "text",
+        "code": "FROM python:3.12-slim AS builder\nWORKDIR /build\nCOPY requirements.txt .\nRUN python -m pip install --no-cache-dir --prefix=/install -r requirements.txt\n\nFROM python:3.12-slim\nRUN useradd --create-home --uid 1000 app\nWORKDIR /app\nCOPY --from=builder /install /usr/local\nCOPY model.joblib app.py ./\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+      },
+      {
+        "id": "parte-4-mlops/198-docker-para-empaquetar-modelos-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "# .dockerignore\n.git\n__pycache__/\ndata/\nmlruns/\n.env"
+      },
+      {
+        "id": "parte-4-mlops/198-docker-para-empaquetar-modelos-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 4 líneas",
+        "language": "text",
+        "code": "docker build -t miml:1.0.0 .\ndocker history miml:1.0.0\ndocker run --rm -p 8000:8000 miml:1.0.0\ndocker run --rm miml:1.0.0 whoami"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/198-docker-para-empaquetar-modelos/notebook.ipynb"
   },
   {
@@ -13787,13 +14507,46 @@ export const CLASSES = [
       "Librerías: fastapi, uvicorn[standard], pydantic>=2, prometheus-fastapi-instrumentator, locust (loadtest)."
     ],
     "exercises": [
-      "API mínima: POST /predict con IrisInput(features: list[float]) → IrisOutput(class: int, proba: list[float]). Levantá con uvicorn app:app --reload. Abrí /docs (OpenAPI Swagger UI). Confirmá que probar desde la UI funciona.",
+      "API mínima: POST /predict con IrisInput(features: list[float]) → IrisOutput(clase: int, proba: list[float]). Levantá con uvicorn app:app --reload. Abrí /docs (OpenAPI Swagger UI). Confirmá que probar desde la UI funciona.",
       "Lifespan: cargá el modelo en un lifespan y guardalo en app.state.model. Verificá que el modelo se carga UNA vez (print al inicio) aunque hagas 100 requests.",
       "Batching: agregá POST /predict-batch con BatchInput(rows: list[list[float]]). Medí latencia de 100 predicciones individuales vs 1 batch de 100.",
       "Async vs sync: simulá un predict que llama a una API externa (await httpx.AsyncClient().get(...)). Compará def (bloquea thread pool) vs async def (libera event loop). Loadtest con 200 concurrent users.",
       "Observabilidad: agregá prometheus-fastapi-instrumentator → /metrics. Healthcheck /health que devuelve {\"status\": \"ok\", \"model_loaded\": bool}. Loggeá cada request con logger.info (JSON)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/199-apis-con-fastapi-sirviendo-modelos-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "from typing import Annotated\nfrom pydantic import BaseModel, ConfigDict, Field, ValidationError\n\nMedida = Annotated[float, Field(gt=0, allow_inf_nan=False)]\n\nclass Flor(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\")        # campos de más: error\n    features: Annotated[list[Medida], Field(min_length=4, max_length=4)]\n\nprint(Flor(features=[5, 3, 1, 1]).features)          # los enteros se convierten\nfor malo in ([5.1, 3.5, 1.4], [-1, 2, 3, 4], [\"a\", 2, 3, 4]):\n    try:\n        Flor(features=malo)\n    except ValidationError as error:\n        detalle = error.errors()[0]\n        print(detalle[\"type\"], detalle[\"loc\"])"
+      },
+      {
+        "id": "parte-4-mlops/199-apis-con-fastapi-sirviendo-modelos-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 35 líneas",
+        "language": "python",
+        "code": "from contextlib import asynccontextmanager\nfrom fastapi import FastAPI, HTTPException, Request\nfrom sklearn.datasets import load_iris\nfrom sklearn.linear_model import LogisticRegression\n\ncargas = []\n\n@asynccontextmanager\nasync def lifespan(app):\n    X, y = load_iris(return_X_y=True)\n    app.state.model = LogisticRegression(max_iter=1000).fit(X, y)\n    cargas.append(1)\n    yield                                        # acá se atienden los pedidos\n    app.state.model = None\n\napp = FastAPI(lifespan=lifespan)\n\nclass Lote(BaseModel):\n    rows: Annotated[list[Flor], Field(min_length=1, max_length=100)]\n\n@app.get(\"/health\")\ndef health(request: Request):\n    if getattr(request.app.state, \"model\", None) is None:\n        raise HTTPException(status_code=503, detail=\"modelo no cargado\")\n    return {\"status\": \"ok\"}\n\n@app.post(\"/predict\")\ndef predict(flor: Flor, request: Request):       # def: trabajo de CPU\n    proba = request.app.state.model.predict_proba([flor.features])[0]\n    return {\"clase\": int(proba.argmax()), \"proba\": proba.round(3).tolist()}\n\n@app.post(\"/predict-batch\")\ndef predict_batch(lote: Lote, request: Request):\n    filas = [f.features for f in lote.rows]\n    return {\"clases\": request.app.state.model.predict(filas).tolist()}"
+      },
+      {
+        "id": "parte-4-mlops/199-apis-con-fastapi-sirviendo-modelos-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "from fastapi.testclient import TestClient\n\nwith TestClient(app) as client:\n    print(client.get(\"/health\").json())\n    flor = {\"features\": [5.1, 3.5, 1.4, 0.2]}\n    respuestas = [client.post(\"/predict\", json=flor) for _ in range(3)]\n    print(respuestas[0].status_code, respuestas[0].json()[\"clase\"])\n    mala = client.post(\"/predict\", json={\"features\": [-1, 2, 3, 4]})\n    print(mala.status_code, mala.json()[\"detail\"][0][\"loc\"])\n    lote = {\"rows\": [flor, {\"features\": [6.7, 3.0, 5.2, 2.3]}]}\n    print(client.post(\"/predict-batch\", json=lote).json())\n\nprint(\"cargas del modelo:\", len(cargas))"
+      },
+      {
+        "id": "parte-4-mlops/199-apis-con-fastapi-sirviendo-modelos-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "uvicorn app:app --host 0.0.0.0 --port 8000\ncurl -X POST localhost:8000/predict -H \"content-type: application/json\" \\\n     -d '{\"features\":[5.1,3.5,1.4,0.2]}'"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/199-apis-con-fastapi-sirviendo-modelos/notebook.ipynb"
   },
   {
@@ -13809,7 +14562,7 @@ export const CLASSES = [
     "outcomes": [
       "Escribir manifests YAML para Deployment, Service, ConfigMap, Secret, HPA, Ingress.",
       "Diferenciar livenessProbe (reinicia pod) de readinessProbe (saca del LB) de startupProbe (gracia inicial para modelos lentos).",
-      "Configurar resources.requests/limits y entender por qué un pod sin requests es OOM-killable y sin limits es noisy-neighbor.",
+      "Configurar resources.requests/limits y entender por qué un pod sin requests ni limits es de los primeros en ser desalojado y sin limits puede ser noisy-neighbor.",
       "Hacer kubectl rollout/rollback y entender los maxSurge/maxUnavailable del rolling update.",
       "Diagnosticar CrashLoopBackOff, ImagePullBackOff, Pending, Evicted con kubectl describe y kubectl logs."
     ],
@@ -13828,12 +14581,61 @@ export const CLASSES = [
     ],
     "exercises": [
       "Cluster local: kind create cluster --name ml. Pusheá la imagen local con kind load docker-image iris-api:v1 --name ml. Verificá con kubectl get nodes.",
-      "Deployment + Service: aplicá los YAML del notebook. kubectl get pods -w mientras los 3 pods arrancan. kubectl port-forward svc/iris-api 8000:80 y pegale con curl localhost:8000/predict.",
+      "Deployment + Service: aplicá los YAML del notebook. kubectl get pods -w mientras los 3 pods arrancan. kubectl port-forward svc/iris-api 8000:80 y pegale con curl -X POST localhost:8000/predict -H 'content-type: application/json' -d '{\"features\":[5.1,3.5,1.4,0.2]}'.",
       "Probes: cambiá livenessProbe a apuntar a /wrong-endpoint. Observá con kubectl get pods -w cómo entra en CrashLoopBackOff. Revertí.",
-      "HPA: kubectl apply -f hpa.yaml con targetCPUUtilizationPercentage: 50. Generá carga con kubectl run loadtester --image=busybox -it --rm -- /bin/sh -c \"while true; do wget -q -O- iris-api/predict; done\". Observá kubectl get hpa -w escalar de 3 → 10.",
+      "HPA: kubectl apply -f hpa.yaml con targetCPUUtilizationPercentage: 50. Generá carga con kubectl run loadtester --image=busybox -it --rm -- /bin/sh -c \"while true; do wget -q -O- --header='content-type: application/json' --post-data='{\\\"features\\\":[5.1,3.5,1.4,0.2]}' http://iris-api/predict; done\". Observá kubectl get hpa -w escalar de 3 → 10.",
       "Rolling update + rollback: cambiá la imagen a iris-api:v2 (versión rota a propósito). kubectl rollout status deployment/iris-api debería timeoutear. kubectl rollout undo deployment/iris-api y verificá recuperación."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/200-kubernetes-para-servir-modelos-a-escala-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "def reconciliar(deseados, pods):\n    vivos = [p for p in pods if p[\"vivo\"]]\n    while len(vivos) < deseados:\n        vivos.append({\"vivo\": True, \"listo\": False})   # nace sin estar listo\n    return vivos[:deseados]\n\npods = [{\"vivo\": True, \"listo\": True} for _ in range(3)]\npods[1][\"vivo\"] = False                                # se cae uno\npods = reconciliar(3, pods)\ndestinos = [i for i, p in enumerate(pods) if p[\"listo\"]]\nprint(\"pods:\", len(pods), \"| reciben tráfico:\", destinos)"
+      },
+      {
+        "id": "parte-4-mlops/200-kubernetes-para-servir-modelos-a-escala-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import math\n\ndef hpa(actuales, metrica, objetivo=50, minimo=3, maximo=10, tolerancia=0.1):\n    razon = metrica / objetivo\n    if abs(razon - 1) <= tolerancia:\n        return actuales\n    return max(minimo, min(maximo, math.ceil(actuales * razon)))\n\npods_hpa = 3\nfor demanda in [40, 90, 180, 300, 300, 120, 40]:    # uso que habría con 3 pods\n    uso = demanda * 3 / pods_hpa                    # uso medio por pod\n    nuevo = hpa(pods_hpa, uso)\n    print(f\"uso={uso:6.1f}%  pods {pods_hpa} -> {nuevo}\")\n    pods_hpa = nuevo"
+      },
+      {
+        "id": "parte-4-mlops/200-kubernetes-para-servir-modelos-a-escala-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "for replicas in (3, 4, 10):\n    surge = math.ceil(replicas * 0.25)\n    no_disp = math.floor(replicas * 0.25)\n    print(replicas, \"máximo:\", replicas + surge, \"mínimo disponible:\", replicas - no_disp)"
+      },
+      {
+        "id": "parte-4-mlops/200-kubernetes-para-servir-modelos-a-escala-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 31 líneas",
+        "language": "text",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata: {name: iris-api}\nspec:\n  replicas: 3\n  selector: {matchLabels: {app: iris-api}}\n  template:\n    metadata: {labels: {app: iris-api}}\n    spec:\n      containers:\n        - name: api\n          image: iris-api:v1\n          ports: [{containerPort: 8000}]\n          resources:\n            requests: {cpu: 250m, memory: 256Mi}\n            limits: {cpu: \"1\", memory: 512Mi}\n          startupProbe:\n            httpGet: {path: /health, port: 8000}\n            periodSeconds: 5\n            failureThreshold: 30\n          readinessProbe:\n            httpGet: {path: /health, port: 8000}\n          livenessProbe:\n            httpGet: {path: /health, port: 8000}\n---\napiVersion: v1\nkind: Service\nmetadata: {name: iris-api}\nspec:\n  selector: {app: iris-api}\n  ports: [{port: 80, targetPort: 8000}]"
+      },
+      {
+        "id": "parte-4-mlops/200-kubernetes-para-servir-modelos-a-escala-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 10 líneas",
+        "language": "text",
+        "code": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata: {name: iris-api}\nspec:\n  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: iris-api}\n  minReplicas: 3\n  maxReplicas: 10\n  metrics:\n    - type: Resource\n      resource: {name: cpu, target: {type: Utilization, averageUtilization: 50}}"
+      },
+      {
+        "id": "parte-4-mlops/200-kubernetes-para-servir-modelos-a-escala-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "kubectl apply -f k8s/\nkubectl rollout status deployment/iris-api\nkubectl rollout undo deployment/iris-api"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/200-kubernetes-para-servir-modelos-a-escala/notebook.ipynb"
   },
   {
@@ -13848,7 +14650,7 @@ export const CLASSES = [
     "theory": "Desplegar un modelo como función serverless que escala de 0 a N sin gestionar servidores. Decidir cuándo serverless gana (tráfico bursty, batch chico, no podés mantener infra) y cuándo pierde (cold start crítico, modelo >1 GB, latencia <50 ms requerida).",
     "outcomes": [
       "Empaquetar un modelo sklearn/XGBoost como Lambda Container Image (hasta 10 GB) o Cloud Function 2nd gen (build automático con Buildpacks).",
-      "Mitigar cold starts con: provisioned concurrency (Lambda), min-instances=1 (Cloud Functions), o snapshot-based init (SnapStart).",
+      "Mitigar cold starts con: provisioned concurrency (Lambda), min-instances=1 (Cloud Functions), o snapshot-based init (SnapStart, solo con paquetes ZIP).",
       "Configurar API Gateway o HTTP trigger para exponer la función como REST.",
       "Calcular costo: $/M invocations × duration × memory, vs un pod K8s 24/7.",
       "Reconocer límites: timeout 15 min (Lambda), payload 6 MB sync / 256 KB async, disco efímero 512 MB /tmp (10 GB con ephemeral-storage)."
@@ -13873,7 +14675,32 @@ export const CLASSES = [
       "Cloud Functions equivalent: gcloud functions deploy iris --gen2 --runtime=python312 --trigger-http --source=. --entry-point=predict --memory=512Mi --min-instances=1. Compará cold start con Lambda.",
       "Cost calc: asumí 100 req/s sostenido, modelo en RAM 512 MB, 80 ms p99. Calculá $/mes en Lambda vs un pod K8s con 4 vCPU 24/7. Encontrá el punto de cruce."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/201-serverless-ml-aws-lambda-gcp-cloud-functions-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 28 líneas",
+        "language": "python",
+        "code": "import json\nimport pickle\n\nimport numpy as np\nfrom sklearn.datasets import load_iris\nfrom sklearn.linear_model import LogisticRegression\n\nX, y = load_iris(return_X_y=True)\nartefacto = pickle.dumps(LogisticRegression(max_iter=1000).fit(X, y))\n\nCARGAS = []                              # para contar cuántas veces se carga\n\ndef cargar_modelo():\n    CARGAS.append(1)\n    return pickle.loads(artefacto)       # en la nube: leer del disco o de S3\n\nMODELO = cargar_modelo()                 # nivel de módulo: una vez por instancia\n\ndef lambda_handler(event, context):\n    datos = json.loads(event[\"body\"])\n    fila = np.array(datos[\"features\"], dtype=float).reshape(1, -1)\n    clase = int(MODELO.predict(fila)[0])\n    return {\"statusCode\": 200, \"body\": json.dumps({\"class\": clase})}\n\nevento = {\"body\": json.dumps({\"features\": [5.1, 3.5, 1.4, 0.2]})}\nfor _ in range(3):\n    print(lambda_handler(evento, None))\nprint(\"cargas del modelo:\", len(CARGAS))"
+      },
+      {
+        "id": "parte-4-mlops/201-serverless-ml-aws-lambda-gcp-cloud-functions-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def costo_mensual(pedidos, memoria_gb=0.5, segundos=0.08,\n                  por_millon=0.20, por_gb_s=0.0000166667):\n    return pedidos / 1e6 * por_millon + pedidos * segundos * memoria_gb * por_gb_s\n\nfijo = 120.0                             # supuesto: servidor propio, USD/mes\nunitario = costo_mensual(1_000_000)\nprint(\"USD por millón:\", round(unitario, 2))\nprint(\"cruce (millones/mes):\", round(fijo / unitario, 1))\nprint(\"100 pedidos/s sostenidos:\", round(costo_mensual(100 * 86400 * 30), 2))"
+      },
+      {
+        "id": "parte-4-mlops/201-serverless-ml-aws-lambda-gcp-cloud-functions-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 8 líneas",
+        "language": "text",
+        "code": "docker build -t ACCOUNT.dkr.ecr.REGION.amazonaws.com/iris-lambda:1 .\ndocker push ACCOUNT.dkr.ecr.REGION.amazonaws.com/iris-lambda:1\naws lambda create-function --function-name iris --package-type Image \\\n  --code ImageUri=ACCOUNT.dkr.ecr.REGION.amazonaws.com/iris-lambda:1 \\\n  --role ROL --timeout 30 --memory-size 512\n\ngcloud functions deploy iris --gen2 --runtime=python312 --trigger-http \\\n  --source=. --entry-point=predict --memory=512Mi"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/201-serverless-ml-aws-lambda-gcp-cloud-functions/notebook.ipynb"
   },
   {
@@ -13910,10 +14737,43 @@ export const CLASSES = [
       "PSI manual: bineá MedInc en 10 deciles (con bordes del reference). Calculá p_ref, p_cur y aplicá la fórmula PSI. Verificá que sin shift PSI < 0.05; con shift × 1.5 PSI > 0.5.",
       "K-S vs Wasserstein: agregale outliers a 5% de la muestra de producción (multiplicá esos por 100). K-S podría no detectar (la mediana no cambió mucho); Wasserstein sí. Reproducí ambos casos.",
       "Reporte Evidently: Report(metrics=[DataDriftPreset()]) sobre reference vs current. Guardalo como HTML, abrilo, identificá qué features driftearon y con qué test.",
-      "Concept drift sin labels (CBPE): con NannyML, fit el estimador sobre reference + predicciones. Aplicalo a current. Compará estimated_accuracy vs actual_accuracy (calculable porque tenés y en este ejercicio).",
+      "Performance estimada sin labels (CBPE): CBPE no detecta concept drift (supone que P(y|X) no cambió). Binarizá el target (California Housing es de regresión) y, con NannyML, fit el estimador sobre reference + predicciones. Aplicalo a current. Compará estimated_accuracy vs actual_accuracy (calculable porque tenés y en este ejercicio).",
       "Alerta: escribí un script que (a) calcule PSI por feature, (b) si alguna >0.2 emite un POST a un webhook Slack/Discord, (c) usá cooldown de 4 h con un archivo last_alert.txt para evitar spamming."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/202-monitoreo-data-drift-model-drift-alertas-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy.stats import ks_2samp, wasserstein_distance\n\ndef psi(ref, act, bins=10):\n    bordes = np.quantile(ref, np.linspace(0, 1, bins + 1))\n    bordes[0], bordes[-1] = -np.inf, np.inf\n    q = np.histogram(ref, bordes)[0] / len(ref)\n    p = np.histogram(act, bordes)[0] / len(act)\n    q, p = np.clip(q, 1e-6, None), np.clip(p, 1e-6, None)   # evita ln(0)\n    return float(np.sum((p - q) * np.log(p / q)))\n\nrng = np.random.default_rng(42)\nref = rng.normal(0, 1, 50_000)\nlotes = {\"sin cambio\": rng.normal(0, 1, 50_000),\n         \"media +0.5\": rng.normal(0.5, 1, 50_000),\n         \"media +0.05\": rng.normal(0.05, 1, 50_000)}\nfor nombre, act in lotes.items():\n    ks = ks_2samp(ref, act)\n    print(f\"{nombre:12} PSI={psi(ref, act):.3f} KS={ks.statistic:.3f} \"\n          f\"p={ks.pvalue:.2g} W={wasserstein_distance(ref, act):.3f}\")"
+      },
+      {
+        "id": "parte-4-mlops/202-monitoreo-data-drift-model-drift-alertas-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "from sklearn.linear_model import LogisticRegression\n\ndef mundo(n, desplazamiento=0.0, signo=1.0, semilla=0):\n    g = np.random.default_rng(semilla)\n    X = g.normal(desplazamiento, 1, (n, 2))\n    margen = signo * X[:, 0] + X[:, 1]\n    return X, (margen + g.normal(0, 0.5, n) > 0).astype(int)\n\nX_ref, y_ref = mundo(5000, semilla=1)\nmodelo = LogisticRegression().fit(X_ref, y_ref)\n\ncasos = {\"estable\": mundo(5000, semilla=2),\n         \"data drift\": mundo(5000, desplazamiento=1.0, semilla=3),\n         \"concept drift\": mundo(5000, signo=-1.0, semilla=4)}\nfor nombre, (X, y) in casos.items():\n    proba = modelo.predict_proba(X)[:, 1]\n    estimada = np.mean(np.maximum(proba, 1 - proba))     # idea de CBPE\n    print(f\"{nombre:13} PSI x0={psi(X_ref[:, 0], X[:, 0]):.3f} \"\n          f\"acc={modelo.score(X, y):.3f} acc estimada={estimada:.3f}\")"
+      },
+      {
+        "id": "parte-4-mlops/202-monitoreo-data-drift-model-drift-alertas-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "from evidently import Report\nfrom evidently.presets import DataDriftPreset\n\nresultado = Report([DataDriftPreset()]).run(current_data=actual, reference_data=referencia)\nresultado.save_html(\"drift.html\")"
+      },
+      {
+        "id": "parte-4-mlops/202-monitoreo-data-drift-model-drift-alertas-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "psi_diario = [0.04, 0.31, 0.05, 0.22, 0.27, 0.35, 0.33]\nseguidos = 0\nfor dia, valor in enumerate(psi_diario, 1):\n    seguidos = seguidos + 1 if valor > 0.2 else 0\n    if seguidos == 3:                    # avisa una vez, al tercer día seguido\n        print(\"alerta el día\", dia)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/202-monitoreo-data-drift-model-drift-alertas/notebook.ipynb"
   },
   {
@@ -13950,9 +14810,34 @@ export const CLASSES = [
       "Champion-challenger: en promote, comparar challenger.f1 vs champion.f1 (leídos de MLflow). Promover solo si challenger.f1 > champion.f1 + 0.005. Sino, logear [skipped] challenger no es significativamente mejor y dejar champion intacto.",
       "Idempotencia: ejecutá el DAG dos veces seguidas para la misma fecha. Verificá que no se duplican filas en data/processed/, ni se crean dos registros en MLflow con el mismo execution_date.",
       "Trigger por drift: agregá una tarea inicial check_drift que (a) si PSI > 0.2 continúa el DAG, (b) si no, hace raise AirflowSkipException (skipea el resto). Resultado: solo se entrena si hay drift.",
-      "Backfill: simulá un bug en la tarea validate_data que ya corrió bien por una semana. Fixeá el bug, airflow dags backfill --start-date X --end-date Y. Verificá que se re-procesan los días afectados sin duplicar registros downstream."
+      "Backfill: simulá un bug en la tarea validate_data que ya corrió bien por una semana. Fixeá el bug, airflow backfill create --dag-id mi_dag --from-date X --to-date Y (Airflow 3; en 2.x era airflow dags backfill). Verificá que se re-procesan los días afectados sin duplicar registros downstream."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/203-reentrenamiento-programado-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 30 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\ndef mes(t, n=1000):\n    g = np.random.default_rng(100 + t)\n    X = g.normal(size=(n, 2))\n    angulo = 0.15 * t                              # la regla rota con el tiempo\n    margen = np.cos(angulo) * X[:, 0] + np.sin(angulo) * X[:, 1]\n    return X, (margen + g.normal(0, 0.3, n) > 0).astype(int)\n\ndef entrenar(meses):\n    X = np.vstack([mes(t)[0] for t in meses])\n    y = np.concatenate([mes(t)[1] for t in meses])\n    return LogisticRegression().fit(X, y)\n\nfijo = champion = entrenar([0])\nacc_fijo, acc_gate, promovidos = [], [], []\nfor t in range(2, 14):                             # meses en producción\n    candidato = entrenar([max(t - 3, 0), max(t - 2, 0)])\n    X_val, y_val = mes(t - 1)                      # no se usó para entrenar\n    if candidato.score(X_val, y_val) > champion.score(X_val, y_val) + 0.005:\n        champion = candidato\n        promovidos.append(t)\n    X, y = mes(t)                                  # lo que llega ahora\n    acc_fijo.append(fijo.score(X, y))\n    acc_gate.append(champion.score(X, y))\n\nprint(\"promociones en los meses:\", promovidos)\nprint(\"sin reentrenar:\", round(acc_fijo[0], 3), \"->\", round(acc_fijo[-1], 3))\nprint(\"con gate:      \", round(acc_gate[0], 3), \"->\", round(acc_gate[-1], 3))"
+      },
+      {
+        "id": "parte-4-mlops/203-reentrenamiento-programado-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "agregando, por_fecha = [], {}\n\ndef cargar(fecha, filas):\n    agregando.extend(filas)          # mal: acumula\n    por_fecha[fecha] = list(filas)   # bien: reemplaza la partición\n\nfor _ in range(2):                   # la misma corrida, dos veces\n    cargar(\"2026-03-01\", [1, 2, 3])\n\nprint(len(agregando), sum(len(v) for v in por_fecha.values()))"
+      },
+      {
+        "id": "parte-4-mlops/203-reentrenamiento-programado-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 15 líneas",
+        "language": "text",
+        "code": "from airflow.sdk import dag, task\nimport pendulum\n\n@dag(schedule=\"0 2 * * *\", start_date=pendulum.datetime(2026, 1, 1), catchup=False)\ndef reentrenamiento():\n    @task\n    def validar(): ...          # clase 206\n    @task\n    def entrenar(): ...\n    @task\n    def comparar(): ...         # gate; registra en MLflow (clase 195)\n\n    validar() >> entrenar() >> comparar()\n\nreentrenamiento()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/203-reentrenamiento-programado/notebook.ipynb"
   },
   {
@@ -13991,7 +14876,48 @@ export const CLASSES = [
       "Rollback automático: agregá un sidecar (Python script) que cada 60 s consulta Prometheus: si latency_p99{model=challenger} > 200ms, cambia el weight a 100 / 0 automáticamente.",
       "A/B test riguroso: calculá tamaño de muestra para detectar δ = 0.02 en accuracy con α=0.05, power=0.8. Corré el A/B test el tiempo necesario para acumular ese N. Reportá p-value + CI de la diferencia."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/204-shadow-deployment-y-canary-releases-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(7)\nscore = rng.uniform(0, 1, 1000)\nchampion = (score > 0.50).astype(int)\nchallenger = (score > 0.55).astype(int)       # candidato más exigente\n\nrespuesta = champion                          # lo único que ve el usuario\nprint(\"acuerdo:\", np.mean(champion == challenger))\nprint(\"aprobados:\", champion.mean(), \"->\", challenger.mean())"
+      },
+      {
+        "id": "parte-4-mlops/204-shadow-deployment-y-canary-releases-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import hashlib\n\ndef grupo(usuario, porcentaje, experimento=\"modelo-v2\"):\n    clave = f\"{experimento}:{usuario}\".encode()\n    balde = int(hashlib.sha256(clave).hexdigest(), 16) % 100\n    return \"challenger\" if balde < porcentaje else \"champion\"\n\nusuarios = [f\"u{i}\" for i in range(10_000)]\nal_5 = {u for u in usuarios if grupo(u, 5) == \"challenger\"}\nal_25 = {u for u in usuarios if grupo(u, 25) == \"challenger\"}\nprint(len(al_5), len(al_25), al_5 <= al_25)"
+      },
+      {
+        "id": "parte-4-mlops/204-shadow-deployment-y-canary-releases-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "from scipy.stats import norm\n\ndef muestra_por_grupo(p1, p2, alfa=0.05, poder=0.8):\n    z = norm.ppf(1 - alfa / 2) + norm.ppf(poder)\n    return int(np.ceil(z**2 * (p1 * (1 - p1) + p2 * (1 - p2)) / (p2 - p1) ** 2))\n\nfor mejora in (0.04, 0.02, 0.01):\n    print(mejora, muestra_por_grupo(0.80, 0.80 + mejora))"
+      },
+      {
+        "id": "parte-4-mlops/204-shadow-deployment-y-canary-releases-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "latencia_champion = [100, 102, 99, 101, 100, 103]\nlatencia_canary = [105, 180, 104, 135, 140, 150]\n\nmalas, peso = 0, 5\nfor ventana, (a, b) in enumerate(zip(latencia_champion, latencia_canary), 1):\n    malas = malas + 1 if b > 1.2 * a else 0\n    if malas == 3:\n        peso = 0\n        print(\"rollback en la ventana\", ventana)\n        break\nprint(\"peso final del canary:\", peso)"
+      },
+      {
+        "id": "parte-4-mlops/204-shadow-deployment-y-canary-releases-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "http:\n- route:\n  - destination: {host: modelo, subset: champion}\n    weight: 95\n  - destination: {host: modelo, subset: challenger}\n    weight: 5"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/204-shadow-deployment-y-canary-releases/notebook.ipynb"
   },
   {
@@ -14021,7 +14947,7 @@ export const CLASSES = [
     ],
     "materials": [
       "Dataset: California Housing.",
-      "Modelos: XGBRegressor (TreeSHAP) y MLPRegressor (KernelSHAP/DeepSHAP).",
+      "Modelos: XGBRegressor (TreeSHAP) y MLPRegressor (KernelSHAP; DeepSHAP requiere una red de PyTorch o TensorFlow, no de sklearn).",
       "Librerías: shap>=0.45, lime, sklearn>=1.5, matplotlib."
     ],
     "exercises": [
@@ -14031,7 +14957,40 @@ export const CLASSES = [
       "PDP + ICE: sklearn.inspection.PartialDependenceDisplay.from_estimator(model, X, features=['MedInc', 'HouseAge'], kind='both'). Identificá si hay no-linealidad y/o heterogeneidad.",
       "Endpoint /explain: extendé el FastAPI (Clase 199) con POST /explain que devuelve top-5 features + SHAP values + base value, para una instancia. Medí latencia — TreeSHAP debería ser <50 ms."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/205-interpretabilidad-shap-lime-pdp-ice-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "from itertools import combinations\nfrom math import factorial\n\nimport numpy as np\n\ndef shapley(predecir, x, fondo):\n    n = len(x)\n    def valor(conocidas):\n        datos = fondo.copy()\n        datos[:, list(conocidas)] = x[list(conocidas)]\n        return predecir(datos).mean()\n    phi = np.zeros(n)\n    for j in range(n):\n        resto = [k for k in range(n) if k != j]\n        for tam in range(n):\n            peso = factorial(tam) * factorial(n - tam - 1) / factorial(n)\n            for s in combinations(resto, tam):\n                phi[j] += peso * (valor(s + (j,)) - valor(s))\n    return phi, valor(())\n\ndef f(X):\n    return 2 * X[:, 0] + X[:, 1] + X[:, 0] * X[:, 1]\n\nphi, base = shapley(f, np.array([1.0, 3.0]), np.zeros((1, 2)))\nprint(phi, base)"
+      },
+      {
+        "id": "parte-4-mlops/205-interpretabilidad-shap-lime-pdp-ice-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "from sklearn.ensemble import RandomForestRegressor\nfrom sklearn.inspection import partial_dependence\n\nrng = np.random.default_rng(0)\nX = rng.uniform(-1, 1, (1000, 2))\nsigno = np.where(X[:, 1] > 0, 1.0, -1.0)\ny = signo * X[:, 0] + rng.normal(0, 0.1, 1000)      # el efecto de x0 depende de x1\nbosque = RandomForestRegressor(50, min_samples_leaf=5, random_state=0).fit(X, y)\n\nres = partial_dependence(bosque, X, [0], kind=\"both\", grid_resolution=11)\npdp, ice = res[\"average\"][0], res[\"individual\"][0]\ncambio = ice[:, -1] - ice[:, 0]\nprint(\"cambio del PDP:\", round(float(pdp[-1] - pdp[0]), 2))\nprint(\"cambio medio, grupo x1>0:\", round(float(cambio[X[:, 1] > 0].mean()), 2))\nprint(\"cambio medio, grupo x1<0:\", round(float(cambio[X[:, 1] <= 0].mean()), 2))"
+      },
+      {
+        "id": "parte-4-mlops/205-interpretabilidad-shap-lime-pdp-ice-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "from sklearn.linear_model import Ridge\n\nx = np.array([0.5, 0.5])\nvecinos = x + rng.normal(0, 0.2, (500, 2))\npesos = np.exp(-np.sum((vecinos - x) ** 2, axis=1) / (2 * 0.2**2))\nsustituto = Ridge(alpha=0.01).fit(vecinos, bosque.predict(vecinos), sample_weight=pesos)\nprint(\"pendientes locales:\", sustituto.coef_.round(2))"
+      },
+      {
+        "id": "parte-4-mlops/205-interpretabilidad-shap-lime-pdp-ice-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "explicador = shap.TreeExplainer(modelo)\nexplicacion = explicador(X_nuevo)\nshap.plots.waterfall(explicacion[0])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/205-interpretabilidad-shap-lime-pdp-ice/notebook.ipynb"
   },
   {
@@ -14064,13 +15023,46 @@ export const CLASSES = [
       "Librerías: great-expectations>=1.0, opcional pandera, pydeequ."
     ],
     "exercises": [
-      "Bootstrap de un suite: gx init para crear el proyecto. gx datasource new apuntando a CSV. Profileá el dataset para suite inicial. Revisalo a mano: descomentá las expectations razonables, borrá las absurdas.",
+      "Bootstrap de un suite: gx.get_context(mode=\"file\") para crear el proyecto y context.data_sources.add_pandas(...) para el CSV (GE 1.x ya no trae CLI gx). Perfilá el dataset con pandas (describe, nulos) y escribí a mano una suite inicial.",
       "Custom expectations: agregá: expect_column_values_to_be_between('MedInc', 0, 20), expect_table_row_count_to_be_between(1000, 100000), expect_column_pair_values_A_to_be_greater_than_B('AveRooms', 'AveBedrms') (más rooms que bedrooms).",
-      "Checkpoint: configurá un checkpoint que (a) corre el suite, (b) si falla, abre un Slack alert. Corré con gx checkpoint run my_checkpoint.",
-      "Data Docs: gx docs build. Abrí el HTML. Mostrá a un PM/regulador hipotético: la suite + el último validation result.",
+      "Checkpoint: configurá un checkpoint que (a) corre el suite, (b) si falla, abre un Slack alert. Corré con checkpoint.run().",
+      "Data Docs: context.build_data_docs(). Abrí el HTML. Mostrá a un PM/regulador hipotético: la suite + el último validation result.",
       "Pandera alternative: el mismo schema con pandera: class HousingSchema(pa.DataFrameModel): MedInc: Series[float] = pa.Field(in_range={\"min_value\": 0, \"max_value\": 20}). Compará verbosidad y velocidad."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/206-testing-de-datos-great-expectations-deequ-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "import numpy as np\nimport pandas as pd\n\ndef validar(df):\n    if list(df.columns) != [\"id\", \"edad\", \"ingreso\"]:\n        return {\"columnas\": (False, \"critica\")}   # sin esquema no se puede seguir\n    return {\n        \"columnas\": (True, \"critica\"),\n        \"filas\": (900 <= len(df) <= 1100, \"critica\"),\n        \"id único\": (df[\"id\"].is_unique, \"critica\"),\n        \"edad nulos\": (df[\"edad\"].isna().mean() <= 0.01, \"critica\"),\n        \"edad rango\": (df[\"edad\"].dropna().between(0, 120).all(), \"critica\"),\n        \"ingreso >= 0\": ((df[\"ingreso\"].dropna() >= 0).all(), \"critica\"),\n        \"mediana ingreso\": (800 <= df[\"ingreso\"].median() <= 1200, \"aviso\"),\n    }\n\ndef gate(df):\n    fallas = {k: sev for k, (ok, sev) in validar(df).items() if not ok}\n    return \"critica\" not in fallas.values(), list(fallas)\n\nrng = np.random.default_rng(3)\nbueno = pd.DataFrame({\"id\": np.arange(1000),\n                      \"edad\": rng.integers(18, 80, 1000).astype(float),\n                      \"ingreso\": rng.normal(1000, 100, 1000)})\nprint(gate(bueno))"
+      },
+      {
+        "id": "parte-4-mlops/206-testing-de-datos-great-expectations-deequ-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "nulos = bueno.copy()\nnulos.loc[:49, \"edad\"] = np.nan                      # 5% de nulos\nroto = {\n    \"nulos\": nulos,\n    \"carga doble\": pd.concat([bueno, bueno]),\n    \"columna renombrada\": bueno.rename(columns={\"edad\": \"age\"}),\n    \"ingreso x100\": bueno.assign(ingreso=bueno[\"ingreso\"] * 100),\n    \"edad mezclada\": bueno.assign(edad=rng.permutation(bueno[\"edad\"].to_numpy())),\n}\nfor nombre, df in roto.items():\n    pasa, fallas = gate(df)\n    print(f\"{nombre:19} pasa={pasa} fallas={fallas}\")"
+      },
+      {
+        "id": "parte-4-mlops/206-testing-de-datos-great-expectations-deequ-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 18 líneas",
+        "language": "text",
+        "code": "import great_expectations as gx\n\ncontext = gx.get_context(mode=\"file\")\nasset = context.data_sources.add_pandas(\"origen\").add_dataframe_asset(name=\"clientes\")\nlote = asset.add_batch_definition_whole_dataframe(\"todo\")\n\nsuite = context.suites.add(gx.ExpectationSuite(name=\"contrato\"))\nsuite.add_expectation(gx.expectations.ExpectColumnValuesToNotBeNull(column=\"id\"))\nsuite.add_expectation(gx.expectations.ExpectColumnValuesToBeBetween(\n    column=\"edad\", min_value=0, max_value=120))\n\nvalidacion = context.validation_definitions.add(\n    gx.ValidationDefinition(name=\"v\", data=lote, suite=suite))\ncheckpoint = context.checkpoints.add(\n    gx.Checkpoint(name=\"gate\", validation_definitions=[validacion]))\nresultado = checkpoint.run(batch_parameters={\"dataframe\": df})\nif not resultado.success:\n    raise SystemExit(\"lote rechazado\")"
+      },
+      {
+        "id": "parte-4-mlops/206-testing-de-datos-great-expectations-deequ-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 1 líneas",
+        "language": "text",
+        "code": "Check(CheckLevel.Error, \"contrato\").isComplete(\"id\").isUnique(\"id\").isNonNegative(\"ingreso\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/206-testing-de-datos-great-expectations-deequ/notebook.ipynb"
   },
   {
@@ -14104,13 +15096,54 @@ export const CLASSES = [
       "Librerías: deepchecks>=0.18, checklist, pytest, pandas."
     ],
     "exercises": [
-      "MFT tabular: para un modelo de crédito sobre Adult, hand-craft 20 casos: 10 obvios \"should approve\" (alto ingreso, educación alta, sin debts) y 10 obvios \"should reject\" (ingreso bajo, edad joven, sin historial). Asseré con pytest que el modelo acierta los 20.",
-      "Invariance — gender swap: tomá 500 registros, cambiá gender M ↔ F, dejá el resto igual. Mediá accuracy(predictions_original == predictions_swapped). Si <99%: el modelo está usando gender (probablemente vía proxy).",
-      "Directional — income up: para los mismos 500, multiplicá income × 1.5. La proba predicha de >50K debería subir (o quedar igual) en >95% de los casos. Si baja en muchos: bug.",
+      "MFT tabular: para un modelo de crédito sobre Adult, hand-craft 20 casos: 10 obvios \"should approve\" (educación alta, capital-gain alto, jornada completa) y 10 obvios \"should reject\" (poca educación, edad joven, pocas horas, sin capital-gain). Asseré con pytest que el modelo acierta los 20.",
+      "Invariance — gender swap: tomá 500 registros, cambiá gender M ↔ F, dejá el resto igual. Mediá accuracy(predictions_original == predictions_swapped). Si <99%: el modelo usa gender de forma directa. Este swap no detecta proxies (para eso, ejercicio 4 y correlaciones). En Adult la columna se llama sex.",
+      "Directional — income up: para los mismos 500, multiplicá hours-per-week o capital-gain × 1.5 (en Adult el ingreso es el target, no una feature). La proba predicha de >50K debería subir (o quedar igual) en >95% de los casos. Si baja en muchos: bug.",
       "Slice-based: calculá accuracy por slice (gender × race × age_bucket). Reportá top 5 worst slices. Si el peor slice tiene accuracy 0.55 y el promedio 0.85: tenés un problema de fairness invisible en métricas agregadas.",
       "Pytest gate: empaquetá los 4 tests anteriores en tests/test_model_behavior.py. Hacelo correr en GitHub Actions (Clase 197) como required check. Si tests rojos: PR no se mergea."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-4-mlops/207-testing-de-modelos-invariance-behavioral-tests-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\nrng = np.random.default_rng(5)\nn = 4000\ngrupo = (rng.random(n) < 0.15).astype(float)                    # 15% minoría\ningreso = rng.normal(50, 10, n)\ndeuda = rng.normal(20, 5, n)\nzona = np.where(rng.random(n) < 0.9, grupo, 1 - grupo)          # proxy del grupo\nlogit = (ingreso - 50) / 5 - (deuda - 20) / 5 - 1.5 * grupo     # sesgo histórico\ny = (logit + rng.logistic(0, 1, n) > 0).astype(int)\n\nX = np.c_[ingreso, deuda, grupo, zona]\nmodelo = LogisticRegression(max_iter=2000).fit(X[:3000], y[:3000])\nX_test, y_test = X[3000:], y[3000:]\nprint(\"accuracy global:\", round(modelo.score(X_test, y_test), 3))"
+      },
+      {
+        "id": "parte-4-mlops/207-testing-de-modelos-invariance-behavioral-tests-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "mft = np.array([[80, 10, 0, 0], [80, 10, 1, 1], [25, 35, 0, 0], [25, 35, 1, 1]])\nprint(\"MFT:\", modelo.predict(mft).tolist(), \"esperado [1, 1, 0, 0]\")\n\notro = X_test.copy()\notro[:, 2] = 1 - otro[:, 2]                      # solo cambia el grupo\ncambian = modelo.predict(X_test) != modelo.predict(otro)\nprint(\"INV decisiones que cambian:\", float(cambian.mean()))\n\nmas_ingreso = X_test.copy()\nmas_ingreso[:, 0] += 5\nbajan = modelo.predict_proba(mas_ingreso)[:, 1] < modelo.predict_proba(X_test)[:, 1]\nprint(\"DIR violaciones:\", float(bajan.mean()))"
+      },
+      {
+        "id": "parte-4-mlops/207-testing-de-modelos-invariance-behavioral-tests-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "sin_grupo = LogisticRegression(max_iter=2000).fit(X[:3000][:, [0, 1, 3]], y[:3000])\nfor g in (0, 1):\n    m = X_test[:, 2] == g\n    con = modelo.predict(X_test[m])\n    sin = sin_grupo.predict(X_test[m][:, [0, 1, 3]])\n    print(f\"grupo {g}: n={m.sum()} aprueba con={con.mean():.3f} sin={sin.mean():.3f}\")"
+      },
+      {
+        "id": "parte-4-mlops/207-testing-de-modelos-invariance-behavioral-tests-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def test_ingreso_no_perjudica():\n    assert not bajan.any()\n\ndef test_casos_minimos():\n    assert modelo.predict(mft).tolist() == [1, 1, 0, 0]\n\ntest_ingreso_no_perjudica()\ntest_casos_minimos()\nprint(\"2 tests pasan\")"
+      },
+      {
+        "id": "parte-4-mlops/207-testing-de-modelos-invariance-behavioral-tests-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 1 líneas",
+        "language": "text",
+        "code": "pytest tests/test_model_behavior.py"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-4-mlops/207-testing-de-modelos-invariance-behavioral-tests/notebook.ipynb"
   },
   {
@@ -14150,7 +15183,40 @@ export const CLASSES = [
       "XCom: extract devuelve un dict pequeño (filename + row count). transform lo recibe como argumento (TaskFlow autoinjecta). Verificá en la UI tab \"XCom\".",
       "Backfill: airflow dags backfill --start-date 2026-06-01 --end-date 2026-06-05 my_dag. Confirmá que se ejecutan los 5 días sin duplicar (gracias a idempotencia con execution_date como key)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-5-ingenieria-de-datos/208-pipelines-etl-elt-con-airflow-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "from graphlib import TopologicalSorter\n\n# cada clave espera a las tareas de su conjunto\ndependencias = {\n    \"extract\": set(),\n    \"load\": {\"extract\"},\n    \"check\": {\"extract\"},\n    \"transform\": {\"load\"},\n    \"notify\": {\"transform\", \"check\"},\n}\norden = TopologicalSorter(dependencias)\norden.prepare()\ntandas = []\nwhile orden.is_active():\n    listas = sorted(orden.get_ready())    # lo que ya puede correr\n    tandas.append(listas)\n    orden.done(*listas)                   # libera a las que esperaban\nprint(tandas)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/208-pipelines-etl-elt-con-airflow-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE ventas (fecha TEXT, monto INT)\")\n\ndef cargar_append(fecha):\n    con.executemany(\"INSERT INTO ventas VALUES (?, ?)\", [(fecha, 10), (fecha, 20)])\n\ndef cargar_idempotente(fecha):\n    with con:                                         # borrar e insertar, o nada\n        con.execute(\"DELETE FROM ventas WHERE fecha = ?\", (fecha,))\n        cargar_append(fecha)\n\ndef total():\n    return con.execute(\"SELECT SUM(monto) FROM ventas\").fetchone()[0]\n\nfechas = [\"2026-06-01\", \"2026-06-02\", \"2026-06-03\"]\nfor nombre, cargar in [(\"append\", cargar_append), (\"idempotente\", cargar_idempotente)]:\n    con.execute(\"DELETE FROM ventas\")\n    for fecha in fechas:\n        cargar(fecha)\n    primera = total()\n    for fecha in fechas:                              # reproceso: se repite todo\n        cargar(fecha)\n    print(nombre, primera, total())"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/208-pipelines-etl-elt-con-airflow-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "intentos = []\n\ndef extraer_inestable():\n    intentos.append(1)\n    if len(intentos) < 3:\n        raise ConnectionError(\"API caída\")\n    return \"datos\"\n\ndef con_reintentos(tarea, retries):\n    for numero in range(retries + 1):       # el primer intento no es un reintento\n        try:\n            return tarea()\n        except ConnectionError as error:\n            print(\"intento\", numero + 1, \"falló:\", error)\n    raise RuntimeError(\"sin más reintentos\")\n\nprint(con_reintentos(extraer_inestable, retries=3), len(intentos))"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/208-pipelines-etl-elt-con-airflow-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 16 líneas",
+        "language": "text",
+        "code": "from datetime import datetime, timedelta\nfrom airflow.sdk import dag, task\n\n@dag(schedule=\"@daily\", start_date=datetime(2026, 6, 1), catchup=False)\ndef ventas():\n    @task(retries=3, retry_delay=timedelta(minutes=2))\n    def extract(ds=None):                 # ds: fecha lógica del run\n        return f\"s3://crudo/ventas/{ds}.csv\"   # se pasa la ruta, no los datos\n\n    @task\n    def load(ruta):\n        ...                               # borrar la fecha e insertar\n\n    load(extract())                       # la llamada define la dependencia\n\nventas()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-5-ingenieria-de-datos/208-pipelines-etl-elt-con-airflow/notebook.ipynb"
   },
   {
@@ -14189,7 +15255,48 @@ export const CLASSES = [
       "Materializar: en Dagster UI, click \"Materialize\" sobre btc_price. Solo se ejecuta ese asset; daily_avg queda \"stale\" hasta que se materialice también.",
       "Comparativa: mismo pipeline en Airflow + Prefect + Dagster. Compará LOC, claridad, UI, velocidad de feedback dev."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-5-ingenieria-de-datos/209-pipelines-con-prefect-o-dagster-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 44 líneas",
+        "language": "python",
+        "code": "import hashlib\nimport inspect\n\nassets, guardado = {}, {}          # definiciones y (huella, valor) materializados\n\ndef asset(version):\n    def registrar(funcion):\n        deps = list(inspect.signature(funcion).parameters)\n        assets.update({funcion.__name__: (funcion, deps, version)})\n        return funcion\n    return registrar\n\ndef huella(nombre):\n    funcion, deps, version = assets.get(nombre)\n    texto = nombre + version + \"\".join(huella(d) for d in deps)\n    return hashlib.sha256(texto.encode()).hexdigest()\n\ndef pendientes():\n    return [n for n in assets if guardado.get(n, (\"\",))[0] != huella(n)]\n\ndef materializar():\n    hechos = []\n    for nombre in pendientes():                 # definidos en orden de dependencia\n        funcion, deps, _ = assets.get(nombre)\n        entradas = [guardado.get(d)[1] for d in deps]\n        guardado.update({nombre: (huella(nombre), funcion(*entradas))})\n        hechos.append(nombre)\n    return hechos\n\n@asset(\"v1\")\ndef precios():\n    return [100, 110, 90, 120]\n\n@asset(\"v1\")\ndef promedio(precios):                          # el parámetro declara la dependencia\n    return sum(precios) / len(precios)\n\n@asset(\"v1\")\ndef reporte(promedio):\n    return f\"promedio: {promedio:.1f}\"\n\nprint(materializar())\nprint(materializar())\nprint(guardado.get(\"reporte\")[1])"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/209-pipelines-con-prefect-o-dagster-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "@asset(\"v2\")\ndef promedio(precios):\n    centrales = sorted(precios)[1:-1]\n    return sum(centrales) / len(centrales)\n\nprint(pendientes())\nprint(materializar())\nprint(guardado.get(\"reporte\")[1])"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/209-pipelines-con-prefect-o-dagster-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "from functools import lru_cache\n\nllamadas = []\n\n@lru_cache(maxsize=None)            # clave: los argumentos\ndef descargar(dia):\n    llamadas.append(dia)\n    return len(dia)\n\nfor dia in [\"lunes\", \"martes\", \"lunes\", \"lunes\"]:\n    descargar(dia)\nprint(len(llamadas), llamadas)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/209-pipelines-con-prefect-o-dagster-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 13 líneas",
+        "language": "text",
+        "code": "# Prefect 3\nfrom prefect import flow, task\n\n@task(retries=3)\ndef extract():\n    return [100, 110, 90, 120]\n\n@flow\ndef btc_pipeline():\n    datos = extract()\n    print(sum(datos) / len(datos))\n\nbtc_pipeline.serve(name=\"btc-hourly\", cron=\"0 * * * *\")"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/209-pipelines-con-prefect-o-dagster-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 12 líneas",
+        "language": "text",
+        "code": "# Dagster\nimport dagster as dg\n\n@dg.asset\ndef btc_price():\n    return [100, 110, 90, 120]\n\n@dg.asset(code_version=\"1\", automation_condition=dg.AutomationCondition.eager())\ndef daily_avg(btc_price):\n    return sum(btc_price) / len(btc_price)\n\ndefs = dg.Definitions(assets=[btc_price, daily_avg])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-5-ingenieria-de-datos/209-pipelines-con-prefect-o-dagster/notebook.ipynb"
   },
   {
@@ -14229,7 +15336,40 @@ export const CLASSES = [
       "Particionado al escribir: df.write.partitionBy(\"date\").parquet(\"out/\"). Verificá estructura out/date=2024-01-01/part-*.parquet. Lecturas con filtro WHERE date='2024-01-01' solo leen ese subdirectorio.",
       "Skew: simulá una key skewed (90% rows con user_id=1). Hacé groupBy → observá UI: 1 task tarda 90% del tiempo. Mitigá con salting: agregar columna random salt = (rand() * 10).cast(\"int\"), group por (user_id, salt), después sumar."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-5-ingenieria-de-datos/210-pyspark-para-datasets-grandes-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "from collections import Counter\n\nparticiones = [list(\"ABAA\"), list(\"BACA\")]\nparciales = [Counter(p) for p in particiones]      # trabajo local, sin red\nviajan = sum(len(c) for c in parciales)\ntotal = sum(parciales, Counter())                  # combina por clave\nprint(viajan, dict(sorted(total.items())))"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/210-pyspark-para-datasets-grandes-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "leidas = []\n\ndef leer():\n    for fila in range(1_000_000):\n        leidas.append(fila)\n        yield fila\n\npares = (f for f in leer() if f % 2 == 0)      # transformación: aún no lee\ndobles = (f * 10 for f in pares)               # otra transformación\nprint(len(leidas))\nprint([next(dobles) for _ in range(3)], len(leidas))   # acción"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/210-pyspark-para-datasets-grandes-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "import zlib\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(0)\nusuarios = np.where(rng.random(100_000) < 0.9, 1, rng.integers(2, 1000, 100_000))\ndf = pd.DataFrame({\"user_id\": usuarios, \"monto\": 1})\n\ndef destino(texto, n=8):\n    return zlib.crc32(texto.encode()) % n       # hash estable entre ejecuciones\n\ndf[\"sin_sal\"] = df.user_id.astype(str).map(destino)\nsal = pd.Series(rng.integers(0, 32, len(df)), index=df.index)\ndf[\"clave_salada\"] = df.user_id.astype(str) + \"_\" + sal.astype(str)\ndf[\"con_sal\"] = df.clave_salada.map(destino)\nprint(\"máximo sin sal:\", df.sin_sal.value_counts().max())\nprint(\"máximo con sal:\", df.con_sal.value_counts().max())\n\nparcial = df.groupby([\"user_id\", \"clave_salada\"]).monto.sum()\nfinal = parcial.groupby(\"user_id\").sum()          # segunda agregación\nprint(final.equals(df.groupby(\"user_id\").monto.sum()))"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/210-pyspark-para-datasets-grandes-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 13 líneas",
+        "language": "text",
+        "code": "from pyspark.sql import SparkSession, functions as F\n\nspark = SparkSession.builder.master(\"local[4]\").appName(\"demo\").getOrCreate()\nviajes = spark.read.parquet(\"data/viajes\")\nzonas = spark.read.parquet(\"data/zonas\")\n\nresumen = (viajes.filter(F.col(\"fare\") > 0)\n           .join(F.broadcast(zonas), \"zone_id\")\n           .groupBy(\"borough\")\n           .agg(F.avg(\"fare\").alias(\"tarifa_media\")))\n\nresumen.explain()        # buscá Exchange (shuffle) y BroadcastHashJoin\nresumen.show()           # acción"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-5-ingenieria-de-datos/210-pyspark-para-datasets-grandes/notebook.ipynb"
   },
   {
@@ -14268,7 +15408,48 @@ export const CLASSES = [
       "Predicate pushdown explícito: pl.scan_parquet(\"data/\").filter(pl.col(\"date\") == \"2024-01-15\").select(\"fare\").collect() vs pl.read_parquet(\"data/\").filter(...).select(...). Mirá el plan con .explain().",
       "Polars + DuckDB: hacer la query principal en Polars; pasar el resultado a DuckDB con con.from_arrow(df.to_arrow()) para hacer una consulta SQL compleja."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-5-ingenieria-de-datos/211-polars-como-alternativa-moderna-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import polars as pl\n\nviajes = pl.DataFrame({\"zona\": [\"norte\", \"sur\", \"norte\", \"sur\"],\n                       \"fare\": [10, 20, 30, 40]})\nresumen = (viajes.lazy()                            # desde acá, solo se anota\n           .filter(pl.col(\"fare\") > 15)\n           .group_by(\"zona\")\n           .agg(pl.col(\"fare\").mean().alias(\"media\"))\n           .sort(\"zona\"))\nprint(type(resumen).__name__)\nprint(resumen.collect().rows())                     # ahora sí se calcula"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/211-polars-como-alternativa-moderna-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\nimport numpy as np\n\nrng = np.random.default_rng(42)\nn = 100_000\ndatos = pl.DataFrame({\n    \"dia\": np.repeat(np.arange(1, 11), n // 10),\n    \"fare\": rng.gamma(3.0, 5.0, n).round(2),\n    \"tip\": rng.random(n).round(2),\n    \"nota\": [\"texto de relleno\"] * n,\n})\nwith tempfile.TemporaryDirectory() as carpeta:\n    ruta = Path(carpeta) / \"viajes.parquet\"\n    datos.write_parquet(ruta, row_group_size=10_000, statistics=True)\n    consulta = pl.scan_parquet(ruta).filter(pl.col(\"dia\") == 3).select(\"fare\")\n    plan = consulta.explain()\n    filas = consulta.collect().height\nprint(\"PROJECT 2/4\" in plan, \"SELECTION\" in plan, filas)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/211-polars-como-alternativa-moderna-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "con_media = viajes.with_columns(\n    (pl.col(\"fare\") - pl.col(\"fare\").mean().over(\"zona\")).alias(\"desvio\"),\n    pl.when(pl.col(\"fare\") > 25).then(pl.lit(\"alta\")).otherwise(pl.lit(\"baja\")).alias(\"nivel\"),\n)\nprint(con_media.select(\"zona\", \"fare\", \"desvio\", \"nivel\").rows())"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/211-polars-como-alternativa-moderna-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "consulta = datos.lazy().group_by(\"dia\").agg(pl.col(\"fare\").sum()).sort(\"dia\")\nnormal = consulta.collect()\npor_lotes = consulta.collect(engine=\"streaming\")\nprint(normal.height, np.allclose(normal.get_column(\"fare\"), por_lotes.get_column(\"fare\")))"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/211-polars-como-alternativa-moderna-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "import duckdb\ntabla = datos.to_arrow()                       # requiere pyarrow\nduckdb.sql(\"SELECT dia, SUM(fare) FROM tabla GROUP BY dia\").pl()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-5-ingenieria-de-datos/211-polars-como-alternativa-moderna/notebook.ipynb"
   },
   {
@@ -14304,12 +15485,53 @@ export const CLASSES = [
     ],
     "exercises": [
       "DuckDB local: con = duckdb.connect(\"warehouse.duckdb\"). Cargá un parquet con CREATE TABLE trips AS SELECT FROM 'trips.parquet'. Hacé SELECT COUNT(), AVG(fare) FROM trips. Compará tiempo vs Polars (Clase 211).",
-      "BigQuery query: from google.cloud import bigquery; client = bigquery.Client(project=\"...\"). client.query(\"SELECT borough, COUNT(*) FROM bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2018 GROUP BY borough\"). Crítico: usar LIMIT en exploración, no escanear 100 GB sin querer.",
+      "BigQuery query: from google.cloud import bigquery; client = bigquery.Client(project=\"...\"). client.query(\"SELECT borough, COUNT(*) FROM bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2018 GROUP BY borough\"). Crítico: LIMIT no reduce los bytes facturados en una tabla sin clustering; usar dry_run, pocas columnas y filtro de partición.",
       "Particionado en BQ: crear tabla mi_proyecto.dataset.trips_partitioned con PARTITION BY DATE(pickup_datetime). Query con WHERE DATE(pickup_datetime) = '2018-01-15' → mostrá \"bytes processed\" con/sin partition filter.",
       "Snowflake time travel: CREATE TABLE x AS SELECT .... Insertá data. DELETE FROM x WHERE .... SELECT * FROM x AT(OFFSET => -60) (60s atrás) — los datos vuelven.",
       "DuckDB queryando S3 directo: con.execute(\"SELECT FROM 's3://bucket/path/.parquet' LIMIT 10\") sin descargar nada — DuckDB lee remoto con HTTPFS."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-5-ingenieria-de-datos/212-data-warehouses-bigquery-snowflake-duckdb-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import duckdb\n\ncon = duckdb.connect()                     # en memoria: no crea archivos\ncon.execute(\"\"\"\n    CREATE TABLE ventas AS\n    SELECT DATE '2026-01-01' + CAST(i // 1000 AS INTEGER) AS fecha,\n           CAST(i % 4 AS INTEGER) AS tienda,\n           CAST(i % 100 AS INTEGER) AS monto\n    FROM range(90000) t(i)\n\"\"\")\nprint(con.execute(\"SELECT COUNT(*), SUM(monto) FROM ventas\").fetchone())\nprint(con.execute(\"\"\"\n    SELECT tienda, SUM(monto) FROM ventas\n    WHERE fecha = DATE '2026-02-15' GROUP BY tienda ORDER BY tienda\n\"\"\").fetchall())"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/212-data-warehouses-bigquery-snowflake-duckdb-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\n\nwith tempfile.TemporaryDirectory() as carpeta:\n    destino = Path(carpeta).as_posix() + \"/ventas\"\n    con.execute(f\"\"\"\n        COPY (SELECT *, month(fecha) AS mes FROM ventas)\n        TO '{destino}' (FORMAT PARQUET, PARTITION_BY (mes))\n    \"\"\")\n    carpetas = sorted(p.name for p in Path(destino).iterdir())\n    tabla = f\"read_parquet('{destino}/*/*.parquet', hive_partitioning = true)\"\n    plan = con.execute(f\"EXPLAIN ANALYZE SELECT SUM(monto) FROM {tabla} WHERE mes = 2\").fetchall()[0][1]\n    febrero = con.execute(f\"SELECT COUNT(*), SUM(monto) FROM {tabla} WHERE mes = 2\").fetchone()\nprint(carpetas)\nprint(febrero, \"Total Files Read: 1\" in plan)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/212-data-warehouses-bigquery-snowflake-duckdb-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "FILAS_DIA, DIAS, BYTES, PRECIO = 10_000_000, 365, 8, 6.0\n\ndef costo(columnas, dias):\n    tib = FILAS_DIA * dias * columnas * BYTES / 2**40\n    return round(tib, 4), round(tib * PRECIO, 4)\n\nfor nombre, columnas, dias in [(\"SELECT *\", 20, DIAS),\n                               (\"2 columnas\", 2, DIAS),\n                               (\"2 columnas, 1 día\", 2, 1)]:\n    print(nombre, costo(columnas, dias))"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/212-data-warehouses-bigquery-snowflake-duckdb-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "# BigQuery: estimar antes de ejecutar\nfrom google.cloud import bigquery\ncliente = bigquery.Client()\nconfig = bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)\ntrabajo = cliente.query(\"SELECT fare_amount FROM dataset.trips\", job_config=config)\nprint(trabajo.total_bytes_processed)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/212-data-warehouses-bigquery-snowflake-duckdb-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "-- Snowflake: ver la tabla como estaba hace 60 segundos\nSELECT * FROM ventas AT(OFFSET => -60);"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-5-ingenieria-de-datos/212-data-warehouses-bigquery-snowflake-duckdb/notebook.ipynb"
   },
   {
@@ -14349,7 +15571,48 @@ export const CLASSES = [
       "Consumer group, 2 instancias: levantar 2 consumers con mismo group.id. Confirmar que se reparten las 4 partitions (2-2). Matar uno, observar rebalancing — el otro toma las 4.",
       "At-least-once explícito: enable.auto.commit=False, procesar mensaje, consumer.commit(). Si crash entre procesar y commit → duplicate al reiniciar."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-5-ingenieria-de-datos/213-streaming-intro-kafka-kinesis-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import zlib\n\nPARTICIONES = 3\nlog = [[] for _ in range(PARTICIONES)]\n\ndef producir(clave, valor):\n    p = zlib.crc32(clave.encode()) % PARTICIONES\n    destino = log.__getitem__(p)\n    destino.append((clave, valor))\n    return p, len(destino) - 1                # partición y offset\n\nfor clave, valor in [(\"ana\", \"login\"), (\"beto\", \"login\"), (\"ana\", \"compra\"),\n                     (\"caro\", \"login\"), (\"ana\", \"logout\")]:\n    print(clave, valor, producir(clave, valor))"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/213-streaming-intro-kafka-kinesis-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "mensajes = [(0, 10), (1, 20), (2, 30), (3, 40)]        # (id, monto)\n\ndef consumir(confirmar_antes, idempotente=False):\n    confirmado, cobros, vistos, cayo = 0, [], set(), False\n    while confirmado < len(mensajes):\n        for offset in range(confirmado, len(mensajes)):\n            ident, monto = mensajes[offset]\n            if confirmar_antes:\n                confirmado = offset + 1\n                if offset == 2 and not cayo:           # cae antes de procesar\n                    cayo = True\n                    break\n            if not idempotente or ident not in vistos:\n                cobros.append(monto)\n                vistos.add(ident)\n            if not confirmar_antes:\n                if offset == 2 and not cayo:           # cae antes de confirmar\n                    cayo = True\n                    break\n                confirmado = offset + 1\n    return sum(cobros)\n\nprint(\"at-most-once:\", consumir(True))\nprint(\"at-least-once:\", consumir(False))\nprint(\"at-least-once idempotente:\", consumir(False, idempotente=True))"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/213-streaming-intro-kafka-kinesis-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "lag, historia = 0, []\nfor segundo in range(1, 11):\n    capacidad = 80 if segundo <= 5 else 150      # a los 5 s sumamos capacidad\n    lag = max(0, lag + 100 - capacidad)          # llegan 100 por segundo\n    historia.append(lag)\nprint(historia)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/213-streaming-intro-kafka-kinesis-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "from collections import Counter\n\nllegadas = [5, 20, 55, 65, 40, 70, 130, 58]     # segundo en que ocurrió, en orden de llegada\nventanas = Counter(60 * (t // 60) for t in llegadas)\nprint(sorted(ventanas.items()))"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/213-streaming-intro-kafka-kinesis-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 10 líneas",
+        "language": "text",
+        "code": "from confluent_kafka import Consumer\nc = Consumer({\"bootstrap.servers\": \"localhost:9092\", \"group.id\": \"cobros\",\n              \"enable.auto.commit\": False, \"auto.offset.reset\": \"earliest\"})\nc.subscribe([\"clicks\"])\nwhile True:\n    msg = c.poll(1.0)\n    if msg is None or msg.error():\n        continue                      # en producción, registrar el error\n    procesar(msg.value())             # idempotente\n    c.commit(message=msg, asynchronous=False)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-5-ingenieria-de-datos/213-streaming-intro-kafka-kinesis/notebook.ipynb"
   },
   {
@@ -14388,7 +15651,48 @@ export const CLASSES = [
       "Row groups y stats: con pyarrow.parquet.ParquetFile(path).metadata, inspeccioná min/max/null_count por columna por row group.",
       "Avro schema + roundtrip: definí schema Avro para evento de click. Serializá 1000 eventos con fastavro, deserializá. Compará tamaño con JSON puro."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-5-ingenieria-de-datos/214-formatos-columnares-parquet-avro-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "from itertools import groupby\n\npaises = [\"AR\", \"AR\", \"AR\", \"CL\", \"CL\", \"AR\"]\ndiccionario = sorted(set(paises))\nindices = [diccionario.index(p) for p in paises]\nrle = [(valor, len(list(grupo))) for valor, grupo in groupby(indices)]\nprint(diccionario, indices, rle)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/214-formatos-columnares-parquet-avro-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 30 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\nimport numpy as np\nimport polars as pl\nimport duckdb\n\nrng = np.random.default_rng(42)\nn = 200_000\ndf = pl.DataFrame({\n    \"id\": np.arange(n),\n    \"pais\": rng.choice([\"AR\", \"CL\", \"MX\", \"PE\"], n),\n    \"monto\": rng.gamma(3.0, 5.0, n).round(2),\n    \"estado\": rng.choice([\"ok\", \"error\"], n, p=[0.98, 0.02]),\n})\nwith tempfile.TemporaryDirectory() as carpeta:\n    base = Path(carpeta)\n    df.write_csv(base / \"datos.csv\")\n    tamanos = {\"csv\": (base / \"datos.csv\").stat().st_size}\n    for codec in [\"uncompressed\", \"snappy\", \"zstd\"]:\n        destino = base / f\"{codec}.parquet\"\n        df.write_parquet(destino, compression=codec, row_group_size=50_000, statistics=True)\n        tamanos.update({codec: destino.stat().st_size})\n    archivo = (base / \"zstd.parquet\").as_posix()\n    grupos = duckdb.sql(f\"\"\"\n        SELECT row_group_id, CAST(stats_min_value AS BIGINT), CAST(stats_max_value AS BIGINT)\n        FROM parquet_metadata('{archivo}')\n        WHERE path_in_schema = 'id' ORDER BY row_group_id\n    \"\"\").fetchall()\nprint({k: round(v / 1024) for k, v in tamanos.items()})\nprint(grupos)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/214-formatos-columnares-parquet-avro-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "umbral = 180_000\ncandidatos = [g for g, minimo, maximo in grupos if maximo >= umbral]\nprint(candidatos)"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/214-formatos-columnares-parquet-avro-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "def leer(registro, esquema_lector):\n    salida = {}\n    for campo, defecto in esquema_lector.items():\n        if campo in registro:\n            salida.update({campo: registro.get(campo)})\n        elif defecto is not ...:\n            salida.update({campo: defecto})\n        else:\n            raise ValueError(f\"falta {campo} y no tiene default\")\n    return salida\n\nv1 = {\"id\": ..., \"pais\": ...}              # ... significa «sin default»\nv2 = {\"id\": ..., \"pais\": ..., \"canal\": \"web\"}\nnuevo = {\"id\": 1, \"pais\": \"AR\", \"canal\": \"app\"}\nviejo = {\"id\": 2, \"pais\": \"CL\"}\nprint(leer(nuevo, v1))     # lector viejo, dato nuevo: compatibilidad forward\nprint(leer(viejo, v2))     # lector nuevo, dato viejo: compatibilidad backward"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/214-formatos-columnares-parquet-avro-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 4 líneas",
+        "language": "text",
+        "code": "{\"type\": \"record\", \"name\": \"Click\", \"fields\": [\n  {\"name\": \"id\", \"type\": \"long\"},\n  {\"name\": \"pais\", \"type\": \"string\"},\n  {\"name\": \"canal\", \"type\": \"string\", \"default\": \"web\"}]}"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-5-ingenieria-de-datos/214-formatos-columnares-parquet-avro/notebook.ipynb"
   },
   {
@@ -14427,7 +15731,40 @@ export const CLASSES = [
       "SCD Tipo 2 en dim_customer: cliente cambia de ciudad. Tu pipeline detecta el cambio → UPDATE la fila vigente con valid_to=NOW(), is_current=FALSE → INSERT nueva fila con valid_from=NOW(), is_current=TRUE. Toda venta del cliente queda asociada a su ciudad al momento de la compra.",
       "Query típica: \"Revenue por brand × month × is_weekend\" — escribíla con JOINs entre fact + dims + dim_date. Comparala con la equivalente en tablas no-modeladas (más JOINs, más subqueries)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-5-ingenieria-de-datos/215-modelado-dimensional-star-snowflake-schemas-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "import duckdb\n\ncon = duckdb.connect()\ncon.execute(\"\"\"\nCREATE TABLE dim_cliente (cliente_key INT, cliente_id TEXT, ciudad TEXT,\n                          desde DATE, hasta DATE);\nINSERT INTO dim_cliente VALUES (1, 'ana', 'Lima', '2026-01-01', '9999-12-31');\n-- la mudanza: cerrar la versión vigente y abrir otra\nUPDATE dim_cliente SET hasta = DATE '2026-03-01'\n WHERE cliente_id = 'ana' AND hasta = DATE '9999-12-31';\nINSERT INTO dim_cliente VALUES (2, 'ana', 'Quito', '2026-03-01', '9999-12-31');\n\nCREATE TABLE pedidos (fecha DATE, cliente_id TEXT, monto INT);\nINSERT INTO pedidos VALUES ('2026-01-10', 'ana', 100), ('2026-03-15', 'ana', 50);\n\n-- la fact guarda la clave vigente EN LA FECHA del pedido\nCREATE TABLE fact_ventas AS\nSELECT p.fecha, d.cliente_key, p.monto\nFROM pedidos p JOIN dim_cliente d\n  ON p.cliente_id = d.cliente_id AND p.fecha >= d.desde AND p.fecha < d.hasta;\n\"\"\")\nhistorico = \"\"\"SELECT d.ciudad, SUM(f.monto) FROM fact_ventas f\n               JOIN dim_cliente d USING (cliente_key)\n               GROUP BY d.ciudad ORDER BY d.ciudad\"\"\"\nprint(con.execute(historico).fetchall())"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/215-modelado-dimensional-star-snowflake-schemas-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "actual = \"\"\"SELECT d.ciudad, SUM(p.monto) FROM pedidos p\n            JOIN dim_cliente d ON p.cliente_id = d.cliente_id\n            WHERE d.hasta = DATE '9999-12-31' GROUP BY d.ciudad\"\"\"\nprint(con.execute(actual).fetchall())"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/215-modelado-dimensional-star-snowflake-schemas-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "mal = \"\"\"SELECT SUM(p.monto) FROM pedidos p\n         JOIN dim_cliente d ON p.cliente_id = d.cliente_id\"\"\"\nprint(con.execute(mal).fetchone())"
+      },
+      {
+        "id": "parte-5-ingenieria-de-datos/215-modelado-dimensional-star-snowflake-schemas-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "dim = con.execute(\"\"\"\nSELECT CAST(strftime(dia, '%Y%m%d') AS INT) AS fecha_key, CAST(dia AS DATE) AS fecha,\n       year(dia) AS anio, month(dia) AS mes, isodow(dia) IN (6, 7) AS fin_de_semana\nFROM generate_series(DATE '2026-01-01', DATE '2026-12-31', INTERVAL 1 DAY) t(dia)\nORDER BY dia\n\"\"\").df()\nprint(len(dim), int(dim.fin_de_semana.sum()), dim.fecha_key.min())"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-5-ingenieria-de-datos/215-modelado-dimensional-star-snowflake-schemas/notebook.ipynb"
   },
   {
@@ -14456,7 +15793,7 @@ export const CLASSES = [
       "Mean centering"
     ],
     "materials": [
-      "Dataset: MovieLens 100K (ml-100k, ~1 MB, ~100K ratings de 943 users × 1682 movies). El clásico para empezar.",
+      "Dataset: MovieLens 100K (ml-100k, ~5 MB, ~100K ratings de 943 users × 1682 movies). El clásico para empezar.",
       "Librerías: scipy.sparse, numpy, pandas, scikit-learn (para cosine_similarity)."
     ],
     "exercises": [
@@ -14464,9 +15801,42 @@ export const CLASSES = [
       "User similarity: sim_users = cosine_similarity(R) — devuelve (n_users, n_users). Encontrar los 5 más similares a user_id=42.",
       "User-based top-10: para user_id=42, predecir score para items no vistos como R.T @ sim_users[42] (broadcasting). Recomendar top-10 que aún no vio.",
       "Item-based top-10: sim_items = cosine_similarity(R.T) (ahora (n_items, n_items)). Para user_id=42, score = R[42] @ sim_items. Mostrar top-10.",
-      "Pearson + mean centering: R_centered = R - user_means.reshape(-1, 1) (cuidado con sparse — usar sklearn). Comparar recomendaciones con coseno vanilla."
+      "Pearson + mean centering: restar a cada usuario su media solo en las celdas observadas (en sparse, operar sobre R.data; no restar a los ceros). Comparar recomendaciones con coseno vanilla."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-6-sistemas-de-recomendacion/216-filtrado-colaborativo-user-based-e-item-based-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy import sparse\nfrom sklearn.metrics.pairwise import cosine_similarity\n\nA = sparse.csr_matrix([[1, 1, 0, 0],\n                       [1, 1, 1, 0],\n                       [0, 0, 1, 1],\n                       [1, 0, 0, 0]], dtype=float)\n\nS_items = cosine_similarity(A.T)        # columnas contra columnas\nS_users = cosine_similarity(A)          # filas contra filas\nvisto = A[3].toarray().ravel()          # lo que ya vio U4\n\nprint((visto @ S_items).round(3))       # item-based\nprint((S_users[3] @ A.toarray() - visto).round(3))  # user-based, sin contarse"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/216-filtrado-colaborativo-user-based-e-item-based-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 26 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef datos(seed=0, n_users=300, n_items=100, n_grupos=5):\n    rng = np.random.default_rng(seed)\n    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario\n    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem\n    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares\n    R = np.zeros((n_users, n_items))\n    test = np.zeros(n_users, dtype=int)\n    for u in range(n_users):\n        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema\n        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())\n        R[u, vistos[:-1]] = 1                    # 12 para entrenar\n        test[u] = vistos[-1]                     # 1 escondido para evaluar\n    return R, test, gu, gi\n\ndef hit_rate(scores, R, test, k=10):\n    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto\n    top = np.argsort(-scores, axis=1, kind=\"stable\")[:, :k]\n    return (top == test[:, None]).any(axis=1).mean()\n\nR, test, gu, gi = datos()\n\nprint(f\"celdas vacías: {1 - R.sum() / R.size:.2%}\")\npopular = np.tile(R.sum(axis=0), (300, 1))\nprint(\"popularidad:\", round(float(hit_rate(popular, R, test)), 3))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/216-filtrado-colaborativo-user-based-e-item-based-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "def top_k(S, k):\n    S = S.copy()\n    np.fill_diagonal(S, 0)                       # nadie es su propio vecino\n    resto = np.argsort(-S, axis=1)[:, k:]\n    np.put_along_axis(S, resto, 0, axis=1)       # se anula todo salvo k vecinos\n    return S\n\nfor k in [5, 20, 50]:\n    item = R @ top_k(cosine_similarity(R.T), k).T\n    user = top_k(cosine_similarity(R), k) @ R\n    print(k, round(float(hit_rate(item, R, test)), 3), round(float(hit_rate(user, R, test)), 3))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/216-filtrado-colaborativo-user-based-e-item-based-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "from surprise import KNNWithMeans\nalgo = KNNWithMeans(k=30, sim_options={\"name\": \"pearson\", \"user_based\": False})\nalgo.fit(trainset)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-6-sistemas-de-recomendacion/216-filtrado-colaborativo-user-based-e-item-based/notebook.ipynb"
   },
   {
@@ -14478,7 +15848,7 @@ export const CLASSES = [
     "description": "Reemplazar la matriz usuario-item dispersa por dos matrices densas de baja dimensión: R ≈ P × Q^T donde P (n_users × k) y Q (n_items × k).",
     "level": "Intermedio-Avanzado",
     "duration": "80 min",
-    "theory": "Reemplazar la matriz usuario-item dispersa por dos matrices densas de baja dimensión: R ≈ P × Q^T donde P (n_users × k) y Q (n_items × k). Aprender los embeddings k-dimensionales que capturan los factores latentes (género de película, gusto del usuario). Usar SVD (cuando hay datos completos) y ALS (Alternating Least Squares — robusto a sparse). Implicit-feedback ALS (Hu et al. 2008) es el algoritmo que ganó la mayoría de los Netflix Prize spin-offs en producción.",
+    "theory": "Reemplazar la matriz usuario-item dispersa por dos matrices densas de baja dimensión: R ≈ P × Q^T donde P (n_users × k) y Q (n_items × k). Aprender los embeddings k-dimensionales que capturan los factores latentes (género de película, gusto del usuario). Usar SVD (cuando hay datos completos) y ALS (Alternating Least Squares — robusto a sparse). Implicit-feedback ALS (Hu et al. 2008) es uno de los algoritmos de referencia para feedback implícito en producción.",
     "outcomes": [
       "Explicar el modelo r̂(u, i) = p_u · q_i + b_u + b_i + μ (con biases).",
       "Aplicar SVD truncado sobre matriz densa (poco realista, pero base teórica).",
@@ -14501,12 +15871,45 @@ export const CLASSES = [
     ],
     "exercises": [
       "SVD truncado: tomar matriz R densa imputando 0. U, sigma, Vt = svds(R, k=20). Reconstruir R̂ = U × diag(sigma) × Vt. Verificar que R̂ predice valores no-cero similares y \"rellena\" los ceros con guesses.",
-      "ALS explicit con Surprise: from surprise import SVD; algo = SVD(n_factors=50, n_epochs=20). algo.fit(trainset). Predict algo.predict(user, item). RMSE sobre test split.",
+      "Factorización explicit (SGD, no ALS) con Surprise: from surprise import SVD; algo = SVD(n_factors=50, n_epochs=20). algo.fit(trainset). Predict algo.predict(user, item). RMSE sobre test split.",
       "ALS implicit con implicit: model = implicit.als.AlternatingLeastSquares(factors=64, regularization=0.05, iterations=15). model.fit(R_train * 40) (multiplicar por α=40). model.recommend(user_id, R_train[user_id], N=10).",
       "Inspeccionar embeddings: PCA de model.item_factors a 2D y plot. Items \"parecidos\" deben caer cerca.",
       "Biases analysis: imprimir top 10 movies por b_i (las que todos aman / odian) y top 10 usuarios por b_u."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-6-sistemas-de-recomendacion/217-factorizacion-de-matrices-svd-als-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nM = np.array([[4.0, 2.0], [2.0, 1.0]])\nq = np.ones(2)\np = M @ q / (q @ q)          # resolver usuarios con ítems fijos\nq = M.T @ p / (p @ p)        # resolver ítems con usuarios fijos\nprint(p, q.round(3))\nprint(np.outer(p, q).round(3))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/217-factorizacion-de-matrices-svd-als-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 27 líneas",
+        "language": "python",
+        "code": "from scipy.sparse import csr_matrix\nfrom scipy.sparse.linalg import svds\n\ndef datos(seed=0, n_users=300, n_items=100, n_grupos=5):\n    rng = np.random.default_rng(seed)\n    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario\n    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem\n    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares\n    R = np.zeros((n_users, n_items))\n    test = np.zeros(n_users, dtype=int)\n    for u in range(n_users):\n        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema\n        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())\n        R[u, vistos[:-1]] = 1                    # 12 para entrenar\n        test[u] = vistos[-1]                     # 1 escondido para evaluar\n    return R, test, gu, gi\n\ndef hit_rate(scores, R, test, k=10):\n    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto\n    top = np.argsort(-scores, axis=1, kind=\"stable\")[:, :k]\n    return (top == test[:, None]).any(axis=1).mean()\n\nR, test, gu, gi = datos()\n\nfor k in [2, 5, 10, 30]:\n    U, s, Vt = svds(csr_matrix(R), k=k, random_state=0)\n    print(k, round(float(hit_rate((U * s) @ Vt, R, test)), 3))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/217-factorizacion-de-matrices-svd-als-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "def als(R, k, lam=1.0, alpha=1.0, vueltas=15):\n    rng = np.random.default_rng(0)\n    P = rng.normal(0, 0.1, (R.shape[0], k))\n    Q = rng.normal(0, 0.1, (R.shape[1], k))\n    C = 1 + alpha * R                        # confianza de cada celda\n    perdida = []\n\n    def resolver(F, C, Y):\n        return np.array([np.linalg.solve((F.T * c) @ F + lam * np.eye(k), (F.T * c) @ y)\n                         for c, y in zip(C, Y)])\n\n    for _ in range(vueltas):\n        P = resolver(Q, C, R)                # usuarios\n        Q = resolver(P, C.T, R.T)            # ítems\n        perdida.append((C * (R - P @ Q.T) ** 2).sum()\n                       + lam * ((P ** 2).sum() + (Q ** 2).sum()))\n    return P, Q, perdida\n\nperdida = als(R, k=5)[2]\nprint([round(float(v)) for v in perdida[:4]], round(float(perdida[-1])))\n\nfor k in [2, 5, 10, 30]:\n    P, Q, _ = als(R, k)\n    ajuste = (((P @ Q.T - R) ** 2) * R).sum() / R.sum()\n    print(k, round(float(ajuste), 3), round(float(hit_rate(P @ Q.T, R, test)), 3))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/217-factorizacion-de-matrices-svd-als-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "from implicit.als import AlternatingLeastSquares\nmodel = AlternatingLeastSquares(factors=64, regularization=0.05, iterations=15)\nmodel.fit(R_usuarios_items * 40)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-6-sistemas-de-recomendacion/217-factorizacion-de-matrices-svd-als/notebook.ipynb"
   },
   {
@@ -14543,9 +15946,42 @@ export const CLASSES = [
       "Item-item similarity: cosine_similarity(tfidf_matrix). Para Toy Story, mostrar top-10 más similares — deberían ser otras animaciones.",
       "User profile: para user_id=42, tomar items rateados ≥4. user_profile = mean(item_profiles) (ponderado por rating). Recomendar top-10.",
       "Embeddings modernos: model = SentenceTransformer('all-MiniLM-L6-v2'). Generar embeddings de cada movie. Comparar top-10 de TF-IDF vs embeddings — los embeddings entienden semántica.",
-      "FAISS rápido: index = faiss.IndexFlatIP(384); index.add(embeddings). index.search(user_profile, k=10) → top-10 en <1 ms aunque haya 1M items."
+      "FAISS rápido: index = faiss.IndexFlatIP(384); index.add(embeddings). index.search(user_profile, k=10) → top-10 exacto; con índice plano el costo crece linealmente con la cantidad de items (medilo)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-6-sistemas-de-recomendacion/218-content-based-filtering-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\ntitulos = [\"Nave A\", \"Nave B\", \"Cocina A\", \"Cocina B\", \"Robot chef\", \"Estreno\"]\ntextos = [\"robot espacial nave galaxia\", \"nave galaxia batalla espacial\",\n          \"chef cocina receta restaurante\", \"receta cocina familia\",\n          \"robot chef cocina espacial\", \"batalla galaxia robot\"]\n\nvec = TfidfVectorizer()\nX = vec.fit_transform(textos)                  # una fila por ítem\n\nvistos, nota = [0, 1], np.array([5.0, 4.0])    # le gustaron las dos naves\nperfil = nota @ X[vistos].toarray() / nota.sum()\npuntaje = cosine_similarity(perfil[None, :], X).ravel()\npuntaje[vistos] = -1                            # no repetir lo visto\n\nfor i in np.argsort(-puntaje, kind=\"stable\")[:4]:\n    print(f\"{titulos[i]:11s} {puntaje[i]:.3f}\")"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/218-content-based-filtering-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from scipy.sparse import csr_matrix, hstack\nfrom sklearn.preprocessing import normalize\n\ngenero = csr_matrix([[1, 0], [1, 0], [0, 1], [0, 1], [0, 1], [1, 0]], dtype=float)\nfor w in [0.0, 0.5, 1.0]:                       # peso del género\n    mezcla = hstack([normalize(X) * (1 - w), normalize(genero) * w]).tocsr()\n    perfil = nota @ mezcla[vistos].toarray() / nota.sum()\n    s = cosine_similarity(perfil[None, :], mezcla).ravel()\n    print(w, s[[5, 4, 2]].round(3))             # Estreno, Robot chef, Cocina A"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/218-content-based-filtering-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 7 líneas",
+        "language": "text",
+        "code": "from sentence_transformers import SentenceTransformer\nimport faiss\n\nmodelo = SentenceTransformer(\"all-MiniLM-L6-v2\")\nE = modelo.encode(textos, normalize_embeddings=True)   # vectores de norma 1\nindice = faiss.IndexFlatIP(E.shape[1])                 # producto punto = coseno\nindice.add(E)"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/218-content-based-filtering-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nE = rng.standard_normal((10_000, 64))\nE /= np.linalg.norm(E, axis=1, keepdims=True)   # norma 1\nconsulta = E[123]\nsim = E @ consulta                              # coseno contra todo el catálogo\ntop = np.argpartition(-sim, 5)[:5]              # sin ordenar los 10.000\ntop = top[np.argsort(-sim[top])]\nprint(top[0], round(float(sim[top[0]]), 3), len(top))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-6-sistemas-de-recomendacion/218-content-based-filtering/notebook.ipynb"
   },
   {
@@ -14584,7 +16020,40 @@ export const CLASSES = [
       "Cold-start eval: held-out incluye items nuevos (no en train) y users nuevos (sin ratings). Comparar pure CF (~0%), pure content (~OK), LightFM hybrid (~mejor).",
       "Cascade: top-100 con CF, re-rankear top-10 con content (boost a items con descripción similar al historial del user)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-6-sistemas-de-recomendacion/219-recomendadores-hibridos-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 44 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef datos(seed=0, n_users=300, n_items=100, n_grupos=5):\n    rng = np.random.default_rng(seed)\n    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario\n    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem\n    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares\n    R = np.zeros((n_users, n_items))\n    test = np.zeros(n_users, dtype=int)\n    for u in range(n_users):\n        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema\n        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())\n        R[u, vistos[:-1]] = 1                    # 12 para entrenar\n        test[u] = vistos[-1]                     # 1 escondido para evaluar\n    return R, test, gu, gi\n\ndef hit_rate(scores, R, test, k=10):\n    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto\n    top = np.argsort(-scores, axis=1, kind=\"stable\")[:, :k]\n    return (top == test[:, None]).any(axis=1).mean()\n\nR, test, gu, gi = datos()\n\nfrom sklearn.metrics.pairwise import cosine_similarity\n\nrng = np.random.default_rng(1)\ntema = np.where(rng.random(100) < 0.1, rng.integers(0, 5, 100), gi)\nX = np.eye(5)[tema]                                    # atributos con ruido\n\nfrios = np.random.default_rng(3).choice(100, 20, replace=False)\nRt = R.copy()\nRt[:, frios] = 0                                       # nadie los vio\n\ndef minmax(S):\n    return (S - S.min(1, keepdims=True)) / (np.ptp(S, axis=1, keepdims=True) + 1e-9)\n\nS = cosine_similarity(Rt.T)\nnp.fill_diagonal(S, 0)\ncf = minmax(Rt @ S)\nperfil = Rt @ X\nperfil /= np.linalg.norm(perfil, axis=1, keepdims=True) + 1e-12\ncb = minmax(perfil @ X.T)\nes_frio = np.isin(test, frios)                          # el ítem escondido es frío\nprint(es_frio.sum(), \"usuarios con objetivo frío\")"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/219-recomendadores-hibridos-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "desempate = 1e-9 * np.random.default_rng(5).random(Rt.shape)\n\ndef evaluar(s, k=10):\n    s = s + desempate                      # empates al azar, no por orden de índice\n    s = np.where(Rt > 0, -np.inf, s)\n    top = np.argsort(-s, axis=1, kind=\"stable\")[:, :k]\n    h = (top == test[:, None]).any(axis=1)\n    return [round(float(v), 3) for v in (h.mean(), h[es_frio].mean(), h[~es_frio].mean())]\n\nfor alpha in [0.0, 0.25, 0.5, 0.75, 0.9, 1.0]:\n    print(alpha, evaluar(alpha * cf + (1 - alpha) * cb))\n\n# switching por ítem: contenido para los fríos, CF para el resto\ninteracciones = Rt.sum(axis=0)\ncambio = np.where(interacciones == 0, 0.9 * cb, cf)\nprint(\"switching\", evaluar(cambio))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/219-recomendadores-hibridos-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "candidatos = np.argsort(-np.where(Rt > 0, -np.inf, cf), axis=1, kind=\"stable\")[:, :30]\ncascada = np.full_like(cf, -1.0)\nfilas = np.arange(300)[:, None]\ncascada[filas, candidatos] = (cf + cb)[filas, candidatos]\nprint(\"cascada\", evaluar(cascada))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/219-recomendadores-hibridos-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "from lightfm import LightFM\nmodel = LightFM(loss=\"warp\", no_components=32)\nmodel.fit(interacciones, item_features=atributos, epochs=20)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-6-sistemas-de-recomendacion/219-recomendadores-hibridos/notebook.ipynb"
   },
   {
@@ -14623,7 +16092,40 @@ export const CLASSES = [
       "Leave-one-out por user: para cada user con ≥5 ratings, dejar el último (cronológico o random) para test, resto para train. Evaluar.",
       "Coverage y diversity: para 1000 users, ¿qué % del catálogo fue recomendado? Diversidad media intra-list (cosine entre items recomendados)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-6-sistemas-de-recomendacion/220-metricas-map-k-ndcg-recall-k-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef metricas(lista, n_rel, k):\n    r = np.asarray(lista[:k], dtype=float)\n    pos = np.arange(1, len(r) + 1)\n    precision = r.sum() / k\n    recall = r.sum() / n_rel\n    f1 = 0.0 if r.sum() == 0 else 2 * precision * recall / (precision + recall)\n    ap = (np.cumsum(r) / pos * r).sum() / min(k, n_rel)\n    dcg = (r / np.log2(pos + 1)).sum()\n    idcg = (1 / np.log2(np.arange(2, min(k, n_rel) + 2))).sum()\n    return {\"precision\": precision, \"recall\": recall, \"f1\": f1,\n            \"hit\": float(r.sum() > 0), \"ap\": ap, \"ndcg\": dcg / idcg}\n\nfor nombre, valor in metricas([1, 0, 1, 0, 0], n_rel=3, k=5).items():\n    print(f\"{nombre:9s} {valor:.3f}\")"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/220-metricas-map-k-ndcg-recall-k-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import ndcg_score\n\nrelevancia = np.array([[1, 0, 1, 0, 0, 1]])      # el sexto ítem quedó fuera del top-5\npuntajes = np.array([[6, 5, 4, 3, 2, 1]])\nprint(round(float(ndcg_score(relevancia, puntajes, k=5)), 3))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/220-metricas-map-k-ndcg-recall-k-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "for lista in ([1, 1, 0, 0, 0], [0, 0, 0, 1, 1]):\n    m = metricas(lista, n_rel=2, k=5)\n    print(lista, {n: round(float(m[n]), 3) for n in (\"precision\", \"recall\", \"ap\", \"ndcg\")})"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/220-metricas-map-k-ndcg-recall-k-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 38 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef datos(seed=0, n_users=300, n_items=100, n_grupos=5):\n    rng = np.random.default_rng(seed)\n    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario\n    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem\n    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares\n    R = np.zeros((n_users, n_items))\n    test = np.zeros(n_users, dtype=int)\n    for u in range(n_users):\n        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema\n        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())\n        R[u, vistos[:-1]] = 1                    # 12 para entrenar\n        test[u] = vistos[-1]                     # 1 escondido para evaluar\n    return R, test, gu, gi\n\ndef hit_rate(scores, R, test, k=10):\n    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto\n    top = np.argsort(-scores, axis=1, kind=\"stable\")[:, :k]\n    return (top == test[:, None]).any(axis=1).mean()\n\nR, test, gu, gi = datos()\n\nfrom sklearn.metrics.pairwise import cosine_similarity\n\ndef informe(scores, k=10):\n    s = np.where(R > 0, -np.inf, scores)\n    top = np.argsort(-s, axis=1, kind=\"stable\")[:, :k]\n    filas = [metricas((top[u] == test[u]).astype(int), 1, k) for u in range(len(R))]\n    medias = {n: round(float(np.mean([f[n] for f in filas])), 3)\n              for n in (\"recall\", \"ap\", \"ndcg\")}\n    medias[\"coverage\"] = len(np.unique(top)) / R.shape[1]\n    return medias\n\nS = cosine_similarity(R.T)\nnp.fill_diagonal(S, 0)\nprint(\"popularidad\", informe(np.tile(R.sum(0), (300, 1))))\nprint(\"item-based \", informe(R @ S))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-6-sistemas-de-recomendacion/220-metricas-map-k-ndcg-recall-k/notebook.ipynb"
   },
   {
@@ -14662,7 +16164,32 @@ export const CLASSES = [
       "Item cold-start: agregar 10 movies nuevas con descripción pero 0 ratings. Content-based (Clase 218) las puede ranquear; CF no. Demostrar.",
       "Epsilon-greedy: en cada slot del top-10, con prob ε=0.1 recomendar item random (explore), con prob 0.9 recomendar el \"best\" del modelo (exploit). Medir coverage en N usuarios."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-6-sistemas-de-recomendacion/221-cold-start-problem-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nC, m = 3.5, 10\nfor nombre, n, media in [(\"X\", 2, 5.0), (\"Y\", 200, 4.5), (\"Z\", 0, 0.0)]:\n    print(nombre, round((n * media + m * C) / (n + m), 2))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/221-cold-start-problem-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 46 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef datos(seed=0, n_users=300, n_items=100, n_grupos=5):\n    rng = np.random.default_rng(seed)\n    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario\n    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem\n    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares\n    R = np.zeros((n_users, n_items))\n    test = np.zeros(n_users, dtype=int)\n    for u in range(n_users):\n        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema\n        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())\n        R[u, vistos[:-1]] = 1                    # 12 para entrenar\n        test[u] = vistos[-1]                     # 1 escondido para evaluar\n    return R, test, gu, gi\n\ndef hit_rate(scores, R, test, k=10):\n    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto\n    top = np.argsort(-scores, axis=1, kind=\"stable\")[:, :k]\n    return (top == test[:, None]).any(axis=1).mean()\n\nR, test, gu, gi = datos()\n\nviejos, nuevos = R[:200], R[200:]\nobjetivo = test[200:]\nVt = np.linalg.svd(viejos, full_matrices=False)[2]\nQ = Vt[:5].T                                   # 5 factores por ítem\npopular = viejos.sum(axis=0)\n\ndesempate = 1e-9 * np.random.default_rng(5).random(nuevos.shape)\n\ndef acierto(scores, historial):\n    s = np.where(historial > 0, -np.inf, scores + desempate)\n    top = np.argsort(-s, axis=1, kind=\"stable\")[:, :10]\n    return round(float((top == objetivo[:, None]).any(axis=1).mean()), 2)\n\nrng = np.random.default_rng(0)\norden = [rng.permutation(np.flatnonzero(fila)) for fila in nuevos]\nfor n in [0, 1, 3, 6, 12]:\n    H = np.zeros_like(nuevos)\n    for u in range(100):\n        H[u, orden[u][:n]] = 1\n    P = np.linalg.solve(Q.T @ Q + 0.1 * np.eye(5), Q.T @ H.T).T     # fold-in\n    declarado = np.eye(5)[gu[200:]][:, gi] * 1000 + popular         # tema + popularidad\n    print(n, acierto(np.tile(popular, (100, 1)), H),\n          acierto(P @ Q.T, H), acierto(declarado, H))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/221-cold-start-problem-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "tasas = np.array([0.05, 0.08, 0.15])      # reales, desconocidas para el sistema\n\ndef simular(politica, rondas=3000):\n    rng = np.random.default_rng(7)\n    exitos, intentos = np.zeros(3), np.zeros(3)\n    for _ in range(rondas):\n        if politica == \"thompson\":\n            arm = np.argmax(rng.beta(1 + exitos, 1 + intentos - exitos))\n        elif rng.random() < 0.1:                       # epsilon-greedy: explora\n            arm = rng.integers(3)\n        else:                                          # explota lo mejor estimado\n            arm = np.argmax((exitos + 1) / (intentos + 2))\n        intentos[arm] += 1\n        exitos[arm] += rng.random() < tasas[arm]\n    return intentos.astype(int), int(exitos.sum())\n\nfor politica in [\"epsilon\", \"thompson\"]:\n    intentos, clics = simular(politica)\n    print(politica, intentos, clics)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-6-sistemas-de-recomendacion/221-cold-start-problem/notebook.ipynb"
   },
   {
@@ -14701,7 +16228,32 @@ export const CLASSES = [
       "LightFM: LightFM(loss='warp', no_components=32). Con item features (géneros). Comparar pure CF vs hybrid.",
       "Benchmarking: mismo dataset, mismo split, las 4 librerías. Tabla con NDCG@10, recall@10, tiempo entrenamiento, tiempo predict."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-6-sistemas-de-recomendacion/222-librerias-lightfm-implicit-surprise-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 43 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef datos(seed=0, n_users=300, n_items=100, n_grupos=5):\n    rng = np.random.default_rng(seed)\n    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario\n    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem\n    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares\n    R = np.zeros((n_users, n_items))\n    test = np.zeros(n_users, dtype=int)\n    for u in range(n_users):\n        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema\n        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())\n        R[u, vistos[:-1]] = 1                    # 12 para entrenar\n        test[u] = vistos[-1]                     # 1 escondido para evaluar\n    return R, test, gu, gi\n\ndef hit_rate(scores, R, test, k=10):\n    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto\n    top = np.argsort(-scores, axis=1, kind=\"stable\")[:, :k]\n    return (top == test[:, None]).any(axis=1).mean()\n\nR, test, gu, gi = datos()\n\nrng = np.random.default_rng(0)\nP = rng.normal(0, 0.1, (300, 5))\nQ = rng.normal(0, 0.1, (100, 5))\nusuarios, vistos = np.nonzero(R)\n\nprint(\"antes:\", round(float(hit_rate(P @ Q.T, R, test)), 3))\nfor epoca in range(1, 31):\n    for t in rng.permutation(len(usuarios)):\n        u, i = usuarios[t], vistos[t]\n        j = rng.integers(100)\n        while R[u, j]:                       # j debe ser un ítem no visto\n            j = rng.integers(100)\n        pu = P[u].copy()\n        dif = Q[i] - Q[j]\n        g = 1 / (1 + np.exp(pu @ dif))       # 1 - sigmoide(x)\n        P[u] += 0.05 * (g * dif - 0.02 * P[u])\n        Q[i] += 0.05 * (g * pu - 0.02 * Q[i])\n        Q[j] += 0.05 * (-g * pu - 0.02 * Q[j])\n    if epoca in (5, 10, 20, 30):\n        print(epoca, round(float(hit_rate(P @ Q.T, R, test)), 3))"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/222-librerias-lightfm-implicit-surprise-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 10 líneas",
+        "language": "text",
+        "code": "from implicit.bpr import BayesianPersonalizedRanking\nmodel = BayesianPersonalizedRanking(factors=64)\nmodel.fit(R_usuarios_items)\n\nfrom surprise import SVD, Dataset\nfrom surprise.model_selection import cross_validate\ncross_validate(SVD(), Dataset.load_builtin(\"ml-100k\"), measures=[\"RMSE\"], cv=5)\n\nfrom lightfm import LightFM\nLightFM(loss=\"warp\").fit(interacciones, item_features=atributos)"
+      },
+      {
+        "id": "parte-6-sistemas-de-recomendacion/222-librerias-lightfm-implicit-surprise-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import KMeans\n\nrng = np.random.default_rng(0)\ncentros = rng.standard_normal((50, 32))\nE = centros[rng.integers(0, 50, 20_000)] + rng.standard_normal((20_000, 32))\nE /= np.linalg.norm(E, axis=1, keepdims=True)\nconsultas = E[rng.choice(20_000, 100, replace=False)]\n\ngrupos = KMeans(n_clusters=100, n_init=1, random_state=0).fit(E)\ncent, etiqueta = grupos.cluster_centers_, grupos.labels_\nexacto = np.argsort(-(consultas @ E.T), axis=1)[:, :10]\n\nfor nprobe in [1, 5, 20, 100]:\n    hallados, revisados = 0, 0\n    for q, verdad in zip(consultas, exacto):\n        cerca = np.argsort(-(cent @ q))[:nprobe]\n        cand = np.flatnonzero(np.isin(etiqueta, cerca))\n        top = cand[np.argsort(-(E[cand] @ q))[:10]]\n        hallados += len(set(top) & set(verdad))\n        revisados += len(cand)\n    print(nprobe, hallados / 1000, round(revisados / 100 / len(E), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-6-sistemas-de-recomendacion/222-librerias-lightfm-implicit-surprise/notebook.ipynb"
   },
   {
@@ -14713,7 +16265,7 @@ export const CLASSES = [
     "description": "Aprender a nombrar y diagnosticar el origen del sesgo en un sistema ML antes de intentar mitigarlo.",
     "level": "Intermedio",
     "duration": "75 min",
-    "theory": "Aprender a nombrar y diagnosticar el origen del sesgo en un sistema ML antes de intentar mitigarlo. Un modelo \"sesgado\" no es un bug: es el resultado de decisiones tomadas en cada fase del life cycle (recolección, medición, modelado, evaluación, despliegue). Si no sabemos dónde entró el sesgo, no podemos elegir la mitigación correcta (Clases 225-227).",
+    "theory": "Aprender a nombrar y diagnosticar el origen del sesgo en un sistema ML antes de intentar mitigarlo. Un modelo \"sesgado\" no es un bug: es el resultado de decisiones tomadas en cada fase del life cycle (recolección, medición, modelado, evaluación, despliegue). Si no sabemos dónde entró el sesgo, no podemos elegir la mitigación correcta.",
     "outcomes": [
       "Distinguir los 6 tipos del framework Suresh-Guttag: histórico, representación, medición, agregación, evaluación, despliegue.",
       "Identificar el origen probable de un sesgo dado evidencia empírica (gap de accuracy entre subgrupos, drift, proxy-target gap).",
@@ -14740,7 +16292,24 @@ export const CLASSES = [
       "Sesgo de medición: definir y_proxy = y_true XOR ruido_correlacionado_con_grupo. Entrenar sobre y_proxy. Mostrar que el modelo aprende el patrón del ruido, no del target real.",
       "Sesgo de agregación (Simpson): comparar AUC de un modelo único vs un modelo por subgrupo. Mostrar que el modelo único es subóptimo en ambos subgrupos."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-7-etica-fairness-privacidad/223-tipos-de-sesgo-algoritmico-y-origenes-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\ndef prestamos(n_a, n_b, seed):\n    rng = np.random.default_rng(seed)\n    g = np.r_[np.zeros(n_a, int), np.ones(n_b, int)]          # 0 = grupo A, 1 = grupo B\n    ingreso = rng.normal(0, 1, len(g))\n    historial = rng.normal(0, 1, len(g))\n    # en B el historial se relaciona AL REVÉS con el pago: P(y|x) cambia\n    signo = np.where(g == 0, 1.0, -1.0)\n    y = (ingreso + 1.5 * signo * historial + rng.normal(0, 0.5, len(g)) > 0).astype(int)\n    return np.c_[ingreso, historial], y, g\n\nXte, yte, gte = prestamos(5000, 5000, seed=1)                 # test balanceado\nfor n_b in (4000, 1000, 100):\n    Xtr, ytr, _ = prestamos(4000, n_b, seed=0)\n    ok = LogisticRegression().fit(Xtr, ytr).predict(Xte) == yte\n    parte = n_b / (4000 + n_b)\n    print(f\"B es {parte:.1%} del train | global {ok.mean():.3f} | A {ok[gte == 0].mean():.3f} | B {ok[gte == 1].mean():.3f}\")"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/223-tipos-de-sesgo-algoritmico-y-origenes-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "Xtr, ytr, gtr = prestamos(4000, 1000, seed=0)\nfor grupo, nombre in enumerate(\"AB\"):\n    propio = LogisticRegression().fit(Xtr[gtr == grupo], ytr[gtr == grupo])\n    acc = propio.score(Xte[gte == grupo], yte[gte == grupo])\n    print(f\"modelo propio de {nombre}: {acc:.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-7-etica-fairness-privacidad/223-tipos-de-sesgo-algoritmico-y-origenes/notebook.ipynb"
   },
   {
@@ -14757,7 +16326,7 @@ export const CLASSES = [
       "Calcular demographic parity gap = |P(Ŷ=1|A=0) − P(Ŷ=1|A=1)| sobre predicciones de cualquier clasificador binario.",
       "Calcular equal opportunity (TPR por grupo) y equalized odds (TPR y FPR por grupo) — Hardt, Price, Srebro 2016.",
       "Verificar calibración por grupo con reliability curves: P(Y=1|Ŝ=s, A=a) debe ser igual entre grupos para un mismo score s.",
-      "Demostrar el teorema de imposibilidad: ajustar threshold por grupo para forzar demographic parity rompe calibración.",
+      "Demostrar el teorema de imposibilidad: ajustar threshold por grupo para forzar demographic parity rompe la paridad predictiva (PPV por grupo); la calibración del score no cambia al mover umbrales.",
       "Aplicar mitigación post-processing con thresholds por grupo (Hardt 2016) y reportar el trade-off accuracy vs fairness gap."
     ],
     "topics": [
@@ -14777,10 +16346,35 @@ export const CLASSES = [
       "Selection rate por grupo: entrenar LogisticRegression baseline. Calcular P(Ŷ=1|A=0) y P(Ŷ=1|A=1) y el DP_gap. ¿Cumple regla del 80%?",
       "TPR y FPR por grupo: armar confusion_matrix separada por grupo. Calcular equal_opportunity_gap = |TPR_0 − TPR_1| y equalized_odds_gap = max(|TPR_diff|, |FPR_diff|).",
       "Calibration curves por grupo: binning de scores en 10 bins. Para cada bin y cada grupo, graficar mean(y_true) vs mean(y_score). ¿Las curvas coinciden?",
-      "Romper calibración: ajustar threshold por grupo (t_0, t_1) tal que se cumpla DP exacta. Recalcular calibración — debe degradarse. (Demostración numérica del teorema.)",
+      "Romper calibración: ajustar threshold por grupo (t_0, t_1) tal que se cumpla DP exacta. Recalcular el PPV por grupo y comparar la brecha (la calibración del score no cambia). (Demostración numérica del teorema.)",
       "Post-processing Hardt: buscar (t_0, t_1) que minimicen equalized_odds_gap y reportar el costo en accuracy global. Tabla: baseline vs DP-fixed vs EO-fixed."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-7-etica-fairness-privacidad/224-metricas-de-fairness-demographic-parity-equalized-odds-calibration-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(42)\nn = 20_000\na = rng.integers(0, 2, n)\n# score = probabilidad VERDADERA: calibrado por construcción en los dos grupos\ns = np.where(a == 0, rng.beta(6, 4, n), rng.beta(4, 6, n))\ny = (rng.random(n) < s).astype(int)\n\ndef metricas(pred):\n    out = []\n    for g in (0, 1):\n        m = a == g\n        out.append((pred[m].mean(), pred[m & (y == 1)].mean(), pred[m & (y == 0)].mean(), y[m & pred].mean()))\n    return out\n\ndef mostrar(nombre, pred):\n    print(f\"{nombre}: accuracy {(pred == y).mean():.3f}\")\n    for g, (sel, tpr, fpr, ppv) in enumerate(metricas(pred)):\n        print(f\"  A={g} selección {sel:.3f} | TPR {tpr:.3f} | FPR {fpr:.3f} | PPV {ppv:.3f}\")\n\nprint(\"tasa base:\", round(float(y[a == 0].mean()), 3), round(float(y[a == 1].mean()), 3))\nmostrar(\"umbral único 0.5\", s >= 0.5)"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/224-metricas-de-fairness-demographic-parity-equalized-odds-calibration-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "# umbral propio para que cada grupo tenga la misma tasa de selección\nobjetivo = (s >= 0.5).mean()\nt = np.array([np.quantile(s[a == g], 1 - objetivo) for g in (0, 1)])\nprint(\"umbrales:\", t.round(3))\nmostrar(\"paridad demográfica\", s >= t[a])"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/224-metricas-de-fairness-demographic-parity-equalized-odds-calibration-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "for g in (0, 1):\n    banda = (a == g) & (s >= 0.6) & (s < 0.7)\n    print(f\"A={g}: entre los scores 0.6-0.7 la fracción real de positivos es {y[banda].mean():.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-7-etica-fairness-privacidad/224-metricas-de-fairness-demographic-parity-equalized-odds-calibration/notebook.ipynb"
   },
   {
@@ -14789,10 +16383,10 @@ export const CLASSES = [
     "slug": "225-privacidad-diferencial-intro",
     "partSlug": "parte-7-etica-fairness-privacidad",
     "title": "Privacidad diferencial: intro",
-    "description": "Entender privacidad diferencial (DP) como la única definición formal de privacidad con garantías matemáticas — no \"anonimización\" heurística que se rompe con un join.",
+    "description": "Entender privacidad diferencial (DP) como la definición formal de referencia, con garantías matemáticas — no \"anonimización\" heurística que se rompe con un join.",
     "level": "Intermedio",
     "duration": "75 min",
-    "theory": "Entender privacidad diferencial (DP) como la única definición formal de privacidad con garantías matemáticas — no \"anonimización\" heurística que se rompe con un join. Implementar el mecanismo de Laplace desde cero, observar el trade-off privacy-utility vía el presupuesto ε (epsilon), y mirar conceptualmente DP-SGD (Abadi et al. 2016): cómo se entrena un modelo sin que un atacante pueda inferir si tu registro estuvo en el training set.",
+    "theory": "Entender privacidad diferencial (DP) como la definición formal de referencia, con garantías matemáticas — no \"anonimización\" heurística que se rompe con un join. Implementar el mecanismo de Laplace desde cero, observar el trade-off privacy-utility vía el presupuesto ε (epsilon), y mirar conceptualmente DP-SGD (Abadi et al. 2016): cómo se entrena un modelo sin que un atacante pueda inferir si tu registro estuvo en el training set.",
     "outcomes": [
       "Enunciar la definición de (ε, δ)-DP: P[M(D) ∈ S] ≤ e^ε · P[M(D') ∈ S] + δ para datasets vecinos D, D'.",
       "Calcular la sensibilidad Δf de funciones típicas (conteos, sumas acotadas, medias) y elegir ruido Laplace o Gaussiano calibrado.",
@@ -14819,7 +16413,32 @@ export const CLASSES = [
       "Histograma privado: 10 bins de salario, ruido Laplace independiente por bin (sensibilidad = 1 por bin). Comparar con histograma no privado.",
       "Composición: hacer 10 conteos con ε=0.1 cada uno → presupuesto total ε=1.0. Mostrar acumulación empírica del ruido."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-7-etica-fairness-privacidad/225-privacidad-diferencial-intro-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(42)\nsalarios = rng.uniform(0, 200_000, 10_000)\nconteo = int((salarios > 100_000).sum())\n\ndef laplace(valor, sensibilidad, epsilon, size=None):\n    return valor + rng.laplace(0.0, sensibilidad / epsilon, size)\n\nprint(\"conteo real:\", conteo)\nfor eps in (0.1, 1.0, 10.0):\n    ruidoso = laplace(conteo, 1, eps, 100_000)\n    print(f\"eps={eps:>4}: error medio absoluto {np.abs(ruidoso - conteo).mean():.3f}\")"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/225-privacidad-diferencial-intro-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "print(\"media real:\", round(float(salarios.mean())))\nfor B in (50_000, 200_000, 2_000_000):\n    recortada = np.clip(salarios, 0, B).mean()\n    ruidosas = laplace(recortada, B / len(salarios), 1.0, 100_000)\n    print(f\"B={B:>9}: sesgo {recortada - salarios.mean():>9.0f} | ruido típico {np.abs(ruidosas - recortada).mean():6.1f}\")"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/225-privacidad-diferencial-intro-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "# un atacante repite la misma consulta y promedia\nfor k in (1, 100, 10_000):\n    estimacion = laplace(conteo, 1, 0.1, k).mean()\n    print(f\"{k:>6} consultas, eps total {0.1 * k:>6.1f}: error {abs(estimacion - conteo):.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-7-etica-fairness-privacidad/225-privacidad-diferencial-intro/notebook.ipynb"
   },
   {
@@ -14858,7 +16477,24 @@ export const CLASSES = [
       "Centralizado vs federado: entrenar la misma logística sobre todo el data junto. Verificar que FL converge a una accuracy comparable (gap < 0.03 en setting IID).",
       "Non-IID: re-partir asignando a cada cliente solo 1-2 clases (cliente 0 ve mayoritariamente clase 0, etc.). Correr FedAvg. Mostrar que la accuracy global degrada y oscila más."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-7-etica-fairness-privacidad/226-federated-learning-intro-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 35 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=3000, n_features=10, n_informative=6, class_sep=1.0, random_state=42)\nX = np.c_[X, np.ones(len(X))]                      # columna de unos = intercepto\nXtr, ytr, Xte, yte = X[:2000], y[:2000], X[2000:], y[2000:]\n\ndef local_train(w, X, y, epocas=5, lr=0.05, lote=20, seed=0):\n    rng = np.random.default_rng(seed)\n    w = w.copy()\n    for _ in range(epocas):\n        orden = rng.permutation(len(y))\n        for i in range(0, len(y), lote):\n            j = orden[i:i + lote]\n            p = 1 / (1 + np.exp(-X[j] @ w))\n            w -= lr * X[j].T @ (p - y[j]) / len(j)\n    return w\n\ndef fedavg(partes, rondas=30, por_ronda=2):\n    rng = np.random.default_rng(1)\n    w, curva = np.zeros(Xtr.shape[1]), []\n    for r in range(rondas):\n        elegidos = rng.choice(len(partes), por_ronda, replace=False)\n        locales = [local_train(w, Xtr[partes[k]], ytr[partes[k]], seed=100 * r + k) for k in elegidos]\n        w = np.average(locales, axis=0, weights=[len(partes[k]) for k in elegidos])\n        curva.append(float(((Xte @ w > 0) == yte).mean()))\n    return np.array(curva)\n\niid = np.array_split(np.random.default_rng(0).permutation(2000), 10)\nno_iid = np.array_split(np.argsort(ytr, kind=\"stable\"), 10)     # cada cliente ve una sola clase\ncentral = local_train(np.zeros(11), Xtr, ytr, epocas=30)\nprint(\"central:\", round(float(((Xte @ central > 0) == yte).mean()), 3))\nfor nombre, partes in ((\"IID\", iid), (\"non-IID\", no_iid)):\n    c = fedavg(partes)\n    print(f\"{nombre:8} media últimas 10 rondas {c[-10:].mean():.3f} | mínimo {c[-10:].min():.3f} | máximo {c[-10:].max():.3f}\")"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/226-federated-learning-intro-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "# fuga de gradiente: un solo ejemplo, regresión logística con intercepto\nw = np.random.default_rng(3).normal(0, 0.1, 11)\nsecreto, etiqueta = Xtr[0], ytr[0]\np = 1 / (1 + np.exp(-secreto @ w))\ngradiente = (p - etiqueta) * secreto                 # lo único que ve el servidor\nreconstruido = gradiente / gradiente[-1]             # el último componente es el residuo\nprint(\"error máximo de reconstrucción < 1e-9:\", bool(np.abs(reconstruido - secreto).max() < 1e-9))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-7-etica-fairness-privacidad/226-federated-learning-intro/notebook.ipynb"
   },
   {
@@ -14897,7 +16533,24 @@ export const CLASSES = [
       "Data minimization audit: detectar columnas que parecen email (r\"[\\w\\.-]+@[\\w\\.-]+\") o DNI (r\"\\d{8}[A-Z]\"); sugerir hash o remoción.",
       "Compliance report: pipeline de scoring de crédito que ejecuta los 7 chequeos del notebook (clasificación de riesgo, DPIA, model card, supervisión humana, minimización, auditoría de PII, registro de borrado) e imprime un reporte único."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-7-etica-fairness-privacidad/227-gdpr-y-ai-act-eu-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "# Triaje DIDÁCTICO: no reemplaza leer la norma ni consultar a un especialista\nORDEN = [\n    (\"prohibido\", {\"puntuacion_social\", \"scraping_facial_indiscriminado\"}),\n    (\"alto\", {\"seleccion_de_cv\", \"scoring_crediticio\", \"admision_educativa\"}),\n    (\"limitado (transparencia)\", {\"chatbot\", \"contenido_sintetico\"}),\n]\n\ndef triaje(usos):\n    for nivel, lista in ORDEN:               # de más a menos restrictivo\n        if set(usos) & lista:\n            return nivel\n    return \"revisar: sin coincidencias\"\n\nfor caso in ([\"chatbot\"], [\"chatbot\", \"seleccion_de_cv\"], [\"videojuego\"]):\n    print(caso, \"->\", triaje(caso))"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/227-gdpr-y-ai-act-eu-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 22 líneas",
+        "language": "python",
+        "code": "import hashlib\nimport hmac\n\nclave = b\"clave-de-ejemplo-no-usar\"       # en la práctica: en un gestor de secretos\ntablas = {\n    \"clientes\": [{\"id\": 1, \"correo\": \"persona1@example.invalid\"}, {\"id\": 2, \"correo\": \"persona2@example.invalid\"}],\n    \"eventos\": [{\"id\": 1, \"accion\": \"login\"}, {\"id\": 2, \"accion\": \"pago\"}, {\"id\": 1, \"accion\": \"baja\"}],\n}\n\ndef seudonimo(i):\n    return hmac.new(clave, str(i).encode(), hashlib.sha256).hexdigest()[:10]\n\ndef suprimir(tablas, usuario):\n    registro = {\"sujeto\": seudonimo(usuario), \"borradas\": {}}\n    for nombre, filas in tablas.items():\n        quedan = [f for f in filas if f[\"id\"] != usuario]\n        registro[\"borradas\"][nombre] = len(filas) - len(quedan)\n        tablas[nombre] = quedan\n    return registro\n\nprint(suprimir(tablas, 1)[\"borradas\"])\nprint(\"quedan:\", {k: len(v) for k, v in tablas.items()})"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-7-etica-fairness-privacidad/227-gdpr-y-ai-act-eu/notebook.ipynb"
   },
   {
@@ -14937,7 +16590,32 @@ export const CLASSES = [
       "Validación de reproducibilidad: dado un manifest guardado, re-leer el dataset, recomputar su hash, comparar — abortar con RuntimeError si difiere.",
       "Model card mínima: función build_model_card(model, X, y, intended_use, limitations, date_trained) que devuelve dict con campos de Mitchell et al. y lo dumpea a JSON."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-7-etica-fairness-privacidad/228-reproducibilidad-seeds-lock-files-versionado-de-datasets-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\n\nX, y = make_classification(n_samples=600, n_features=20, n_informative=5, random_state=0)\n\ndef evaluar(seed):\n    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=seed)\n    return RandomForestClassifier(n_estimators=30, random_state=seed).fit(Xtr, ytr).score(Xte, yte)\n\nprint(\"misma semilla:\", evaluar(7) == evaluar(7))\naccs = np.array([evaluar(s) for s in range(20)])\nprint(f\"20 semillas: media {accs.mean():.3f} | desvío {accs.std(ddof=1):.3f} | min {accs.min():.3f} | max {accs.max():.3f}\")"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/228-reproducibilidad-seeds-lock-files-versionado-de-datasets-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "import hashlib\nimport json\nimport math\n\nimport pandas as pd\n\ndef sha256_of_df(df):\n    canon = df.sort_index(axis=1).reset_index(drop=True)\n    return hashlib.sha256(canon.to_csv(index=False, lineterminator=\"\\n\").encode()).hexdigest()\n\ndf = pd.DataFrame({\"edad\": [30, 41, 25], \"ingreso\": [1000.0, 1500.5, 900.0]})\nh = sha256_of_df(df)\nprint(\"reordeno columnas  :\", sha256_of_df(df[[\"ingreso\", \"edad\"]]) == h)\nprint(\"cambio el índice   :\", sha256_of_df(df.set_axis([9, 8, 7])) == h)\nprint(\"reordeno filas     :\", sha256_of_df(df.iloc[::-1]) == h)\nprint(\"cambio un valor    :\", sha256_of_df(df.assign(edad=[30, 41, 26])) == h)\nmanifiesto = {\"data_hash\": h[:12], \"seed\": 7, \"numpy\": np.__version__}\nprint(sorted(json.loads(json.dumps(manifiesto))))"
+      },
+      {
+        "id": "parte-7-etica-fairness-privacidad/228-reproducibilidad-seeds-lock-files-versionado-de-datasets-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 1 líneas",
+        "language": "python",
+        "code": "print((0.1 + 0.2) + 0.3 == 0.1 + (0.2 + 0.3), math.fsum([0.1] * 10) == 1.0, sum([0.1] * 10) == 1.0)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-7-etica-fairness-privacidad/228-reproducibilidad-seeds-lock-files-versionado-de-datasets/notebook.ipynb"
   },
   {
@@ -14977,7 +16655,40 @@ export const CLASSES = [
       "API: en src/api/main.py, definir PredictRequest(BaseModel) con todas las features tipadas y PredictResponse(BaseModel) con probability y prediction. Cargar modelo en lifespan. Endpoint /predict + /health.",
       "Dashboard: app.py Streamlit con (a) form input → llama a la API y muestra predicción, (b) plot SHAP waterfall de la última predicción, (c) Evidently report comparando producción vs training data."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-8-capstones/229-capstone-1-problema-tabular-end-to-end-eda-modelo-api-dashboard-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(42)                      # semilla: mismos datos siempre\nn = 3000\ndf = pd.DataFrame({\n    \"meses\": rng.integers(1, 72, n),\n    \"cargo\": rng.uniform(20, 120, n).round(2),\n    \"plan\": rng.choice([\"mensual\", \"anual\"], n, p=[0.6, 0.4]),\n})\nlogit = -0.5 - 0.05 * df[\"meses\"] + 0.03 * df[\"cargo\"] - 1.2 * (df[\"plan\"] == \"anual\")\ny = (rng.random(n) < 1 / (1 + np.exp(-logit))).astype(int)    # 1 = se dio de baja\ndf.loc[rng.random(n) < 0.05, \"cargo\"] = np.nan       # faltantes, como en la vida real\n\n# Se separa ANTES de ajustar nada: 60 % train, 20 % validación, 20 % test\nX_tmp, X_te, y_tmp, y_te = train_test_split(df, y, test_size=0.2, stratify=y, random_state=0)\nX_tr, X_va, y_tr, y_va = train_test_split(X_tmp, y_tmp, test_size=0.25, stratify=y_tmp, random_state=0)\nprint(len(X_tr), len(X_va), len(X_te), round(float(y.mean()), 3))"
+      },
+      {
+        "id": "parte-8-capstones/229-capstone-1-problema-tabular-end-to-end-eda-modelo-api-dashboard-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "from sklearn.compose import ColumnTransformer\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.ensemble import HistGradientBoostingClassifier\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\ndef armar(modelo):\n    # El preprocesamiento viaja DENTRO del modelo: se ajusta solo con cada fold de train\n    prep = ColumnTransformer([\n        (\"num\", make_pipeline(SimpleImputer(strategy=\"median\"), StandardScaler()), [\"meses\", \"cargo\"]),\n        (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n    ])\n    return make_pipeline(prep, modelo)\n\ncandidatos = {\n    \"baseline\": armar(DummyClassifier(strategy=\"prior\")),\n    \"logistica\": armar(LogisticRegression()),\n    \"boosting\": armar(HistGradientBoostingClassifier(max_depth=3, random_state=0)),\n}\nfor nombre, pipe in candidatos.items():\n    auc = cross_val_score(pipe, X_tr, y_tr, cv=5, scoring=\"roc_auc\")\n    print(f\"{nombre:10s} AUC={auc.mean():.3f} ± {auc.std():.3f}\")"
+      },
+      {
+        "id": "parte-8-capstones/229-capstone-1-problema-tabular-end-to-end-eda-modelo-api-dashboard-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import roc_auc_score\n\nmodelo = candidatos[\"logistica\"].fit(X_tr, y_tr)\np_va = modelo.predict_proba(X_va)[:, 1]\n\n# Supuesto de negocio: perder un cliente cuesta 5, contactarlo cuesta 1\ndef costo(y_real, p, umbral):\n    avisar = p >= umbral\n    return int(5 * np.sum((y_real == 1) & ~avisar) + np.sum((y_real == 0) & avisar))\n\numbrales = np.arange(0.05, 0.96, 0.05)\ncostos = [costo(y_va, p_va, u) for u in umbrales]\numbral = float(umbrales[int(np.argmin(costos))])       # se elige en validación\nprint(f\"umbral={umbral:.2f} costo={min(costos)} costo con 0.50={costo(y_va, p_va, 0.5)}\")\n\np_te = modelo.predict_proba(X_te)[:, 1]                # el test se usa una sola vez\nprint(f\"test AUC={roc_auc_score(y_te, p_te):.3f} costo={costo(y_te, p_te, umbral)}\")\nfor plan in [\"mensual\", \"anual\"]:                      # métricas por subgrupo\n    m = (X_te[\"plan\"] == plan).to_numpy()\n    detectados = np.mean(p_te[m & (y_te == 1)] >= umbral)\n    print(plan, int(m.sum()), f\"bajas={y_te[m].mean():.2f} recall={detectados:.2f}\")"
+      },
+      {
+        "id": "parte-8-capstones/229-capstone-1-problema-tabular-end-to-end-eda-modelo-api-dashboard-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 31 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\nfrom typing import Literal\n\nimport joblib\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\nwith tempfile.TemporaryDirectory() as carpeta:\n    ruta = Path(carpeta) / \"modelo.joblib\"\n    joblib.dump(modelo, ruta)\n    cargado = joblib.load(ruta)          # solo cargues archivos propios: joblib ejecuta código\n\nclass Cliente(BaseModel):                # el contrato de entrada\n    meses: int = Field(ge=0, le=120)\n    cargo: float = Field(gt=0)\n    plan: Literal[\"mensual\", \"anual\"]\n\napp = FastAPI()\n\n@app.post(\"/predict\")\ndef predict(c: Cliente):\n    p = float(cargado.predict_proba(pd.DataFrame([c.model_dump()]))[0, 1])\n    return {\"probability\": round(p, 3), \"avisar\": p >= umbral}\n\napi = TestClient(app)                    # llama a la app en memoria, sin red\nbueno = api.post(\"/predict\", json={\"meses\": 3, \"cargo\": 95, \"plan\": \"mensual\"})\nmalo = api.post(\"/predict\", json={\"meses\": -3, \"cargo\": 95, \"plan\": \"semanal\"})\nprint(bueno.status_code, bueno.json())\nprint(malo.status_code, [e[\"loc\"][-1] for e in malo.json()[\"detail\"]])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-8-capstones/229-capstone-1-problema-tabular-end-to-end-eda-modelo-api-dashboard/notebook.ipynb"
   },
   {
@@ -15017,7 +16728,40 @@ export const CLASSES = [
       "Modelo moderno: rama A → fine-tune DistilBERT 2 epochs con transformers.Trainer; rama B → SARIMA o NeuralProphet con backtesting expanding window 5 folds.",
       "Endpoint + drift: FastAPI con /predict (NLP) o /forecast?horizon=14 (series), dockerizado. Reporte de drift entre primera y segunda mitad del test (Evidently o KS test manual)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-8-capstones/230-capstone-2-nlp-o-series-de-tiempo-end-to-end-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import Ridge\n\nrng = np.random.default_rng(7)\nt = np.arange(730)                                       # dos años diarios sintéticos\nsemana = np.array([0, 2, 3, 4, 8, 15, 11])[t % 7]\ny = 100 + 0.05 * t + semana + rng.normal(0, 3, len(t))\nH = 14                                                   # horizonte: dos semanas\n\ndef naive(hist):\n    return np.repeat(hist[-1], H)\n\ndef naive_estacional(hist):\n    return np.resize(hist[-7:], H)                       # repite la última semana\n\ndef ridge_con_lags(hist):\n    lags = [1, 7, 14]\n    X = np.array([[hist[i - k] for k in lags] for i in range(14, len(hist))])\n    modelo = Ridge(alpha=1.0).fit(X, hist[14:])\n    serie = list(hist)\n    for _ in range(H):                                   # recursivo: usa sus propias predicciones\n        serie.append(modelo.predict([[serie[-k] for k in lags]])[0])\n    return np.array(serie[-H:])"
+      },
+      {
+        "id": "parte-8-capstones/230-capstone-2-nlp-o-series-de-tiempo-end-to-end-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "def mase(real, pred, hist):\n    escala = np.mean(np.abs(hist[7:] - hist[:-7]))       # error del naive estacional en train\n    return np.mean(np.abs(real - pred)) / escala\n\ndef smape(real, pred):\n    return np.mean(2 * np.abs(real - pred) / (np.abs(real) + np.abs(pred)))\n\ncortes = [len(y) - H * k for k in range(8, 0, -1)]       # 8 ventanas que avanzan en el tiempo\nmodelos = {\"naive\": naive, \"estacional\": naive_estacional, \"ridge\": ridge_con_lags}\nerrores = {}\nfor nombre, f in modelos.items():\n    m, s = [], []\n    for c in cortes:\n        hist, real = y[:c], y[c:c + H]                   # nunca se mira el futuro\n        pred = f(hist)\n        m.append(mase(real, pred, hist))\n        s.append(smape(real, pred))\n    errores[nombre] = m\n    print(f\"{nombre:10s} MASE={np.mean(m):.3f} sMAPE={100 * np.mean(s):.2f} %\")"
+      },
+      {
+        "id": "parte-8-capstones/230-capstone-2-nlp-o-series-de-tiempo-end-to-end-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "def pinball(real, q, tau):\n    d = real - q\n    return float(np.mean(np.maximum(tau * d, (tau - 1) * d)))\n\n# Calibración: residuos de las primeras 4 ventanas. Evaluación: las 4 siguientes.\nresiduos = np.concatenate([y[c:c + H] - ridge_con_lags(y[:c]) for c in cortes[:4]])\nq10, q90 = np.quantile(residuos, [0.1, 0.9])\nreales = np.concatenate([y[c:c + H] for c in cortes[4:]])\npreds = np.concatenate([ridge_con_lags(y[:c]) for c in cortes[4:]])\ncobertura = np.mean((reales >= preds + q10) & (reales <= preds + q90))\nprint(f\"margen: {q10:.2f} a {q90:+.2f}\")\nprint(f\"cobertura={cobertura:.2f} (objetivo 0.80)\")\nprint(f\"pinball P10={pinball(reales, preds + q10, 0.1):.3f} P90={pinball(reales, preds + q90, 0.9):.3f}\")"
+      },
+      {
+        "id": "parte-8-capstones/230-capstone-2-nlp-o-series-de-tiempo-end-to-end-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "from sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics import f1_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.linear_model import LogisticRegression\n\ncosas = [\"producto\", \"envío\", \"servicio\", \"precio\", \"empaque\"]\nbuenas = [\"excelente\", \"bueno\", \"rápido\", \"genial\"]\nmalas = [\"pésimo\", \"malo\", \"lento\", \"horrible\"]\ndef frases(adjetivos, plantilla):\n    return [plantilla.format(c, a) for c in cosas for a in adjetivos]\n\ntrain = frases(buenas, \"el {} fue {}\") + frases(malas, \"el {} fue {}\")\ny_train = [1] * 20 + [0] * 20\nsimples = frases(buenas, \"{}: {}\") + frases(malas, \"{}: {}\")\nnegadas = frases(buenas, \"el {} no fue {}\") + frases(malas, \"el {} no fue {}\")\n\nclf = make_pipeline(TfidfVectorizer(), LogisticRegression()).fit(train, y_train)\nprint(\"simples F1 =\", round(f1_score(y_train, clf.predict(simples), average=\"macro\"), 2))\netiq_neg = [0] * 20 + [1] * 20                           # «no fue bueno» es negativo\nprint(\"negadas F1 =\", round(f1_score(etiq_neg, clf.predict(negadas), average=\"macro\"), 2))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-8-capstones/230-capstone-2-nlp-o-series-de-tiempo-end-to-end/notebook.ipynb"
   },
   {
@@ -15032,9 +16776,9 @@ export const CLASSES = [
     "theory": "Construir un clasificador de imágenes de calidad producción usando transfer learning sobre un backbone moderno (ConvNeXt-tiny / EfficientNetV2-S / ViT-Base/16). Entrenar en dos fases (feature extraction → fine-tuning progresivo), aplicar augmentation moderna (RandAugment, MixUp, CutMix), evaluar con métricas per-clase + slice analysis, y servir vía ONNX + FastAPI con endpoint /predict que recibe imagen en base64. Cerrar el capstone con un fairness check si aplica.",
     "outcomes": [
       "Diseñar un pipeline de transfer learning completo: backbone preentrenado en ImageNet → head custom → fine-tuning progresivo con LR diferencial por grupo.",
-      "Aplicar augmentation moderna con Albumentations (RandAugment, MixUp, CutMix, RandomErasing) y verificar invariancia de label.",
+      "Aplicar augmentation moderna con torchvision.transforms.v2 (RandAugment, MixUp, CutMix, RandomErasing) o Albumentations (transformaciones geométricas y de color) y verificar invariancia de label.",
       "Entrenar con PyTorch Lightning + AMP (mixed precision) + torch.compile + grad accumulation, con seed_everything y deterministic algorithms.",
-      "Reportar accuracy + per-class F1 + confusion matrix + slice analysis (Clase 169) y un fairness check (Clase 224) si el dataset tiene atributos sensibles.",
+      "Reportar accuracy + per-class F1 + confusion matrix + slice analysis (Clase 068) y un fairness check (Clase 224) si el dataset tiene atributos sensibles.",
       "Exportar el modelo a ONNX o TorchScript y servirlo en un endpoint FastAPI /predict que reciba imagen base64."
     ],
     "topics": [
@@ -15051,12 +16795,45 @@ export const CLASSES = [
     ],
     "exercises": [
       "Baseline tonto: entrenar una CNN de 2 capas conv from scratch (sin transfer). Reportar accuracy de validation. Esperá <60% en multiclase — establece el piso.",
-      "Feature extraction: cargar timm.create_model('convnext_tiny', pretrained=True, num_classes=N). Congelar backbone (for p in model.parameters(): p.requires_grad = False), entrenar solo head 5 epochs. Esperá +20-30 puntos sobre el baseline.",
+      "Feature extraction: cargar timm.create_model('convnext_tiny', pretrained=True, num_classes=N). Congelar backbone (requires_grad = False en todos los parámetros y luego True en model.get_classifier().parameters()), entrenar solo head 5 epochs. Esperá +20-30 puntos sobre el baseline.",
       "Fine-tuning progresivo: unfreeze último bloque → 5 epochs con LR 1e-4 → unfreeze full → 10 epochs con LR diferencial (1e-5 backbone, 1e-3 head). Loggear con W&B/MLflow.",
       "Augmentation ablation: comparar (a) sin aug, (b) flip + crop, (c) RandAugment, (d) RandAugment + MixUp + CutMix. Reportar curva val_acc.",
       "Serving end-to-end: exportar a ONNX (torch.onnx.export), validar con onnxruntime que la inferencia da la misma probabilidad ±1e-4, levantar FastAPI con endpoint POST /predict que reciba {\"image_b64\": \"...\"} y devuelva {\"class\": \"...\", \"prob\": 0.94}. Probar con curl."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-8-capstones/231-capstone-3-vision-por-computadora-con-transfer-learning-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neural_network import MLPClassifier\n\nX, y = load_digits(return_X_y=True)\nX = X / 16                                           # imágenes 8×8 con valores en [0, 1]\norigen = y < 5                                       # tarea grande: dígitos 0-4\nX_or, y_or = X[origen], y[origen]\nX_pool, X_te, y_pool, y_te = train_test_split(       # tarea chica: dígitos 5-9\n    X[~origen], y[~origen], test_size=0.5, stratify=y[~origen], random_state=0)\n\ndef mover(A, dy, dx):\n    return np.roll(A.reshape(-1, 8, 8), (dy, dx), axis=(1, 2)).reshape(len(A), 64)\n\n# Preentrenamiento con augmentation: cada imagen en 9 posiciones\npasos = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]\nred = MLPClassifier((128,), alpha=1e-3, max_iter=100, tol=1e-3, random_state=0)\nred.fit(np.vstack([mover(X_or, a, b) for a, b in pasos]), np.tile(y_or, 9))\n\ndef extraer(A):                                      # «backbone» congelado: capa oculta\n    return np.maximum(0, A @ red.coefs_[0] + red.intercepts_[0])\n\nprint(len(X_or), len(X_pool), len(X_te), extraer(X_te).shape)"
+      },
+      {
+        "id": "parte-8-capstones/231-capstone-3-vision-por-computadora-con-transfer-learning-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 22 líneas",
+        "language": "python",
+        "code": "from sklearn.linear_model import LogisticRegression\n\ndef descentrar(A, semilla):                          # imita fotos mal encuadradas\n    g = np.random.default_rng(semilla)\n    return np.vstack([mover(img[None], *g.integers(-1, 2, 2)) for img in A])\n\nescenarios = {\"centradas\": (X_pool, X_te),\n              \"desplazadas\": (descentrar(X_pool, 1), descentrar(X_te, 2))}\ncurvas = {}\nfor nombre, (A_pool, A_te) in escenarios.items():\n    for n in (5, 20, 50):                            # ejemplos etiquetados por clase\n        acc = {\"pixeles\": [], \"transfer\": []}\n        for semilla in range(10):                    # 10 muestras distintas\n            g = np.random.default_rng(semilla)\n            idx = np.concatenate([g.choice(np.flatnonzero(y_pool == c), n, replace=False)\n                                  for c in range(5, 10)])\n            for tipo, f in ((\"pixeles\", lambda A: A), (\"transfer\", extraer)):\n                cabeza = LogisticRegression(max_iter=5000).fit(f(A_pool[idx]), y_pool[idx])\n                acc[tipo].append(cabeza.score(f(A_te), y_te))\n        curvas[nombre, n] = {k: float(np.mean(v)) for k, v in acc.items()}\n        print(f\"{nombre:11s} n={n:2d} píxeles={curvas[nombre, n]['pixeles']:.3f} \"\n              f\"transfer={curvas[nombre, n]['transfer']:.3f}\")"
+      },
+      {
+        "id": "parte-8-capstones/231-capstone-3-vision-por-computadora-con-transfer-learning-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import classification_report, confusion_matrix\n\nA_pool, A_te = escenarios[\"desplazadas\"]\ncabeza = LogisticRegression(max_iter=5000).fit(extraer(A_pool), y_pool)\npred = cabeza.predict(extraer(A_te))\nprint(classification_report(y_te, pred, digits=2))\nmatriz = confusion_matrix(y_te, pred)\nprint(matriz)\n\n# Fuga: ¿hay imágenes idénticas en train y test?\nvistas = {img.tobytes() for img in A_pool}\nprint(\"duplicadas:\", sum(img.tobytes() in vistas for img in A_te))"
+      },
+      {
+        "id": "parte-8-capstones/231-capstone-3-vision-por-computadora-con-transfer-learning-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "model = timm.create_model(\"convnext_tiny.fb_in22k\", pretrained=True, num_classes=N)\nfor p in model.parameters():\n    p.requires_grad = False\nfor p in model.get_classifier().parameters():    # la cabeza nueva sí se entrena\n    p.requires_grad = True"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-8-capstones/231-capstone-3-vision-por-computadora-con-transfer-learning/notebook.ipynb"
   },
   {
@@ -15091,12 +16868,45 @@ export const CLASSES = [
     ],
     "exercises": [
       "MkDocs Material setup: pip install mkdocs-material, mkdocs new portfolio, editar mkdocs.yml con tema material y deployar a gh-pages con mkdocs gh-deploy. Verificar que el sitio carga en https://<user>.github.io/portfolio.",
-      "README de capstone: tomar el capstone 229 (NLP) y reescribir el README con hero image, badges (CI, license, Python version), quick start de 30 seg, sección \"decisiones técnicas\" (3 bullets) y \"limitaciones\" (3 bullets).",
-      "Demo hosted: subir el capstone 230 (CV) a HuggingFace Spaces con Gradio. URL pública compartible.",
-      "Blog post técnico: escribir 1 post de 800-1500 palabras sobre el capstone 231 (tabular) siguiendo el outline problema → datos → approach → resultado con un plot → trade-offs → próximos pasos.",
+      "README de capstone: tomar el capstone 229 (tabular) y reescribir el README con hero image, badges (CI, license, Python version), quick start de 30 seg, sección \"decisiones técnicas\" (3 bullets) y \"limitaciones\" (3 bullets).",
+      "Demo hosted: subir el capstone 231 (visión) a HuggingFace Spaces con Gradio. URL pública compartible.",
+      "Blog post técnico: escribir 1 post de 800-1500 palabras sobre el capstone 229 (tabular) siguiendo el outline problema → datos → approach → resultado con un plot → trade-offs → próximos pasos.",
       "Deck: armar 10-15 slides (Google Slides, Marp o reveal.js) presentando los 3 capstones con la regla de \"1 idea por slide\"."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-8-capstones/232-portafolio-publico-en-github-pages-y-presentacion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_breast_cancer(return_X_y=True)\nmetricas = {}\nfor nombre, modelo in {\n    \"baseline\": DummyClassifier(strategy=\"most_frequent\"),\n    \"logistica\": make_pipeline(StandardScaler(), LogisticRegression()),\n}.items():\n    s = cross_val_score(modelo, X, y, cv=5, scoring=\"balanced_accuracy\")\n    metricas[nombre] = (float(s.mean()), float(s.std()))\n    print(f\"{nombre:10s} {s.mean():.3f} ± {s.std():.3f}\")"
+      },
+      {
+        "id": "parte-8-capstones/232-portafolio-publico-en-github-pages-y-presentacion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "secciones = {\n    \"Problema\": \"Clasificar tumores como benignos o malignos (ejercicio educativo).\",\n    \"Datos\": f\"Breast Cancer Wisconsin de scikit-learn: {len(y)} filas, {X.shape[1]} columnas.\",\n    \"Resultados\": \"\\n\".join([\"| Modelo | Balanced accuracy (CV 5) |\", \"|---|---|\"]\n        + [f\"| {n} | {m:.3f} ± {d:.3f} |\" for n, (m, d) in metricas.items()]),\n    \"Cómo correrlo\": \"    uv sync\\n    uv run python train.py\",\n    \"Limitaciones\": \"Datos de una sola fuente. No sirve para diagnóstico.\",\n}\nreadme = \"# Clasificador de tumores\\n\\n\" + \"\\n\\n\".join(\n    f\"## {titulo}\\n\\n{cuerpo}\" for titulo, cuerpo in secciones.items())\nprint(readme.split(\"## Resultados\")[1].split(\"## Cómo\")[0].strip())"
+      },
+      {
+        "id": "parte-8-capstones/232-portafolio-publico-en-github-pages-y-presentacion-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "import re\nimport tempfile\nfrom pathlib import Path\n\ndef revisar(carpeta):\n    texto = (carpeta / \"README.md\").read_text(encoding=\"utf-8\")\n    fallas = [f\"falta la sección {s}\" for s in secciones if f\"## {s}\" not in texto]\n    if \"baseline\" not in texto:\n        fallas.append(\"sin baseline\")\n    for destino in re.findall(r\"\\]\\(([^)]+)\\)\", texto):      # enlaces locales rotos\n        if not destino.startswith(\"http\") and not (carpeta / destino).exists():\n            fallas.append(f\"enlace roto: {destino}\")\n    return fallas\n\nwith tempfile.TemporaryDirectory() as tmp:\n    carpeta = Path(tmp)\n    (carpeta / \"README.md\").write_text(\"# Mi modelo\\n\\nFunciona muy bien. ![demo]\" \"(demo.gif)\",\n                                       encoding=\"utf-8\")\n    print(\"antes:\", len(revisar(carpeta)), \"fallas;\", revisar(carpeta)[-2:])\n    (carpeta / \"README.md\").write_text(readme, encoding=\"utf-8\")\n    print(\"después:\", revisar(carpeta))"
+      },
+      {
+        "id": "parte-8-capstones/232-portafolio-publico-en-github-pages-y-presentacion-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "pip install mkdocs-material\nmkdocs new portfolio\ncd portfolio\nmkdocs build --strict\nmkdocs gh-deploy"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-8-capstones/232-portafolio-publico-en-github-pages-y-presentacion/notebook.ipynb"
   }
 ];

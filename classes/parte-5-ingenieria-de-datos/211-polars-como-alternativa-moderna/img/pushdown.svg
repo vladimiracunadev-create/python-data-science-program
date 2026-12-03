@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270">
+<title>El filtro y la selección bajan hasta la lectura</title>
+<rect x="0.0" y="0.0" width="720.0" height="270.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El filtro y la selección bajan hasta la lectura</text>
+<text x="20.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Como lo escribirías sin optimizar</text>
+<rect x="40.0" y="67.0" width="180.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="130.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Leer</text>
+<text x="130.0" y="109.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4 columnas</text>
+<line x1="220.0" y1="93.0" x2="280.0" y2="93.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="272.8,89.5 280.0,93.0 272.8,96.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="280.0" y="67.0" width="180.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="370.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Filtrar</text>
+<text x="370.0" y="109.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">dia == 3</text>
+<line x1="460.0" y1="93.0" x2="520.0" y2="93.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="512.8,89.5 520.0,93.0 512.8,96.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="520.0" y="67.0" width="180.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="610.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Seleccionar</text>
+<text x="610.0" y="109.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">fare</text>
+<text x="20.0" y="170.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Plan optimizado</text>
+<rect x="40.0" y="182.0" width="180.0" height="52.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="130.0" y="205.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Leer</text>
+<text x="130.0" y="224.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">fare y dia + filtro</text>
+<line x1="220.0" y1="208.0" x2="280.0" y2="208.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="272.8,204.5 280.0,208.0 272.8,211.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="280.0" y="182.0" width="180.0" height="52.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="370.0" y="205.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Entregar</text>
+<text x="370.0" y="224.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">fare</text>
+<text x="360.0" y="256.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Esquema del plan de la consulta del ejemplo.</text>
+</svg>

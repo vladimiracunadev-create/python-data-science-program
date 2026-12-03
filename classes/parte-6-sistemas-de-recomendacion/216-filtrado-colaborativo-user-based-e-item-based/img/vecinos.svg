@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330">
+<title>Hit rate@10 según la cantidad de vecinos</title>
+<rect x="0.0" y="0.0" width="720.0" height="330.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Hit rate@10 según la cantidad de vecinos</text>
+<line x1="80.0" y1="250.0" x2="660.0" y2="250.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="254.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.00</text>
+<line x1="80.0" y1="202.5" x2="660.0" y2="202.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="206.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.12</text>
+<line x1="80.0" y1="155.0" x2="660.0" y2="155.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="159.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.25</text>
+<line x1="80.0" y1="107.5" x2="660.0" y2="107.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="111.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.38</text>
+<line x1="80.0" y1="60.0" x2="660.0" y2="60.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="64.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.50</text>
+<text x="90.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">5</text>
+<text x="370.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">20</text>
+<text x="650.0" y="270.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">50</text>
+<polyline points="90.0,115.7 370.0,86.6 650.0,89.1" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<circle cx="90.0" cy="115.7" r="4.0" fill="#0969da"/>
+<circle cx="370.0" cy="86.6" r="4.0" fill="#0969da"/>
+<circle cx="650.0" cy="89.1" r="4.0" fill="#0969da"/>
+<rect x="90.0" y="284.0" width="14.0" height="10.0" fill="#0969da" stroke="none"/>
+<text x="110.0" y="294.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">Item-based</text>
+<polyline points="90.0,120.8 370.0,94.2 650.0,92.9" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+<circle cx="90.0" cy="120.8" r="4.0" fill="#0f766e"/>
+<circle cx="370.0" cy="94.2" r="4.0" fill="#0f766e"/>
+<circle cx="650.0" cy="92.9" r="4.0" fill="#0f766e"/>
+<rect x="290.0" y="284.0" width="14.0" height="10.0" fill="#0f766e" stroke="none"/>
+<text x="310.0" y="294.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">User-based</text>
+<polyline points="90.0,157.5 370.0,157.5 650.0,157.5" fill="none" stroke="#d9730d" stroke-width="2.5"/>
+<circle cx="90.0" cy="157.5" r="4.0" fill="#d9730d"/>
+<circle cx="370.0" cy="157.5" r="4.0" fill="#d9730d"/>
+<circle cx="650.0" cy="157.5" r="4.0" fill="#d9730d"/>
+<rect x="490.0" y="284.0" width="14.0" height="10.0" fill="#d9730d" stroke="none"/>
+<text x="510.0" y="294.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">Popularidad</text>
+<text x="360.0" y="316.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: vecinos k. Datos sintéticos, un ítem escondido por usuario.</text>
+</svg>

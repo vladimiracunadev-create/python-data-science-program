@@ -25,9 +25,155 @@ Al finalizar, el estudiante podrá:
 | 1 | Setup FL: server + clientes + rondas | La data nunca sale del cliente; solo viajan parámetros. |
 | 2 | FedAvg: muestreo, local epochs, agregación ponderada | Es el baseline; todo lo demás se compara contra esto. |
 | 3 | Cross-device vs cross-silo | Define el régimen: K=10⁶ intermitentes vs K=20 estables. |
-| 4 | Heterogeneidad: non-IID + system + partial | El paper asume IID; la realidad no lo es. |
+| 4 | Heterogeneidad: non-IID + system + partial | El paper ya prueba non-IID; en la práctica puede ser mucho más severo. |
 | 5 | Ataques: model poisoning, gradient leakage (DLG) | Compartir gradientes ≠ proteger data (Zhu et al. 2019). |
 | 6 | Defensas: secure aggregation, DP, Krum/Median | Lo que se usa en producción real (Google Gboard, Apple). |
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Cliente | Quien guarda sus datos y entrena en su casa: un teléfono o un hospital. |
+| Servidor | Coordina las rondas y combina los modelos. |
+| Ronda | Enviar el modelo, entrenar localmente y combinar. |
+| FedAvg | Promedio de los pesos locales, ponderado por cantidad de datos. |
+| Non-IID | Cada cliente ve datos con una distribución distinta. |
+| Fuga de gradiente | Reconstruir datos a partir de lo que un cliente envía. |
+
+**Recorrido de la lección:** el problema → la intuición → el promedio a mano → FedAvg en código → non-IID → fuga → defensas.
+
+### 1. El problema
+
+Varios hospitales quieren un modelo común, pero no pueden o no quieren juntar sus historias clínicas. En lugar de mover los datos hacia el modelo, movemos el modelo hacia los datos.
+
+### 2. La intuición
+
+Varias cocinas quieren mejorar una receta sin mostrar su lista de clientes. Cada una recibe la versión actual, la ajusta según sus comensales y devuelve su versión. La central las promedia. Si una cocina atiende solo a quienes aman la sal, su versión tira hacia un extremo.
+
+![Una ronda de FedAvg: el servidor envía pesos, los clientes entrenan, devuelven y el servidor promedia](img/ronda-fedavg.svg)
+
+### 3. El promedio a mano
+
+| Cliente | Ejemplos | Peso aprendido |
+|---|---|---|
+| 1 | 100 | 2.0 |
+| 2 | 300 | 4.0 |
+
+El promedio simple da `3.0`. FedAvg usa `(100·2.0 + 300·4.0) / 400 = 3.5`. El cliente con más datos influye más. Eso es razonable para el error promedio por ejemplo, pero puede perjudicar a clientes pequeños: mirá también el resultado por cliente.
+
+Cuando participan solo algunos clientes en una ronda, en esta implementación el total del denominador es el de **los elegidos**.
+
+### 4. FedAvg en código
+
+Datos sintéticos, 10 clientes, 2 por ronda, 5 épocas locales. Comparamos con un entrenamiento central y con dos repartos: al azar (IID) y ordenado por clase (non-IID), donde cada cliente ve una sola clase.
+
+```python
+import numpy as np
+from sklearn.datasets import make_classification
+
+X, y = make_classification(n_samples=3000, n_features=10, n_informative=6, class_sep=1.0, random_state=42)
+X = np.c_[X, np.ones(len(X))]                      # columna de unos = intercepto
+Xtr, ytr, Xte, yte = X[:2000], y[:2000], X[2000:], y[2000:]
+
+def local_train(w, X, y, epocas=5, lr=0.05, lote=20, seed=0):
+    rng = np.random.default_rng(seed)
+    w = w.copy()
+    for _ in range(epocas):
+        orden = rng.permutation(len(y))
+        for i in range(0, len(y), lote):
+            j = orden[i:i + lote]
+            p = 1 / (1 + np.exp(-X[j] @ w))
+            w -= lr * X[j].T @ (p - y[j]) / len(j)
+    return w
+
+def fedavg(partes, rondas=30, por_ronda=2):
+    rng = np.random.default_rng(1)
+    w, curva = np.zeros(Xtr.shape[1]), []
+    for r in range(rondas):
+        elegidos = rng.choice(len(partes), por_ronda, replace=False)
+        locales = [local_train(w, Xtr[partes[k]], ytr[partes[k]], seed=100 * r + k) for k in elegidos]
+        w = np.average(locales, axis=0, weights=[len(partes[k]) for k in elegidos])
+        curva.append(float(((Xte @ w > 0) == yte).mean()))
+    return np.array(curva)
+
+iid = np.array_split(np.random.default_rng(0).permutation(2000), 10)
+no_iid = np.array_split(np.argsort(ytr, kind="stable"), 10)     # cada cliente ve una sola clase
+central = local_train(np.zeros(11), Xtr, ytr, epocas=30)
+print("central:", round(float(((Xte @ central > 0) == yte).mean()), 3))
+for nombre, partes in (("IID", iid), ("non-IID", no_iid)):
+    c = fedavg(partes)
+    print(f"{nombre:8} media últimas 10 rondas {c[-10:].mean():.3f} | mínimo {c[-10:].min():.3f} | máximo {c[-10:].max():.3f}")
+```
+
+| Entrenamiento | Accuracy en test |
+|---|---|
+| Central | 0.908 |
+| FedAvg IID, media de las últimas 10 rondas | 0.908 (entre 0.902 y 0.913) |
+| FedAvg non-IID, media de las últimas 10 rondas | 0.870 (entre 0.812 y 0.912) |
+
+![Curvas de accuracy por ronda: IID estable y non-IID oscilante](img/iid-vs-no-iid.svg)
+
+El máximo non-IID llega a 0.912, tan alto como los otros. El problema es la **inestabilidad**: si los dos clientes elegidos son de la misma clase, el promedio se inclina hacia ella. Por eso una sola ronda final puede engañar; mirá la curva.
+
+Esto es una demostración sobre un problema sencillo y una semilla de reparto. No permite afirmar cuánto se degrada en otro problema. El artículo original de FedAvg **sí** probó repartos non-IID; que funcione allí no garantiza que funcione en tus datos. Del mismo modo, FedProx está pensado para la heterogeneidad, pero no tiene por qué ganar en cada experimento: en el homework reportá lo que obtengas, aunque no cumpla lo esperado, y explicá por qué.
+
+### 5. Los pesos hablan
+
+En regresión logística con un solo ejemplo, el gradiente de los pesos es `r·x` y el del intercepto es `r`, con `r = p − y`. Dividiendo, aparece `x`.
+
+```python
+# fuga de gradiente: un solo ejemplo, regresión logística con intercepto
+w = np.random.default_rng(3).normal(0, 0.1, 11)
+secreto, etiqueta = Xtr[0], ytr[0]
+p = 1 / (1 + np.exp(-secreto @ w))
+gradiente = (p - etiqueta) * secreto                 # lo único que ve el servidor
+reconstruido = gradiente / gradiente[-1]             # el último componente es el residuo
+print("error máximo de reconstrucción < 1e-9:", bool(np.abs(reconstruido - secreto).max() < 1e-9))
+```
+
+La reconstrucción coincide con el dato original (error menor que `1e-9`). El servidor no recibió el dato, pero lo recibió disfrazado. Con lotes grandes, varias épocas y redes profundas el ataque suele volverse más difícil, pero eso no es una garantía.
+
+### 6. Defensas y qué cubre cada una
+
+| Defensa | Qué busca | Qué no resuelve |
+|---|---|---|
+| Agregación segura | El servidor ve la suma, no cada aporte | Lo que revele la suma o el modelo final |
+| DP-FedAvg | Limitar la influencia de un cliente: **recortar** cada actualización y agregar ruido | La utilidad puede bajar; hay que contabilizar `ε` |
+| Mediana, Krum | Resistir actualizaciones maliciosas | La privacidad |
+
+Sumar `σ = 0.01` sin recortar y sin contabilizar no da ningún `ε`: es ruido, no una garantía de privacidad diferencial. Además, agregación segura y filtros robustos chocan entre sí, porque los filtros quieren mirar aportes individuales.
+
+### 7. Diagnóstico y cuándo usarlo
+
+- Compará siempre contra un modelo central (en simulación) y contra cada cliente entrenando solo.
+- Si oscila: probá menos épocas locales, tasa menor o más clientes por ronda.
+- Registrá quiénes participan: los que se conectan poco pueden quedar fuera.
+- Normalizar con estadísticas globales también requiere compartir información; planificalo.
+- Medí cuántos bytes viajan por ronda antes de elegir el tamaño del modelo.
+
+Usalo cuando los datos no se pueden mover y hay infraestructura para coordinar. Si podés centralizar de forma legítima y segura, suele ser más simple. Federar no vuelve legal un tratamiento: consultá la normativa aplicable (clase 227).
+
+**Puente:** ya viste técnicas. La clase 227 mira las obligaciones que enmarcan su uso.
+
+### Practicá antes de los ejercicios
+
+1. **Clientes con 200 y 600 ejemplos, pesos 1.0 y 5.0: ¿resultado de FedAvg?**
+   Respuesta: `(200 + 3000) / 800 = 4.0`.
+2. **¿Por qué non-IID hace oscilar?**
+   Respuesta: cada ronda optimiza hacia la mezcla de los clientes elegidos.
+3. **¿FL garantiza privacidad por sí solo?**
+   Respuesta: no; las actualizaciones pueden filtrar datos.
+4. **En la fuga, ¿qué pasa si no hay intercepto?**
+   Respuesta: conocés la dirección de `x`, pero no directamente su escala.
+
+### Ideas para llevarte
+
+- FL mueve modelos en lugar de datos crudos.
+- FedAvg pondera por cantidad de ejemplos.
+- Con datos non-IID mirá la curva completa y los resultados por cliente.
+- Privacidad y robustez requieren defensas explícitas, y tienen costos.
 
 ## 📖 Definiciones y características
 
@@ -37,8 +183,8 @@ Al finalizar, el estudiante podrá:
 - **Cross-silo FL**: K = decenas de organizaciones (hospitales, bancos), clientes estables y siempre online. Ejemplo: consorcios médicos contra cáncer.
 - **Non-IID data**: la distribución `P_k(x, y)` cambia por cliente. Caso típico: cada hospital ve una mezcla distinta de patologías. FedAvg degrada y oscila.
 - **Gradient leakage**: dado un gradiente compartido (especialmente con batch chico), un atacante puede **reconstruir el input original** vía optimización inversa (Zhu, Liu, Han, *Deep Leakage from Gradients*, NeurIPS 2019).
-- **Secure aggregation** (Bonawitz 2017): protocolo criptográfico donde el server solo ve la **suma** de pesos de N clientes, nunca los individuales — anula el gradient leakage contra el server.
-- **DP-FedAvg**: agregar ruido gaussiano calibrado a los pesos antes de subirlos → garantías formales de **differential privacy** (Clase 225) sobre la presencia de un cliente.
+- **Secure aggregation** (Bonawitz 2017): protocolo criptográfico donde el server solo ve la **suma** de pesos de N clientes, nunca los individuales — impide que el server ataque aportes individuales (la suma todavía puede filtrar).
+- **DP-FedAvg**: recortar la actualización de cada cliente y agregar ruido gaussiano calibrado (en el servidor o de forma distribuida) → garantías formales de **differential privacy** (Clase 225) sobre la presencia de un cliente.
 
 ## 📂 Dataset / recursos
 

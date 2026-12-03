@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="235" viewBox="0 0 720 235">
+<title>Grafo de jobs de un pipeline de ML</title>
+<rect x="0.0" y="0.0" width="720.0" height="235.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Grafo de jobs de un pipeline de ML</text>
+<rect x="30.0" y="50.0" width="150.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="105.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lint</text>
+<text x="105.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ruff</text>
+<rect x="30.0" y="140.0" width="150.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="105.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">test</text>
+<text x="105.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">pytest</text>
+<rect x="285.0" y="95.0" width="150.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="360.0" y="118.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">train</text>
+<text x="360.0" y="137.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">needs: lint, test</text>
+<rect x="540.0" y="95.0" width="150.0" height="56.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="615.0" y="118.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">gate</text>
+<text x="615.0" y="137.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">exit 0 o exit 1</text>
+<line x1="180.0" y1="78.0" x2="285.0" y2="115.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="279.4,109.3 285.0,115.0 277.0,115.9" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="180.0" y1="168.0" x2="285.0" y2="132.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="277.1,131.0 285.0,132.0 279.3,137.6" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="435.0" y1="123.0" x2="540.0" y2="123.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="532.8,119.5 540.0,123.0 532.8,126.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="221.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Lo barato corre primero y en paralelo.</text>
+</svg>

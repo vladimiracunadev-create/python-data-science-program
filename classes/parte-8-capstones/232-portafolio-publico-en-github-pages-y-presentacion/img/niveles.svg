@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="165" viewBox="0 0 720 165">
+<title>Tres niveles de lectura</title>
+<rect x="0.0" y="0.0" width="720.0" height="165.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres niveles de lectura</text>
+<rect x="30.0" y="60.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="120.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Portada</text>
+<text x="120.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">quién sos y 3 proyectos</text>
+<rect x="270.0" y="60.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Página de proyecto</text>
+<text x="360.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">métrica, figura, demo</text>
+<line x1="212.0" y1="88.0" x2="268.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="260.8,84.5 268.0,88.0 260.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="510.0" y="60.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="600.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Repositorio</text>
+<text x="600.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">código y cómo correrlo</text>
+<line x1="452.0" y1="88.0" x2="508.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="500.8,84.5 508.0,88.0 500.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="151.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada nivel responde una pregunta más y enlaza al siguiente.</text>
+</svg>

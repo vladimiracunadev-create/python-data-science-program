@@ -29,12 +29,150 @@ Al finalizar, el estudiante podrá:
 | 5 | Versionado de datasets | DVC, Git LFS, lakeFS, S3 versioning, hash + manifest. |
 | 6 | Documentación: datasheets + model cards | Gebru 2018 (dataset) y Mitchell 2019 (modelo) como artefactos auditables. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Semilla | Número que fija el punto de partida de un generador pseudoaleatorio. |
+| Hash | Huella corta de un contenido; si cambian los bytes, cambia la huella. |
+| Lock file | Lista resuelta con versiones exactas de todas las dependencias. |
+| Manifiesto | Ficha que registra con qué se produjo un resultado. |
+| Determinismo | Mismas entradas y ambiente producen la misma salida. |
+
+**Recorrido de la lección:** el problema → la intuición → un ejemplo a mano → semillas → hash de datos → ambiente → diagnóstico.
+
+### 1. El problema
+
+Ayer obtuviste una accuracy y hoy otra. ¿Cambió el código, los datos, una biblioteca o el azar? Si no lo registraste, no podés saberlo ni explicar a una auditoría qué se desplegó.
+
+### 2. La intuición
+
+Es como una receta de pan: no basta con decir "harina y horno". Necesitás cantidades, tipo de harina, temperatura y tiempo. En ML: código, datos, ambiente y azar.
+
+![Cuatro entradas, código, datos, ambiente y azar, que se registran en un manifiesto](img/manifiesto.svg)
+
+Conviene separar dos metas. **Repetir** es obtener lo mismo con todo fijo. **Sostener una conclusión** es que no dependa de una semilla afortunada.
+
+### 3. Un ejemplo a mano
+
+Dos modelos, tres semillas:
+
+| Semilla | Modelo A | Modelo B |
+|---|---|---|
+| 0 | 0.86 | 0.84 |
+| 1 | 0.82 | 0.85 |
+| 2 | 0.84 | 0.86 |
+
+Las medias son `0.84` y `0.85`. Mirando solo la semilla 0 elegirías A; con las tres, B queda apenas arriba y la diferencia es menor que la variación entre semillas. No hay evidencia fuerte para ninguno.
+
+### 4. Semillas
+
+```python
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+
+X, y = make_classification(n_samples=600, n_features=20, n_informative=5, random_state=0)
+
+def evaluar(seed):
+    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=seed)
+    return RandomForestClassifier(n_estimators=30, random_state=seed).fit(Xtr, ytr).score(Xte, yte)
+
+print("misma semilla:", evaluar(7) == evaluar(7))
+accs = np.array([evaluar(s) for s in range(20)])
+print(f"20 semillas: media {accs.mean():.3f} | desvío {accs.std(ddof=1):.3f} | min {accs.min():.3f} | max {accs.max():.3f}")
+```
+
+Repetir la semilla 7 da exactamente el mismo resultado en esta ejecución. Con 20 semillas, la accuracy tiene media 0.877, desvío 0.019, mínimo 0.847 y máximo 0.913. La semilla cambia a la vez la partición y el bosque.
+
+![Accuracy de 20 semillas dispersa alrededor de la media](img/semillas.svg)
+
+Reportá media y dispersión, y no elijas la semilla mirando el test. Esos números salieron de las versiones instaladas donde se ejecutó; con otras podrían variar.
+
+Sobre `PYTHONHASHSEED`: se lee al arrancar Python. Asignarla con `os.environ` dentro del proceso no cambia su hashing actual; sirve para subprocesos nuevos. Por eso, en el ejercicio 1, `seed_everything` no alcanza para esa variable: definila antes de lanzar el script. Afecta el orden de recorrido de conjuntos de cadenas; los diccionarios conservan el orden de inserción.
+
+### 5. Identificar los datos
+
+```python
+import hashlib
+import json
+import math
+
+import pandas as pd
+
+def sha256_of_df(df):
+    canon = df.sort_index(axis=1).reset_index(drop=True)
+    return hashlib.sha256(canon.to_csv(index=False, lineterminator="\n").encode()).hexdigest()
+
+df = pd.DataFrame({"edad": [30, 41, 25], "ingreso": [1000.0, 1500.5, 900.0]})
+h = sha256_of_df(df)
+print("reordeno columnas  :", sha256_of_df(df[["ingreso", "edad"]]) == h)
+print("cambio el índice   :", sha256_of_df(df.set_axis([9, 8, 7])) == h)
+print("reordeno filas     :", sha256_of_df(df.iloc[::-1]) == h)
+print("cambio un valor    :", sha256_of_df(df.assign(edad=[30, 41, 26])) == h)
+manifiesto = {"data_hash": h[:12], "seed": 7, "numpy": np.__version__}
+print(sorted(json.loads(json.dumps(manifiesto))))
+```
+
+La salida muestra `True` al reordenar columnas o cambiar el índice, y `False` al reordenar filas o cambiar un valor. Es una decisión de diseño: si para vos el orden de filas no importa, ordenalas por una clave única antes de calcular el hash. Si el índice tiene información, convertilo en columna.
+
+El hash de un CSV generado desde el DataFrame depende de cómo se escriben los números, nulos y fechas, y no registra todos los tipos. Guardá también el esquema y, cuando puedas, el hash del archivo original. Un hash identifica contenido, pero no lo conserva: necesitás además almacenar esa versión.
+
+### 6. Ambiente y manifiesto
+
+Un `requirements.txt` puede listar solo lo que pediste o, si lo generaste con `pip freeze`, lo instalado en el entorno. Un lock file registra el resultado de una resolución y puede incluir hashes de los paquetes. Tampoco fija por sí solo el sistema operativo, el controlador de GPU ni las bibliotecas del sistema.
+
+Un manifiesto útil incluye el commit (y si había cambios sin guardar), hash y ubicación de los datos, versiones, semillas, parámetros, hardware y métricas. El del ejemplo es deliberadamente mínimo. Nunca incluyas contraseñas ni datos personales.
+
+La aritmética también juega:
+
+```python
+print((0.1 + 0.2) + 0.3 == 0.1 + (0.2 + 0.3), math.fsum([0.1] * 10) == 1.0, sum([0.1] * 10) == 1.0)
+```
+
+Salen `False True True`: cambiar la agrupación cambia el redondeo. `math.fsum` está diseñada para sumar con precisión; en la versión de Python usada, `sum` sobre números `float` también compensa el error, pero no supongas lo mismo en otras versiones o tipos. Para comparar métricas entre máquinas, definí una tolerancia justificada y reservá la igualdad exacta para donde controlás el ambiente.
+
+### 7. Diagnóstico
+
+Cuando dos corridas difieren, revisá en este orden:
+
+1. Hash de datos y particiones.
+2. Commit y parámetros.
+3. Versiones instaladas.
+4. Semillas y `random_state`.
+5. Paralelismo y hardware.
+
+Cambiá una cosa por vez. Fijar todo es útil para depurar y auditar; exigir igualdad bit a bit entre hardware distinto puede costar mucho o no ser posible. Reproducir un resultado tampoco prueba que sea correcto: una fuga de datos se reproduce perfectamente.
+
+**Puente:** cerraste la parte 7. En los capstones, empezá cada proyecto con su manifiesto y su model card desde el primer día.
+
+### Practicá antes de los ejercicios
+
+1. **¿Una sola semilla alcanza para comparar modelos?**
+   Respuesta: no; no muestra la variación.
+2. **¿Reordenar filas cambia el hash de esta función?**
+   Respuesta: sí.
+3. **Cambiaste `PYTHONHASHSEED` dentro del script. ¿Afecta ese proceso?**
+   Respuesta: no.
+4. **¿El mismo hash de datos garantiza el mismo modelo?**
+   Respuesta: no; también cuentan código, ambiente, parámetros y azar.
+
+### Ideas para llevarte
+
+- Registrá código, datos, ambiente y azar.
+- Las semillas permiten repetir; varias semillas permiten juzgar estabilidad.
+- Un hash identifica, pero hay que conservar el contenido.
+- Reproducible no significa correcto.
+
 ## 📖 Definiciones y características
 
 - **Determinismo**: misma entrada + mismo código + mismo ambiente → mismo output **bit-a-bit**. En ML rara vez se logra al 100% sobre GPU; se aspira a **reproducibilidad estadística**.
 - **Seed**: entero que inicializa el estado de un PRNG. Cambiar el seed cambia la trayectoria — reportar **un solo seed** sin promediar varios es una mala práctica (Pineau 2021).
-- **`PYTHONHASHSEED`**: variable de entorno que controla el hash de strings/objetos. Desde Python 3.3, por default es **aleatorio** por proceso — afecta orden de iteración de `set`/`dict` con keys hashables custom.
-- **Float associativity**: `(a + b) + c ≠ a + (b + c)` en float32/64 por redondeo. Sumar en otro orden (BLAS multi-threaded, GPU reductions) da resultados que difieren en 1 ULP — suficiente para divergir tras muchas iteraciones.
+- **`PYTHONHASHSEED`**: variable de entorno que controla el hash de strings/objetos. Desde Python 3.3, por default es **aleatorio** por proceso — afecta el orden de iteración de `set` con cadenas o bytes (los `dict` conservan el orden de inserción). Hay que definirla antes de iniciar Python.
+- **Float associativity**: `(a + b) + c ≠ a + (b + c)` en float32/64 por redondeo. Sumar en otro orden (BLAS multi-threaded, GPU reductions) da resultados que pueden diferir en el último bit o en unos pocos — suficiente para divergir tras muchas iteraciones.
 - **Lock file**: archivo que pinea la versión exacta de **cada dependencia transitiva** con hash del wheel. `requirements.txt` con `pandas==2.2.0` no pinea `numpy`, `pytz`, etc. — `uv.lock` sí.
 - **DVC (Data Version Control)**: git para datos. Guarda un `.dvc` pointer en git (hash MD5 + tamaño) y el blob real en storage remoto (S3/GCS). `dvc pull` re-hidrata.
 - **Datasheet for Datasets** (Gebru et al. 2018): documento que acompaña al dataset con motivación, composición, recolección, uses, distribución. Equivalente al *spec sheet* de un componente electrónico.
@@ -75,7 +213,7 @@ Notebook (o script) que:
 | `requirements.txt` con `pandas==2.2.0` rompe en otra máquina | No pinea `numpy` (transitive). **Fix**: usar `uv.lock`/`poetry.lock`/`pip-compile` que pinean toda la tree con hashes. |
 | Torch da resultados distintos en GPU con seed fija | `atomicAdd` en GPU no es determinista. **Fix parcial**: `torch.use_deterministic_algorithms(True)` + `CUBLAS_WORKSPACE_CONFIG=:4096:8`. Aceptar overhead. |
 | Iteración sobre `set` da orden distinto cada corrida | `PYTHONHASHSEED` aleatorio. **Fix**: setearla **antes** de iniciar el proceso (`PYTHONHASHSEED=0 python train.py`) o ordenar explícito con `sorted()`. |
-| `sum(arr)` ≠ `np.sum(arr)` con float32 | Float associativity + orden de reducción. **Fix**: aceptar diferencia en ULP, o usar `np.float64` para reducciones críticas, o `math.fsum` (Kahan). |
+| `sum(arr)` ≠ `np.sum(arr)` con float32 | Float associativity + orden de reducción. **Fix**: aceptar diferencia en ULP, o usar `np.float64` para reducciones críticas, o `math.fsum` (suma de alta precisión). |
 
 ## ❓ Preguntas frecuentes
 
@@ -100,7 +238,7 @@ El **DataFrame normalizado** (columnas ordenadas, sin índice). El `.csv` puede 
 
 **❓ ¿Una model card es un trámite burocrático?**
 
-No si la usás como gate de release. Auditorías regulatorias (EU AI Act 2024, NIST AI RMF) ya exigen documentación equivalente. Una model card bien hecha es además **la entrada del próximo experimento**: "el baseline al que tengo que ganarle es éste, entrenado con estos datos, evaluado así".
+No si la usás como gate de release. Auditorías regulatorias (EU AI Act 2024, NIST AI RMF) piden (AI Act, según el caso) o recomiendan (NIST AI RMF, voluntario) documentación de este tipo. Una model card bien hecha es además **la entrada del próximo experimento**: "el baseline al que tengo que ganarle es éste, entrenado con estos datos, evaluado así".
 
 ## 🔗 Referencias
 

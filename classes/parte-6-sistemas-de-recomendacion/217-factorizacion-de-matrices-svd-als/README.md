@@ -6,7 +6,7 @@
 
 ## 🎯 Objetivo
 
-Reemplazar la matriz usuario-item dispersa por dos matrices densas de baja dimensión: `R ≈ P × Q^T` donde `P` (n_users × k) y `Q` (n_items × k). Aprender los **embeddings k-dimensionales** que capturan los factores latentes (género de película, gusto del usuario). Usar **SVD** (cuando hay datos completos) y **ALS** (Alternating Least Squares — robusto a sparse). Implicit-feedback ALS (Hu et al. 2008) es el algoritmo que ganó la mayoría de los Netflix Prize spin-offs en producción.
+Reemplazar la matriz usuario-item dispersa por dos matrices densas de baja dimensión: `R ≈ P × Q^T` donde `P` (n_users × k) y `Q` (n_items × k). Aprender los **embeddings k-dimensionales** que capturan los factores latentes (género de película, gusto del usuario). Usar **SVD** (cuando hay datos completos) y **ALS** (Alternating Least Squares — robusto a sparse). Implicit-feedback ALS (Hu et al. 2008) es uno de los algoritmos de referencia para feedback implícito en producción.
 
 ## 📚 Resultados de aprendizaje
 
@@ -29,6 +29,187 @@ Al finalizar, el estudiante podrá:
 | 5 | Regularización L2 | `λ × (|p|² + |q|²)` para evitar overfitting con `k` alto. |
 | 6 | Cold-start parcial: con biases | Para user nuevo: `r̂ = μ + b_i` (popularidad bayesiana). |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Factor latente | Rasgo oculto que el modelo aprende; nadie le pone nombre. |
+| `P` y `Q` | Tablas con un vector de `k` números por usuario y por ítem. |
+| Producto punto | Multiplicar posición a posición y sumar: da el puntaje. |
+| ALS | Alternar: fijar `Q` y resolver `P`, fijar `P` y resolver `Q`. |
+| Regularización (`λ`) | Penalidad por usar números grandes. |
+| Confianza (`c`) | Cuánto pesa cada celda en el error. |
+
+**Recorrido de la lección:** el problema → la idea de factores → un paso de ALS a mano → SVD → ALS implícito → elegir `k` → diagnóstico → práctica.
+
+### 1. El problema
+
+Los vecinos de la clase 216 solo comparan filas o columnas que se pisan. Si dos usuarios no comparten ningún ítem, su similitud es 0 aunque tengan el mismo gusto. Hace falta una representación que **generalice**.
+
+### 2. La intuición
+
+Imaginá que cada película y cada persona se describen con dos perillas, por ejemplo «cuánta acción» y «cuánto humor». Una persona disfruta una película cuando sus perillas apuntan para el mismo lado. La factorización **aprende las perillas** a partir de las interacciones: `R ≈ P × Qᵀ`.
+
+![La matriz de usuarios por ítems aproximada por el producto de dos matrices angostas](img/factorizacion.svg)
+
+### 3. Un paso de ALS a mano
+
+Un solo factor (`k = 1`) y esta tabla completa de 2 usuarios × 2 ítems:
+
+| | I1 | I2 |
+|---|---|---|
+| U1 | 4 | 2 |
+| U2 | 2 | 1 |
+
+Arrancamos con `q = [1, 1]`. Con `q` fijo, el mejor valor de cada usuario es el de una regresión de una variable: `p = Σ r·q / Σ q²`.
+
+- `p₁ = (4 + 2) / 2 = 3`
+- `p₂ = (2 + 1) / 2 = 1.5`
+
+Ahora fijamos `p` y resolvemos `q = Σ r·p / Σ p²`, con `Σ p² = 11.25`:
+
+- `q₁ = (4·3 + 2·1.5) / 11.25 = 1.333`
+- `q₂ = (2·3 + 1·1.5) / 11.25 = 0.667`
+
+El producto `p × q` da `[[4, 2], [2, 1]]`: exacto en una vuelta, porque esta tabla se explica con un factor. Con `λ > 0` se suma `λ` al denominador y los valores se achican.
+
+```python
+import numpy as np
+
+M = np.array([[4.0, 2.0], [2.0, 1.0]])
+q = np.ones(2)
+p = M @ q / (q @ q)          # resolver usuarios con ítems fijos
+q = M.T @ p / (p @ p)        # resolver ítems con usuarios fijos
+print(p, q.round(3))
+print(np.outer(p, q).round(3))
+```
+
+### 4. SVD y por qué no alcanza solo
+
+El SVD truncado da la mejor aproximación de rango `k` de una matriz **completa**. Para usarlo con huecos hay que rellenarlos (por ejemplo con 0), y entonces el modelo trata cada hueco como un dato tan seguro como los demás.
+
+```python
+from scipy.sparse import csr_matrix
+from scipy.sparse.linalg import svds
+
+def datos(seed=0, n_users=300, n_items=100, n_grupos=5):
+    rng = np.random.default_rng(seed)
+    gu = rng.integers(0, n_grupos, n_users)      # gusto oculto de cada usuario
+    gi = rng.integers(0, n_grupos, n_items)      # tema oculto de cada ítem
+    pop = 1 / np.arange(1, n_items + 1) ** 0.5   # pocos ítems muy populares
+    R = np.zeros((n_users, n_items))
+    test = np.zeros(n_users, dtype=int)
+    for u in range(n_users):
+        p = pop * np.where(gi == gu[u], 8, 1)    # prefiere ítems de su tema
+        vistos = rng.choice(n_items, 13, replace=False, p=p / p.sum())
+        R[u, vistos[:-1]] = 1                    # 12 para entrenar
+        test[u] = vistos[-1]                     # 1 escondido para evaluar
+    return R, test, gu, gi
+
+def hit_rate(scores, R, test, k=10):
+    scores = np.where(R > 0, -np.inf, scores)    # nunca recomendar lo ya visto
+    top = np.argsort(-scores, axis=1, kind="stable")[:, :k]
+    return (top == test[:, None]).any(axis=1).mean()
+
+R, test, gu, gi = datos()
+
+for k in [2, 5, 10, 30]:
+    U, s, Vt = svds(csr_matrix(R), k=k, random_state=0)
+    print(k, round(float(hit_rate((U * s) @ Vt, R, test)), 3))
+```
+
+### 5. ALS implícito: no todas las celdas pesan igual
+
+Hu, Koren y Volinsky separan dos cosas: la **preferencia** (1 si interactuó, 0 si no) y la **confianza** `c = 1 + α·r`. Se minimiza sobre todas las celdas:
+
+`Σ c_ui (pref_ui − p_u · q_i)² + λ (‖P‖² + ‖Q‖²)`
+
+Con los ítems fijos, cada usuario se resuelve con un sistema lineal chico de `k × k`:
+
+```python
+def als(R, k, lam=1.0, alpha=1.0, vueltas=15):
+    rng = np.random.default_rng(0)
+    P = rng.normal(0, 0.1, (R.shape[0], k))
+    Q = rng.normal(0, 0.1, (R.shape[1], k))
+    C = 1 + alpha * R                        # confianza de cada celda
+    perdida = []
+
+    def resolver(F, C, Y):
+        return np.array([np.linalg.solve((F.T * c) @ F + lam * np.eye(k), (F.T * c) @ y)
+                         for c, y in zip(C, Y)])
+
+    for _ in range(vueltas):
+        P = resolver(Q, C, R)                # usuarios
+        Q = resolver(P, C.T, R.T)            # ítems
+        perdida.append((C * (R - P @ Q.T) ** 2).sum()
+                       + lam * ((P ** 2).sum() + (Q ** 2).sum()))
+    return P, Q, perdida
+
+perdida = als(R, k=5)[2]
+print([round(float(v)) for v in perdida[:4]], round(float(perdida[-1])))
+
+for k in [2, 5, 10, 30]:
+    P, Q, _ = als(R, k)
+    ajuste = (((P @ Q.T - R) ** 2) * R).sum() / R.sum()
+    print(k, round(float(ajuste), 3), round(float(hit_rate(P @ Q.T, R, test)), 3))
+```
+
+La pérdida con `k = 5` baja en cada vuelta (`5752`, `4466`, `4281`, `4196`, hasta `4144`): cada subproblema se resuelve de forma exacta, así que no puede subir.
+
+| `k` | Error sobre lo visto (ALS) | Hit rate ALS | Hit rate SVD |
+|---|---|---|---|
+| 2 | 0.511 | 0.290 | 0.293 |
+| 5 | 0.369 | 0.440 | 0.430 |
+| 10 | 0.277 | 0.370 | 0.367 |
+| 30 | 0.099 | 0.240 | 0.213 |
+
+![Al crecer k el error de entrenamiento baja pero el hit rate cae después de k igual a 5](img/elegir-k.svg)
+
+Esta es la tabla central de la clase: más factores ajustan **mejor** lo visto y recomiendan **peor** a partir de cierto punto. El máximo cae en `k = 5`, que coincide con los 5 temas con los que generamos los datos. En datos reales no conocés ese número: se busca con validación.
+
+La librería `implicit` implementa este algoritmo (no está instalada acá):
+
+```text
+from implicit.als import AlternatingLeastSquares
+model = AlternatingLeastSquares(factors=64, regularization=0.05, iterations=15)
+model.fit(R_usuarios_items * 40)
+```
+
+Ojo: la clase `SVD` de `surprise` no usa ALS ni SVD algebraico: es factorización entrenada con SGD.
+
+### 6. Diagnóstico, cuándo usarlo y qué sigue
+
+1. **¿La pérdida sube?** En ALS exacto es señal de un error en el código.
+2. **¿Error muy bajo y mal top-N?** Sobreajuste: bajá `k` o subí `λ`.
+3. **¿Todos los puntajes casi cero?** `λ` demasiado alto o confianza demasiado baja.
+
+Usalo con muchas interacciones y matriz muy dispersa. Para un usuario nuevo no existe `p_u`, y para un ítem nuevo no existe `q_i`. La **clase 218** usa los atributos del ítem para cubrir parte de ese hueco.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Con 1.000 usuarios, 500 ítems y `k = 20`, ¿cuántos números guarda el modelo sin sesgos?
+2. En el ejemplo a mano, ¿qué le pasa a `p₁` si sumás `λ = 2` al denominador?
+3. Con `α = 40` y `r = 1`, ¿cuánto pesa una celda observada frente a una vacía?
+4. ¿Por qué no se puede comparar `U` de SVD entre dos corridas número a número?
+
+**Respuestas**
+
+1. `(1000 + 500) × 20 = 30.000`.
+2. Pasa de `6/2 = 3` a `6/4 = 1.5`.
+3. `41` contra `1`.
+4. El signo de los vectores singulares es arbitrario; lo estable es el producto.
+
+### Ideas para llevarte
+
+- Factorizar comprime la matriz en vectores que generalizan.
+- ALS alterna dos problemas lineales fáciles.
+- En feedback implícito, el 0 es una preferencia débil, no un rechazo.
+- Elegí `k`, `λ` y `α` por métrica de ranking sobre datos apartados.
+
 ## 📖 Definiciones y características
 
 - **Factor latente**: dimensión del embedding que captura una variable no observada (género, mood, demographic).
@@ -49,7 +230,7 @@ Al finalizar, el estudiante podrá:
 ## 🧪 Ejercicios
 
 1. **SVD truncado**: tomar matriz `R` densa imputando 0. `U, sigma, Vt = svds(R, k=20)`. Reconstruir `R̂ = U × diag(sigma) × Vt`. Verificar que `R̂` predice valores no-cero similares y "rellena" los ceros con guesses.
-2. **ALS explicit con Surprise**: `from surprise import SVD; algo = SVD(n_factors=50, n_epochs=20)`. `algo.fit(trainset)`. Predict `algo.predict(user, item)`. RMSE sobre test split.
+2. **Factorización explicit (SGD, no ALS) con Surprise**: `from surprise import SVD; algo = SVD(n_factors=50, n_epochs=20)`. `algo.fit(trainset)`. Predict `algo.predict(user, item)`. RMSE sobre test split.
 3. **ALS implicit con `implicit`**: `model = implicit.als.AlternatingLeastSquares(factors=64, regularization=0.05, iterations=15)`. `model.fit(R_train * 40)` (multiplicar por α=40). `model.recommend(user_id, R_train[user_id], N=10)`.
 4. **Inspeccionar embeddings**: PCA de `model.item_factors` a 2D y plot. Items "parecidos" deben caer cerca.
 5. **Biases analysis**: imprimir top 10 movies por `b_i` (las que todos aman / odian) y top 10 usuarios por `b_u`.
@@ -85,7 +266,7 @@ Notebook con:
 
 **❓ ¿SVD del Netflix Prize es SVD matemático?**
 
-No. Lo que ganó Netflix era **factorización por SGD con regularización** ("Funk SVD"), no SVD-decomposition real. El nombre pegó por marketing.
+No. El "SVD" popularizado en el Netflix Prize es **factorización por SGD con regularización** ("Funk SVD"), no una descomposición SVD real; la solución ganadora fue un ensamble de muchos modelos. El nombre pegó por marketing.
 
 **❓ ¿`implicit` o `lightfm` o `tensorflow recommenders`?**
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330">
+<title>Accuracy en test por ronda</title>
+<rect x="0.0" y="0.0" width="720.0" height="330.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Accuracy en test por ronda</text>
+<line x1="70.0" y1="280.0" x2="660.0" y2="280.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="60.0" x2="70.0" y2="280.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="62.0" y="284.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">0.5</text>
+<text x="62.0" y="196.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">0.7</text>
+<text x="62.0" y="108.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">0.9</text>
+<polyline points="75.0,105.3 95.0,106.6 115.0,103.1 135.0,105.3 155.0,104.4 175.0,102.2 195.0,104.0 215.0,102.7 235.0,103.6 255.0,100.0 275.0,100.0 295.0,99.2 315.0,100.9 335.0,103.1 355.0,104.0 375.0,100.5 395.0,99.6 415.0,102.2 435.0,102.7 455.0,99.6 475.0,101.4 495.0,98.3 515.0,98.3 535.0,98.7 555.0,103.1 575.0,100.9 595.0,102.2 615.0,100.5 635.0,100.0 655.0,100.9" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<text x="560.0" y="220.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="start" font-weight="bold">IID</text>
+<polyline points="75.0,111.9 95.0,102.2 115.0,131.3 135.0,105.8 155.0,102.2 175.0,101.8 195.0,100.5 215.0,113.2 235.0,102.2 255.0,101.4 275.0,128.6 295.0,154.6 315.0,116.8 335.0,146.2 355.0,162.1 375.0,168.7 395.0,102.2 415.0,102.7 435.0,102.7 455.0,139.2 475.0,111.9 495.0,138.3 515.0,105.3 535.0,103.6 555.0,130.0 575.0,104.0 595.0,142.7 615.0,101.8 635.0,98.7 655.0,134.8" fill="none" stroke="#c93c37" stroke-width="2.0"/>
+<text x="560.0" y="240.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="start" font-weight="bold">non-IID</text>
+<text x="360.0" y="316.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">30 rondas, 2 de 10 clientes por ronda. Eje horizontal: ronda.</text>
+</svg>

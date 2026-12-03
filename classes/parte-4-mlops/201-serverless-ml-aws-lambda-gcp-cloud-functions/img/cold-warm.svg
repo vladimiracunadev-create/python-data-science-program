@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="235" viewBox="0 0 720 235">
+<title>Solo el primer pedido paga la carga</title>
+<rect x="0.0" y="0.0" width="720.0" height="235.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Solo el primer pedido paga la carga</text>
+<text x="150.0" y="79.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">Pedido 1 (frío)</text>
+<text x="150.0" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">Pedido 2 (caliente)</text>
+<text x="150.0" y="179.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">Pedido 3 (caliente)</text>
+<rect x="160.0" y="60.0" width="461.5" height="28.0" fill="#d9730d" stroke="none"/>
+<rect x="621.5" y="60.0" width="18.5" height="28.0" fill="#0969da" stroke="none"/>
+<text x="390.8" y="79.0" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">cargar modelo: 2000 ms</text>
+<rect x="160.0" y="110.0" width="18.5" height="28.0" fill="#0969da" stroke="none"/>
+<rect x="160.0" y="160.0" width="18.5" height="28.0" fill="#0969da" stroke="none"/>
+<text x="190.0" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">predecir: 80 ms</text>
+<text x="190.0" y="179.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">predecir: 80 ms</text>
+<text x="360.0" y="221.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Barras a escala; tiempos supuestos del ejemplo, sin red ni arranque del runtime.</text>
+</svg>
