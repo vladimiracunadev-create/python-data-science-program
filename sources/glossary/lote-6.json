@@ -1,0 +1,1798 @@
+{
+ "fanin": {
+  "explicacion": "Sirve para elegir la escala de los pesos iniciales. Cada neurona suma muchas entradas multiplicadas por pesos: si son muchas y los pesos son grandes, la suma crece capa tras capa y la señal se descontrola. Por eso Glorot y He reparten la varianza dividiendo por la cantidad de entradas (Glorot combina además las salidas). Lo usás cada vez que inicializás una red o implementás una capa propia. En una densa es la dimensión de entrada; en una convolución cuenta el tamaño del kernel por los canales.",
+  "cuidado": "En una convolución no es solo la cantidad de canales de entrada: se multiplica por el alto y el ancho del kernel.",
+  "relacionados": [
+   "fanout",
+   "inicializacion",
+   "desvioestandar",
+   "filtrokernel"
+  ]
+ },
+ "fanout": {
+  "explicacion": "Indica cuántas conexiones salen hacia la capa siguiente y afecta cómo se propaga el gradiente hacia atrás. Durante backpropagation cada neurona recibe aportes de todas sus salidas, así que ese número influye en si el gradiente crece o se apaga. La inicialización Glorot promedia entradas y salidas para equilibrar la señal en ambas direcciones, mientras que He suele usar solo las entradas. Te importa cuando elegís el inicializador o calculás a mano la varianza de los pesos de una capa.",
+  "relacionados": [
+   "fanin",
+   "inicializacion",
+   "backpropagation"
+  ]
+ },
+ "preactivacionz": {
+  "explicacion": "Es el valor intermedio de una neurona: multiplicás cada entrada por su peso, sumás el sesgo y obtenés z, antes de aplicar la función de activación. Mirarlo sirve para diagnosticar problemas, porque de dónde cae z depende la pendiente que verá el gradiente. Si z queda muy lejos de cero en una sigmoide, la neurona satura; si queda siempre negativo en una ReLU, la salida es nula. La normalización y la buena inicialización buscan mantenerlo en una zona útil.",
+  "cuidado": "No lo confundas con la activación, que es el resultado de pasar z por la función.",
+  "relacionados": [
+   "activacion",
+   "pesowysesgob",
+   "saturar",
+   "derivadaopendiente"
+  ]
+ },
+ "derivadaopendiente": {
+  "explicacion": "Mide cuánto responde la salida de una función cuando movés un poco su entrada. En una red importa porque backpropagation multiplica las pendientes de cada capa para saber cuánto corregir cada peso. Si la pendiente de la activación es chica en muchas capas, el producto se vuelve casi cero y las primeras capas dejan de aprender. Por eso, al comparar activaciones como ReLU, GELU o sigmoide, no alcanza con mirar la forma de la curva: tenés que mirar también su derivada.",
+  "relacionados": [
+   "preactivacionz",
+   "saturar",
+   "gradienteg",
+   "derivada"
+  ]
+ },
+ "saturar": {
+  "explicacion": "Una activación satura cuando z cae en una región plana: cambiar la entrada casi no cambia la salida. Ahí la derivada es casi cero, el gradiente que pasa por esa neurona se apaga y los pesos anteriores apenas se actualizan. Es típico de sigmoide y tanh con valores muy grandes en magnitud, y explica parte del problema de gradientes que se desvanecen. Se previene con activaciones tipo ReLU, buena inicialización y normalización de las capas ocultas.",
+  "ejemplo": "Una sigmoide con una entrada muy positiva devuelve casi uno y apenas responde a cambios.",
+  "relacionados": [
+   "derivadaopendiente",
+   "sigmoid",
+   "neuronamuerta",
+   "normalizar"
+  ]
+ },
+ "neuronamuerta": {
+  "explicacion": "Ocurre cuando la preactivación de una ReLU es negativa para todos los datos: la salida es cero y la pendiente también, así que no llega gradiente que pueda corregir sus pesos. Suele aparecer tras un paso demasiado grande o una inicialización inadecuada, y desperdicia capacidad de la red. Podés detectarla midiendo qué activaciones quedan siempre en cero. Para mitigarla, probá bajar la tasa de aprendizaje o usar variantes con pendiente en la zona negativa, como Leaky ReLU, ELU o GELU.",
+  "cuidado": "Que una neurona devuelva cero para algunos datos es normal; el problema es que lo haga para todos.",
+  "relacionados": [
+   "saturar",
+   "activacion",
+   "derivadaopendiente",
+   "learningrateeta"
+  ]
+ },
+ "normalizar": {
+  "explicacion": "Pone los valores en una escala comparable: les restás la media, para centrarlos en cero, y los dividís por el desvío estándar, para que su dispersión sea uno. Dentro de una red, esto evita que la escala de las activaciones cambie sin control y suele hacer el entrenamiento más estable. BatchNorm calcula las estadísticas a través del lote y LayerNorm a través de las features de cada ejemplo. Usalo en entradas y, cuando convenga, entre capas ocultas.",
+  "cuidado": "Las estadísticas de las entradas se calculan solo con entrenamiento; usar validación o test filtra información.",
+  "relacionados": [
+   "estandarizar",
+   "lotebatch",
+   "y",
+   "layernorm"
+  ]
+ },
+ "lotebatch": {
+  "explicacion": "Entrenar con todos los datos a la vez puede no entrar en memoria, y hacerlo de a uno da un gradiente muy ruidoso. El lote es el punto medio: un grupo de filas que pasa junto por la red, produce un gradiente promedio y permite aprovechar el paralelismo de la GPU. Su tamaño es un hiperparámetro que afecta memoria, velocidad y estabilidad. BatchNorm además usa el lote para calcular sus medias y varianzas.",
+  "cuidado": "Con lotes muy chicos las estadísticas de BatchNorm son poco confiables; LayerNorm o GroupNorm no dependen del lote.",
+  "relacionados": [
+   "batch",
+   "step",
+   "minibatchgradientdescent",
+   "normalizar"
+  ]
+ },
+ "y": {
+  "explicacion": "Después de normalizar, todas las activaciones quedarían forzadas a media cero y desvío uno, lo que podría limitar lo que la capa puede representar. Para devolverle libertad, la normalización multiplica por γ y suma β, dos parámetros que se aprenden con el resto de los pesos. Con ellos la red puede elegir la escala y el centro que le convengan, incluso deshacer la normalización. Aparecen en BatchNorm y LayerNorm; normalmente no necesitás configurarlos a mano.",
+  "cuidado": "Este β no tiene relación con el β de DPO ni con los coeficientes de momento de un optimizador.",
+  "relacionados": [
+   "normalizar",
+   "layernorm",
+   "estadisticasdebatchnorm"
+  ]
+ },
+ "inferencia": {
+  "explicacion": "Es la etapa de uso: los parámetros ya están fijos y el modelo recibe datos nuevos para producir predicciones. No hay cálculo de gradientes ni actualización de pesos, así que consume menos memoria y permite optimizaciones. Algunas capas cambian de comportamiento: Dropout se apaga y BatchNorm usa las estadísticas acumuladas en lugar de las del lote. La usás al evaluar y en producción, donde importan la latencia, el costo y que el preprocesamiento sea el mismo que al entrenar.",
+  "cuidado": "En PyTorch, model.eval() cambia el modo de las capas y torch.no_grad() desactiva el gradiente; son cosas distintas.",
+  "relacionados": [
+   "modoentrenamiento",
+   "estadisticasdebatchnorm",
+   "serving",
+   "trainserveskew"
+  ]
+ },
+ "clipping": {
+  "explicacion": "Protege el entrenamiento de gradientes enormes, que provocan saltos bruscos o pérdidas en NaN. Antes de que el optimizador aplique la actualización, se recortan los gradientes: por valor, limitando cada componente, o por norma, reescalando el vector completo si supera un umbral. El recorte por norma conserva la dirección. Es especialmente útil en redes recurrentes y modelos grandes. Elegí el umbral observando las normas reales durante el entrenamiento.",
+  "cuidado": "No corrige una tasa de aprendizaje mal elegida; si el problema persiste, revisá el learning rate.",
+  "relacionados": [
+   "umbralc",
+   "normadeunvector",
+   "gradienteg",
+   "bptt"
+  ]
+ },
+ "umbralc": {
+  "explicacion": "Es el límite que activa el recorte de gradientes. Si recortás por norma y la norma del gradiente supera c, se reescala el vector para que quede exactamente en c; si no lo supera, queda igual. En el recorte por valor, c limita cada componente por separado. Un umbral demasiado bajo frena el aprendizaje porque recorta gradientes legítimos, y uno demasiado alto no protege. Conviene mirar la distribución de normas antes de fijarlo.",
+  "cuidado": "El mismo número significa cosas distintas en recorte por valor y por norma.",
+  "relacionados": [
+   "clipping",
+   "normadeunvector",
+   "gradienteg"
+  ]
+ },
+ "tensor": {
+  "explicacion": "Es la estructura básica que manipulan las librerías de deep learning: un arreglo de números con cierta forma y tipo. Un escalar, un vector, una matriz o un bloque de imágenes se representan así, y las operaciones se ejecutan vectorizadas en CPU o GPU. En contexto de pesos, un tensor es la matriz o el vector de parámetros de una capa. Revisar la forma, el tipo y el dispositivo de tus tensores resuelve gran parte de los errores habituales.",
+  "cuidado": "Los tensores de TensorFlow son inmutables; para valores que cambian se usa tf.Variable.",
+  "relacionados": [
+   "ndarray",
+   "shape",
+   "dtype",
+   "grafodecomputo"
+  ]
+ },
+ "cabeza": {
+  "explicacion": "Cuando reutilizás una red preentrenada, sus capas iniciales ya saben extraer características generales, pero su salida responde a la tarea original. La cabeza es la parte final que reemplazás por capas nuevas, con la cantidad de salidas y la activación que tu problema necesita. Suele entrenarse primero con la base congelada, porque arranca con pesos aleatorios. Después podés decidir si descongelar parte de la base para ajustar mejor.",
+  "ejemplo": "Para clasificar tus propias categorías, quitás el clasificador original y agregás una capa densa nueva.",
+  "cuidado": "No la confundas con las cabezas de atención de un Transformer.",
+  "relacionados": [
+   "head",
+   "base",
+   "congelar",
+   "finetuning",
+   "cabezahead"
+  ]
+ },
+ "congelar": {
+  "explicacion": "Marca ciertos pesos como no entrenables: se usan en el cálculo hacia adelante, pero el optimizador no los modifica. Sirve para conservar lo aprendido en el preentrenamiento, reducir el costo de cada paso y evitar que una cabeza nueva, todavía aleatoria, arruine la base con gradientes grandes. Es la primera etapa habitual del transfer learning, sobre todo con pocos datos. Luego podés descongelar algunas capas para hacer fine-tuning.",
+  "cuidado": "En Keras tenés que recompilar después de cambiar trainable; y revisá cómo queda BatchNorm al descongelar.",
+  "relacionados": [
+   "finetuning",
+   "cabeza",
+   "base",
+   "estadisticasdebatchnorm"
+  ]
+ },
+ "finetuning": {
+  "explicacion": "Adapta un modelo preentrenado a tu tarea aprovechando lo que ya aprendió. Después de entrenar la parte nueva, descongelás parte o toda la base y seguís entrenando con una tasa de aprendizaje bastante menor, para corregir sin borrar el conocimiento previo. Conviene cuando tus datos difieren del dominio original o cuando entrenar solo la cabeza no alcanza. En modelos grandes de lenguaje, técnicas como LoRA permiten hacerlo entrenando muchos menos parámetros.",
+  "cuidado": "Una tasa de aprendizaje alta puede causar olvido catastrófico de lo preentrenado.",
+  "relacionados": [
+   "congelar",
+   "cabeza",
+   "lora",
+   "tareadeorigenydedestino"
+  ]
+ },
+ "tareadeorigenydedestino": {
+  "explicacion": "Nombran los dos extremos del transfer learning. La tarea de origen es aquella con la que se preentrenó el modelo, normalmente con muchos datos; la de destino es la que querés resolver, a menudo con pocos. Cuanto más se parecen en tipo de datos y en patrones útiles, más conviene reutilizar los pesos. Si son muy distintas, puede ser necesario descongelar más capas o la transferencia puede no ayudar. Compará siempre contra una línea base propia.",
+  "cuidado": "Respetá el preprocesamiento que se usó en el origen, como el rango de los píxeles.",
+  "relacionados": [
+   "finetuning",
+   "congelar",
+   "base",
+   "baseline"
+  ]
+ },
+ "optimizador": {
+  "explicacion": "El gradiente dice hacia dónde crece la pérdida, pero no cuánto ni cómo moverse. El optimizador es la regla que toma esos gradientes y actualiza los pesos. La más simple, descenso por gradiente, resta el gradiente multiplicado por la tasa de aprendizaje; otras acumulan historia o adaptan el paso de cada parámetro, como Momentum, RMSProp o AdamW. Su elección afecta la velocidad de convergencia y la generalización, así que conviene comparar con tus datos.",
+  "cuidado": "Cambiar de optimizador suele obligar a volver a ajustar la tasa de aprendizaje.",
+  "relacionados": [
+   "gradienteg",
+   "momento",
+   "pasoadaptativo",
+   "optimizerstep"
+  ]
+ },
+ "momento": {
+  "explicacion": "El descenso por gradiente puro zigzaguea en valles alargados y avanza lento donde la pendiente es suave. El momento guarda un acumulado de gradientes anteriores y usa ese acumulado para moverse: las direcciones consistentes se refuerzan y las oscilaciones se cancelan entre sí. Funciona como una pelota que toma inercia. Lo usás con SGD, y Adam incorpora una idea similar como primer momento. Su coeficiente controla cuánta historia se conserva.",
+  "cuidado": "Demasiada inercia puede hacer que te pases del mínimo; vigilá la combinación con la tasa de aprendizaje.",
+  "relacionados": [
+   "momentumm",
+   "optimizador",
+   "gradienteg",
+   "pasoadaptativo"
+  ]
+ },
+ "pasoadaptativo": {
+  "explicacion": "No todos los parámetros necesitan el mismo tamaño de actualización: algunos reciben gradientes grandes y frecuentes, otros pequeños o raros. Los métodos adaptativos llevan, para cada peso, un registro de la magnitud de sus gradientes y dividen el paso según ese historial. Así avanzan más donde la señal es débil y se contienen donde es fuerte. AdaGrad, RMSProp y Adam usan esta idea. Suele facilitar el arranque, aunque no garantiza mejor generalización.",
+  "cuidado": "Seguís necesitando una tasa de aprendizaje global razonable.",
+  "relacionados": [
+   "optimizador",
+   "momento",
+   "learningrateeta",
+   "hessianodiagonal"
+  ]
+ },
+ "weightdecay": {
+  "explicacion": "Combate el sobreajuste evitando que los pesos crezcan sin necesidad: en cada paso los encoge una fracción pequeña, además de aplicar la actualización del gradiente. En SGD simple equivale a una penalización L2, pero en optimizadores adaptativos no es lo mismo; por eso AdamW lo aplica separado del gradiente. Lo usás como regularización habitual y ajustás su intensidad junto con la tasa de aprendizaje.",
+  "cuidado": "No sumes weight decay en AdamW y penalización L2 en las capas sin querer: estarías regularizando dos veces.",
+  "relacionados": [
+   "l2ridge",
+   "regularizacion",
+   "optimizador",
+   "normadeunvector"
+  ]
+ },
+ "gradienteg": {
+  "explicacion": "Es el vector de derivadas de la pérdida respecto de cada parámetro. Indica la dirección en la que la pérdida crece más rápido, así que para reducirla te movés en sentido contrario, con un paso controlado por la tasa de aprendizaje. Se calcula con backpropagation, normalmente sobre un lote, por lo que es una estimación ruidosa del gradiente de todo el dataset. Su magnitud sirve para diagnosticar gradientes que explotan o se desvanecen.",
+  "cuidado": "En PyTorch se acumula entre llamadas a backward: ponelo en cero en cada paso.",
+  "relacionados": [
+   "gradiente",
+   "backward",
+   "optimizador",
+   "clipping"
+  ]
+ },
+ "momentumm": {
+  "explicacion": "Es la variable donde el optimizador guarda la inercia: un promedio móvil exponencial de los gradientes pasados. En cada paso mezcla el valor anterior de m con el gradiente nuevo, según un coeficiente que define cuánto pesa la historia. La actualización usa m en vez del gradiente crudo, lo que suaviza el ruido de los lotes. En Adam se llama primer momento, y en Lion se combina con el gradiente antes de tomar el signo.",
+  "cuidado": "Es parte del estado del optimizador: si reanudás sin guardarlo, el entrenamiento no continúa igual.",
+  "relacionados": [
+   "momento",
+   "gradienteg",
+   "optimizador",
+   "estadodeloptimizador"
+  ]
+ },
+ "hessianodiagonal": {
+  "explicacion": "La pendiente no dice si el terreno se curva mucho o poco. El hessiano reúne las segundas derivadas, pero calcularlo completo es inviable en redes grandes, así que se aproxima solo su diagonal: un número de curvatura por parámetro. Con eso se puede dar un paso más chico donde la pérdida se curva mucho y más grande donde es plana. Sophia lo estima con el método de Hutchinson y lo usa como precondicionador.",
+  "cuidado": "La estimación cuesta cómputo extra, por eso suele actualizarse cada varios pasos y no en todos.",
+  "relacionados": [
+   "hessianoh",
+   "pasoadaptativo",
+   "optimizador",
+   "gradienteg"
+  ]
+ },
+ "step": {
+  "explicacion": "Es la unidad de avance del entrenamiento: se toma un lote, se calcula la pérdida y su gradiente, y el optimizador actualiza los pesos una vez. Una época contiene tantos steps como lotes tengan los datos. Muchos ajustes se expresan en steps, como la duración del warmup o la forma del schedule, porque así no dependen del tamaño de la época. Contarlos bien evita que la tasa de aprendizaje decaiga antes o después de lo previsto.",
+  "cuidado": "Con acumulación de gradientes, varios lotes forman una sola actualización.",
+  "relacionados": [
+   "lotebatch",
+   "epoch",
+   "schedule",
+   "optimizerstep"
+  ]
+ },
+ "schedule": {
+  "explicacion": "Una tasa de aprendizaje fija rara vez es la mejor durante todo el entrenamiento: al principio conviene avanzar con cuidado, luego rápido y al final afinar. El schedule es una función que, dado el número de step, devuelve la tasa η que se usa en ese momento. Hay decaimientos escalonados, exponenciales o coseno, a menudo precedidos por warmup. Lo configurás en el optimizador o con un callback, según la librería.",
+  "cuidado": "No combines dos mecanismos que modifiquen la tasa a la vez, y calibrá su duración con los steps totales.",
+  "relacionados": [
+   "warmup",
+   "step",
+   "learningschedule",
+   "learningrateeta"
+  ]
+ },
+ "warmup": {
+  "explicacion": "Al inicio los pesos y las estadísticas del optimizador todavía son inestables, y un paso grande puede hacer divergir el entrenamiento. El warmup arranca con una tasa de aprendizaje muy baja y la sube gradualmente hasta el valor objetivo durante los primeros steps; después sigue el schedule principal. Es muy usado al entrenar o ajustar Transformers y con lotes grandes. Su duración es un hiperparámetro que conviene expresar en steps.",
+  "cuidado": "Si el warmup es demasiado largo respecto del total, casi no entrenás con la tasa objetivo.",
+  "relacionados": [
+   "schedule",
+   "step",
+   "learningrateeta",
+   "batchglobal"
+  ]
+ },
+ "normadeunvector": {
+  "explicacion": "Resume en un solo número el tamaño de un vector. La norma L2 es la raíz de la suma de los cuadrados de sus componentes. En deep learning la usás para medir cuán grande es un gradiente antes de recortarlo, para limitar los pesos de una neurona con max-norm y para normalizar embeddings antes de compararlos. Existen otras normas, como L1, que suma valores absolutos y favorece soluciones con ceros cuando se usa como penalización.",
+  "ejemplo": "El vector (3, 4) tiene norma L2 igual a 5.",
+  "relacionados": [
+   "norma",
+   "clipping",
+   "cosinesimilarity",
+   "weightdecay"
+  ]
+ },
+ "dropout": {
+  "explicacion": "Reduce el sobreajuste impidiendo que la red dependa demasiado de unas pocas activaciones. Durante el entrenamiento apaga al azar una fracción de ellas en cada pasada y reescala las restantes para mantener la magnitud esperada. En inferencia se usa la red completa. Es útil sobre todo en capas densas cuando hay brecha entre entrenamiento y validación. La probabilidad de apagado es un hiperparámetro que conviene validar.",
+  "cuidado": "Si queda activo al predecir, las respuestas cambian entre ejecuciones; eso solo se hace a propósito, como en MC Dropout.",
+  "relacionados": [
+   "regularizacion",
+   "modoentrenamiento",
+   "incertidumbre",
+   "stochasticdepth"
+  ]
+ },
+ "incertidumbre": {
+  "explicacion": "Una predicción sola no te dice cuánto confiar en ella. Una forma de estimarlo es perturbar el modelo y observar cuánto varía la respuesta: con MC Dropout dejás el dropout activo en inferencia, hacés varias pasadas y mirás la media y la dispersión. Mucha variación sugiere un caso donde el modelo está menos seguro, y puede servir para derivarlo a revisión humana. El costo es ejecutar la red varias veces por ejemplo.",
+  "cuidado": "Es una aproximación: poca dispersión no garantiza que la predicción sea correcta ni que esté calibrada.",
+  "relacionados": [
+   "dropout",
+   "calibracion",
+   "inferencia",
+   "diversidad"
+  ]
+ },
+ "bloqueresidual": {
+  "explicacion": "Al apilar muchas capas, la señal y el gradiente se degradan y entrenar se vuelve difícil. El bloque residual calcula y = x + b(x): la entrada pasa intacta por un atajo y las capas internas solo aprenden una corrección. Si no hace falta corregir, b puede acercarse a cero. El atajo además da un camino directo al gradiente. Es la base de ResNet y de los Transformers.",
+  "cuidado": "Para sumar, x y b(x) tienen que tener la misma forma; si no, hay que proyectar el atajo.",
+  "relacionados": [
+   "conexionresidual",
+   "skipconnection",
+   "stochasticdepth",
+   "bottleneck"
+  ]
+ },
+ "stochasticdepth": {
+  "explicacion": "Regulariza redes residuales profundas saltando bloques enteros al azar durante el entrenamiento: se omite la corrección b(x) y la entrada sigue por el atajo. Así cada paso entrena una red de distinta profundidad y los bloques no dependen tanto unos de otros. En inferencia se usan todos. Suele asignarse una probabilidad de descarte que crece con la profundidad. Solo ahorra cómputo si realmente no calculás la rama descartada.",
+  "cuidado": "Necesita un camino residual; sin él, descartar un bloque cortaría la información.",
+  "relacionados": [
+   "p",
+   "droppath",
+   "layerdrop",
+   "bloqueresidual",
+   "dropout"
+  ]
+ },
+ "p": {
+  "explicacion": "En Stochastic Depth y DropPath, p controla cuán seguido se descarta la corrección de un bloque. Un valor de cero significa no descartar nunca; cuanto más alto, más fuerte la regularización. Es común usar valores bajos en los primeros bloques y aumentarlos linealmente hacia los finales, porque las primeras capas extraen información que todo lo demás necesita. El valor máximo se ajusta con validación.",
+  "cuidado": "Algunas fuentes y librerías definen la probabilidad de conservar en lugar de la de descartar: revisá la convención.",
+  "relacionados": [
+   "stochasticdepth",
+   "droppath",
+   "bloqueresidual"
+  ]
+ },
+ "droppath": {
+  "explicacion": "Es el nombre con el que suele aparecer Stochastic Depth en Transformers y bibliotecas como timm. Durante el entrenamiento anula al azar la salida de una rama residual, como la de atención o la de la red feed-forward, y deja pasar la entrada por el atajo. En implementaciones habituales la decisión es por ejemplo y se aplica una máscara con reescalado. En inferencia no descarta nada. Sirve contra el sobreajuste en modelos profundos.",
+  "cuidado": "Aplicado con máscara por ejemplo, la rama se calcula igual y no ahorra tiempo.",
+  "relacionados": [
+   "stochasticdepth",
+   "p",
+   "layerdrop",
+   "ffn"
+  ]
+ },
+ "layerdrop": {
+  "explicacion": "Propone saltear capas completas de un Transformer durante el entrenamiento, para que el modelo aprenda a no depender de ninguna en particular. La diferencia con usarlo solo como regularizador es el objetivo: después querés quitar capas en inferencia y obtener un modelo más liviano sin volver a entrenar, como plantean Fan y coautores. Considerálo si anticipás que vas a necesitar versiones más chicas, y medí la pérdida de calidad al podar.",
+  "cuidado": "No esperes la misma tolerancia a la poda en un modelo que se entrenó sin LayerDrop.",
+  "relacionados": [
+   "stochasticdepth",
+   "droppath",
+   "dropout",
+   "inferencia"
+  ]
+ },
+ "loss": {
+  "explicacion": "El entrenamiento necesita un número que diga cuán mal está el modelo y que permita calcular hacia dónde corregir. Esa es la loss o pérdida: compara predicciones con objetivos y debe ser derivable para obtener gradientes. Por ejemplo, error cuadrático en regresión y entropía cruzada en clasificación. Es distinta de la métrica, que informa desempeño en términos interpretables y no necesita derivarse. Podés definir una propia cuando el problema penaliza ciertos errores de forma particular.",
+  "cuidado": "Que baje la loss de entrenamiento no implica que el modelo generalice; mirá validación.",
+  "relacionados": [
+   "perdida",
+   "metrica",
+   "gradienteg",
+   "logloss"
+  ]
+ },
+ "stateful": {
+  "explicacion": "Describe un objeto que conserva información entre llamadas. Una métrica stateful acumula conteos o sumas lote tras lote y calcula el resultado al final, en lugar de promediar resultados parciales, lo que sería incorrecto para métricas como la precisión. También hay capas recurrentes que guardan su estado entre lotes consecutivos. Usalo cuando el cálculo depende de todo lo visto, y definí cuándo se reinicia.",
+  "cuidado": "Si no reiniciás el estado entre épocas o conjuntos, arrastrás valores anteriores.",
+  "relacionados": [
+   "metrica",
+   "trainstep",
+   "lotebatch",
+   "estadooculto"
+  ]
+ },
+ "trainstep": {
+  "explicacion": "En Keras, fit se encarga del bucle, y train_step es el método que define qué pasa con cada lote: pasada hacia adelante, pérdida, gradientes, actualización y métricas. Sobrescribirlo te permite cambiar la lógica de entrenamiento, por ejemplo con varias pérdidas o dos modelos, sin perder callbacks ni el resto de fit. Es la opción intermedia entre usar fit tal cual y escribir un bucle completo a mano.",
+  "cuidado": "Al sobrescribirlo tenés que actualizar y devolver las métricas, y el código depende de la versión y backend de Keras.",
+  "relacionados": [
+   "step",
+   "forward",
+   "backward",
+   "trainer",
+   "stateful"
+  ]
+ },
+ "tracing": {
+  "explicacion": "Ejecutar operación por operación en Python tiene sobrecarga y dificulta optimizar. Con tf.function, TensorFlow ejecuta tu función una vez con tensores simbólicos para registrar sus operaciones y construir un grafo, que luego reutiliza. JAX hace algo parecido al compilar con jit. Eso acelera llamadas repetidas, pero el código Python común corre solo durante el trazado. Para mensajes o aleatoriedad en cada ejecución usá las operaciones de la librería.",
+  "ejemplo": "Un print dentro de la función aparece al trazar y no en las llamadas siguientes que reutilizan el grafo.",
+  "relacionados": [
+   "retracing",
+   "autograph",
+   "grafo",
+   "tensorsimbolico",
+   "jit"
+  ]
+ },
+ "retracing": {
+  "explicacion": "Un grafo trazado vale para una firma de argumentos: tipos, formas y ciertos valores de Python. Si llamás la función con una firma nueva, TensorFlow tiene que volver a trazar y construir otro grafo. Si pasa en casi cada llamada, perdés la ventaja de compilar y hasta podés ir más lento. Se evita pasando tensores en lugar de números de Python, o fijando input_signature con las formas admitidas.",
+  "cuidado": "Los valores de Python como argumentos son una causa típica de trazados repetidos.",
+  "relacionados": [
+   "tracing",
+   "autograph",
+   "tensorsimbolico",
+   "shape"
+  ]
+ },
+ "autograph": {
+  "explicacion": "Un grafo no entiende directamente las sentencias de control de Python cuando dependen de tensores. AutoGraph, parte de tf.function, reescribe if, for y while en operaciones de grafo equivalentes, de modo que la decisión se tome al ejecutar y no solo al trazar. Te permite escribir código natural y aun así compilarlo. Cuando la conversión falla o es confusa, podés usar explícitamente operaciones como tf.cond o tf.while_loop.",
+  "cuidado": "No convierte todo Python: efectos como agregar a una lista requieren estructuras como tf.TensorArray.",
+  "relacionados": [
+   "tracing",
+   "retracing",
+   "grafo"
+  ]
+ },
+ "forward": {
+  "explicacion": "Es la primera mitad de un paso de entrenamiento: las entradas recorren la red capa por capa hasta producir la predicción, y con el objetivo se calcula la pérdida usando los parámetros actuales. Mientras tanto, el sistema de diferenciación registra las operaciones que luego permitirán calcular gradientes. En inferencia solo se hace esta parte, sin registrar nada. Si algo falla aquí, suele ser un problema de formas, tipos o dispositivo.",
+  "cuidado": "El forward no modifica los pesos entrenables, aunque capas como BatchNorm sí actualizan sus estadísticas en modo entrenamiento.",
+  "relacionados": [
+   "backward",
+   "optimizerstep",
+   "loss",
+   "grafodecomputo"
+  ]
+ },
+ "backward": {
+  "explicacion": "Una vez calculada la pérdida, hace falta saber cuánta responsabilidad tiene cada parámetro. El backward recorre el grafo de cómputo en sentido inverso aplicando la regla de la cadena y obtiene el gradiente de la pérdida respecto de cada peso. Todavía no cambia nada: solo calcula. En PyTorch lo dispara loss.backward(), y en TensorFlow se obtiene con GradientTape. Luego el optimizador usa esos gradientes.",
+  "cuidado": "PyTorch acumula gradientes en cada llamada; limpialos antes del siguiente paso si no querés sumarlos.",
+  "relacionados": [
+   "backpropagation",
+   "forward",
+   "autograd",
+   "optimizerstep"
+  ]
+ },
+ "optimizerstep": {
+  "explicacion": "Es el momento en que el modelo efectivamente cambia. Después del forward y del backward, el optimizador toma los gradientes y aplica su regla, con la tasa de aprendizaje y su estado interno, para modificar los parámetros. En PyTorch es optimizer.step() y en TensorFlow apply_gradients. Separarlo del cálculo de gradientes permite intercalar recorte o acumulación entre ambos, algo útil en bucles de entrenamiento propios.",
+  "cuidado": "El recorte de gradientes va después del backward y antes de este paso.",
+  "relacionados": [
+   "optimizador",
+   "backward",
+   "step",
+   "clipping"
+  ]
+ },
+ "modoentrenamiento": {
+  "explicacion": "Algunas capas no deben comportarse igual al aprender que al predecir. En modo entrenamiento, Dropout apaga activaciones y BatchNorm usa las estadísticas del lote y actualiza sus promedios; en evaluación, Dropout se desactiva y BatchNorm usa los promedios acumulados. En PyTorch se alterna con model.train() y model.eval(); en Keras, con el argumento training. Verificalo siempre que escribas el bucle a mano.",
+  "cuidado": "Evaluar en modo entrenamiento distorsiona las métricas; y eval no desactiva el cálculo de gradientes.",
+  "relacionados": [
+   "dropout",
+   "estadisticasdebatchnorm",
+   "inferencia",
+   "forward"
+  ]
+ },
+ "grafodecomputo": {
+  "explicacion": "Para derivar automáticamente una expresión compleja hay que recordar cómo se obtuvo. El grafo de cómputo registra las operaciones como nodos conectados con los valores que consumen y producen. Al retroceder desde la pérdida, cada operación aporta su derivada local y la regla de la cadena las combina. En PyTorch el grafo se construye dinámicamente en cada forward, así que puede cambiar con el flujo de control de tu código.",
+  "cuidado": "Guardar tensores que conservan el grafo, por ejemplo al acumular la pérdida, consume memoria; extraé el número.",
+  "relacionados": [
+   "autograd",
+   "backward",
+   "grafo",
+   "tensor"
+  ]
+ },
+ "autograd": {
+  "explicacion": "Calcular derivadas a mano para millones de parámetros sería inviable y propenso a errores. Autograd, el sistema de PyTorch, registra las operaciones sobre tensores que piden gradiente y, al llamar backward, recorre ese registro al revés aplicando la regla de la cadena. Vos definís solo el cálculo hacia adelante. Cuando no necesitás gradientes, como en evaluación, usá torch.no_grad() para ahorrar memoria y tiempo.",
+  "cuidado": "Por defecto libera el grafo después del primer backward; volver a llamarlo da error.",
+  "relacionados": [
+   "grafodecomputo",
+   "backward",
+   "backpropagation",
+   "tensor"
+  ]
+ },
+ "nnmodule": {
+  "explicacion": "Es la clase base de PyTorch para organizar modelos. Definís en el constructor las capas y en forward cómo se conectan; el módulo registra automáticamente los parámetros y los submódulos, lo que permite pasarlos al optimizador, moverlos a la GPU, cambiar de modo y guardar su estado. Se pueden anidar módulos para armar bloques reutilizables. Usalo para cualquier red o capa propia.",
+  "cuidado": "Capas guardadas en una lista común de Python no quedan registradas: usá nn.ModuleList.",
+  "relacionados": [
+   "autograd",
+   "capa",
+   "modoentrenamiento",
+   "checkpoint"
+  ]
+ },
+ "dataloader": {
+  "explicacion": "Separa la lectura de datos de la lógica de entrenamiento. Recibe un dataset que sabe devolver un ejemplo y entrega lotes, con opción de mezclar el orden y cargar en paralelo mediante procesos auxiliares. Así el bucle solo itera sobre lotes. Es la forma habitual de alimentar un modelo en PyTorch. Si la GPU queda esperando, revisá la cantidad de workers y la memoria fijada, midiendo el efecto en tu equipo.",
+  "cuidado": "Más workers no siempre es mejor: consumen memoria y tienen costo de arranque.",
+  "relacionados": [
+   "lotebatch",
+   "pipelinededatos",
+   "prefetch",
+   "cuellodebotella"
+  ]
+ },
+ "boilerplate": {
+  "explicacion": "Es el código que repetís casi igual en cada proyecto: el bucle de épocas, mover tensores al dispositivo, poner a cero gradientes, registrar métricas y guardar checkpoints. No aporta nada específico a tu modelo y es un lugar común para errores sutiles. Herramientas como PyTorch Lightning lo encapsulan para que escribas solo la lógica propia. Conviene entender primero el bucle manual, así sabés qué te está automatizando la herramienta.",
+  "relacionados": [
+   "trainer",
+   "optimizerstep",
+   "checkpoint",
+   "callback"
+  ]
+ },
+ "trainer": {
+  "explicacion": "Es el componente que orquesta el entrenamiento por vos: recorre épocas y lotes, ejecuta backward y el optimizador, maneja dispositivos, precisión mixta, validación, logs y checkpoints. En PyTorch Lightning le pasás un módulo y los datos; en Hugging Face, el modelo, los argumentos y los datasets. Te conviene cuando querés escalar o estandarizar proyectos sin reescribir el bucle. Si necesitás control muy particular, podés personalizar sus pasos.",
+  "cuidado": "Revisá los valores por defecto, como límites de épocas y uso de dispositivos.",
+  "relacionados": [
+   "boilerplate",
+   "ddp",
+   "trainstep",
+   "checkpoint"
+  ]
+ },
+ "ddp": {
+  "explicacion": "Cuando un solo dispositivo es lento, DistributedDataParallel reparte el trabajo: cada proceso tiene una copia del modelo en su GPU y recibe una porción distinta de los datos. Tras calcular gradientes, se promedian entre todos, de modo que las copias se actualizan igual y siguen sincronizadas. Usalo al escalar a varias GPU o máquinas. El lote efectivo crece con la cantidad de dispositivos, y eso puede pedir reajustar la tasa de aprendizaje.",
+  "cuidado": "En notebooks no funciona igual que en un script; Lightning ofrece una estrategia específica o conviene usar un archivo .py.",
+  "relacionados": [
+   "allreduce",
+   "batchglobal",
+   "batchporreplica",
+   "speedup"
+  ]
+ },
+ "pipelinededatos": {
+  "explicacion": "Entre los archivos crudos y los lotes que consume la red hay que leer, decodificar, transformar, mezclar y agrupar. El pipeline de datos encadena esos pasos de forma declarativa y puede ejecutarlos en paralelo y adelantarse al entrenamiento. Así evitás cargar todo en memoria y que el acelerador quede ocioso. En TensorFlow se arma con tf.data. El orden de las operaciones importa para el rendimiento y para la aleatoriedad.",
+  "ejemplo": "Leer archivos, aplicar map, guardar en cache, mezclar, agrupar en lotes y terminar con prefetch.",
+  "cuidado": "Si usás cache después de shuffle, congelás un mismo orden para todas las épocas.",
+  "relacionados": [
+   "evaluacionperezosa",
+   "prefetch",
+   "cache",
+   "cuellodebotella",
+   "dataloader"
+  ]
+ },
+ "evaluacionperezosa": {
+  "explicacion": "Permite trabajar con datos que no entran en memoria. Al definir las transformaciones no se ejecuta nada: solo se describe la receta. Los elementos se leen y procesan cuando el consumidor los pide, uno o un lote por vez. Además, la librería puede ver la cadena completa y organizarla mejor. Aparece en tf.data, en los generadores de Python y en motores de dataframes como Polars.",
+  "cuidado": "Los errores pueden aparecer recién al iterar y no en la línea donde definiste la transformación.",
+  "relacionados": [
+   "lazy",
+   "pipelinededatos",
+   "generador",
+   "perezoso"
+  ]
+ },
+ "buffer": {
+  "explicacion": "Es una zona de espera que desacopla etapas o permite operar sin tener todo el dataset a mano. En el mezclado de tf.data, se llena con una cantidad de elementos, se elige uno al azar y se repone con el siguiente. En prefetch guarda lotes ya preparados. Un buffer más grande mejora la mezcla, pero ocupa más memoria y tarda más en llenarse.",
+  "cuidado": "Un buffer de shuffle chico sobre datos ordenados por clase apenas los mezcla.",
+  "relacionados": [
+   "prefetch",
+   "pipelinededatos",
+   "shuffle",
+   "cache"
+  ]
+ },
+ "prefetch": {
+  "explicacion": "Si preparar datos y entrenar ocurren en serie, el acelerador espera mientras la CPU lee y viceversa. Prefetch superpone ambas tareas: mientras el modelo procesa un lote, se prepara el siguiente y se deja en un buffer. En tf.data se agrega al final del pipeline, con AUTOTUNE para que ajuste la cantidad. Reduce los tiempos muertos, aunque no arregla una etapa que es en sí demasiado lenta.",
+  "relacionados": [
+   "buffer",
+   "pipelinededatos",
+   "cuellodebotella",
+   "dataloader"
+  ]
+ },
+ "cache": {
+  "explicacion": "Evita repetir trabajo caro: la primera vez calculás el resultado y lo guardás, y las siguientes lo leés. En un pipeline de datos permite no volver a leer y decodificar en cada época; en otros contextos conserva consultas o respuestas ya obtenidas. Conviene cuando el cálculo se repite y el resultado cabe en memoria o disco. Hay que decidir cuándo deja de ser válido.",
+  "cuidado": "No caches transformaciones aleatorias, como augmentation: repetirías siempre la misma variante.",
+  "relacionados": [
+   "pipelinededatos",
+   "prefetch",
+   "kvcache",
+   "augmentation"
+  ]
+ },
+ "cuellodebotella": {
+  "explicacion": "En una cadena de etapas, el ritmo total lo marca la más lenta. Optimizar otra cosa casi no cambia el tiempo final. En entrenamiento puede ser la lectura de disco, el preprocesamiento en CPU, la transferencia a la GPU o el cómputo mismo. Antes de cambiar código, medí con un profiler o cronometrando cada etapa por separado. Cuando lo resolvés, aparece el siguiente, así que volvé a medir.",
+  "ejemplo": "Una GPU con baja utilización durante el entrenamiento suele indicar que los datos llegan tarde.",
+  "relacionados": [
+   "profiling",
+   "prefetch",
+   "pipelinededatos",
+   "throughput"
+  ]
+ },
+ "serializar": {
+  "explicacion": "Los objetos en memoria no se pueden escribir en un archivo ni enviar por red tal como están. Serializar es convertirlos en una secuencia de bytes con un formato definido, para después reconstruirlos. En TensorFlow, cada ejemplo se serializa antes de guardarlo en un TFRecord. La elección del formato afecta tamaño, velocidad y compatibilidad entre lenguajes. Siempre necesitás saber cómo se escribió para poder leerlo.",
+  "cuidado": "No deserialices con pickle archivos de origen no confiable: pueden ejecutar código.",
+  "relacionados": [
+   "protobuf",
+   "registro",
+   "schema",
+   "exportar"
+  ]
+ },
+ "registro": {
+  "explicacion": "En un archivo TFRecord, los datos se guardan como una sucesión de registros: bloques de bytes, cada uno con su longitud y controles de integridad. Normalmente cada registro contiene un ejemplo serializado. Esa estructura permite leer secuencialmente grandes volúmenes sin cargar todo el archivo. El registro no describe su contenido: para interpretarlo necesitás conocer cómo fue serializado y qué campos espera el parser.",
+  "cuidado": "Al estar pensado para lectura secuencial, no sirve para acceder directamente a un ejemplo cualquiera.",
+  "relacionados": [
+   "serializar",
+   "protobuf",
+   "checksumcrc",
+   "schema",
+   "shard"
+  ]
+ },
+ "protobuf": {
+  "explicacion": "Protocol Buffers es un formato binario creado por Google para serializar datos estructurados de forma compacta. Se define el esquema de los mensajes y se genera código para escribirlos y leerlos desde distintos lenguajes. TensorFlow lo usa en tf.train.Example, donde cada ejemplo es un conjunto de características con nombre que pueden ser bytes, enteros o flotantes. Lo vas a encontrar al crear TFRecords.",
+  "cuidado": "No es legible a simple vista y para interpretarlo bien necesitás el esquema correspondiente.",
+  "relacionados": [
+   "serializar",
+   "registro",
+   "schema"
+  ]
+ },
+ "checksumcrc": {
+  "explicacion": "Los archivos pueden dañarse al copiarse, transferirse o guardarse. Un checksum CRC es un número calculado a partir de los bytes; al leer se vuelve a calcular y se compara. Si no coinciden, los datos cambiaron y el lector puede fallar en lugar de usar información corrupta. TFRecord lo incluye en cada registro. Detecta errores accidentales de manera eficiente. Si aparece, volvé a generar o descargar el archivo.",
+  "cuidado": "No protege contra modificaciones maliciosas; para eso se usan hashes criptográficos o firmas.",
+  "relacionados": [
+   "registro",
+   "hash",
+   "serializar"
+  ]
+ },
+ "schema": {
+  "explicacion": "Describe qué campos tiene un dato, de qué tipo es cada uno y, a veces, su forma. Sirve como contrato entre quien escribe y quien lee. Para parsear un TFRecord le das a TensorFlow una descripción de las características esperadas; si no coincide con lo escrito, falla o devuelve valores por defecto. Conviene versionarlo junto al código y validar los datos contra él antes de entrenar.",
+  "cuidado": "Un cambio de nombre o tipo de campo puede romper lectores existentes.",
+  "relacionados": [
+   "protobuf",
+   "registro",
+   "schemaevolution",
+   "esquema"
+  ]
+ },
+ "shard": {
+  "explicacion": "Dividir un dataset grande en varios archivos permite leerlos en paralelo, repartirlos entre trabajadores y mezclar mejor el orden en que se procesan. Cada parte es un shard. Es habitual en TFRecord y en los pesos de modelos grandes que se descargan para el navegador. Elegí una cantidad que produzca archivos manejables: demasiados archivos diminutos agregan sobrecarga y muy pocos limitan el paralelismo.",
+  "cuidado": "En entrenamiento distribuido, asegurate de que cada trabajador reciba una porción distinta.",
+  "relacionados": [
+   "sharding",
+   "registro",
+   "pipelinededatos",
+   "modeljson"
+  ]
+ },
+ "preprocesamiento": {
+  "explicacion": "La red solo opera con números en ciertos formatos y rangos. El preprocesamiento transforma lo crudo en eso: escalar píxeles, normalizar columnas, codificar categorías, tokenizar texto o redimensionar imágenes. Debe ser idéntico al entrenar y al predecir, por eso puede incluirse como capas dentro del modelo, de modo que viaje con él. Las estadísticas que necesite se calculan solo con los datos de entrenamiento.",
+  "cuidado": "Un rango de entrada distinto del que espera un modelo preentrenado degrada resultados sin dar error.",
+  "relacionados": [
+   "adapt",
+   "trainserveskew",
+   "vocabulario",
+   "featurescaling"
+  ]
+ },
+ "adapt": {
+  "explicacion": "Algunas capas de preprocesamiento de Keras necesitan aprender datos del conjunto antes de usarse: la media y varianza en Normalization, o la lista de términos en StringLookup y TextVectorization. El método adapt recorre los datos y fija ese estado. No es entrenamiento por gradiente. Se ejecuta antes de entrenar y el resultado queda guardado dentro de la capa, así se aplica igual en producción.",
+  "cuidado": "Adaptá solo con entrenamiento; incluir validación o test es fuga de información.",
+  "relacionados": [
+   "preprocesamiento",
+   "vocabulario",
+   "normalizar",
+   "fittransform"
+  ]
+ },
+ "vocabulario": {
+  "explicacion": "Para convertir categorías o palabras en números hace falta una lista de cuáles se conocen y qué índice corresponde a cada una. Esa lista es el vocabulario, normalmente construida con los datos de entrenamiento y a veces limitada a los elementos más frecuentes. Un vocabulario grande conserva más detalle pero agrega parámetros; uno chico manda más casos al grupo de desconocidos. Debe guardarse junto con el modelo.",
+  "cuidado": "Cambiar el orden del vocabulario invalida los índices que el modelo aprendió.",
+  "relacionados": [
+   "oov",
+   "adapt",
+   "tokenizer",
+   "token"
+  ]
+ },
+ "oov": {
+  "explicacion": "Significa fuera del vocabulario: un valor que aparece al usar el modelo y no estaba en la lista conocida. Sin un plan, el sistema fallaría o lo confundiría con otro. Las capas de búsqueda de Keras reservan uno o más índices para estos casos. Podés ampliar el vocabulario, usar varios casilleros OOV o tokenizar en unidades más pequeñas que la palabra. Monitorear su frecuencia ayuda a detectar cambios en los datos.",
+  "ejemplo": "Una ciudad nueva que no apareció en entrenamiento cae en el índice reservado para desconocidos.",
+  "relacionados": [
+   "vocabulario",
+   "colision",
+   "datadrift",
+   "tokenizer"
+  ]
+ },
+ "colision": {
+  "explicacion": "Cuando se codifican categorías con hashing, cada valor se asigna a uno de un número fijo de casilleros sin mantener vocabulario. Si dos categorías distintas caen en el mismo, hay colisión y el modelo no puede diferenciarlas por ese campo. Más casilleros reducen su frecuencia a costa de más memoria. El hashing conviene con cardinalidades altas o categorías que aparecen continuamente, si podés tolerar algunas mezclas.",
+  "cuidado": "Son inevitables cuando hay más categorías posibles que casilleros disponibles.",
+  "relacionados": [
+   "hash",
+   "oov",
+   "vocabulario",
+   "onehot"
+  ]
+ },
+ "trainserveskew": {
+  "explicacion": "Es la diferencia entre cómo se preparan los datos al entrenar y al servir el modelo. Aunque el modelo sea correcto, recibe entradas que no se parecen a las que aprendió y su desempeño cae, a menudo sin errores visibles. Surge al reimplementar transformaciones en otro lenguaje o usar estadísticas distintas. Se previene compartiendo un único código de preprocesamiento o incluyéndolo dentro del modelo exportado.",
+  "ejemplo": "Entrenar con píxeles escalados y enviar en producción los valores originales.",
+  "relacionados": [
+   "preprocesamiento",
+   "datadrift",
+   "offlinestore",
+   "onlinestore"
+  ]
+ },
+ "catalogo": {
+  "explicacion": "Un catálogo reúne datasets identificados por nombre, con una forma uniforme de pedirlos. En TensorFlow Datasets podés cargar uno con tfds.load y obtener datos e información sin escribir vos la descarga y el parseo. Facilita experimentar y reproducir comparaciones entre proyectos. Antes de usar un dataset, revisá su documentación, licencia, particiones y posibles sesgos, porque estar en el catálogo no garantiza que sirva para tu caso.",
+  "cuidado": "Algunos datasets son muy grandes y ocupan mucho disco al prepararse.",
+  "relacionados": [
+   "builder",
+   "split",
+   "metadata",
+   "version"
+  ]
+ },
+ "builder": {
+  "explicacion": "En TensorFlow Datasets, el builder es el objeto que encapsula todo sobre un dataset: de dónde descargarlo, cómo convertirlo a un formato propio, qué particiones tiene y qué características ofrece. Podés consultar su información antes de bajar nada pesado, preparar los datos y luego leerlos. Usalo en lugar de tfds.load cuando querés controlar esos pasos por separado o crear tu propio dataset reutilizable.",
+  "cuidado": "La primera preparación puede tardar; luego se reutiliza lo guardado en disco.",
+  "relacionados": [
+   "catalogo",
+   "split",
+   "metadata",
+   "version"
+  ]
+ },
+ "split": {
+  "explicacion": "Para saber si un modelo generaliza no podés evaluarlo con lo mismo que usó para aprender. Un split es una partición con un propósito: entrenamiento para ajustar, validación para decidir entre opciones y test para la estimación final. TFDS permite pedirlos por nombre y recortar porcentajes. La forma de dividir debe respetar la estructura de los datos, como el tiempo o los grupos.",
+  "ejemplo": "Tomar una parte del split de entrenamiento como validación mediante la sintaxis de porcentajes de TFDS.",
+  "cuidado": "Si usás test para elegir hiperparámetros, deja de ser una estimación honesta.",
+  "relacionados": [
+   "train",
+   "validacion",
+   "test",
+   "trainvalidationtestsplit",
+   "leakage"
+  ]
+ },
+ "metadata": {
+  "explicacion": "Es la información que describe un dataset sin ser los ejemplos mismos: cuántos hay en cada partición, la forma y el tipo de cada característica, los nombres de las clases, la procedencia. En TensorFlow Datasets se obtiene pidiendo la información junto con los datos. Sirve para construir la capa de salida correcta, calcular steps por época y traducir índices a etiquetas sin escribir esos valores a mano.",
+  "relacionados": [
+   "catalogo",
+   "split",
+   "schema",
+   "version"
+  ]
+ },
+ "version": {
+  "explicacion": "Un mismo dataset puede cambiar: se corrigen etiquetas, se modifica el procesamiento o las particiones. La versión identifica una preparación concreta para que puedas saber con qué datos se obtuvo un resultado y repetirlo. En TFDS se puede indicar junto al nombre. Fijala en tus experimentos y registrala con el código y el modelo. Si comparás métricas entre versiones distintas, la diferencia puede venir de los datos.",
+  "relacionados": [
+   "catalogo",
+   "builder",
+   "reproducible",
+   "metadata"
+  ]
+ },
+ "canal": {
+  "explicacion": "Una imagen no es solo alto por ancho: cada posición puede tener varios valores. Un canal es una de esas capas: una imagen en escala de grises tiene uno y una RGB tiene tres. Dentro de una red convolucional, cada filtro produce un canal nuevo, llamado mapa de características, así que la profundidad suele crecer mientras el tamaño espacial disminuye. Revisá el orden de dimensiones que espera tu librería.",
+  "cuidado": "Keras suele poner los canales al final y PyTorch antes del alto y el ancho.",
+  "relacionados": [
+   "filtrokernel",
+   "pooling",
+   "tensor",
+   "shape"
+  ]
+ },
+ "filtrokernel": {
+  "explicacion": "Conectar cada píxel con cada neurona requiere demasiados parámetros e ignora que los patrones pueden aparecer en cualquier parte. Un filtro es una tabla pequeña de pesos que se desliza por la entrada, multiplica y suma en cada posición y genera un mapa que indica dónde aparece cierto patrón. Los pesos se comparten y se aprenden. Se usa en imágenes y también en secuencias o audio.",
+  "cuidado": "Cada filtro abarca todos los canales de entrada, no solo uno, salvo en convoluciones depthwise.",
+  "relacionados": [
+   "canal",
+   "stride",
+   "padding",
+   "camporeceptivo",
+   "conv1d"
+  ]
+ },
+ "stride": {
+  "explicacion": "Es el salto que da el filtro, o la ventana de pooling, entre una posición y la siguiente. Con stride uno recorre todas las posiciones; con stride mayor saltea y produce un mapa más chico, lo que ahorra cómputo y amplía el campo receptivo de las capas posteriores. Es una alternativa al pooling para reducir resolución. Elegilo según cuánto detalle espacial necesite tu tarea.",
+  "cuidado": "Un stride mayor que el tamaño del filtro deja posiciones sin mirar.",
+  "relacionados": [
+   "filtrokernel",
+   "padding",
+   "pooling",
+   "camporeceptivo"
+  ]
+ },
+ "padding": {
+  "explicacion": "Sin relleno, cada convolución reduce el mapa porque el filtro no puede centrarse en los bordes, y los píxeles de la orilla participan menos. El padding agrega ceros alrededor de la entrada para controlar el tamaño de salida y aprovechar mejor los bordes. En Keras, valid no rellena y same mantiene el tamaño cuando el stride es uno. En secuencias, la palabra también refiere a igualar largos.",
+  "cuidado": "Con stride mayor que uno, same no conserva el tamaño original.",
+  "relacionados": [
+   "stride",
+   "filtrokernel",
+   "paddingymascara",
+   "causal"
+  ]
+ },
+ "camporeceptivo": {
+  "explicacion": "Indica qué parte de la entrada original puede influir en una activación determinada. En la primera convolución es el tamaño del filtro; al apilar capas, aplicar strides, pooling o dilataciones, crece. Importa porque una salida no puede usar información que queda fuera de su campo: para reconocer objetos grandes o dependencias largas necesitás que sea suficiente. Calculalo al diseñar una arquitectura o al elegir dilataciones.",
+  "ejemplo": "Dos convoluciones consecutivas de tres por tres con stride uno cubren una zona de cinco por cinco.",
+  "cuidado": "El campo teórico puede ser mayor que la zona que efectivamente pesa en la salida.",
+  "relacionados": [
+   "filtrokernel",
+   "stride",
+   "dilataciond",
+   "pooling"
+  ]
+ },
+ "pooling": {
+  "explicacion": "Reduce el tamaño de los mapas de características resumiendo cada ventana en un número, normalmente el máximo o el promedio. Así baja el cómputo, amplía el campo receptivo y aporta cierta tolerancia a pequeños desplazamientos. No tiene pesos que aprender. Se intercala entre bloques convolucionales cuando no necesitás conservar toda la resolución. En tareas que requieren posiciones precisas, como segmentación, hay que usarlo con cuidado.",
+  "cuidado": "La información de posición exacta dentro de la ventana se pierde.",
+  "relacionados": [
+   "maxpooling",
+   "averagepooling",
+   "globalaveragepooling",
+   "invariancia",
+   "stride"
+  ]
+ },
+ "maxpooling": {
+  "explicacion": "Es el pooling que se queda con el valor más alto de cada ventana. La intuición: si un filtro detectó con fuerza un patrón en algún punto de la zona, eso importa más que su posición exacta. Reduce la resolución, conserva las respuestas intensas y no agrega parámetros. Es una elección habitual entre bloques de una CNN clásica, a menudo con ventana y stride de dos.",
+  "ejemplo": "En una ventana con valores 1, 7, 2 y 3, la salida es 7.",
+  "relacionados": [
+   "pooling",
+   "averagepooling",
+   "invariancia",
+   "filtrokernel"
+  ]
+ },
+ "averagepooling": {
+  "explicacion": "Resume cada ventana con el promedio de sus valores. A diferencia del máximo, todos aportan, así que suaviza el mapa y refleja la presencia general de una característica más que su pico. Se usa para reducir resolución en algunas arquitecturas y, aplicado a todo el mapa, como cierre de la red. Conviene cuando te interesa la intensidad media de la zona y no solo la respuesta más fuerte.",
+  "ejemplo": "En una ventana con valores 1, 7, 2 y 2, el promedio es 3.",
+  "cuidado": "Puede diluir una respuesta fuerte pero muy localizada.",
+  "relacionados": [
+   "pooling",
+   "maxpooling",
+   "globalaveragepooling"
+  ]
+ },
+ "globalaveragepooling": {
+  "explicacion": "Antes de clasificar hay que convertir los mapas en un vector. Aplanarlos genera muchísimas conexiones; el promedio global reduce cada canal a un único número promediando toda su superficie. El resultado tiene tantas componentes como canales, con muchos menos parámetros en la capa siguiente y menor riesgo de sobreajuste. También permite aceptar distintos tamaños de imagen si el resto de la red lo admite.",
+  "cuidado": "Descarta dónde ocurrió cada activación; no sirve por sí solo si la tarea necesita localizar.",
+  "relacionados": [
+   "averagepooling",
+   "pooling",
+   "canal",
+   "cabeza"
+  ]
+ },
+ "invariancia": {
+  "explicacion": "Una buena clasificación no debería cambiar porque el objeto se movió unos píxeles. La invariancia es esa propiedad: la salida se mantiene ante ciertas transformaciones de la entrada. El pooling aporta una tolerancia local a desplazamientos y la augmentation ayuda a aprenderla para rotaciones, recortes o cambios de luz. Decidí cuáles te interesan según la tarea, porque algunas transformaciones sí cambian la respuesta correcta.",
+  "cuidado": "La convolución es más bien equivariante a traslaciones; la invariancia de la red es solo aproximada. Voltear un dígito puede cambiar su significado.",
+  "relacionados": [
+   "pooling",
+   "augmentation",
+   "maxpooling"
+  ]
+ },
+ "arquitectura": {
+  "explicacion": "Es el diseño de la red: qué bloques la forman, en qué orden, con qué dimensiones y cómo se conectan. Determina la cantidad de parámetros, el costo de cómputo y qué tipo de patrones puede aprender con facilidad. En visión podés partir de familias conocidas como ResNet o EfficientNet en lugar de inventar una. Elegí según datos disponibles, precisión requerida y restricciones de latencia o memoria, midiendo en tu hardware.",
+  "cuidado": "La arquitectura no incluye los valores de los pesos: la misma puede estar sin entrenar o preentrenada.",
+  "relacionados": [
+   "bloque",
+   "conexionresidual",
+   "bottleneck",
+   "base"
+  ]
+ },
+ "bloque": {
+  "explicacion": "Las redes profundas se diseñan repitiendo módulos: un bloque agrupa varias capas, como convolución, normalización y activación, que se usan como unidad. Esto simplifica el diseño y permite escalar la profundidad variando cuántas veces se repite. Los bloques residuales, los de tipo Inception o las capas de un Transformer son ejemplos. Al programar, conviene encapsularlos en una función o clase para reutilizarlos.",
+  "cuidado": "La misma palabra se usa para otras cosas, como bloques de memoria o de bytes.",
+  "relacionados": [
+   "arquitectura",
+   "bloqueresidual",
+   "capa",
+   "subclassing"
+  ]
+ },
+ "conexionresidual": {
+  "explicacion": "Es un atajo que suma la entrada de un bloque a su salida. Permite que la información y el gradiente atraviesen la red sin depender de todas las transformaciones, lo que hace entrenables modelos muy profundos. El bloque aprende solo la diferencia que conviene agregar. La usan ResNet y las subcapas de los Transformers. Cuando las formas no coinciden, se proyecta la entrada antes de sumar.",
+  "cuidado": "Sumar no es concatenar: la suma conserva la dimensión y exige formas compatibles.",
+  "relacionados": [
+   "bloqueresidual",
+   "skipconnection",
+   "stochasticdepth",
+   "layernorm"
+  ]
+ },
+ "bottleneck": {
+  "explicacion": "Una convolución sobre muchos canales es cara. El bloque bottleneck primero reduce los canales con convoluciones de uno por uno, hace la operación costosa en ese espacio angosto y vuelve a expandirlos. Así permite redes más profundas con menos cómputo y parámetros. Aparece en las versiones profundas de ResNet. No lo confundas con el cuello de botella de rendimiento de un pipeline, que es la etapa más lenta.",
+  "cuidado": "Reducir demasiado los canales puede perder información útil.",
+  "relacionados": [
+   "bloqueresidual",
+   "depthwiseseparable",
+   "canal",
+   "arquitectura"
+  ]
+ },
+ "depthwiseseparable": {
+  "explicacion": "Una convolución común mezcla a la vez espacio y canales, con un costo alto. La separable en profundidad lo hace en dos pasos: primero aplica un filtro espacial a cada canal por separado y luego usa convoluciones de uno por uno para combinar canales. Reduce bastante las operaciones y los parámetros. Es la base de MobileNet y Xception, útil cuando tenés restricciones de cómputo, como en móviles.",
+  "cuidado": "Menos operaciones no siempre significa menor latencia; medí en el dispositivo de destino.",
+  "relacionados": [
+   "filtrokernel",
+   "canal",
+   "bottleneck",
+   "arquitectura"
+  ]
+ },
+ "base": {
+  "explicacion": "En transfer learning, la base es la red preentrenada sin su clasificador original: la parte que convierte imágenes u otros datos en características útiles. Sobre ella colocás una cabeza nueva para tu tarea. Al principio suele congelarse y luego, si hace falta, se descongela parcialmente. En Keras se obtiene, por ejemplo, con include_top en falso. Elegila según su costo y el parecido entre sus datos de origen y los tuyos.",
+  "cuidado": "Cada familia espera su propio preprocesamiento de entrada.",
+  "relacionados": [
+   "cabeza",
+   "congelar",
+   "finetuning",
+   "tareadeorigenydedestino"
+  ]
+ },
+ "augmentation": {
+  "explicacion": "Con pocos datos, la red memoriza detalles irrelevantes. La augmentation genera variantes durante el entrenamiento, como giros, recortes o cambios de brillo, que conservan la etiqueta, así el modelo ve más diversidad y aprende a ignorar esas diferencias. Se aplica al vuelo y solo al conjunto de entrenamiento. Elegí transformaciones que reflejen variaciones reales de tu problema. En detección o segmentación, las cajas y máscaras deben transformarse igual.",
+  "cuidado": "Una transformación que cambia el significado de la etiqueta introduce ruido.",
+  "relacionados": [
+   "invariancia",
+   "preprocesamiento",
+   "sobreajuste",
+   "boundingbox"
+  ]
+ },
+ "estadisticasdebatchnorm": {
+  "explicacion": "Durante el entrenamiento BatchNorm usa la media y varianza del lote, pero al predecir puede haber un solo ejemplo. Por eso mantiene promedios móviles de esas cantidades y los usa en inferencia. No se aprenden por gradiente, aunque sí cambian en modo entrenamiento. En transfer learning con datos escasos conviene mantener la base en modo inferencia para no reemplazarlas con estimaciones ruidosas.",
+  "cuidado": "Si validación difiere mucho de entrenamiento sin otra explicación, revisá estos promedios y el modo de la capa.",
+  "relacionados": [
+   "normalizar",
+   "modoentrenamiento",
+   "congelar",
+   "finetuning"
+  ]
+ },
+ "boundingbox": {
+  "explicacion": "Para detectar no alcanza con decir qué hay: también hay que decir dónde. La bounding box es un rectángulo que encierra un objeto, descrito por esquinas o por centro, ancho y alto, a veces en píxeles y a veces normalizado. El detector predice cajas junto con clases y puntajes. Es más barata de anotar que una máscara, aunque menos precisa con formas irregulares.",
+  "cuidado": "Confundir los formatos de coordenadas produce cajas desplazadas sin que aparezca un error.",
+  "relacionados": [
+   "iou",
+   "nms",
+   "etiquetayolo",
+   "apymap"
+  ]
+ },
+ "iou": {
+  "explicacion": "Mide cuánto coinciden dos regiones: divide el área de su intersección por el área de su unión. Vale cero si no se tocan y uno si son idénticas. En detección sirve para decidir si una caja predicha acierta a una real según un umbral, y dentro de NMS para identificar cajas repetidas. También se usa con máscaras de segmentación. El umbral elegido cambia las métricas, así que informalo.",
+  "ejemplo": "Dos cajas iguales tienen IoU uno; dos separadas, cero.",
+  "relacionados": [
+   "boundingbox",
+   "nms",
+   "apymap",
+   "precisionrecall"
+  ]
+ },
+ "nms": {
+  "explicacion": "Un detector suele proponer varias cajas muy parecidas para el mismo objeto. Non-Maximum Suppression ordena por puntaje, conserva la mejor y elimina las que se superponen con ella por encima de un umbral de IoU; luego repite con las restantes. Se aplica como posprocesamiento. Un umbral bajo elimina más cajas y puede borrar objetos reales muy juntos; uno alto deja duplicados.",
+  "cuidado": "Algunas arquitecturas, como DETR, están diseñadas para no necesitarlo.",
+  "relacionados": [
+   "iou",
+   "boundingbox",
+   "apymap"
+  ]
+ },
+ "precisionrecall": {
+  "explicacion": "En detección, la precisión responde qué fracción de lo que marcaste era correcto, y el recall qué fracción de los objetos reales encontraste. Una detección cuenta como acierto si coincide la clase y supera el umbral de IoU. Al subir el umbral de confianza suele ganar precisión y perder recall. Elegí el punto de operación según qué error cuesta más: falsas alarmas u objetos omitidos.",
+  "cuidado": "Mirar solo una de las dos es engañoso: pocas detecciones muy seguras pueden dejar casi todo sin encontrar.",
+  "relacionados": [
+   "precision",
+   "recall",
+   "iou",
+   "apymap"
+  ]
+ },
+ "apymap": {
+  "explicacion": "Resume el desempeño de un detector sin atarte a un único umbral de confianza. AP es el área bajo la curva precisión-recall de una clase; mAP es el promedio de las AP de todas las clases y, según el protocolo, también de varios umbrales de IoU. Sirve para comparar modelos bajo el mismo criterio de evaluación. Revisá además las AP por clase, porque el promedio puede ocultar categorías que funcionan mal.",
+  "cuidado": "Valores calculados con distintos umbrales de IoU o protocolos no son comparables.",
+  "relacionados": [
+   "precisionrecall",
+   "iou",
+   "averageprecisionap",
+   "nms"
+  ]
+ },
+ "prompt": {
+  "explicacion": "Es la indicación que le das a un modelo para decirle qué querés sin reentrenarlo. En un modelo de lenguaje es texto con instrucciones, contexto o ejemplos; en Segment Anything puede ser un punto, una caja o una máscara previa que señala el objeto. La calidad y claridad del prompt influyen en el resultado. Probá variantes sobre casos representativos y versioná las que usás en producción.",
+  "ejemplo": "En SAM, un clic sobre un objeto pide la máscara de esa zona; un punto negativo excluye el fondo.",
+  "cuidado": "Un prompt ambiguo admite varias respuestas válidas y el modelo puede elegir otra que la que esperabas.",
+  "relacionados": [
+   "fewshot",
+   "zeroshot",
+   "decoderdemascaras",
+   "llm"
+  ]
+ },
+ "encoderdeimagen": {
+  "explicacion": "En Segment Anything, es la red grande que procesa la imagen completa y la convierte en un embedding, una representación numérica rica. Es la parte costosa, pero se ejecuta una sola vez por imagen; después podés probar muchos prompts reutilizando ese resultado, lo que permite interactuar con rapidez. En otros modelos multimodales el término designa igualmente la rama que codifica imágenes. El tamaño elegido condiciona la memoria necesaria.",
+  "cuidado": "Si recalculás el embedding en cada clic, perdés la principal ventaja del diseño.",
+  "relacionados": [
+   "decoderdemascaras",
+   "prompt",
+   "embedding",
+   "dualencoder"
+  ]
+ },
+ "decoderdemascaras": {
+  "explicacion": "Es la parte liviana de Segment Anything: toma el embedding de la imagen y la codificación del prompt y produce una o varias máscaras con puntajes de calidad. Como es rápido, podés cambiar el punto o la caja y obtener respuesta sin reprocesar la imagen. Cuando la indicación es ambigua puede ofrecer varias opciones, por ejemplo una parte o el objeto completo, y vos o tu código eligen.",
+  "cuidado": "El puntaje más alto no garantiza que sea la máscara que buscabas; revisá o agregá más puntos.",
+  "relacionados": [
+   "encoderdeimagen",
+   "prompt",
+   "zeroshot",
+   "iou"
+  ]
+ },
+ "zeroshot": {
+  "explicacion": "Significa usar un modelo en una tarea o categorías para las que no lo entrenaste específicamente, sin darle ejemplos de ajuste. Es posible porque aprendió representaciones generales: CLIP compara una imagen con descripciones de clases en texto, y SAM segmenta objetos nuevos a partir de un prompt. Es útil para prototipar o cuando no hay etiquetas. Antes de confiar, medí con un conjunto propio y compará con ajustar el modelo.",
+  "ejemplo": "Clasificar una foto comparándola con las frases de cada categoría candidata.",
+  "cuidado": "Su desempeño puede caer mucho en dominios especializados.",
+  "relacionados": [
+   "fewshot",
+   "prompt",
+   "embeddingmultimodal",
+   "finetuning"
+  ]
+ },
+ "yolo11": {
+  "explicacion": "Es una familia de modelos de visión de Ultralytics, de la línea YOLO, que resuelve detección en una sola pasada y ofrece variantes para segmentación, pose, cajas orientadas y clasificación. Viene en varios tamaños que cambian precisión por velocidad y se usa con pocas líneas desde su librería. Conviene como punto de partida cuando necesitás detectar en tiempo casi real; elegí el tamaño midiendo con tus datos y tu hardware.",
+  "cuidado": "El nombre oficial es YOLO11, sin v. Revisá la licencia de Ultralytics antes de un uso comercial.",
+  "relacionados": [
+   "etiquetayolo",
+   "imgsz",
+   "letterbox",
+   "exportar",
+   "nms"
+  ]
+ },
+ "etiquetayolo": {
+  "explicacion": "Es el formato de anotación que espera el entrenamiento de detección: un archivo de texto por imagen, con una línea por objeto que indica el índice de clase y la caja como centro, ancho y alto. Las coordenadas van normalizadas por el tamaño de la imagen, entre cero y uno. El orden de las clases debe coincidir con la lista de nombres del archivo de configuración del dataset.",
+  "ejemplo": "Una línea contiene la clase seguida de centro horizontal, centro vertical, ancho y alto.",
+  "cuidado": "Escribir píxeles absolutos en lugar de valores normalizados es un error frecuente.",
+  "relacionados": [
+   "boundingbox",
+   "yolo11",
+   "imgsz",
+   "schema"
+  ]
+ },
+ "imgsz": {
+  "explicacion": "Define el tamaño al que se lleva cada imagen antes de entrar al modelo, tanto al entrenar como al predecir. Un valor mayor conserva más detalle y ayuda con objetos pequeños, pero consume más memoria y tiempo. Uno menor acelera a costa de precisión. Elegilo según el tamaño de los objetos y tus restricciones de latencia, comparando métricas. El redimensionado suele conservar la proporción usando letterbox.",
+  "cuidado": "Cambiarlo respecto del usado al entrenar puede alterar el desempeño.",
+  "relacionados": [
+   "letterbox",
+   "yolo11",
+   "preprocesamiento",
+   "camporeceptivo"
+  ]
+ },
+ "letterbox": {
+  "explicacion": "Estirar una imagen para que encaje en un formato fijo deforma los objetos. Letterbox la escala conservando la proporción hasta que entra en el lienzo y rellena el espacio sobrante con un color uniforme. Se usa en el preprocesamiento de detectores como YOLO. Al interpretar las predicciones hay que deshacer el escalado y el relleno para que las cajas vuelvan a las coordenadas de la imagen original.",
+  "ejemplo": "Una imagen apaisada en un lienzo cuadrado queda con bandas arriba y abajo.",
+  "cuidado": "Si implementás la inferencia por tu cuenta y olvidás deshacerlo, las cajas salen corridas.",
+  "relacionados": [
+   "imgsz",
+   "boundingbox",
+   "padding",
+   "preprocesamiento"
+  ]
+ },
+ "exportar": {
+  "explicacion": "El modelo entrenado en una librería no siempre es lo más conveniente para ejecutarlo en producción. Exportar lo convierte a otro formato, como ONNX, TensorRT o TensorFlow Lite, que puede correr en otros entornos o aprovechar optimizaciones del hardware. Usalo al llevar el modelo a un servidor, móvil o navegador. Después compará salidas, precisión y latencia con el original, porque la conversión puede introducir diferencias.",
+  "cuidado": "No todas las operaciones se convierten, y el preprocesamiento puede quedar afuera del archivo exportado.",
+  "relacionados": [
+   "onnx",
+   "savedmodel",
+   "cuantizacion",
+   "trainserveskew"
+  ]
+ },
+ "secuencia": {
+  "explicacion": "Es un conjunto de datos donde la posición importa: reordenarlos cambia el significado. Una serie temporal, una frase o una señal de audio son secuencias, a menudo de largo variable. Los modelos para este tipo de datos, como redes recurrentes, convoluciones unidimensionales o Transformers, usan el orden y las dependencias entre posiciones. En Keras, las capas recurrentes esperan una forma de lote, pasos y características.",
+  "cuidado": "Mezclar los elementos dentro de la secuencia destruye la información; en series temporales tampoco partas al azar.",
+  "relacionados": [
+   "timestept",
+   "estadoocultoht",
+   "forecasting",
+   "token"
+  ]
+ },
+ "timestept": {
+  "explicacion": "Es cada posición de una secuencia, indicada por t. Puede ser un instante en una serie, un token en un texto o un cuadro de audio. En cada uno hay un vector de características, y los modelos recurrentes procesan los pasos en orden actualizando su estado. El término no implica que el intervalo sea tiempo físico. Tener claras las dimensiones de lote, pasos y características evita muchos errores de forma.",
+  "cuidado": "En modelos de difusión, t refiere al nivel de ruido y no a una posición de la secuencia.",
+  "relacionados": [
+   "secuencia",
+   "estadoocultoht",
+   "lookbackl",
+   "t"
+  ]
+ },
+ "estadoocultoht": {
+  "explicacion": "Una red recurrente necesita recordar lo anterior sin guardar toda la historia. El estado oculto h_t es un vector que se calcula combinando la entrada del paso actual con el estado anterior, mediante pesos que se aprenden. Resume lo visto hasta t y se usa para predecir o para alimentar el paso siguiente. Su tamaño define cuánta información puede conservar. En redes simples, las dependencias lejanas tienden a perderse.",
+  "cuidado": "Tiene capacidad limitada: no es una copia fiel de todo el pasado.",
+  "relacionados": [
+   "pesoscompartidos",
+   "bptt",
+   "hiddenstateht",
+   "cellstatect",
+   "timestept"
+  ]
+ },
+ "pesoscompartidos": {
+  "explicacion": "En una red recurrente, la misma celda con los mismos pesos se aplica en todos los pasos. Así el número de parámetros no crece con el largo de la secuencia y lo aprendido en una posición sirve en otras. Las convoluciones aplican una idea parecida en el espacio. La consecuencia en el entrenamiento recurrente es que el gradiente de cada peso suma las contribuciones de todos los pasos.",
+  "cuidado": "Multiplicar repetidamente por los mismos pesos favorece que el gradiente explote o se desvanezca.",
+  "relacionados": [
+   "estadoocultoht",
+   "bptt",
+   "filtrokernel",
+   "timestept"
+  ]
+ },
+ "bptt": {
+  "explicacion": "Backpropagation Through Time permite entrenar redes recurrentes. Se imagina la red desenrollada: una copia de la celda por cada paso, todas con los mismos pesos, y se propaga el error desde el final hacia atrás. En secuencias largas es costoso en memoria y los gradientes pueden explotar o desvanecerse; por eso se recorta el gradiente, se trunca el número de pasos o se usan celdas con compuertas como LSTM y GRU.",
+  "cuidado": "Truncar limita hasta dónde el entrenamiento puede aprender dependencias.",
+  "relacionados": [
+   "backpropagation",
+   "pesoscompartidos",
+   "clipping",
+   "cellstatect"
+  ]
+ },
+ "forecasting": {
+  "explicacion": "Es predecir valores futuros de una serie usando solo información disponible hasta el momento de la predicción. Se arma con ventanas: una cantidad de pasos pasados como entrada y un horizonte como objetivo. Podés usar modelos recurrentes, convolucionales o más simples. La evaluación debe respetar el tiempo, con cortes cronológicos, y comparar contra referencias ingenuas como repetir el último valor o el de la temporada anterior.",
+  "cuidado": "Mezclar al azar o normalizar con estadísticas de todo el período filtra el futuro.",
+  "relacionados": [
+   "lookbackl",
+   "horizonteh",
+   "naiveestacional",
+   "backtesting",
+   "walkforward"
+  ]
+ },
+ "lookbackl": {
+  "explicacion": "Es la cantidad de pasos pasados que el modelo recibe para hacer cada predicción. Debe ser suficiente para cubrir los patrones relevantes, como un ciclo semanal si existe. Una ventana demasiado corta pierde contexto; una muy larga agrega ruido, cómputo y reduce la cantidad de ejemplos de entrenamiento disponibles. Es un hiperparámetro: probá varios valores con validación temporal en vez de elegirlo por intuición.",
+  "ejemplo": "En datos diarios con ciclo semanal, tiene sentido que la ventana cubra al menos una semana.",
+  "relacionados": [
+   "horizonteh",
+   "forecasting",
+   "timestept",
+   "camporeceptivo"
+  ]
+ },
+ "horizonteh": {
+  "explicacion": "Es cuántos pasos hacia adelante querés predecir. Podés producir todos de una vez, con una salida de tamaño H, o predecir de a uno y reutilizar la predicción como entrada. La segunda opción es flexible pero acumula errores. En general, cuanto más lejos predecís, mayor es la incertidumbre. Definilo según la decisión que se va a tomar y reportá el error por horizonte, no solo el promedio.",
+  "cuidado": "Evaluar solo a un paso no dice cómo se comporta el modelo a plazos largos.",
+  "relacionados": [
+   "lookbackl",
+   "forecasting",
+   "horizonte",
+   "teacherforcing"
+  ]
+ },
+ "cellstatect": {
+  "explicacion": "Las redes recurrentes simples olvidan rápido. La LSTM agrega un estado de celda c_t, una vía de memoria que se transporta de paso en paso y se modifica con operaciones controladas por compuertas: qué olvidar y qué agregar. Como la actualización es principalmente aditiva, el gradiente viaja mejor a través de muchos pasos. Es la diferencia central con GRU, que combina todo en un único estado.",
+  "cuidado": "No es lo mismo que la salida visible de la celda, que es el estado oculto.",
+  "relacionados": [
+   "hiddenstateht",
+   "gatecompuerta",
+   "sigmoid",
+   "bptt"
+  ]
+ },
+ "hiddenstateht": {
+  "explicacion": "En una LSTM, h_t es lo que la celda expone en cada paso: se obtiene filtrando el estado de memoria con la compuerta de salida. Es lo que reciben las capas siguientes y lo que participa en el cálculo del próximo paso. En Keras, con return_sequences obtenés el h_t de todos los pasos, necesario al apilar capas recurrentes; sin esa opción, solo recibís el último.",
+  "cuidado": "Al apilar LSTM sin return_sequences, la capa siguiente no recibe una secuencia y aparece un error de forma.",
+  "relacionados": [
+   "cellstatect",
+   "gatecompuerta",
+   "estadoocultoht",
+   "timestept"
+  ]
+ },
+ "gatecompuerta": {
+  "explicacion": "Es el mecanismo con el que LSTM y GRU deciden qué información conservar. Una compuerta calcula, a partir de la entrada y el estado, un vector de números entre cero y uno con una sigmoide, y lo multiplica elemento a elemento por otro vector: cerca de cero bloquea, cerca de uno deja pasar. Los pesos se aprenden, así la red decide según el contexto cuándo olvidar o actualizar su memoria.",
+  "cuidado": "Son valores graduales, no interruptores estrictamente abiertos o cerrados.",
+  "relacionados": [
+   "sigmoid",
+   "cellstatect",
+   "hiddenstateht"
+  ]
+ },
+ "sigmoid": {
+  "explicacion": "Es una función en forma de S que comprime cualquier número real al intervalo entre cero y uno; en cero vale un medio. Se usa como salida en clasificación binaria o multilabel, donde se interpreta como probabilidad, y como compuerta en LSTM y GRU. En capas ocultas profundas suele evitarse porque satura en los extremos y su pendiente es chica, lo que debilita el gradiente.",
+  "cuidado": "Que su salida esté entre cero y uno no garantiza que sea una probabilidad bien calibrada.",
+  "relacionados": [
+   "sigmoide",
+   "saturar",
+   "gatecompuerta",
+   "calibracion"
+  ]
+ },
+ "conv1d": {
+  "explicacion": "Es una convolución a lo largo de un solo eje: un filtro de ancho fijo se desliza por la secuencia y combina posiciones vecinas con todas sus características. Detecta patrones locales y, a diferencia de una red recurrente, puede calcular muchas posiciones en paralelo. Apiladas y con dilataciones cubren contextos largos. Sirve para series, audio y texto. Revisá el modo de padding según si podés mirar el futuro.",
+  "cuidado": "Con padding same, la salida en un paso usa entradas posteriores; para forecasting usá causal.",
+  "relacionados": [
+   "causal",
+   "dilataciond",
+   "filtrokernel",
+   "camporeceptivo"
+  ]
+ },
+ "causal": {
+  "explicacion": "Un modelo causal respeta la flecha del tiempo: la salida en la posición t depende solo de entradas hasta t. Es indispensable cuando vas a predecir sin conocer el futuro, como en forecasting o generación de texto. En convoluciones se logra rellenando solo a la izquierda, y en atención con una máscara que bloquea posiciones posteriores. Si se viola, la validación parece excelente y producción falla.",
+  "cuidado": "Esta causalidad es temporal; no tiene que ver con inferir causas y efectos.",
+  "relacionados": [
+   "conv1d",
+   "forecasting",
+   "dilataciond",
+   "attentionmask"
+  ]
+ },
+ "dilataciond": {
+  "explicacion": "Para ver contextos largos con convoluciones comunes necesitarías muchas capas o filtros enormes. La dilatación separa las entradas que mira el filtro: con d igual a dos toma una posición sí y otra no. Así el campo receptivo se amplía sin sumar parámetros. Si se duplica en cada capa, como en WaveNet, crece muy rápido con la profundidad. Verificá que el campo final cubra las dependencias que te interesan.",
+  "ejemplo": "Un filtro de ancho dos con dilatación cuatro mira la posición actual y la que está cuatro pasos antes.",
+  "relacionados": [
+   "causal",
+   "conv1d",
+   "camporeceptivo"
+  ]
+ },
+ "token": {
+  "explicacion": "Es la unidad con la que trabaja un modelo de texto. Puede ser un carácter, una palabra o un fragmento de palabra, según el tokenizer; en un modelo de caracteres, cada letra es un token. El texto se convierte en identificadores y el modelo predice sobre ese conjunto. La cantidad de tokens determina el largo de contexto utilizado y suele definir el costo de procesamiento en modelos de lenguaje.",
+  "cuidado": "Un token no equivale necesariamente a una palabra, y distintos tokenizers parten el mismo texto de forma distinta.",
+  "relacionados": [
+   "tokenizer",
+   "vocabulario",
+   "logits",
+   "inputids"
+  ]
+ },
+ "logits": {
+  "explicacion": "Son los puntajes que entrega la última capa antes de convertirlos en probabilidades. En un modelo de lenguaje hay uno por cada token del vocabulario; softmax los transforma en una distribución. Muchas funciones de pérdida reciben los logits directamente porque es numéricamente más estable. Antes de muestrear se pueden ajustar, dividiéndolos por la temperatura o filtrando candidatos. Pueden ser negativos y no suman uno.",
+  "cuidado": "Si la pérdida espera logits y le pasás probabilidades, o al revés, el entrenamiento aprende mal sin avisar.",
+  "relacionados": [
+   "logit",
+   "softmax",
+   "temperaturat",
+   "token"
+  ]
+ },
+ "temperaturat": {
+  "explicacion": "Controla cuán variada es la generación. Los logits se dividen por T antes de softmax: con valores bajos la distribución se concentra en los tokens más probables y la salida es predecible; con valores altos se aplana y aparecen opciones menos probables. Usá temperaturas bajas cuando importa la consistencia y algo más altas para exploración creativa. Ajustala mirando salidas reales de tu modelo.",
+  "cuidado": "No agrega conocimiento ni garantiza veracidad. T igual a cero se trata como elección greedy, porque no se puede dividir por cero.",
+  "relacionados": [
+   "temperatura",
+   "softmax",
+   "logits",
+   "greedybeamsearch"
+  ]
+ },
+ "bagofwords": {
+  "explicacion": "Es una representación de texto que cuenta cuántas veces aparece cada palabra del vocabulario e ignora el orden. Convierte documentos de distinto largo en vectores del mismo tamaño, que podés usar con un modelo simple. Es rápida, interpretable y una buena línea base para clasificar sentimiento o temas antes de probar redes más complejas. Su límite es que pierde negaciones y relaciones entre palabras.",
+  "ejemplo": "Las frases el perro mordió al hombre y el hombre mordió al perro quedan con los mismos conteos.",
+  "relacionados": [
+   "ngrama",
+   "tfidf",
+   "vocabulario",
+   "baseline"
+  ]
+ },
+ "ngrama": {
+  "explicacion": "Es una secuencia de n elementos consecutivos, por lo general palabras. Contar n-gramas recupera parte del orden que la bolsa de palabras pierde: con pares, una negación queda unida a la palabra que modifica. También son la base de métricas como BLEU. Al aumentar n crece mucho la cantidad de combinaciones posibles y los datos se vuelven dispersos, así que en clasificación suelen usarse valores pequeños.",
+  "ejemplo": "En la frase no me gustó, los bigramas son no me y me gustó.",
+  "relacionados": [
+   "bagofwords",
+   "bleu",
+   "tfidf",
+   "vocabulario"
+  ]
+ },
+ "paddingymascara": {
+  "explicacion": "Las frases tienen largos distintos, pero un lote necesita una forma rectangular. El padding rellena las secuencias cortas con un valor especial, y la máscara marca qué posiciones son relleno para que las capas y la pérdida las ignoren. En Keras, mask_zero en Embedding genera la máscara; en Transformers se usa attention_mask. Sin ella, el modelo puede aprender patrones del relleno en vez del texto.",
+  "cuidado": "No todas las capas propagan la máscara: verificalo en tu arquitectura.",
+  "relacionados": [
+   "attentionmask",
+   "padding",
+   "secuencia",
+   "tokenizer"
+  ]
+ },
+ "encoder": {
+  "explicacion": "En un modelo encoder-decoder, el encoder lee la entrada, como la oración en el idioma fuente, y produce una representación que el decoder usa para generar la salida. En las versiones recurrentes simples esa representación es el estado final; con atención se conservan los estados de todas las posiciones. En Transformers también existen modelos solo encoder, útiles para comprender o clasificar texto.",
+  "cuidado": "Comprimir una oración larga en un único estado pierde información; la atención lo mitiga.",
+  "relacionados": [
+   "decoder",
+   "estadooculto",
+   "teacherforcing",
+   "queryq"
+  ]
+ },
+ "decoder": {
+  "explicacion": "Es la parte que genera la salida paso a paso. Parte de la representación de la entrada y de los tokens ya producidos, calcula puntajes para el siguiente, elige uno y repite hasta un marcador de fin o un límite. En Transformers usa una máscara causal para no mirar el futuro. Los modelos solo decoder, como los de la familia GPT, se usan para generación.",
+  "cuidado": "Al entrenar puede recibir los tokens correctos, pero al predecir depende de los suyos y los errores se arrastran.",
+  "relacionados": [
+   "encoder",
+   "teacherforcing",
+   "greedybeamsearch",
+   "causal"
+  ]
+ },
+ "teacherforcing": {
+  "explicacion": "Entrenar un decoder usando sus propias predicciones iniciales sería lento e inestable, porque un error temprano arruina todo lo siguiente. Con teacher forcing, en cada paso recibe el token correcto anterior, aunque se haya equivocado. Esto acelera el aprendizaje y permite calcular posiciones en paralelo en algunos modelos. En inferencia no hay maestro, de modo que conviene evaluar generando de forma autónoma.",
+  "cuidado": "Esa diferencia entre entrenamiento y uso puede hacer que las métricas con teacher forcing parezcan mejores que la generación real.",
+  "relacionados": [
+   "decoder",
+   "encoder",
+   "greedybeamsearch",
+   "bleu"
+  ]
+ },
+ "greedybeamsearch": {
+  "explicacion": "Son estrategias para convertir las probabilidades del decoder en una secuencia. Greedy toma en cada paso el token más probable: es rápida, pero una elección temprana puede conducir a una frase peor. Beam search mantiene varios candidatos parciales y se queda con los de mejor puntaje acumulado. Cuesta más y es común en traducción. Para generación abierta suele preferirse el muestreo con temperatura.",
+  "cuidado": "Ninguna garantiza la mejor secuencia posible, y greedy puede caer en repeticiones.",
+  "relacionados": [
+   "decoder",
+   "greedy",
+   "temperaturat",
+   "logits",
+   "bleu"
+  ]
+ },
+ "bleu": {
+  "explicacion": "Es una métrica automática para traducción: mide cuántos n-gramas de la salida coinciden con una o más referencias y penaliza respuestas demasiado cortas. Sirve para comparar sistemas sobre un mismo conjunto de prueba de forma rápida y repetible. No entiende significado: una traducción correcta con otras palabras puede puntuar bajo. Complementala con revisión humana y aplicá la misma tokenización al comparar.",
+  "cuidado": "Los puntajes calculados con distinta tokenización o referencias no son comparables.",
+  "relacionados": [
+   "ngrama",
+   "decoder",
+   "greedybeamsearch",
+   "wer"
+  ]
+ },
+ "estadooculto": {
+  "explicacion": "Es el vector con el que una red representa lo que sabe hasta cierta posición. En modelos recurrentes se actualiza paso a paso; en un encoder-decoder, los estados del encoder son lo que la atención consulta para decidir en qué partes de la entrada fijarse. No tiene un significado directo componente por componente: sus valores se aprenden para ser útiles a la tarea.",
+  "cuidado": "Usar solo el último estado como resumen de una entrada larga es una limitación conocida.",
+  "relacionados": [
+   "estadoocultoht",
+   "encoder",
+   "queryq",
+   "embedding"
+  ]
+ },
+ "queryq": {
+  "explicacion": "En atención, cada posición necesita decidir de dónde tomar información. La query es un vector, obtenido con una proyección aprendida, que representa lo que esa posición busca. Se compara con las keys de los elementos mediante productos punto, se escala y se aplica softmax para obtener pesos, con los que se promedian los values. En autoatención, queries, keys y values salen de la misma secuencia.",
+  "cuidado": "Olvidar dividir por la raíz de la dimensión puede saturar softmax.",
+  "relacionados": [
+   "keyk",
+   "valuev",
+   "productopunto",
+   "softmax",
+   "sdpa"
+  ]
+ },
+ "keyk": {
+  "explicacion": "La key es el vector con el que cada elemento se presenta para ser comparado. El producto punto entre la query de una posición y las keys de las demás da puntajes de afinidad, que después de escalar y pasar por softmax indican cuánto atender a cada una. Se obtiene con una proyección aprendida distinta de la de query y value. En generación, las keys anteriores pueden guardarse en caché.",
+  "cuidado": "Las posiciones de relleno o futuras deben enmascararse antes de softmax.",
+  "relacionados": [
+   "queryq",
+   "valuev",
+   "kvcache",
+   "attentionmask"
+  ]
+ },
+ "valuev": {
+  "explicacion": "Es el contenido que se transfiere en la atención. Una vez calculados los pesos al comparar la query con las keys, la salida es la suma ponderada de los values: cada elemento aporta en proporción a cuánto se lo atendió. Separar value de key permite que lo que sirve para encontrar un elemento sea distinto de la información que entrega. También es una proyección aprendida.",
+  "cuidado": "Un peso de atención alto no es por sí solo una explicación confiable de la decisión del modelo.",
+  "relacionados": [
+   "queryq",
+   "keyk",
+   "kvcache",
+   "sdpa"
+  ]
+ },
+ "positionalencoding": {
+  "explicacion": "La autoatención por sí sola no sabe en qué orden vienen los tokens. El positional encoding incorpora esa información, ya sea sumando a los embeddings vectores sinusoidales o aprendidos, o, como en RoPE, rotando queries y keys según la posición. Es necesario en Transformers para distinguir frases con las mismas palabras en otro orden. La elección influye en cómo se comporta el modelo con secuencias más largas.",
+  "cuidado": "Con posiciones aprendidas, no hay vector para posiciones que superen el máximo previsto.",
+  "relacionados": [
+   "rope",
+   "token",
+   "queryq",
+   "secuencia"
+  ]
+ },
+ "ffn": {
+  "explicacion": "Después de que la atención mezcla información entre posiciones, la red feed-forward transforma cada una por separado. Son dos capas lineales con una activación en medio, usualmente expandiendo la dimensión y volviendo a reducirla, y se usan los mismos pesos para todas las posiciones. Agrega capacidad no lineal y concentra buena parte de los parámetros del bloque Transformer. Se acompaña de normalización y conexión residual.",
+  "cuidado": "La FFN no comunica posiciones entre sí; de eso se encarga la atención.",
+  "relacionados": [
+   "layernorm",
+   "conexionresidual",
+   "activacion",
+   "droppath"
+  ]
+ },
+ "layernorm": {
+  "explicacion": "Normaliza las características de cada token o ejemplo usando su propia media y desvío, y luego aplica escala y desplazamiento aprendidos. Como no depende del resto del lote, se comporta igual al entrenar y predecir y funciona con secuencias de largo variable. Es la normalización habitual en Transformers. La variante pre-norm la aplica antes de cada subcapa y suele facilitar el entrenamiento.",
+  "cuidado": "No la confundas con BatchNorm, que calcula estadísticas a través del lote.",
+  "relacionados": [
+   "normalizar",
+   "y",
+   "ffn",
+   "estadisticasdebatchnorm"
+  ]
+ },
+ "flashattention": {
+  "explicacion": "La atención clásica construye una matriz de puntajes cuyo tamaño crece con el cuadrado del largo, y moverla por la memoria de la GPU es lento. FlashAttention calcula el mismo resultado por bloques que caben en memoria rápida, sin guardar la matriz completa. Reduce memoria y tiempo, sobre todo en secuencias largas. La usás a través de implementaciones como SDPA o la librería flash-attn, según hardware y versiones.",
+  "cuidado": "La cantidad de operaciones sigue siendo cuadrática; lo que mejora es el uso de memoria. Requiere soporte de hardware.",
+  "relacionados": [
+   "sdpa",
+   "kvcache",
+   "vram",
+   "queryq"
+  ]
+ },
+ "sdpa": {
+  "explicacion": "Es la operación central de la atención: producto punto entre queries y keys, división por la raíz de la dimensión, softmax y suma ponderada de values. La escala evita que los puntajes crezcan y saturen softmax. En PyTorch, la función scaled_dot_product_attention la implementa y puede elegir un backend optimizado, como FlashAttention, si está disponible. Usala en lugar de escribir la operación a mano.",
+  "cuidado": "Con caché y largos distintos de query y key, is_causal no produce la máscara que esperás: pasá una propia.",
+  "relacionados": [
+   "queryq",
+   "keyk",
+   "valuev",
+   "flashattention",
+   "softmax"
+  ]
+ },
+ "rope": {
+  "explicacion": "Rotary Position Embedding incorpora la posición dentro de la atención: rota pares de componentes de cada query y key en un ángulo que depende de dónde está el token. Así el producto punto entre ambas pasa a depender de la distancia relativa. No agrega parámetros que entrenar y es común en modelos de lenguaje modernos. Para extender el contexto más allá del entrenamiento suelen ajustarse sus frecuencias.",
+  "cuidado": "Extender el largo sin adaptar el modelo puede degradar la calidad.",
+  "relacionados": [
+   "positionalencoding",
+   "queryq",
+   "keyk"
+  ]
+ },
+ "kvcache": {
+  "explicacion": "Al generar token por token, las keys y values de los tokens anteriores no cambian. Guardarlos evita recalcularlos: en cada paso solo se computan los del token nuevo y su query se compara con todo lo almacenado. Acelera mucho la generación a cambio de memoria, que crece con el largo y la cantidad de solicitudes simultáneas. Administrarla bien es central en motores como vLLM.",
+  "cuidado": "La caché puede agotar la VRAM con contextos largos o mucha concurrencia.",
+  "relacionados": [
+   "keyk",
+   "valuev",
+   "prefillydecode",
+   "mhagqamqa",
+   "vram"
+  ]
+ },
+ "mhagqamqa": {
+  "explicacion": "Son formas de repartir las cabezas de atención. En MHA, cada cabeza de query tiene su propia cabeza de keys y values. En MQA, todas comparten una sola. GQA es intermedia: grupos de queries comparten una. Menos cabezas KV reducen la memoria de la caché y el tráfico al generar, con posible costo en calidad. GQA se usa mucho porque ofrece un compromiso entre ambos extremos.",
+  "cuidado": "Es una decisión de arquitectura tomada al entrenar, no un ajuste que cambies libremente al servir.",
+  "relacionados": [
+   "kvcache",
+   "queryq",
+   "keyk",
+   "flashattention"
+  ]
+ },
+ "prefillydecode": {
+  "explicacion": "Generar texto tiene dos fases con comportamientos distintos. En prefill se procesa todo el prompt de una vez, en paralelo, y se llena la caché; suele estar limitada por cómputo y define buena parte del tiempo hasta el primer token. En decode se produce un token por vez, leyendo toda la caché, y suele limitar el ancho de banda de memoria. Medirlas por separado orienta qué optimizar.",
+  "cuidado": "Un promedio de velocidad que mezcle ambas fases puede ocultar dónde está el problema.",
+  "relacionados": [
+   "prefill",
+   "decode",
+   "kvcache",
+   "ttft"
+  ]
+ },
+ "tokenizer": {
+  "explicacion": "Los modelos no leen texto: leen números. El tokenizer divide el texto en tokens según reglas y un vocabulario, y los convierte en identificadores; también hace el camino inverso. Además agrega tokens especiales y puede rellenar o truncar. En Hugging Face debés cargar el que corresponde al mismo checkpoint que el modelo, porque cada uno aprendió con su propia partición. AutoTokenizer facilita hacerlo.",
+  "cuidado": "Usar el tokenizer de otro modelo produce identificadores sin sentido para la red.",
+  "relacionados": [
+   "token",
+   "vocabulario",
+   "inputids",
+   "attentionmask"
+  ]
+ },
+ "inputids": {
+  "explicacion": "Es el nombre habitual del tensor con los identificadores de tokens que recibe un modelo de la librería Transformers. Cada número es un índice en el vocabulario y se transforma internamente en un embedding. Tiene forma de lote por largo de secuencia, así que las frases cortas se rellenan y las largas pueden truncarse. Normalmente lo genera el tokenizer; revisarlo decodificado ayuda a depurar.",
+  "cuidado": "El valor numérico no tiene orden ni magnitud con significado: es solo un índice.",
+  "relacionados": [
+   "tokenizer",
+   "token",
+   "attentionmask",
+   "embedding"
+  ]
+ },
+ "attentionmask": {
+  "explicacion": "Indica a qué posiciones puede prestar atención el modelo. En las entradas de Transformers vale uno para tokens reales y cero para relleno, de modo que el padding no influya en el resultado. El tokenizer la devuelve junto con los identificadores y tenés que pasarla al modelo, especialmente con lotes de largos distintos. Las máscaras causales, relacionadas, impiden además mirar posiciones futuras.",
+  "cuidado": "Las convenciones varían entre librerías: en algunas capas el valor verdadero significa bloquear.",
+  "relacionados": [
+   "paddingymascara",
+   "inputids",
+   "tokenizer",
+   "causal"
+  ]
+ },
+ "head": {
+  "explicacion": "Es la capa o conjunto de capas finales que convierte las representaciones del modelo en la salida de una tarea: clases, etiquetas por token o el siguiente token. En Hugging Face, las clases AutoModelFor eligen una cabeza distinta según el uso. Si el checkpoint no incluye la que pedís, se crea con pesos aleatorios y hay que entrenarla antes de confiar en sus predicciones.",
+  "cuidado": "La advertencia de pesos recién inicializados significa que esa cabeza todavía no aprendió nada.",
+  "relacionados": [
+   "cabeza",
+   "base",
+   "finetuning",
+   "logits"
+  ]
+ },
+ "embeddingmultimodal": {
+  "explicacion": "Es un vector en un espacio compartido por distintos tipos de datos, como imágenes y texto. El modelo se entrena para que una foto y su descripción queden cerca. Eso permite buscar imágenes escribiendo, clasificar sin entrenamiento específico o recuperar contenido parecido entre modalidades. CLIP y SigLIP producen este tipo de representaciones. Para comparar, usá embeddings generados por el mismo modelo.",
+  "ejemplo": "Buscar en una colección de fotos con la frase un perro en la playa.",
+  "cuidado": "La cercanía refleja lo aprendido en los datos de entrenamiento, incluidos sus sesgos.",
+  "relacionados": [
+   "dualencoder",
+   "cosinesimilarity",
+   "aprendizajecontrastivo",
+   "zeroshot"
+  ]
+ },
+ "dualencoder": {
+  "explicacion": "Es una arquitectura con dos redes separadas, una para imágenes y otra para texto, que proyectan a un mismo espacio. Como cada una procesa su entrada sin ver la otra, podés calcular y guardar una vez los embeddings de una colección y, al llegar una consulta, solo codificarla y comparar. Eso la hace eficiente para búsqueda a gran escala. CLIP sigue este diseño.",
+  "cuidado": "Al no haber interacción entre las entradas durante la codificación, puede perder relaciones finas, como quién hace qué.",
+  "relacionados": [
+   "embeddingmultimodal",
+   "aprendizajecontrastivo",
+   "cosinesimilarity",
+   "encoderdeimagen"
+  ]
+ },
+ "cosinesimilarity": {
+  "explicacion": "Mide cuánto apuntan dos vectores en la misma dirección, sin importar su longitud: es el producto punto dividido por el producto de las normas. Va de menos uno a uno. Se usa para comparar embeddings en búsqueda semántica y modelos como CLIP. Si normalizás los vectores a norma uno, coincide con el producto punto, que es barato de calcular a gran escala.",
+  "ejemplo": "Dos vectores con igual dirección tienen similitud uno aunque uno sea más largo.",
+  "cuidado": "El valor no es una probabilidad y los umbrales dependen del modelo.",
+  "relacionados": [
+   "similitudcoseno",
+   "coseno",
+   "normadeunvector",
+   "embeddingmultimodal"
+  ]
+ },
+ "aprendizajecontrastivo": {
+  "explicacion": "Aprende representaciones comparando ejemplos en vez de predecir etiquetas fijas: acerca los pares que corresponden, como una imagen y su texto, y aleja los que no. En CLIP, los demás pares del lote actúan como negativos. Permite aprovechar grandes cantidades de datos emparejados y luego usar el espacio aprendido para búsqueda o clasificación. La calidad de los pares y el tamaño del lote influyen en el resultado.",
+  "cuidado": "Los falsos negativos, como dos imágenes que admiten la misma descripción, confunden el entrenamiento.",
+  "relacionados": [
+   "dualencoder",
+   "embeddingmultimodal",
+   "temperatura",
+   "cosinesimilarity"
+  ]
+ },
+ "temperatura": {
+  "explicacion": "Es un valor que divide los puntajes antes de softmax y regula cuán concentrada queda la distribución: baja, acentúa las diferencias y el mayor domina; alta, reparte más. En aprendizaje contrastivo, CLIP aprende su inversa como una escala sobre las similitudes, porque los cosenos solos tienen un rango estrecho. El mismo concepto controla la variedad al generar texto con un modelo de lenguaje.",
+  "cuidado": "Si calculás probabilidades de CLIP a mano y olvidás la escala, la distribución sale casi uniforme.",
+  "relacionados": [
+   "temperaturat",
+   "softmax",
+   "cosinesimilarity",
+   "aprendizajecontrastivo"
+  ]
+ },
+ "asr": {
+  "explicacion": "El reconocimiento automático del habla convierte audio en texto. El sistema representa la señal, a menudo como espectrograma, y un modelo genera la transcripción; Whisper además puede detectar el idioma y traducir al inglés. Se usa para subtitular, indexar grabaciones o construir interfaces por voz. La calidad depende del ruido, el acento y el vocabulario, así que medila con audio parecido al de tu caso.",
+  "ejemplo": "Transcribir una reunión grabada y generar subtítulos.",
+  "cuidado": "En silencios o audio ruidoso, algunos modelos inventan texto.",
+  "relacionados": [
+   "wer",
+   "espectrograma",
+   "frecuenciademuestreo",
+   "chunk",
+   "srt"
+  ]
+ },
+ "frecuenciademuestreo": {
+  "explicacion": "El audio digital es una lista de mediciones de la señal tomadas a intervalos regulares. La frecuencia de muestreo dice cuántas por segundo, en hercios, y limita las frecuencias que se pueden representar: hasta la mitad de ese valor. Whisper espera 16 kHz en mono, así que hay que remuestrear al cargar. Verificarla evita errores silenciosos al combinar archivos de distintas fuentes.",
+  "ejemplo": "A 16 kHz, un segundo de audio mono son 16 000 muestras.",
+  "cuidado": "Declarar una frecuencia que no es la real cambia la velocidad percibida y arruina la transcripción.",
+  "relacionados": [
+   "espectrograma",
+   "asr",
+   "escalamel",
+   "preprocesamiento"
+  ]
+ },
+ "espectrograma": {
+  "explicacion": "La forma de onda muestra amplitud en el tiempo, pero no deja ver bien qué frecuencias hay. El espectrograma divide el audio en ventanas cortas, calcula la energía de cada frecuencia en cada una y las ordena en una imagen de tiempo contra frecuencia. Es una entrada habitual en modelos de habla. El tamaño de ventana implica un compromiso entre precisión temporal y de frecuencia.",
+  "cuidado": "Al quedarse con la energía se descarta la fase, así que no se reconstruye el audio de forma directa.",
+  "relacionados": [
+   "escalamel",
+   "frecuenciademuestreo",
+   "asr",
+   "chunk"
+  ]
+ },
+ "escalamel": {
+  "explicacion": "El oído distingue mejor diferencias entre sonidos graves que entre agudos. La escala mel redistribuye las frecuencias para reflejarlo: da más resolución a las bajas y agrupa más las altas. Aplicada a un espectrograma mediante un banco de filtros, produce el espectrograma mel, más compacto y habitual como entrada de modelos de habla como Whisper. Usá la misma configuración con la que se entrenó el modelo.",
+  "cuidado": "Es una aproximación a la percepción, y cambiar la cantidad de bandas altera la entrada que espera la red.",
+  "relacionados": [
+   "espectrograma",
+   "frecuenciademuestreo",
+   "asr"
+  ]
+ },
+ "chunk": {
+  "explicacion": "Es un tramo en que se divide algo demasiado largo para procesarlo de una vez. En Whisper, el audio se trabaja en ventanas de hasta 30 segundos, por lo que las grabaciones largas se parten, a veces con solapamiento, y luego se unen los textos. En sistemas de recuperación, los documentos se fragmentan igual antes de calcular embeddings. El tamaño equilibra contexto, memoria y precisión.",
+  "cuidado": "Cortar en medio de una palabra o idea degrada el resultado; el solapamiento ayuda.",
+  "relacionados": [
+   "asr",
+   "frecuenciademuestreo",
+   "srt",
+   "reranking"
+  ]
+ },
+ "wer": {
+  "explicacion": "Word Error Rate mide la calidad de una transcripción: suma las palabras sustituidas, omitidas e insertadas necesarias para igualar la referencia y divide por la cantidad de palabras de la referencia. Cuanto más bajo, mejor. Sirve para comparar modelos sobre los mismos audios. Definí antes cómo normalizar mayúsculas, puntuación y números, porque eso cambia mucho el valor. Revisá también ejemplos concretos.",
+  "ejemplo": "Con una referencia de diez palabras y una sustitución como único error, el WER es 0,1.",
+  "cuidado": "Puede superar uno si hay muchas inserciones y no distingue errores graves de triviales.",
+  "relacionados": [
+   "asr",
+   "bleu",
+   "srt"
+  ]
+ },
+ "srt": {
+  "explicacion": "Es un formato de texto simple para subtítulos: cada entrada tiene un número, el intervalo de inicio y fin y las líneas que se muestran, separadas de la siguiente por una línea en blanco. Se genera a partir de las marcas de tiempo que devuelve el modelo de transcripción y lo reconocen muchos reproductores. Es útil para entregar el resultado editable. Revisá la sincronización y el largo de cada línea antes de publicar.",
+  "cuidado": "Los tiempos usan coma antes de los milisegundos, y con audio troceado hay que sumar el desplazamiento de cada tramo.",
+  "relacionados": [
+   "asr",
+   "chunk",
+   "wer"
+  ]
+ },
+ "llm": {
+  "explicacion": "Un modelo de lenguaje grande es una red, generalmente un Transformer, entrenada con enormes cantidades de texto para predecir el siguiente token. Con esa habilidad puede redactar, resumir, traducir o responder, guiado por instrucciones. Podés usarlo con prompting, agregarle documentos recuperados o ajustarlo. Elegí según calidad en tu tarea, costo, latencia y privacidad, y evaluá con casos propios. Medí antes de decidir.",
+  "cuidado": "Puede generar afirmaciones falsas con tono seguro; verificá cuando la exactitud importa.",
+  "relacionados": [
+   "token",
+   "prompt",
+   "fewshot",
+   "sft",
+   "serving"
+  ]
+ },
+ "fewshot": {
+  "explicacion": "Consiste en incluir en el prompt algunos ejemplos resueltos de la tarea antes del caso nuevo. El modelo infiere de ellos el formato y el criterio esperado, sin cambiar sus pesos. Conviene probarlo antes de ajustar un modelo, sobre todo cuando las instrucciones solas no logran consistencia. Elegí ejemplos variados y representativos, y recordá que ocupan contexto y suman costo en cada llamada.",
+  "ejemplo": "Mostrar tres reseñas con su etiqueta y pedir la etiqueta de una cuarta.",
+  "cuidado": "El modelo puede imitar sesgos o particularidades de los ejemplos elegidos.",
+  "relacionados": [
+   "zeroshot",
+   "prompt",
+   "llm",
+   "sft"
+  ]
+ },
+ "sft": {
+  "explicacion": "El ajuste fino supervisado entrena un modelo de lenguaje con pares de instrucción y respuesta deseada, para que aprenda a seguir pedidos en cierto formato y estilo. Se parte de un modelo preentrenado y se minimiza el error al predecir la respuesta. Usalo cuando el prompting no alcanza y tenés ejemplos de calidad. Es también el paso previo habitual a métodos de alineamiento como DPO.",
+  "cuidado": "El modelo copia los defectos de los ejemplos, y con pocos datos puede perder capacidades previas.",
+  "relacionados": [
+   "finetuning",
+   "lora",
+   "dpo",
+   "modelodereferencia"
+  ]
+ },
+ "lora": {
+  "explicacion": "Ajustar todos los pesos de un modelo grande exige mucha memoria. LoRA deja fijos los pesos base y entrena dos matrices pequeñas cuyo producto es una corrección de bajo rango que se suma a ciertas capas. Se entrenan y guardan muchos menos parámetros, y podés tener varios adaptadores para un mismo modelo. QLoRA lo combina con la base cuantizada. Usalo para adaptar modelos con recursos limitados.",
+  "cuidado": "Que haya pocos parámetros entrenables no elimina la memoria que ocupa el modelo base.",
+  "relacionados": [
+   "rangor",
+   "adapter",
+   "cuantizar",
+   "finetuning",
+   "vram"
+  ]
+ },
+ "dpo": {
+  "explicacion": "Direct Preference Optimization alinea un modelo usando pares de respuestas a un mismo prompt, una preferida y otra rechazada. En lugar de entrenar un modelo de recompensa y luego hacer refuerzo, ajusta directamente la política para dar más probabilidad a la preferida, sin alejarse demasiado de un modelo de referencia. Es más simple que RLHF clásico. Conviene aplicarlo sobre un modelo que ya pasó por SFT.",
+  "cuidado": "Aprende los sesgos de las preferencias, como favorecer respuestas largas.",
+  "relacionados": [
+   "preferencia",
+   "modelodereferencia",
+   "`β`",
+   "sft",
+   "rewardmodel"
+  ]
+ },
+ "serving": {
+  "explicacion": "Es poner un modelo a atender solicitudes de forma continua. Además de ejecutar inferencia, hay que agrupar pedidos, administrar memoria, exponer una API, escalar y monitorear. En modelos de lenguaje, motores como vLLM o TGI optimizan el procesamiento por lotes y la caché de atención. Evaluá latencia, caudal y costo con una carga parecida a la real antes de elegir configuración.",
+  "cuidado": "Un modelo que responde bien a una solicitud aislada puede degradarse con muchas concurrentes.",
+  "relacionados": [
+   "servir",
+   "batching",
+   "throughput",
+   "ttft",
+   "kvcache"
+  ]
+ },
+ "rangor": {
+  "explicacion": "En LoRA, el rango r es la dimensión interna de las dos matrices que forman la corrección: el ancho del cuello por donde pasa la información. Un r mayor permite cambios más ricos, pero entrena más parámetros y usa más memoria; uno chico es liviano y puede quedarse corto. No hay un valor universal: elegilo comparando calidad en validación, empezando por valores modestos y subiendo solo si hace falta.",
+  "cuidado": "Subir el rango no compensa datos de mala calidad y puede facilitar el sobreajuste.",
+  "relacionados": [
+   "lora",
+   "adapter",
+   "finetuning"
+  ]
+ },
+ "adapter": {
+  "explicacion": "En LoRA, el adapter son las matrices pequeñas A y B que se entrenan, junto con su configuración. Se guardan aparte del modelo base, ocupan poco y se pueden cargar o intercambiar según la tarea. Para simplificar el despliegue también podés fusionarlos con los pesos base. Registrá con qué modelo y versión se entrenaron, porque solo tienen sentido sobre esa base.",
+  "cuidado": "Cargar un adapter sobre otra base falla o produce resultados malos; si necesitás la base intacta, guardala antes de fusionar.",
+  "relacionados": [
+   "lora",
+   "rangor",
+   "base",
+   "cuantizar"
+  ]
+ },
+ "cuantizar": {
+  "explicacion": "Los pesos ocupan mucha memoria cuando se guardan con precisión completa. Cuantizar los representa con menos bits, como 8 o 4, usando escalas para aproximar los valores originales. Reduce memoria y, según el hardware, acelera la inferencia, a cambio de un error de redondeo. Es útil para correr modelos grandes en GPU limitadas o en móviles. Siempre compará la calidad contra el modelo original.",
+  "cuidado": "Menos bits no garantiza mayor velocidad, y la pérdida de calidad varía según el caso.",
+  "relacionados": [
+   "cuantizacion",
+   "vram",
+   "lora",
+   "escalas",
+   "zeropointz"
+  ]
+ },
+ "vram": {
+  "explicacion": "Es la memoria propia de la GPU, donde tienen que estar los pesos, las activaciones, los gradientes y, al generar, la caché de atención. Suele ser el límite práctico que decide qué modelo y tamaño de lote podés usar. Si se agota aparece un error de falta de memoria. Para reducir consumo, bajá el lote, usá precisión menor, cuantización, LoRA o acumulación de gradientes.",
+  "cuidado": "Que los pesos entren no basta: entrenar necesita bastante más memoria que predecir.",
+  "relacionados": [
+   "cuantizar",
+   "kvcache",
+   "gpu",
+   "lora"
+  ]
+ },
+ "politica": {
+  "explicacion": "Es la visión de un modelo como una distribución de probabilidad sobre acciones: en un modelo de lenguaje, qué respuestas produce para cada prompt. Se denota π. Alinear significa modificar esa distribución para que las respuestas preferidas sean más probables. En DPO se compara la política que entrenás con una de referencia. En aprendizaje por refuerzo, la política indica cómo actuar en cada estado.",
+  "cuidado": "La política da probabilidades: la misma entrada puede producir respuestas distintas.",
+  "relacionados": [
+   "policy",
+   "dpo",
+   "modelodereferencia",
+   "preferencia"
+  ]
+ },
+ "preferencia": {
+  "explicacion": "Es el dato básico del alineamiento: un prompt acompañado de una respuesta elegida y otra rechazada. Para personas o modelos suele ser más fácil comparar dos opciones que asignar un puntaje absoluto. Estos pares entrenan un modelo de recompensa o se usan directamente en DPO. Su calidad es decisiva: definí criterios claros, revisá la consistencia entre anotadores y buscá variedad de situaciones.",
+  "ejemplo": "Ante una consulta, se marca como elegida la respuesta correcta y concisa frente a una evasiva.",
+  "cuidado": "Etiquetas inconsistentes o sesgadas se transfieren al modelo.",
+  "relacionados": [
+   "dpo",
+   "rewardmodel",
+   "politica",
+   "sft"
+  ]
+ },
+ "modelodereferencia": {
+  "explicacion": "Es una copia congelada del modelo tal como quedó después del ajuste supervisado. Durante DPO sirve de ancla: se compara cuánta probabilidad asigna a cada respuesta frente al modelo que se está entrenando, y eso limita cuánto puede alejarse. Así se evita degradar habilidades al perseguir las preferencias. Ocupa memoria adicional; con LoRA puede obtenerse desactivando el adaptador, sin duplicar la base.",
+  "cuidado": "No debe actualizarse con los gradientes del entrenamiento.",
+  "relacionados": [
+   "dpo",
+   "`β`",
+   "kl",
+   "sft",
+   "adapter"
+  ]
+ },
+ "rewardmodel": {
+  "explicacion": "Es una red que recibe un prompt y una respuesta y devuelve un puntaje que estima cuánto la preferiría una persona. Se entrena con comparaciones y, en RLHF, guía la optimización de la política mediante refuerzo. Permite evaluar respuestas nuevas sin consultar a un anotador cada vez. DPO evita entrenarlo como paso separado. Revisá periódicamente que sus puntajes sigan reflejando lo que de verdad querés.",
+  "cuidado": "El modelo optimizado puede explotar sus errores y subir el puntaje sin mejorar: reward hacking.",
+  "relacionados": [
+   "preferencia",
+   "dpo",
+   "politica",
+   "recompensa"
+  ]
+ },
+ "kl": {
+  "explicacion": "La divergencia de Kullback-Leibler mide cuánto difiere una distribución de otra de referencia: es cero cuando son iguales y crece al separarse. En alineamiento se usa para que la política no se aleje demasiado del modelo de referencia; en autoencoders variacionales, para acercar la distribución latente al prior. La encontrás como término de la pérdida, ponderado por un coeficiente. Ese peso se ajusta.",
+  "cuidado": "No es simétrica ni una distancia en sentido estricto: el orden de las distribuciones importa.",
+  "relacionados": [
+   "`β`",
+   "modelodereferencia",
+   "elbo",
+   "priorpz"
+  ]
+ },
+ "`β`": {
+  "explicacion": "En DPO, β controla cuánto se premia permanecer cerca del modelo de referencia frente a seguir las preferencias. Un valor alto mantiene la política más parecida a la original; uno bajo permite cambios mayores, con riesgo de degradar la calidad. Se ajusta con validación y revisando respuestas, junto con la cantidad de épocas. La misma letra aparece en otros métodos con significados distintos.",
+  "cuidado": "No lo confundas con el β de las capas de normalización, que es un desplazamiento aprendido.",
+  "relacionados": [
+   "dpo",
+   "kl",
+   "modelodereferencia",
+   "y"
+  ]
+ }
+}

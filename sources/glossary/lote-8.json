@@ -1,0 +1,1857 @@
+{
+ "tlearner": {
+  "explicacion": "Responde a quién conviene tratar, no solo cuánto sirve el tratamiento en promedio. Entrenás un modelo del resultado con las personas tratadas y otro con las de control; para cada individuo nuevo predecís con los dos y restás, y esa diferencia es su uplift estimado. Conviene cuando el tratamiento se asignó al azar y ambos brazos tienen datos suficientes. Es simple y admite cualquier algoritmo base, pero cada modelo se ajusta por separado, así que sus errores pueden aparecer en la resta como efectos que no existen.",
+  "ejemplo": "Para un cupón, restás la probabilidad de compra predicha sin cupón a la predicha con cupón.",
+  "cuidado": "Si un brazo es mucho más chico, su modelo sobreajusta; evaluá un X-learner.",
+  "relacionados": [
+   "uplift",
+   "cate",
+   "curvaqini",
+   "tratamientot"
+  ]
+ },
+ "curvaqini": {
+  "explicacion": "Sirve para evaluar si un modelo de uplift ordena bien a las personas, algo que el AUC no mide porque solo mira quién compra. Ordenás el conjunto de prueba por uplift predicho, tomás fracciones crecientes desde arriba y en cada una comparás las conversiones de tratados y controles, ajustando por el tamaño de cada grupo. La curva muestra cuánto ganás según a cuántos trates, y se compara contra un orden al azar. Usala para decidir qué modelo emplear y hasta qué proporción de la base conviene llegar.",
+  "cuidado": "La versión clásica corrige los controles por el cociente de tamaños; la curva de uplift usa otra escala. Aclará cuál calculás.",
+  "relacionados": [
+   "tlearner",
+   "uplift",
+   "controlayvarianteb"
+  ]
+ },
+ "unidadtratada": {
+  "explicacion": "En el método de control sintético es el caso que querés evaluar: una ciudad, una región o un país donde se aplicó una política o un cambio. Como es una sola, no hay réplicas ni un promedio de tratados, y tampoco existe una gemela natural. Por eso se construye una comparación mezclando otras unidades que imiten su trayectoria antes de la intervención. El efecto se estima como la diferencia, después del cambio, entre lo que se observó en ella y lo que muestra la mezcla.",
+  "ejemplo": "Una ciudad que implementa una política mientras las demás no.",
+  "cuidado": "Si la política derrama sobre las vecinas, la comparación queda contaminada.",
+  "relacionados": [
+   "donantes",
+   "controlsintetico",
+   "placebo",
+   "contrafactual"
+  ]
+ },
+ "donantes": {
+  "explicacion": "Son la materia prima del control sintético: unidades parecidas a la tratada que no recibieron la intervención. El optimizador les asigna pesos para que su mezcla copie el pasado de la unidad tratada. Elegirlos bien es clave, porque deben tener un comportamiento comparable y no haber sufrido la política ni un shock propio durante el período. Además, su cantidad limita la inferencia: con pocos donantes, la prueba de placebos no puede producir un p-valor muy chico aunque el efecto sea claro.",
+  "ejemplo": "Con 8 donantes y la tratada, el menor p de permutación posible es 1/9.",
+  "cuidado": "Sacá del grupo a los donantes afectados directa o indirectamente por la intervención.",
+  "relacionados": [
+   "controlsintetico",
+   "unidadtratada",
+   "placebo",
+   "combinacionconvexa"
+  ]
+ },
+ "controlsintetico": {
+  "explicacion": "Resuelve la evaluación de una intervención sobre una sola unidad, cuando elegir a ojo la más parecida permitiría escoger la respuesta deseada. Busca pesos para varias unidades sin intervención de modo que su promedio reproduzca la trayectoria de la tratada antes del cambio. Esa mezcla, proyectada hacia adelante, hace de contrafactual, y la brecha posterior es el efecto estimado. Usalo con una o pocas unidades tratadas y un historial largo; con muchas unidades, DiD suele ser más directo.",
+  "cuidado": "Si el ajuste previo es malo, no interpretes la brecha posterior.",
+  "relacionados": [
+   "donantes",
+   "combinacionconvexa",
+   "rmspe",
+   "placebo",
+   "did"
+  ]
+ },
+ "combinacionconvexa": {
+  "explicacion": "Es la restricción que impide que el control sintético invente comparaciones extrañas. Cada donante recibe un peso mayor o igual que cero y todos los pesos suman uno, así que el resultado siempre queda dentro del rango de los valores de los donantes: se interpola, no se extrapola. Además hace los pesos fáciles de leer como proporciones de una mezcla. La contracara es que si la unidad tratada está por encima o por debajo de todos los donantes, ninguna mezcla la alcanza y el mal ajuste previo lo revela.",
+  "ejemplo": "Si dos donantes valen 10 y 20 y la tratada 13, los pesos son 0,7 y 0,3.",
+  "cuidado": "Con donantes muy parecidos, varias mezclas ajustan casi igual; no leas cada peso como una verdad.",
+  "relacionados": [
+   "controlsintetico",
+   "donantes",
+   "rmspe"
+  ]
+ },
+ "rmspe": {
+  "explicacion": "Sirve para medir qué tan lejos queda el control sintético de la unidad tratada. Se calcula la brecha en cada período, se eleva al cuadrado, se promedia y se saca la raíz, de modo que queda en las unidades de la variable y castiga más las brechas grandes. Antes de la intervención indica la calidad del ajuste. En las pruebas con placebos se usa la razón entre el valor posterior y el previo, para comparar con justicia unidades que se ajustan mejor o peor.",
+  "cuidado": "Un RMSPE previo alto significa que los donantes no sirven para reproducir a la tratada.",
+  "relacionados": [
+   "controlsintetico",
+   "placebo",
+   "donantes",
+   "rmse"
+  ]
+ },
+ "placebo": {
+  "explicacion": "Ayuda a distinguir un efecto real de lo que el método produce por azar o por defectos propios. Repetís exactamente el mismo análisis donde sabés que no debería haber efecto: sobre cada donante como si hubiera sido tratado, o sobre una fecha falsa anterior a la intervención. Si esos ejercicios muestran brechas tan grandes como la original, tu resultado no es convincente. Es la forma de inferencia habitual en control sintético, donde no hay réplicas para un test clásico.",
+  "ejemplo": "Fingir que la política empezó varios períodos antes, usando solo datos previos al cambio real.",
+  "cuidado": "Con pocas unidades, la evidencia tiene un techo: el p mínimo depende de cuántas hay.",
+  "relacionados": [
+   "controlsintetico",
+   "donantes",
+   "rmspe",
+   "pvalue"
+  ]
+ },
+ "prior": {
+  "explicacion": "Permite incorporar lo que sabés de un parámetro antes de mirar los datos nuevos, expresado como una distribución de probabilidad. Bayes lo combina con la likelihood para producir el posterior. Pesa mucho cuando hay pocos datos y poco cuando hay muchos. Es útil con conocimiento previo del dominio o muestras chicas; en recomendadores, acercar hacia un promedio global los ítems con pocas notas usa la misma idea. Conviene elegir priors débilmente informativos y comprobar si el resultado cambia con otro razonable.",
+  "ejemplo": "Una distribución Beta(1, 1) es uniforme: antes de ver datos trata por igual todas las tasas.",
+  "cuidado": "Un prior enorme y plano no es necesariamente neutral y puede volver inestable el muestreo.",
+  "relacionados": [
+   "likelihood",
+   "posterior",
+   "shrinkage",
+   "modelojerarquico"
+  ]
+ },
+ "likelihood": {
+  "explicacion": "Conecta los datos con los parámetros: para cada valor posible del parámetro dice qué tan probables son las observaciones que tenés, según el modelo elegido. Por ejemplo, para compras sobre visitas se suele usar un modelo binomial. En Bayes se multiplica por el prior para obtener el posterior. Elegirla bien es parte esencial del modelado, porque define qué se supone sobre cómo se generan los datos. Si los datos simulados no se parecen a los reales, es el primer lugar a revisar.",
+  "cuidado": "No es la probabilidad del parámetro: vista como función de él, no tiene por qué sumar uno.",
+  "relacionados": [
+   "prior",
+   "posterior",
+   "mcmc",
+   "posteriorpredictive"
+  ]
+ },
+ "posterior": {
+  "explicacion": "Es la respuesta de un análisis bayesiano: la distribución del parámetro después de combinar el prior con los datos. En lugar de un solo número, muestra qué valores son más y menos plausibles, y permite contestar preguntas como la probabilidad de que una tasa supere cierto umbral. En algunos casos tiene fórmula exacta, como Beta con datos binomiales; en general se aproxima con muestras de MCMC o con inferencia variacional. Sus conclusiones valen condicionadas al modelo y al prior usados.",
+  "ejemplo": "Con prior Beta(2, 2) y 3 éxitos en 10 intentos, el posterior es Beta(5, 9).",
+  "relacionados": [
+   "prior",
+   "likelihood",
+   "mcmc",
+   "hdi",
+   "posteriorpredictive"
+  ]
+ },
+ "mcmc": {
+  "explicacion": "Resuelve el caso en que el posterior no tiene fórmula porque la integral del denominador no se puede calcular. Construye una cadena que recorre el espacio de parámetros y visita cada zona en proporción a su probabilidad; como solo compara cocientes, no necesita esa constante. Metropolis es la versión simple y NUTS, la que PyMC usa por defecto para parámetros continuos. Se descartan los primeros pasos y se revisan varias cadenas, trazas y diagnósticos antes de usar las muestras.",
+  "ejemplo": "Si el posterior actual vale 0,4 y el propuesto 0,1, Metropolis acepta con probabilidad 0,25.",
+  "cuidado": "Las muestras consecutivas están correlacionadas: mirá el tamaño efectivo, no solo la cantidad.",
+  "relacionados": [
+   "posterior",
+   "rhat",
+   "hmcnuts",
+   "vi",
+   "divergencia"
+  ]
+ },
+ "hdi": {
+  "explicacion": "Resume un posterior en un rango fácil de comunicar. Es el intervalo de máxima densidad: entre los que contienen cierta probabilidad, el más corto cuando la distribución tiene un solo pico, y sus valores son más plausibles que los de afuera. En distribuciones asimétricas difiere del intervalo de colas iguales, que deja la misma probabilidad a cada lado. Usalo para informar la incertidumbre de un parámetro, aclarando que la afirmación vale dado el modelo y el prior.",
+  "cuidado": "Describe el parámetro, no dónde caerán observaciones futuras; para eso está la predictiva posterior.",
+  "relacionados": [
+   "posterior",
+   "posteriorpredictive",
+   "cobertura"
+  ]
+ },
+ "rhat": {
+  "explicacion": "Sirve para detectar que un muestreo MCMC no llegó a mezclarse. Se corren varias cadenas desde puntos distintos y se compara la variabilidad entre ellas con la variabilidad dentro de cada una. Si están explorando la misma distribución, el cociente queda cerca de uno; si cada una sigue en su rincón, se aleja mucho. Revisalo siempre antes de usar resultados; como regla práctica de la clase, un valor mayor que 1,01 es motivo para no confiar.",
+  "cuidado": "Un valor cercano a uno no demuestra convergencia: solo indica que no encontró señales de problema.",
+  "relacionados": [
+   "mcmc",
+   "divergencia",
+   "posterior",
+   "hmcnuts"
+  ]
+ },
+ "posteriorpredictive": {
+  "explicacion": "Permite hacer predicciones y criticar el modelo. Para cada muestra del posterior generás datos nuevos con la likelihood, así que la distribución resultante suma dos incertidumbres: la del parámetro y el azar propio de las observaciones futuras. Por eso es más dispersa que la que solo mira el parámetro. Usala para dar rangos sobre lo que va a ocurrir y para comparar datos simulados con los reales: si no se parecen, hay que revisar el modelo.",
+  "ejemplo": "Preguntar cuántas compras habrá en las próximas visitas, no solo cuál es la tasa.",
+  "relacionados": [
+   "posterior",
+   "likelihood",
+   "hdi",
+   "waicloo"
+  ]
+ },
+ "modelojerarquico": {
+  "explicacion": "Resuelve el dilema entre estimar cada grupo por separado, que es ruidoso con pocos datos, y juntar todo, que borra las diferencias. Cada grupo tiene su parámetro, pero todos provienen de una distribución común cuya media y dispersión también se aprenden. Así los grupos con poca información se acercan al conjunto y los que tienen mucha mantienen su valor. Usalo con datos agrupados, como tiendas, escuelas o días. Su costo es una geometría difícil de muestrear.",
+  "ejemplo": "Los efectos de cada día de la semana salen de una distribución normal compartida.",
+  "cuidado": "Cuando la dispersión entre grupos es chica puede aparecer un embudo y haber divergencias.",
+  "relacionados": [
+   "embudo",
+   "nocentrada",
+   "prior",
+   "shrinkage",
+   "divergencia"
+  ]
+ },
+ "embudo": {
+  "explicacion": "Describe una forma de posterior que complica el muestreo, típica de modelos jerárquicos. Cuando la dispersión entre grupos es pequeña, los parámetros de grupo deben estar muy juntos; cuando es grande, pueden separarse mucho. El resultado es una región ancha que termina en un cuello angosto, y un mismo tamaño de paso no sirve para ambas. El muestreador explora mal el cuello y los resultados quedan sesgados. Se detecta con divergencias y suele aliviarse con la parametrización no centrada.",
+  "cuidado": "Con muchos datos por grupo puede convenir la versión centrada; probá y diagnosticá.",
+  "relacionados": [
+   "modelojerarquico",
+   "nocentrada",
+   "divergencia",
+   "hmcnuts"
+  ]
+ },
+ "hmcnuts": {
+  "explicacion": "Son muestreadores que evitan el paseo lento y al azar de Metropolis. Hamiltonian Monte Carlo trata la posición como una partícula: le da una velocidad aleatoria y simula su trayectoria usando el gradiente del posterior, así propone puntos lejanos con buena probabilidad de aceptación. NUTS es una variante que decide sola cuándo cortar la trayectoria, y PyMC la usa por defecto en parámetros continuos. Requieren gradientes, por lo que no se aplican directamente a variables discretas.",
+  "cuidado": "Si la trayectoria se vuelve numéricamente inestable aparecen divergencias.",
+  "relacionados": [
+   "mcmc",
+   "divergencia",
+   "gradiente",
+   "embudo"
+  ]
+ },
+ "divergencia": {
+  "explicacion": "Es una alarma del muestreador HMC. Al simular la trayectoria en pasos discretos, la energía debería conservarse aproximadamente; cuando el error se dispara, la trayectoria se rompió, normalmente en zonas de curvatura muy marcada como el cuello de un embudo. Esas regiones quedan submuestreadas, de modo que las conclusiones pueden estar sesgadas. Ante divergencias, reparametrizá, revisá los priors y probá subir target_accept. No las descartes como un aviso menor.",
+  "cuidado": "Tener cero divergencias tampoco garantiza un muestreo correcto: revisá R-hat, trazas y tamaño efectivo.",
+  "relacionados": [
+   "hmcnuts",
+   "embudo",
+   "nocentrada",
+   "rhat"
+  ]
+ },
+ "nocentrada": {
+  "explicacion": "Es una forma de escribir un modelo jerárquico que facilita el muestreo. En lugar de muestrear directamente el parámetro de grupo, se muestrea un ruido normal estándar y el parámetro se calcula como media más escala por ese ruido. El modelo es el mismo, pero cambian las coordenadas que recorre el muestreador, y a priori el ruido no depende de la escala, lo que deshace el embudo. Usala cuando aparecen divergencias y los grupos tienen pocos datos.",
+  "ejemplo": "Con media 10, escala 2 y ruido 1,5, el parámetro vale 13.",
+  "cuidado": "Con grupos muy informativos la versión centrada puede muestrear mejor.",
+  "relacionados": [
+   "embudo",
+   "modelojerarquico",
+   "divergencia",
+   "reparametrizacion"
+  ]
+ },
+ "waicloo": {
+  "explicacion": "Permiten comparar modelos bayesianos por su capacidad de predecir, y no solo de ajustar lo visto. WAIC toma la densidad predictiva de cada dato y resta una penalización según cuánto varía entre muestras del posterior. LOO busca estimar qué pasaría dejando afuera un dato por vez, con una aproximación eficiente. En la escala elpd, más alto es mejor. Usalos con los mismos datos para todos los modelos y mirá el error estándar de la diferencia.",
+  "cuidado": "Si la diferencia es chica frente a su error estándar, los modelos no se distinguen: preferí el más simple.",
+  "relacionados": [
+   "posteriorpredictive",
+   "validacion",
+   "crossvalidationcv",
+   "errorestandar"
+  ]
+ },
+ "vi": {
+  "explicacion": "La inferencia variacional acelera el análisis bayesiano cuando MCMC resulta demasiado lento. En vez de generar muestras exactas, elige una familia de distribuciones sencillas y ajusta sus parámetros para que se parezca lo más posible al posterior, convirtiendo la inferencia en un problema de optimización. Conviene con modelos o datos grandes y para exploración rápida. La variante mean-field supone parámetros independientes, por lo que pierde correlaciones y puede informar menos incertidumbre de la que hay.",
+  "cuidado": "Contrastá con MCMC en una muestra si los intervalos salen muy angostos.",
+  "relacionados": [
+   "mcmc",
+   "posterior",
+   "elbo"
+  ]
+ },
+ "hash": {
+  "explicacion": "Sirve para identificar contenido sin compararlo byte por byte. Una función calcula a partir de los datos una huella de longitud fija: el mismo contenido produce siempre la misma huella y un cambio mínimo produce otra completamente distinta. Se usa para versionar datos, detectar corrupción, reutilizar cachés y asignar usuarios a grupos de forma estable. En reproducibilidad, anotar la huella del dataset permite saber si dos corridas usaron lo mismo.",
+  "ejemplo": "DVC calcula la huella de un archivo y la guarda en su puntero.",
+  "cuidado": "Identifica pero no conserva: necesitás guardar el contenido. Además, un hash sin clave de un dato corto se puede adivinar.",
+  "relacionados": [
+   "punterodvc",
+   "digest",
+   "manifiesto",
+   "asignacionestable"
+  ]
+ },
+ "punterodvc": {
+  "explicacion": "Permite versionar datos grandes junto con el código sin meterlos en git. DVC calcula la huella del archivo, guarda una copia en su cache y escribe un archivo de texto pequeño con huella, tamaño y ruta. Ese puntero es lo que se confirma en git; al volver a un commit anterior, el puntero indica qué versión del dato recuperar. Usalo con datasets o modelos que cambian por versiones y deben quedar atados a un commit.",
+  "cuidado": "Hacer git push sin dvc push deja a tus colegas con punteros a datos que no pueden bajar.",
+  "relacionados": [
+   "hash",
+   "remote",
+   "stage",
+   "commit"
+  ]
+ },
+ "remote": {
+  "explicacion": "En DVC es el almacenamiento compartido donde se suben las copias de los datos que tu cache local guarda: un bucket S3 o GCS, o un disco de red. Git comparte los punteros y el remote comparte el contenido, de modo que otra persona clona el repositorio y trae los archivos correspondientes. Con dvc push enviás las versiones nuevas y con dvc pull las recuperás. Es indispensable para trabajar en equipo y como respaldo frente a la pérdida del cache.",
+  "cuidado": "Si un pull falla, revisá que alguien haya hecho el push de datos y que las credenciales sigan vigentes.",
+  "relacionados": [
+   "punterodvc",
+   "hash",
+   "repositoriorepo",
+   "remoto"
+  ]
+ },
+ "stage": {
+  "explicacion": "En DVC es un eslabón del pipeline declarado en dvc.yaml: un comando junto con sus dependencias, parámetros y salidas. Al reproducir, DVC compara las huellas actuales con las anotadas en dvc.lock y saltea los pasos cuyas entradas no cambiaron, así que no repetís trabajo caro. Decide por contenido, no por fecha de modificación. Usalo para encadenar preparación, entrenamiento y evaluación de forma reproducible.",
+  "ejemplo": "Un paso prepare genera datos limpios y un paso train los consume.",
+  "cuidado": "Si el script no figura en las dependencias, lo editás y DVC cree que todo está al día. No confundir con los stages de MLflow.",
+  "relacionados": [
+   "punterodvc",
+   "hash",
+   "pipeline",
+   "reproducible"
+  ]
+ },
+ "run": {
+  "explicacion": "Es la unidad de registro de un experimento: una ejecución de entrenamiento con sus parámetros, métricas, artefactos y contexto, identificada de forma única. Resuelve el problema de no saber con qué configuración se obtuvo un resultado o un archivo de modelo. En MLflow abrís un run, anotás parámetros antes de entrenar, métricas después y guardás el modelo. Usalo en cuanto compares varias configuraciones o alguien más deba reproducirlas.",
+  "cuidado": "Para comparar runs, mantené la misma partición de validación y la misma métrica.",
+  "relacionados": [
+   "artefacto",
+   "alias",
+   "modelregistry"
+  ]
+ },
+ "artefacto": {
+  "explicacion": "Es cualquier archivo que produce una corrida y conviene conservar: el modelo serializado, un gráfico, un reporte o una tabla de predicciones. Guardarlo ligado al run permite recuperar exactamente lo que se evaluó, no solo sus números. En CI, además, es la forma de pasar archivos entre jobs que corren en máquinas distintas. Registralo siempre que luego quieras desplegar, auditar o comparar el resultado.",
+  "ejemplo": "El modelo entrenado y su matriz de confusión guardados dentro del mismo run.",
+  "cuidado": "Cargar un pickle puede ejecutar código: usá solo artefactos de un origen que controlás.",
+  "relacionados": [
+   "run",
+   "job",
+   "modelregistry",
+   "joblibdumpjoblibload"
+  ]
+ },
+ "alias": {
+  "explicacion": "Separa la pregunta de qué versiones de un modelo existen de cuál está en uso. Es un nombre móvil, como champion, que apunta a una versión del registro; el servicio carga por ese nombre sin mencionar números. Promover un modelo nuevo o volver al anterior consiste en mover el puntero, sin reentrenar ni cambiar código. En MLflow es la alternativa recomendada a los stages, marcados como obsoletos desde la versión 2.9.",
+  "ejemplo": "El servicio pide champion; para hacer rollback apuntás el alias a la versión previa.",
+  "cuidado": "Un proceso que ya cargó el modelo no cambia solo: tiene que volver a cargarlo.",
+  "relacionados": [
+   "champion",
+   "challenger",
+   "modelregistry",
+   "rollback"
+  ]
+ },
+ "entidad": {
+  "explicacion": "En un feature store es el objeto sobre el que se calculan las variables y la clave con la que se buscan: un cliente, un conductor o un producto. Cada fila de features pertenece a una entidad y a un momento, de modo que al entrenar se une cada ejemplo con lo que se sabía de ella entonces, y al servir se pide su último valor. Definirla bien permite que varios modelos reutilicen las mismas variables.",
+  "ejemplo": "La tasa de aceptación se calcula por conductor, identificado por su id.",
+  "cuidado": "Una entidad nueva no tiene historia: definí qué hace el modelo con valores vacíos.",
+  "relacionados": [
+   "offlinestore",
+   "onlinestore",
+   "pointintime",
+   "ttl"
+  ]
+ },
+ "offlinestore": {
+  "explicacion": "Guarda la historia completa de las features, cada valor con su fecha, para construir datos de entrenamiento y hacer procesos por lotes. A partir de él se puede reconstruir qué se sabía de cada entidad en cualquier momento pasado, mediante un join en el tiempo. Suele estar en archivos o en un warehouse, pensado para volumen y no para responder en milisegundos. Un proceso de materialización copia desde ahí lo más reciente al online store.",
+  "cuidado": "Particionalo por la fecha: una consulta que recorre toda la historia puede ser lenta y cara.",
+  "relacionados": [
+   "onlinestore",
+   "pointintime",
+   "entidad",
+   "materializar",
+   "particionado"
+  ]
+ },
+ "onlinestore": {
+  "explicacion": "Permite que un servicio obtenga las features en el momento de predecir sin recorrer el historial. Es un almacén de clave y valor con lo último de cada entidad, que se llena mediante materializaciones programadas desde el offline store. Usalo cuando el modelo responde en línea y comparte las definiciones con el entrenamiento. Como es una copia, puede quedar atrasada, y el TTL ayuda a que un valor viejo no se use sin que se note.",
+  "cuidado": "Si la materialización se atrasa hay diferencias entre entrenamiento y servicio aunque la feature esté definida una sola vez.",
+  "relacionados": [
+   "offlinestore",
+   "ttl",
+   "entidad",
+   "trainserveskew",
+   "materializar"
+  ]
+ },
+ "pointintime": {
+  "explicacion": "Evita que el modelo entrene con información del futuro. Para cada ejemplo etiquetado, el join toma de la misma entidad el valor más reciente que ya estaba disponible en la fecha del ejemplo, y devuelve vacío si no había ninguno o si es demasiado viejo. Usalo siempre que las features cambien con el tiempo. Un join ingenuo con el valor actual infla la métrica offline y el modelo después falla en producción.",
+  "ejemplo": "Si hay mediciones los días 1, 4 y 8, un ejemplo del día 5 usa la del día 4.",
+  "cuidado": "Importa cuándo estuvo disponible el dato, no solo cuándo ocurrió.",
+  "relacionados": [
+   "ttl",
+   "offlinestore",
+   "fugaleakage",
+   "leaktemporal"
+  ]
+ },
+ "ttl": {
+  "explicacion": "Pone un límite a la antigüedad de un dato. Si el último valor de una entidad es más viejo que ese plazo respecto del momento de la consulta, se devuelve vacío en vez de hacerlo pasar por actual. En feature stores se aplica tanto al armar datos de entrenamiento como al servir. Elegilo según cuán rápido cambia la variable: demasiado corto genera muchos vacíos y demasiado largo deja pasar información vencida.",
+  "ejemplo": "Con un TTL de 3 días, una medición del día 8 ya no sirve en el día 12.",
+  "cuidado": "Los vacíos que produce necesitan una respuesta definida en el modelo o el servicio.",
+  "relacionados": [
+   "pointintime",
+   "onlinestore",
+   "entidad"
+  ]
+ },
+ "ci": {
+  "explicacion": "La integración continua evita que un cambio rompa algo sin que nadie lo note. Cada vez que se propone código, un servidor lo ejecuta en un entorno limpio: revisión de estilo, tests y, en ML, comprobaciones sobre datos y desempeño del modelo. Si algo falla, el cambio queda marcado. Usala en cualquier proyecto compartido o que se despliegue, poniendo primero lo barato para fallar rápido.",
+  "ejemplo": "Un workflow de GitHub Actions que corre lint y tests en cada pull request.",
+  "cuidado": "Si el check no es obligatorio en la rama, se puede integrar igual.",
+  "relacionados": [
+   "cd",
+   "job",
+   "gate",
+   "codigodesalida"
+  ]
+ },
+ "cd": {
+  "explicacion": "Es la continuación automática de la integración: lo que pasó las verificaciones se entrega o despliega en un entorno siguiendo pasos repetibles, sin copias manuales. La sigla puede referirse a entrega continua, que deja el paquete listo para publicar con aprobación, o a despliegue continuo, que publica solo. Conviene cuando publicás seguido y podés volver atrás. En modelos suele combinarse con comparaciones contra el actual y liberaciones graduales.",
+  "cuidado": "No automatices la publicación si un error es caro y difícil de revertir.",
+  "relacionados": [
+   "ci",
+   "gate",
+   "canary",
+   "rollback",
+   "deployment"
+  ]
+ },
+ "job": {
+  "explicacion": "En GitHub Actions es un bloque de pasos que se ejecutan en orden dentro de la misma máquina. Un workflow tiene uno o varios, que corren en paralelo salvo que declaren con needs de cuáles dependen. Así se arma un grafo: primero las verificaciones rápidas, luego el entrenamiento y al final la compuerta de calidad. En runners hospedados cada job empieza en una máquina nueva, por lo que los archivos no pasan solos de uno a otro.",
+  "ejemplo": "Train declara needs sobre lint y test para no gastar tiempo con código que ya falló.",
+  "cuidado": "Para compartir archivos entre jobs, subilos y descargalos como artefactos.",
+  "relacionados": [
+   "ci",
+   "artefacto",
+   "codigodesalida",
+   "dag"
+  ]
+ },
+ "gate": {
+  "explicacion": "Es la compuerta que decide automáticamente si algo avanza. Compara resultados contra reglas escritas de antemano y, si no se cumplen, detiene el proceso: un cambio de código que empeora el modelo, un candidato que no supera al actual o un lote de datos que viola el contrato. Conviene combinar límites relativos al modelo en producción con mínimos absolutos, y fijar tolerancias según el ruido de la métrica.",
+  "ejemplo": "Promover solo si el candidato supera al actual por un margen definido, sobre los mismos datos.",
+  "cuidado": "Probalo rompiendo algo a propósito: una compuerta que nunca falló no demostró que funcione.",
+  "relacionados": [
+   "ci",
+   "codigodesalida",
+   "champion",
+   "severidad",
+   "suite"
+  ]
+ },
+ "codigodesalida": {
+  "explicacion": "Es el número que un programa devuelve al terminar y la forma en que scripts, CI y orquestadores saben si salió bien. Cero significa éxito y cualquier otro valor, fallo. En una compuerta de calidad, el script evalúa las métricas y termina con un valor distinto de cero para bloquear el avance, aunque no haya ocurrido ninguna excepción. En Python se fija con sys.exit.",
+  "ejemplo": "El job falla cuando src/gate.py termina con 1.",
+  "cuidado": "Imprimir un mensaje de error no alcanza: si el proceso termina en cero, el paso figura como exitoso.",
+  "relacionados": [
+   "gate",
+   "ci",
+   "job"
+  ]
+ },
+ "imagen": {
+  "explicacion": "Resuelve el problema de que algo funcione en tu máquina y falle en el servidor. Es un paquete de solo lectura, construido por capas, con sistema de archivos, intérprete, librerías y código; a partir de él se crean contenedores. Cambiar algo implica construir una imagen nueva. Usala cuando el modelo corre en otra máquina, ordenando las instrucciones de lo que cambia poco a lo que cambia mucho para aprovechar el cache.",
+  "cuidado": "Un secreto escrito en una capa sigue ahí aunque lo borres en una posterior.",
+  "relacionados": [
+   "contenedor",
+   "digest",
+   "contextodebuild",
+   "pod"
+  ]
+ },
+ "contextodebuild": {
+  "explicacion": "Es la carpeta que le pasás a docker build, habitualmente el punto final del comando. Todo su contenido queda disponible para el constructor, y las rutas de COPY se interpretan desde ahí, no desde la ubicación del Dockerfile. Un contexto con datos, historial de git o entornos virtuales vuelve lenta la construcción y puede meter archivos sensibles en la imagen. Un archivo .dockerignore excluye lo que no hace falta.",
+  "cuidado": "Si COPY no encuentra un archivo, comprobá que esté dentro de la carpeta pasada como contexto.",
+  "relacionados": [
+   "imagen",
+   "contenedor",
+   "digest"
+  ]
+ },
+ "digest": {
+  "explicacion": "Identifica de forma exacta una imagen de contenedor mediante una huella calculada sobre su contenido. A diferencia de una etiqueta como latest, que puede volver a apuntar a otra cosa, el digest siempre se refiere a lo mismo. Usalo en producción y en la imagen base cuando necesités reproducibilidad y saber con precisión qué se desplegó. Las etiquetas siguen siendo útiles para que las personas lean versiones.",
+  "ejemplo": "Una referencia de la forma nombre@sha256 seguida de la huella.",
+  "cuidado": "Fijar por digest también congela parches de seguridad: hay que actualizarlo a propósito.",
+  "relacionados": [
+   "hash",
+   "imagen",
+   "reproducible"
+  ]
+ },
+ "esquema": {
+  "explicacion": "Es el contrato que describe qué campos, tipos y restricciones debe tener un dato. En una API con FastAPI se declara con modelos de Pydantic: valida la entrada antes de que llegue al modelo, informa qué campo falla y documenta el servicio. También da forma a la respuesta. Usalo en toda frontera entre sistemas. Por defecto Pydantic convierte tipos cuando puede; existe un modo estricto para rechazarlo.",
+  "ejemplo": "Exigir exactamente cuatro medidas positivas para predecir sobre Iris.",
+  "cuidado": "Valida forma y rangos, no unidades ni significado: una respuesta 200 puede ser absurda.",
+  "relacionados": [
+   "422",
+   "contratodelaapi",
+   "expectativa",
+   "schema"
+  ]
+ },
+ "lifespan": {
+  "explicacion": "Es el lugar de FastAPI para preparar y liberar recursos que viven tanto como la aplicación. Se define como un gestor de contexto asíncrono: lo anterior al yield corre al arrancar y lo posterior al apagar. Usalo para cargar el modelo o abrir conexiones una sola vez y guardarlos en app.state, en lugar de repetir ese costo en cada pedido, que es una causa típica de latencia alta.",
+  "cuidado": "En tests, TestClient dispara este código solo si lo usás dentro de un bloque with.",
+  "relacionados": [
+   "esquema",
+   "503",
+   "contextmanager",
+   "coldstart"
+  ]
+ },
+ "422": {
+  "explicacion": "Es el código HTTP que FastAPI devuelve cuando el pedido se entiende pero su contenido no cumple el esquema declarado: falta un campo, el tipo no se puede convertir o un valor está fuera de rango. La respuesta incluye en detail dónde está el problema y qué regla se violó, así quien consume la API puede corregirlo. La función del endpoint no llega a ejecutarse, de modo que el modelo nunca recibe esa entrada.",
+  "ejemplo": "Enviar tres medidas cuando el esquema pide cuatro.",
+  "cuidado": "Ante un 422 inesperado, leé detail antes de tocar el servidor.",
+  "relacionados": [
+   "esquema",
+   "503",
+   "statuscode",
+   "contratodelaapi"
+  ]
+ },
+ "503": {
+  "explicacion": "Es el código HTTP de servicio no disponible: el servidor está activo pero por ahora no puede atender. En una API de modelos es apropiado responderlo cuando el modelo todavía no terminó de cargarse o falta un recurso necesario. Un chequeo de salud que lo devuelva en esa situación permite que balanceadores o probes dejen de enviar tráfico a esa instancia. Comunica una condición temporal, distinta de un pedido mal formado.",
+  "cuidado": "Un health que responde 200 sin verificar que el modelo esté cargado engaña a quien enruta el tráfico.",
+  "relacionados": [
+   "422",
+   "probe",
+   "lifespan",
+   "statuscode"
+  ]
+ },
+ "pod": {
+  "explicacion": "Es la unidad mínima que Kubernetes programa: uno o más contenedores que comparten red y almacenamiento y se ejecutan en el mismo nodo. Para servir un modelo suele haber un contenedor principal por pod y varias réplicas. Son descartables: si uno falla o hay una actualización, se reemplaza por otro con nueva dirección, y por eso se accede a través de un Service y no directamente.",
+  "cuidado": "Si queda en Pending, ningún nodo puede alojarlo: revisá la descripción del pod y sus recursos pedidos.",
+  "relacionados": [
+   "service",
+   "probe",
+   "requestslimits",
+   "hpa",
+   "contenedor"
+  ]
+ },
+ "service": {
+  "explicacion": "Resuelve que los pods nacen y mueren con direcciones cambiantes. En Kubernetes es un nombre y una dirección estables que seleccionan pods por sus etiquetas y reparten el tráfico entre los que están listos según su readiness. Quien consume el modelo apunta al Service y no necesita saber cuántas réplicas hay ni dónde están. Usalo para exponer un conjunto de pods dentro del clúster o hacia afuera.",
+  "cuidado": "Un pod que corre pero no recibe tráfico suele tener la readiness fallando o etiquetas que no coinciden con el selector.",
+  "relacionados": [
+   "pod",
+   "probe",
+   "hpa"
+  ]
+ },
+ "probe": {
+  "explicacion": "Es la manera en que Kubernetes averigua el estado de un contenedor, mediante pedidos o comandos periódicos. Liveness pregunta si hay que reiniciarlo; readiness, si puede recibir tráfico; startup da tiempo a arranques lentos antes de que las otras actúen. Configurarlas bien permite actualizar sin cortes y recuperar procesos trabados. Para modelos, la readiness debe confirmar que se pueda predecir.",
+  "ejemplo": "Una startup probe que tolera 30 intentos cada 5 segundos concede hasta 150 segundos para arrancar.",
+  "cuidado": "No hagas depender la liveness de una base externa: si cae, se reinician todos los pods sin arreglar nada.",
+  "relacionados": [
+   "pod",
+   "service",
+   "503",
+   "requestslimits"
+  ]
+ },
+ "requestslimits": {
+  "explicacion": "Controlan cuántos recursos usa cada contenedor en Kubernetes. Requests es lo que se reserva y con lo que el planificador decide en qué nodo cabe el pod; limits es el tope. Superar el de CPU frena el proceso y superar el de memoria puede terminarlo. Además, el autoescalado por porcentaje de CPU se calcula sobre lo pedido. Definilos a partir de mediciones del servicio real.",
+  "cuidado": "Requests demasiado altos dejan pods sin lugar; un límite de memoria bajo produce reinicios por OOMKilled.",
+  "relacionados": [
+   "pod",
+   "hpa",
+   "probe"
+  ]
+ },
+ "hpa": {
+  "explicacion": "El autoescalador horizontal ajusta la cantidad de réplicas según la carga. Compara una métrica, como el uso de CPU, con su objetivo y calcula las réplicas deseadas multiplicando las actuales por esa razón y redondeando hacia arriba, dentro de un mínimo y un máximo. Ignora desvíos pequeños y espera antes de achicar. Usalo con tráfico variable; necesita métricas disponibles y requests definidos.",
+  "ejemplo": "Con 3 pods al 90% de CPU y objetivo de 50%, pide 6.",
+  "cuidado": "Los pods nuevos tardan en estar listos, así que no absorbe picos instantáneos.",
+  "relacionados": [
+   "requestslimits",
+   "pod",
+   "service",
+   "replica"
+  ]
+ },
+ "funcionserverless": {
+  "explicacion": "Sirve para ejecutar código sin mantener servidores encendidos. Subís una función y el proveedor crea instancias cuando llegan pedidos, las reutiliza un rato y las descarta; pagás por uso. El modelo se carga fuera del handler para hacerlo una vez por instancia. Conviene con tráfico irregular y modelos livianos; no tanto si la latencia máxima es estricta o la carga es alta y constante.",
+  "ejemplo": "AWS Lambda o Cloud Functions atendiendo predicciones esporádicas.",
+  "cuidado": "Cada instancia tiene su memoria y puede desaparecer: guardá el estado afuera.",
+  "relacionados": [
+   "coldstart",
+   "gbsegundo",
+   "contenedor",
+   "servicioadministrado"
+  ]
+ },
+ "coldstart": {
+  "explicacion": "En serving es la demora extra del pedido que obliga a crear una instancia: arrancar el entorno, importar librerías y cargar el modelo. Se reduce achicando el paquete, cargando fuera del handler o manteniendo instancias preparadas. En recomendadores el mismo nombre designa otro problema: usuarios, ítems o sistemas nuevos sin interacciones, para los que se recurre a popularidad, contenido, preguntas iniciales o exploración.",
+  "ejemplo": "Si cargar tarda 3 s y predecir 100 ms, el primer pedido ronda 3,1 s y el siguiente 100 ms.",
+  "cuidado": "Fijate en qué sentido se usa el término: latencia de infraestructura o falta de historial.",
+  "relacionados": [
+   "funcionserverless",
+   "itemfrio",
+   "onboarding",
+   "bandit",
+   "foldin"
+  ]
+ },
+ "gbsegundo": {
+  "explicacion": "Es la unidad con la que se cobra el cómputo en funciones serverless: la memoria asignada en gigabytes multiplicada por los segundos de ejecución. A eso se suma un cargo por cantidad de pedidos. Sirve para estimar costos y compararlos con un servidor fijo, y muestra que subir memoria o tardar más encarece, aunque en Lambda más memoria también da más CPU y puede acortar la ejecución.",
+  "ejemplo": "Un millón de pedidos de 80 ms con 0,5 GB consume 40.000 GB-segundos.",
+  "cuidado": "Las tarifas cambian por región y fecha: consultá la tabla vigente.",
+  "relacionados": [
+   "funcionserverless",
+   "coldstart"
+  ]
+ },
+ "actual": {
+  "explicacion": "En monitoreo es la ventana de datos recientes de producción que se compara contra una referencia fija, normalmente la del entrenamiento. Con ella se calculan proporciones, distancias y tests para detectar cambios en las entradas o las salidas, aun cuando las respuestas correctas todavía no llegaron. Hay que elegir su tamaño: muy chica produce medidas ruidosas y muy grande tarda en reaccionar y diluye cambios bruscos.",
+  "cuidado": "Los intervalos de comparación se definen solo con la referencia, no con esta ventana.",
+  "relacionados": [
+   "referencia",
+   "psi",
+   "datadrift",
+   "drift"
+  ]
+ },
+ "psi": {
+  "explicacion": "El índice de estabilidad poblacional resume cuánto cambió la distribución de una variable. Se divide en intervalos definidos con la referencia, se calcula la proporción de cada uno en ambos conjuntos y se suma la diferencia de proporciones por el logaritmo de su cociente. Vale cero si son iguales. Usalo para monitorear entradas o puntajes; los cortes habituales de 0,1 y 0,2 son convenciones, no un test estadístico.",
+  "cuidado": "Con pocos datos es ruidoso, y no detecta un cambio en la relación entre entradas y objetivo.",
+  "relacionados": [
+   "datadrift",
+   "actual",
+   "referencia",
+   "bin",
+   "conceptdrift"
+  ]
+ },
+ "champion": {
+  "explicacion": "Es el modelo que está respondiendo en producción y la vara que cualquier reemplazo debe superar. Nombrarlo explícitamente permite promover con reglas: el candidato se evalúa contra él sobre los mismos datos recientes y solo lo reemplaza si mejora más que un margen. También conviene conservar la versión anterior para volver atrás. En un registro de modelos suele representarse con un alias.",
+  "cuidado": "No compares contra la métrica que obtuvo cuando se creó: volvé a medirlo sobre los datos actuales.",
+  "relacionados": [
+   "challenger",
+   "alias",
+   "gate",
+   "shadow",
+   "canary"
+  ]
+ },
+ "challenger": {
+  "explicacion": "Es el modelo candidato, recién entrenado, que busca reemplazar al de producción. Separa el acto de entrenar del de publicar: un reentrenamiento automático genera candidatos, pero cada uno debe ganar una comparación justa antes de usarse. Esa comparación se hace con datos que no participaron en su entrenamiento y con un margen que evite cambios por ruido. Después conviene probarlo con tráfico real mediante shadow o canary.",
+  "ejemplo": "Se promueve si supera al actual por más del margen acordado.",
+  "cuidado": "Ganar offline no asegura que funcione bien con usuarios reales.",
+  "relacionados": [
+   "champion",
+   "gate",
+   "shadow",
+   "canary"
+  ]
+ },
+ "idempotente": {
+  "explicacion": "Es la propiedad que hace seguro repetir una operación: ejecutarla dos veces deja el mismo estado que una. Importa porque orquestadores y sistemas de mensajes reintentan tras fallas, y los backfills reprocesan períodos. Se logra reemplazando la partición del período dentro de una transacción o actualizando por clave, en vez de agregar filas a ciegas. Diseñá así toda tarea que escriba datos o produzca efectos.",
+  "ejemplo": "Borrar el día y volver a cargarlo no duplica; un insert simple sí.",
+  "cuidado": "Usá la fecha lógica recibida como parámetro, no la fecha actual.",
+  "relacionados": [
+   "tarea",
+   "fechalogica",
+   "orquestador",
+   "offset"
+  ]
+ },
+ "shadow": {
+  "explicacion": "Permite probar un modelo nuevo con tráfico real sin afectar a nadie. Cada pedido se envía también al candidato, pero al usuario solo llega la respuesta del modelo actual; ambas se registran. Así se detectan errores con entradas inesperadas, latencia y desacuerdos. Usalo antes de un canary. No mide cómo reaccionaría el usuario, porque nunca ve la salida nueva, y consume capacidad adicional.",
+  "cuidado": "Si el modelo produce efectos como cobrar o enviar correos, hay que aislarlos antes.",
+  "relacionados": [
+   "canary",
+   "champion",
+   "challenger",
+   "shadowdeploy"
+  ]
+ },
+ "canary": {
+  "explicacion": "Limita el daño al estrenar un modelo: una fracción pequeña de usuarios recibe de verdad sus respuestas mientras el resto sigue con el actual. Se observan métricas de guarda y de negocio y, si todo va bien, se amplía por escalones; si no, se vuelve atrás según reglas definidas antes. La asignación debe ser estable. Con poco tráfico sirve para detectar fallas gruesas, no mejoras finas.",
+  "cuidado": "Calculá cuántos datos necesitás y no frenes apenas un p-valor parezca significativo.",
+  "relacionados": [
+   "shadow",
+   "asignacionestable",
+   "rollback",
+   "poderestadistico",
+   "abtest"
+  ]
+ },
+ "asignacionestable": {
+  "explicacion": "Evita que una persona salte entre modelos de un pedido a otro, lo que confundiría su experiencia y arruinaría la comparación. Se calcula un hash del identificador junto con el nombre del experimento y se lo convierte en un balde numerado; los baldes bajo cierto límite reciben la variante nueva. Al ampliar el porcentaje, quienes ya estaban permanecen. Usalo en canary y pruebas A/B.",
+  "ejemplo": "Quien cae en el balde 12 queda fuera con un 10% y entra con un 25%.",
+  "cuidado": "En Python no uses hash() para textos: cambia entre procesos.",
+  "relacionados": [
+   "canary",
+   "hash",
+   "abtest",
+   "controlayvarianteb"
+  ]
+ },
+ "poderestadistico": {
+  "explicacion": "Responde si un experimento es capaz de ver lo que busca. Es la probabilidad de rechazar la hipótesis nula cuando existe un efecto de determinado tamaño. Crece con más datos y con efectos más grandes, y depende del nivel de significancia. Calculalo antes de empezar para fijar el tamaño de muestra. Un resultado no significativo con poco poder no demuestra que no haya efecto.",
+  "ejemplo": "Detectar un efecto de la mitad de tamaño exige cerca del cuádruple de datos.",
+  "cuidado": "En un canary desbalanceado, el grupo chico marca cuánto hay que esperar.",
+  "relacionados": [
+   "poder1",
+   "mde",
+   "canary",
+   "abtest",
+   "α"
+  ]
+ },
+ "fondobackground": {
+  "explicacion": "En explicaciones tipo Shapley es el punto de comparación: un conjunto de ejemplos que se usa para simular que no se conoce una variable, reemplazándola por sus valores y promediando la salida del modelo. De él sale la predicción base, y cada contribución se interpreta respecto de ella. Elegilo para que represente la población contra la que querés comparar, con un tamaño que el cálculo pueda soportar.",
+  "cuidado": "Cambiar el fondo puede cambiar los valores de Shapley sin que cambie el modelo: informá cuál usaste.",
+  "relacionados": [
+   "prediccionbase",
+   "valordeshapley",
+   "coalicion",
+   "explicacionlocal"
+  ]
+ },
+ "pdpice": {
+  "explicacion": "Muestran cómo responde el modelo al mover una variable. Las curvas ICE fijan el resto de una fila y recorren una grilla de valores, una curva por caso; el PDP es el promedio de todas. Usá el promedio para ver la tendencia general y las individuales para descubrir efectos distintos entre casos, que el promedio puede cancelar. Describen el comportamiento del modelo, no lo que pasaría al intervenir en la realidad.",
+  "ejemplo": "Si unas curvas suben y otras bajan, el PDP puede verse plano aunque la variable importe.",
+  "cuidado": "Con variables muy correlacionadas se evalúan combinaciones que casi no existen.",
+  "relacionados": [
+   "explicacionglobal",
+   "explicacionlocal",
+   "permutacion",
+   "interaccion"
+  ]
+ },
+ "expectativa": {
+  "explicacion": "Es una regla sobre los datos escrita de forma que una máquina pueda verificarla: que un identificador sea único, que una edad esté en un rango o que una columna no tenga nulos. Atrapa datos rotos que un modelo aceptaría sin quejarse. Los límites salen primero del conocimiento del dominio y después del historial. Usalas en cada carga, informando cuántas filas incumplen.",
+  "ejemplo": "El país debe pertenecer a un conjunto conocido de códigos.",
+  "cuidado": "Cumplir las expectativas no prueba que los datos sean correctos, solo que respondieron bien lo preguntado.",
+  "relacionados": [
+   "suite",
+   "lote",
+   "severidad",
+   "gate",
+   "esquema"
+  ]
+ },
+ "suite": {
+  "explicacion": "Agrupa las expectativas que forman el contrato de un dataset. Se escribe una vez, se versiona con el código y se ejecuta sobre cada lote nuevo, devolviendo si pasa y qué reglas fallaron. Conviene empezar con pocas reglas críticas y crecer según los problemas observados; una suite generada automáticamente con cientos de reglas suele producir falsas alarmas. Probala rompiendo datos a propósito.",
+  "cuidado": "Reglas columna por columna no detectan que se hayan mezclado valores entre filas.",
+  "relacionados": [
+   "expectativa",
+   "lote",
+   "severidad",
+   "gate"
+  ]
+ },
+ "lote": {
+  "explicacion": "Es la porción concreta de datos que se valida en una ejecución: el archivo de hoy, una partición por fecha o el resultado de una consulta. La suite de reglas permanece y los lotes cambian. Definirlo bien permite saber qué entrega falló y aislarla: si es rechazada, se envía a cuarentena y la tarea termina con error, en lugar de corregirla en silencio.",
+  "cuidado": "Revisá también la cantidad de filas: una carga duplicada puede tener cada valor válido.",
+  "relacionados": [
+   "suite",
+   "expectativa",
+   "severidad",
+   "fechalogica"
+  ]
+ },
+ "severidad": {
+  "explicacion": "Define qué pasa cuando una regla de calidad falla. Una falla crítica detiene el proceso porque seguir produciría resultados erróneos, como un cambio de esquema; una de aviso queda registrada para que alguien la revise sin frenar. Separarlas evita tanto dejar pasar errores graves como bloquear todo por detalles, que termina en equipos que ignoran las alertas. Decidila según el daño posible y revisala con la experiencia.",
+  "cuidado": "Un ingreso multiplicado por cien que solo genera aviso puede indicar una severidad mal elegida.",
+  "relacionados": [
+   "expectativa",
+   "suite",
+   "gate",
+   "lote"
+  ]
+ },
+ "mft": {
+  "explicacion": "La prueba de funcionalidad mínima verifica capacidades básicas que el modelo no puede fallar. Construís casos pequeños y claros cuya respuesta correcta conocés, y exigís una tasa de acierto definida de antemano. Funciona como un test unitario de comportamiento y complementa la accuracy promedio, que puede ocultar errores en situaciones elementales. Sumá como casos nuevos los errores que descubras en producción.",
+  "ejemplo": "Una reseña evidentemente negativa debe clasificarse como negativa.",
+  "cuidado": "Solo cubre lo que imaginaste: pasar no garantiza buen desempeño con datos reales.",
+  "relacionados": [
+   "invarianzainv",
+   "direccionaldir",
+   "tasadefalla",
+   "slice"
+  ]
+ },
+ "invarianzainv": {
+  "explicacion": "Comprueba que el modelo no reaccione a lo que no debería. Tomás un ejemplo, cambiás una sola cosa irrelevante para la decisión y exigís que la salida se mantenga. No necesitás saber la respuesta correcta, porque comparás el modelo consigo mismo. Es útil para nombres, errores de tipeo o atributos sensibles. La perturbación tiene que ser realista y de verdad irrelevante.",
+  "ejemplo": "Cambiar solo el nombre de la persona no debería cambiar la aprobación de un crédito.",
+  "cuidado": "Pasarla no descarta que otras variables actúen como proxy del atributo.",
+  "relacionados": [
+   "mft",
+   "direccionaldir",
+   "proxy",
+   "tasadefalla"
+  ]
+ },
+ "direccionaldir": {
+  "explicacion": "Verifica que ante un cambio con efecto conocido la salida no se mueva en sentido contrario. Modificás una variable en una dirección y comparás las dos predicciones del mismo modelo, sin necesitar etiquetas. Usala cuando el conocimiento del dominio impone una tendencia clara. Antes de declarar un error, confirmá que la relación sea realmente monótona, porque algunas tienen forma de U o dependen del resto de las variables.",
+  "ejemplo": "Con lo demás igual, subir el ingreso no debería bajar el puntaje de crédito.",
+  "relacionados": [
+   "mft",
+   "invarianzainv",
+   "tasadefalla",
+   "pdpice"
+  ]
+ },
+ "tasadefalla": {
+  "explicacion": "Resume el resultado de una prueba de comportamiento: casos que incumplen la expectativa divididos por casos probados. Permite fijar un umbral de tolerancia antes de mirar los resultados y comparar versiones del modelo. Informala junto con la cantidad de casos y, si es posible, por subgrupo, porque un promedio bajo puede esconder un grupo muy afectado y con pocas filas la medida es inestable.",
+  "ejemplo": "Si cambian de decisión 3 de 200 pares, la tasa es 1,5 %.",
+  "relacionados": [
+   "mft",
+   "invarianzainv",
+   "direccionaldir",
+   "slice",
+   "gate"
+  ]
+ },
+ "tarea": {
+  "explicacion": "Es la unidad de trabajo de un pipeline orquestado: un paso con un propósito claro, como extraer, cargar, transformar o avisar. Se conectan por dependencias y cada una puede reintentarse y monitorearse por separado, así una falla no obliga a repetir todo. En Airflow los valores pequeños viajan entre ellas por XCom; los datos grandes se guardan afuera y se pasa la ruta.",
+  "cuidado": "Solo es seguro reintentarla si es idempotente.",
+  "relacionados": [
+   "orquestador",
+   "idempotente",
+   "fechalogica",
+   "task"
+  ]
+ },
+ "orquestador": {
+  "explicacion": "Responde las preguntas que un script suelto no cubre: quién lo lanza, en qué orden, qué hacer si falla y cómo reprocesar fechas pasadas. Mira el grafo de dependencias, ejecuta lo que está listo, reintenta, registra y alerta. Airflow, Prefect y Dagster son ejemplos. Vale la pena con varias tareas dependientes y horarios; para un único script, un cron con buenas alertas puede bastar.",
+  "cuidado": "Coordina el trabajo: el procesamiento pesado conviene delegarlo al motor adecuado.",
+  "relacionados": [
+   "tarea",
+   "idempotente",
+   "fechalogica",
+   "pipeline"
+  ]
+ },
+ "fechalogica": {
+  "explicacion": "Identifica el período de datos al que corresponde una ejecución, independientemente del momento en que corre. Gracias a eso, un backfill puede procesar hoy datos de meses anteriores y escribirlos en el lugar correcto, y un reintento al día siguiente no cambia de período. La tarea debe recibirla como parámetro y usarla para filtrar y particionar la salida. Eso hace repetible cada corrida.",
+  "ejemplo": "Reprocesar un día de marzo hoy escribe en la partición de ese día de marzo.",
+  "cuidado": "Usar la hora actual dentro de la tarea rompe los reprocesos.",
+  "relacionados": [
+   "idempotente",
+   "orquestador",
+   "tarea",
+   "particionado"
+  ]
+ },
+ "flowprefect": {
+  "explicacion": "Es el contenedor principal de trabajo en Prefect: una función de Python decorada que llama tareas y otros pasos, y cuya ejecución queda registrada con estado y logs. Permite usar condicionales y bucles normales, por lo que envuelve código existente con poca ceremonia y soporta flujos dinámicos. Elegilo cuando el centro del problema son las acciones a coordinar; si pensás en tablas y su linaje, los assets de Dagster pueden encajar mejor.",
+  "cuidado": "Para que un despliegue se ejecute debe haber un worker o proceso atendiéndolo.",
+  "relacionados": [
+   "task",
+   "orquestador",
+   "assetdagster",
+   "decorador"
+  ]
+ },
+ "task": {
+  "explicacion": "En Prefect es un paso dentro de un flow, declarado con un decorador, que tiene su propio estado, reintentos y caché. Separar el trabajo así permite repetir solo lo que falló y evitar recalcular cuando una política de caché reconoce las mismas entradas. Usalo para llamadas a servicios, cargas o cálculos que quieras observar por separado. Definí una expiración cuando la fuente pueda cambiar.",
+  "ejemplo": "Cuatro pedidos con entradas repetidas pueden resolverse con solo dos ejecuciones reales.",
+  "cuidado": "Si el resultado depende de algo que no está en los argumentos, la caché puede devolver datos viejos.",
+  "relacionados": [
+   "flowprefect",
+   "tarea",
+   "cache",
+   "idempotente"
+  ]
+ },
+ "assetdagster": {
+  "explicacion": "Cambia el foco de qué pasos corrieron a qué datos existen y si están al día. Un asset representa algo persistente, como una tabla, un archivo o un modelo, junto con la función que lo produce y de qué otros depende. Dagster arma el grafo a partir de esas dependencias y permite ver el linaje. Usalo cuando tu trabajo gira alrededor de productos de datos que otros consumen.",
+  "ejemplo": "Un reporte que depende de un promedio, que a su vez depende de los precios.",
+  "relacionados": [
+   "materializar",
+   "desactualizado",
+   "flowprefect"
+  ]
+ },
+ "materializar": {
+  "explicacion": "En Dagster es ejecutar la función de un asset para producir o actualizar el dato y registrar que ocurrió. Se puede hacer a pedido, por horario o mediante condiciones de automatización, y solo para lo que haga falta. En feature stores la palabra también se usa para copiar los valores recientes al almacén en línea. En ambos casos significa convertir una definición en datos concretos y disponibles.",
+  "ejemplo": "Si cambia la fórmula de un promedio, materializás ese asset y los que dependen de él.",
+  "cuidado": "Definir un asset no lo actualiza solo: alguien o una regla debe materializarlo.",
+  "relacionados": [
+   "assetdagster",
+   "desactualizado",
+   "onlinestore"
+  ]
+ },
+ "desactualizado": {
+  "explicacion": "Marca que un dato guardado ya no corresponde a la definición vigente: cambiaron sus entradas o el código que lo calcula desde la última materialización. El estado se propaga aguas abajo, a todo lo que depende de él, pero no hacia arriba. Permite recalcular solo lo necesario. En Dagster declarar una versión de código ayuda a detectar cambios de lógica.",
+  "ejemplo": "Cambiar la regla del promedio deja viejos el promedio y el reporte, no los precios.",
+  "cuidado": "No implica que el número vaya a ser distinto, sino que se calculó con otra definición.",
+  "relacionados": [
+   "assetdagster",
+   "materializar",
+   "stage",
+   "hash"
+  ]
+ },
+ "accion": {
+  "explicacion": "En Spark las transformaciones, como filtrar o seleccionar, solo van armando un plan. Una acción pide un resultado concreto y obliga a ejecutarlo: contar, mostrar, traer filas o escribir. Esta evaluación diferida permite optimizar toda la cadena antes de leer datos. Tenelo presente porque cada acción puede recalcular el plan completo; si vas a reutilizar un resultado intermedio, conviene cachearlo.",
+  "ejemplo": "count y write ejecutan; filter solo agrega un paso al plan.",
+  "cuidado": "collect y toPandas llevan todo al driver y pueden agotar su memoria.",
+  "relacionados": [
+   "lazy",
+   "collect",
+   "shuffle",
+   "evaluacionperezosa"
+  ]
+ },
+ "shuffle": {
+  "explicacion": "Ocurre cuando una operación necesita juntar filas de una misma clave que están repartidas en distintas particiones, como al agrupar o unir. Spark redistribuye los datos entre ejecutores por la red y el disco, lo que suele ser de lo más costoso del trabajo. Para reducirlo, filtrá y elegí columnas antes, aprovechá la agregación local y usá broadcast join si una tabla es chica.",
+  "cuidado": "El valor por defecto de particiones tras un shuffle puede ser excesivo para datos pequeños.",
+  "relacionados": [
+   "skew",
+   "accion",
+   "join"
+  ]
+ },
+ "skew": {
+  "explicacion": "Es el desbalance en que una o pocas claves concentran gran parte de las filas. Como cada clave va a una partición, una tarea hace casi todo el trabajo mientras las demás esperan, y agregar máquinas no lo soluciona. Se detecta cuando una tarea tarda mucho más que el resto. Una técnica es el salting: dividir la clave con un número adicional y luego volver a combinar; en joins hay que replicar la otra tabla por cada sal.",
+  "cuidado": "La agregación local ya atenúa el problema en sumas y conteos; donde más pesa es en joins.",
+  "relacionados": [
+   "shuffle",
+   "join",
+   "particionado"
+  ]
+ },
+ "predicatepushdown": {
+  "explicacion": "Reduce la lectura llevando las condiciones del filtro lo más cerca posible del archivo. En formatos como Parquet, el motor usa los mínimos y máximos de cada bloque para saltear los que no pueden cumplirlas, en vez de cargar todo y filtrar después. En Polars aparece al usar el modo lazy, que ve la consulta completa. Rinde cuando los datos están ordenados o agrupados según la columna filtrada.",
+  "cuidado": "Una función Python opaca puede impedirlo: revisá el plan con explain.",
+  "relacionados": [
+   "projectionpushdown",
+   "rowgroup",
+   "estadisticas",
+   "lazy",
+   "particionado"
+  ]
+ },
+ "projectionpushdown": {
+  "explicacion": "Consiste en leer solo las columnas que la consulta necesita, incluidas las usadas para filtrar o unir. En un formato columnar las demás ni se cargan ni se descomprimen, lo que ahorra tiempo, memoria y, en servicios que cobran por bytes, dinero. Motores como Polars lo aplican solos en modo lazy. Para aprovecharlo, evitá seleccionar todas las columnas por costumbre.",
+  "ejemplo": "Aunque pidas solo la tarifa, el motor lee también el día si filtrás por él.",
+  "relacionados": [
+   "predicatepushdown",
+   "almacenamientocolumnar",
+   "formatocolumnar",
+   "lazy"
+  ]
+ },
+ "oltp": {
+  "explicacion": "Describe sistemas pensados para el trabajo diario de una aplicación: muchas lecturas y escrituras pequeñas, concurrentes y consistentes, que tocan pocas filas. Suelen estar normalizados e indexados por clave. Usá una base así para registrar pedidos, pagos o cambios de usuarios. Las consultas analíticas que recorren años de historia compiten con los clientes, por eso se copian los datos a un sistema analítico.",
+  "ejemplo": "Crear un pedido o actualizar un correo.",
+  "relacionados": [
+   "olap",
+   "transaccion",
+   "formatoporfilas"
+  ]
+ },
+ "olap": {
+  "explicacion": "Se refiere al procesamiento analítico: pocas consultas, pero que recorren muchísimas filas y resumen pocas columnas para responder preguntas de negocio. Warehouses como BigQuery o Snowflake y motores como DuckDB están diseñados para eso, con almacenamiento columnar y particiones. Usalo para reportes, tableros y exploración histórica. No es la herramienta para atender las transacciones de una aplicación. Prioriza leer mucho sobre escribir seguido.",
+  "ejemplo": "Ventas por mes y región durante varios años.",
+  "relacionados": [
+   "oltp",
+   "almacenamientocolumnar",
+   "particionado",
+   "dimension",
+   "hechofact"
+  ]
+ },
+ "almacenamientocolumnar": {
+  "explicacion": "Guarda juntos los valores de cada columna en lugar de juntar cada registro. Así una consulta analítica lee solo las columnas que usa, y los valores parecidos se comprimen muy bien con técnicas como diccionario o codificación de repeticiones. Es la base de Parquet y de los warehouses. Conviene para agregaciones sobre muchas filas; para leer o modificar registros completos uno a uno, el formato por filas resulta más cómodo.",
+  "ejemplo": "Sumar los montos sin cargar nombres ni direcciones.",
+  "relacionados": [
+   "formatocolumnar",
+   "formatoporfilas",
+   "projectionpushdown",
+   "parquet",
+   "olap"
+  ]
+ },
+ "particionado": {
+  "explicacion": "Divide una tabla o un conjunto de archivos según el valor de una columna, por ejemplo la fecha, para que las consultas que filtran por ella salteen el resto. Baja tiempos y costos, y facilita reemplazar un período completo. Elegí una columna de cardinalidad moderada y usada en los filtros. Particionar por algo como el identificador de usuario genera una cantidad enorme de archivos diminutos.",
+  "ejemplo": "Una carpeta por mes permite leer solo febrero.",
+  "cuidado": "Si la consulta no filtra por esa columna, no ahorra nada.",
+  "relacionados": [
+   "clustering",
+   "predicatepushdown",
+   "fechalogica",
+   "idempotente"
+  ]
+ },
+ "clustering": {
+  "explicacion": "En un warehouse es mantener físicamente cercanas las filas con valores parecidos en ciertas columnas, para que el motor pueda saltear bloques al filtrar o unir por ellas. Complementa al particionado y sirve para columnas con muchos valores distintos, como un identificador de cliente. Usalo en tablas grandes con patrones de consulta estables. Acá no tiene que ver con el clustering de aprendizaje no supervisado, que descubre grupos.",
+  "ejemplo": "Particionar por fecha y agrupar físicamente por usuario.",
+  "relacionados": [
+   "particionado",
+   "estadisticas",
+   "predicatepushdown",
+   "olap"
+  ]
+ },
+ "evento": {
+  "explicacion": "Es el registro de algo que ocurrió en un momento dado, con los datos necesarios para entenderlo. En streaming se publican a medida que suceden y los consumidores reaccionan en segundos. Conviene distinguir la hora en que ocurrió de la hora en que llegó, porque pueden venir desordenados o tarde. Incluí un identificador único para poder descartar duplicados. Es la unidad básica del flujo.",
+  "ejemplo": "Un usuario hizo clic en un producto a determinada hora.",
+  "cuidado": "Dos eventos distintos pueden compartir usuario y hora: no uses eso como identificador.",
+  "relacionados": [
+   "topicyparticion",
+   "offset",
+   "idempotente"
+  ]
+ },
+ "topicyparticion": {
+  "explicacion": "Organizan los mensajes en sistemas como Kafka. Un topic es un registro con nombre al que solo se agrega; se divide en particiones para repartir carga y permitir lectura en paralelo. La clave del mensaje decide la partición, y el orden se garantiza dentro de cada una, no entre ellas. En un grupo de consumidores cada partición la lee uno solo, así que su número limita el paralelismo.",
+  "ejemplo": "Usar el id de usuario como clave mantiene en orden sus eventos.",
+  "cuidado": "Cambiar la cantidad de particiones altera a cuál va cada clave.",
+  "relacionados": [
+   "offset",
+   "evento",
+   "shard",
+   "particionado"
+  ]
+ },
+ "offset": {
+  "explicacion": "Es el número que indica la posición de un mensaje dentro de una partición. Cada grupo de consumidores guarda hasta dónde llegó, de modo que puede retomar tras una caída o retroceder mientras los datos sigan retenidos. Cuándo confirmarlo importa: antes de procesar puede perder mensajes y después puede repetirlos. Lo habitual es confirmar después y hacer idempotente el efecto.",
+  "ejemplo": "La diferencia entre el último offset publicado y el consumido es el lag.",
+  "cuidado": "Un offset no identifica un mensaje entre particiones distintas.",
+  "relacionados": [
+   "topicyparticion",
+   "evento",
+   "idempotente"
+  ]
+ },
+ "formatoporfilas": {
+  "explicacion": "Almacena de manera contigua todos los campos de cada registro, como hacen CSV, Avro o las bases transaccionales. Es práctico cuando se escribe o lee un registro completo por vez, como en mensajes que viajan de un sistema a otro. Para promediar una sola columna obliga a recorrer también las demás, y comprime peor que uno columnar. Elegí según el patrón de lectura y escritura.",
+  "ejemplo": "Avro para enviar registros uno a uno con un esquema que evoluciona.",
+  "relacionados": [
+   "almacenamientocolumnar",
+   "schemaevolution",
+   "oltp",
+   "parquet"
+  ]
+ },
+ "rowgroup": {
+  "explicacion": "Es el bloque horizontal en que Parquet divide un archivo; dentro de cada uno los datos se guardan por columna, con sus estadísticas. Permite leer en paralelo y saltear bloques enteros que no pueden cumplir un filtro. Su tamaño es un equilibrio: grupos muy chicos agregan sobrecarga y comprimen peor; muy grandes reducen la capacidad de descartar. En Polars y PyArrow el parámetro se expresa en filas.",
+  "cuidado": "Si los valores están mezclados, los rangos se solapan y casi no se puede saltear nada.",
+  "relacionados": [
+   "estadisticas",
+   "predicatepushdown",
+   "parquet",
+   "almacenamientocolumnar"
+  ]
+ },
+ "estadisticas": {
+  "explicacion": "En Parquet son metadatos que resumen cada columna dentro de cada bloque: mínimo, máximo y cantidad de nulos. El motor los consulta antes de leer y descarta los bloques que no pueden contener filas que cumplan el filtro, sin descomprimirlos. Son más útiles cuando los datos están ordenados por la columna consultada, porque cada bloque cubre un rango estrecho. Se guardan junto con el archivo.",
+  "ejemplo": "Si un bloque tiene máximo menor al valor buscado, se saltea.",
+  "cuidado": "Permiten descartar, no garantizan que el bloque leído contenga coincidencias.",
+  "relacionados": [
+   "rowgroup",
+   "predicatepushdown",
+   "parquet",
+   "particionado"
+  ]
+ },
+ "schemaevolution": {
+  "explicacion": "Permite cambiar la estructura de los datos mientras productores y consumidores usan versiones distintas. En Avro se lee combinando el esquema del que escribió con el del que lee: los campos desconocidos se ignoran y los ausentes toman su valor por defecto. Agregar campos con valor por defecto suele ser seguro; renombrar requiere alias y cambiar tipos puede romper. Definí qué compatibilidad exigís.",
+  "ejemplo": "Un lector viejo que lee datos nuevos es compatibilidad forward.",
+  "relacionados": [
+   "schema",
+   "esquema",
+   "formatoporfilas",
+   "contratodelaapi"
+  ]
+ },
+ "hechofact": {
+  "explicacion": "Es la tabla central de un modelo dimensional: cada fila registra un suceso medible del negocio, con sus cantidades y las claves hacia las dimensiones que lo describen. Antes de diseñarla se declara qué representa una fila. Usala para sumar y analizar procesos como ventas o envíos. No todas las medidas se suman igual: un saldo no se acumula a lo largo del tiempo.",
+  "ejemplo": "Una línea de venta con cantidad e importe.",
+  "cuidado": "Un join mal hecho con una dimensión puede multiplicar filas e inflar totales.",
+  "relacionados": [
+   "dimension",
+   "grano",
+   "clavesubrogada",
+   "olap"
+  ]
+ },
+ "dimension": {
+  "explicacion": "En modelado dimensional es la tabla que describe el contexto de los hechos: cliente, producto, fecha o tienda. Sus columnas sirven para filtrar y agrupar los reportes. En un esquema estrella se deja desnormalizada para simplificar consultas; en copo de nieve se separan jerarquías en más tablas. Cuando sus atributos cambian, hay que decidir si se sobrescribe o se guarda historia.",
+  "ejemplo": "La ficha del cliente con ciudad y segmento.",
+  "cuidado": "No confundir con la dimensión de un vector o de un espacio de datos.",
+  "relacionados": [
+   "hechofact",
+   "scd",
+   "clavesubrogada",
+   "grano"
+  ]
+ },
+ "grano": {
+  "explicacion": "Es la declaración precisa de qué representa una fila de la tabla de hechos. Se define antes de elegir dimensiones y medidas, porque determina cuáles tienen sentido y cómo se agregan. Mezclar niveles, como pedidos completos y líneas de pedido, provoca dobles conteos. Si necesitás dos niveles, usá dos tablas. Después de cargar, comprobá filas y totales contra el origen.",
+  "ejemplo": "Una fila por cada línea de pedido.",
+  "relacionados": [
+   "hechofact",
+   "dimension",
+   "join"
+  ]
+ },
+ "clavesubrogada": {
+  "explicacion": "Es un identificador artificial que el warehouse asigna a cada fila de una dimensión, distinto del identificador del sistema de origen. Permite que una misma persona o producto tenga varias versiones en el tiempo, cada una con su clave, y que cada hecho apunte a la vigente cuando ocurrió. También aísla el modelo de cambios en los sistemas fuente. Es necesaria en dimensiones con historia de tipo 2.",
+  "ejemplo": "Un cliente que se muda tiene dos filas con distinta clave y el mismo id de negocio.",
+  "cuidado": "Unir solo por el id de negocio duplica los hechos.",
+  "relacionados": [
+   "scd",
+   "dimension",
+   "hechofact",
+   "claveprimariaid"
+  ]
+ },
+ "scd": {
+  "explicacion": "Las dimensiones que cambian lentamente plantean qué hacer cuando un atributo se actualiza. El tipo 1 sobrescribe y pierde la historia; el tipo 2 agrega una fila nueva con clave propia y fechas de vigencia, conservando lo que era cierto antes. Elegí según la pregunta: ventas por la ciudad actual del cliente o por la ciudad que tenía al comprar. Definí intervalos sin solapes ni huecos.",
+  "ejemplo": "Ana compra en Lima, se muda y compra en Quito: con tipo 2 cada venta conserva su ciudad.",
+  "relacionados": [
+   "dimension",
+   "clavesubrogada",
+   "hechofact",
+   "pointintime"
+  ]
+ },
+ "matrizusuarioitemr": {
+  "explicacion": "Es la representación básica de un recomendador colaborativo: filas para usuarios, columnas para ítems y en cada celda la nota o señal de interacción. La enorme mayoría queda vacía, así que se guarda en formato disperso. Recomendar consiste en puntuar las celdas que el usuario todavía no consumió. Con feedback implícito, un cero significa desconocido, no rechazo. De ella parten vecinos y factorización.",
+  "ejemplo": "Un 1 donde alguien vio una película.",
+  "cuidado": "Convertirla a matriz densa puede agotar la memoria.",
+  "relacionados": [
+   "feedbackimplicito",
+   "similitud",
+   "factorlatente",
+   "topn"
+  ]
+ },
+ "feedbackimplicito": {
+  "explicacion": "Son señales de preferencia que salen del comportamiento, como ver, hacer clic o comprar, sin que la persona opine. Abundan mucho más que las notas, pero son ambiguas: una compra no asegura que haya gustado y la ausencia de interacción puede significar que nunca vio el ítem. Se suelen modelar con confianza según la intensidad o con objetivos de ordenamiento, y se evalúan con métricas de ranking.",
+  "cuidado": "No trates los ceros como notas negativas seguras ni uses RMSE para juzgar una lista de recomendaciones.",
+  "relacionados": [
+   "implicito",
+   "explicito",
+   "confianzac",
+   "bpr",
+   "matrizusuarioitemr"
+  ]
+ },
+ "similitud": {
+  "explicacion": "Permite encontrar vecinos en un recomendador: asigna un número al parecido entre dos usuarios o dos ítems comparando sus interacciones o atributos. El coseno y la correlación de Pearson son opciones comunes. Con ese valor se ponderan los votos de los vecinos. Elegí la medida según el tipo de dato y exigí un mínimo de coincidencias, porque con una sola en común puede salir un parecido perfecto engañoso.",
+  "cuidado": "Pearson debe calcularse sobre celdas observadas, no tratando los huecos como notas.",
+  "relacionados": [
+   "coseno",
+   "similitudcoseno",
+   "matrizusuarioitemr",
+   "topn"
+  ]
+ },
+ "topn": {
+  "explicacion": "Es la salida habitual de un recomendador: puntuás los ítems, excluís los que la persona ya consumió, ordenás de mayor a menor y entregás los primeros N. Lo que importa es qué quedó arriba, no el valor exacto del puntaje, por eso se evalúa con métricas de ranking. Compará siempre contra recomendar lo popular, que es una vara simple y a veces difícil de superar.",
+  "cuidado": "Si no excluís lo visto en entrenamiento, ocupa lugares que no pueden contar como acierto.",
+  "relacionados": [
+   "hitrate10",
+   "k",
+   "similitud",
+   "ndcg"
+  ]
+ },
+ "hitrate10": {
+  "explicacion": "Mide de forma simple si un recomendador logra recuperar algo que interesó. Se esconde una interacción por usuario, se genera una lista de diez y se cuenta la fracción de usuarios cuyo ítem escondido aparece en ella. Es fácil de explicar, pero no distingue si quedó primero o décimo; para eso están NDCG o MAP. Con un solo ítem relevante coincide con recall en diez.",
+  "cuidado": "El ítem escondido no puede estar en entrenamiento, y con datos fechados conviene separar por tiempo.",
+  "relacionados": [
+   "topn",
+   "recallk",
+   "ndcg",
+   "apmap",
+   "k"
+  ]
+ },
+ "factorlatente": {
+  "explicacion": "Es una dimensión que el modelo de factorización inventa para explicar las interacciones. Cada usuario y cada ítem reciben un valor en cada factor, y su afinidad sale del producto entre ambos vectores. Podrían corresponder a algo como cuánta acción tiene una película, pero se aprenden solos y no siempre se pueden interpretar. Permiten generalizar entre usuarios que no comparten ítems. Su cantidad se elige por validación.",
+  "cuidado": "Más factores ajustan mejor lo visto y pueden recomendar peor.",
+  "relacionados": [
+   "pyq",
+   "als",
+   "confianzac",
+   "embedding"
+  ]
+ },
+ "pyq": {
+  "explicacion": "Son las dos matrices que aprende la factorización: P tiene un vector por usuario y Q uno por ítem, ambos de longitud k. El producto de P por la transpuesta de Q aproxima la matriz de interacciones y completa las celdas vacías. Guardarlas ocupa mucho menos que la matriz completa. Para recomendar a alguien, se multiplica su vector por los de los ítems y se ordena.",
+  "ejemplo": "Con 1.000 usuarios, 500 ítems y k igual a 20 se guardan 30.000 números, sin sesgos.",
+  "cuidado": "Un usuario o ítem nuevo no tiene vector aprendido.",
+  "relacionados": [
+   "factorlatente",
+   "als",
+   "foldin",
+   "matrizusuarioitemr"
+  ]
+ },
+ "als": {
+  "explicacion": "Los mínimos cuadrados alternados resuelven la factorización de matrices, que es difícil si se buscan ambas partes a la vez. Se fijan los vectores de ítem y cada usuario se vuelve un problema lineal pequeño con solución exacta; luego se invierten los papeles, y se repite. Se paraleliza bien y su versión con confianza es muy usada para feedback implícito. La pérdida no debería subir entre iteraciones.",
+  "cuidado": "Una pérdida baja no garantiza buenas recomendaciones: elegí k y regularización con métricas de ranking.",
+  "relacionados": [
+   "pyq",
+   "factorlatente",
+   "confianzac",
+   "foldin"
+  ]
+ },
+ "confianzac": {
+  "explicacion": "En ALS implícito separa qué se prefiere de cuánto creerlo. Cada celda tiene una preferencia, uno si hubo interacción y cero si no, y un peso de confianza que crece con la intensidad, típicamente uno más alfa por la cantidad. Los errores en celdas con mucha evidencia pesan más, mientras las vacías cuentan como una señal débil. El parámetro alfa se ajusta por validación.",
+  "ejemplo": "Con alfa 40 y una interacción, la celda pesa 41 frente a 1 de una vacía.",
+  "relacionados": [
+   "als",
+   "feedbackimplicito",
+   "pyq"
+  ]
+ },
+ "perfildeitem": {
+  "explicacion": "Es la descripción numérica de un ítem a partir de lo que es: palabras de su texto, género, precio o un embedding. Permite comparar ítems sin que nadie los haya consumido, por lo que ayuda con los recién publicados. Cuando se combinan varios tipos de atributos, conviene normalizar cada bloque y darle un peso explícito. La calidad de los atributos pone el techo de las recomendaciones.",
+  "cuidado": "Sin normalizar, el bloque con números más grandes decide solo.",
+  "relacionados": [
+   "perfildeusuario",
+   "tfidf",
+   "coseno",
+   "cb",
+   "itemfrio"
+  ]
+ },
+ "perfildeusuario": {
+  "explicacion": "En un recomendador por contenido resume los gustos de una persona en el mismo espacio que los ítems, por ejemplo promediando los vectores de lo que le gustó. Después se ordenan los candidatos por su parecido con ese vector. No depende de otros usuarios y es fácil de explicar. Sin historial no hay perfil, así que hace falta preguntar preferencias o usar popularidad.",
+  "cuidado": "Promediar gustos muy distintos puede producir un perfil que no representa bien a ninguno.",
+  "relacionados": [
+   "perfildeitem",
+   "cb",
+   "onboarding",
+   "sobreespecializacion",
+   "coseno"
+  ]
+ },
+ "tfidf": {
+  "explicacion": "Convierte texto en vectores que destacan las palabras distintivas. Multiplica cuántas veces aparece un término en un documento por una medida de su rareza en la colección, así las palabras presentes en todos pesan poco. Es rápido, interpretable y buen punto de partida para comparar descripciones o clasificar texto. No entiende sinónimos: dos palabras distintas no se parecen aunque signifiquen casi lo mismo; para eso sirven los embeddings.",
+  "ejemplo": "En las descripciones robot espacial y robot cocinero, espacial distingue más que robot.",
+  "cuidado": "Las librerías usan variantes suavizadas y normalizan, así que sus números difieren del cálculo simple.",
+  "relacionados": [
+   "bagofwords",
+   "coseno",
+   "perfildeitem",
+   "ngrama"
+  ]
+ },
+ "coseno": {
+  "explicacion": "Mide el parecido entre dos vectores según el ángulo que forman: es su producto punto dividido por el producto de sus longitudes. Como ignora la magnitud, un texto largo y uno corto con las mismas proporciones se consideran similares. Es común en recomendadores y búsqueda por texto. Si los vectores ya tienen norma uno, equivale al producto punto, lo que permite cálculos muy rápidos.",
+  "ejemplo": "Con columnas binarias, es usuarios en común sobre la raíz del producto de usuarios de cada ítem.",
+  "cuidado": "Con muy pocas coincidencias puede dar valores altos poco confiables.",
+  "relacionados": [
+   "similitudcoseno",
+   "similitud",
+   "norma",
+   "productopunto",
+   "tfidf"
+  ]
+ },
+ "sobreespecializacion": {
+  "explicacion": "Aparece cuando un recomendador por contenido solo ofrece cosas casi iguales a las ya consumidas, porque su único criterio es el parecido. La persona no descubre nada nuevo y la lista se vuelve repetitiva. Se mitiga reordenando para penalizar la semejanza entre elegidos, como en MMR, mezclando señal colaborativa o reservando lugares para explorar. Conviene medir diversidad además de aciertos.",
+  "ejemplo": "Recomendar una y otra vez secuelas de la misma película.",
+  "cuidado": "Diversificar al azar baja la relevancia: es un equilibrio que se mide.",
+  "relacionados": [
+   "cb",
+   "perfildeusuario",
+   "hibrido",
+   "bandit"
+  ]
+ },
+ "cf": {
+  "explicacion": "El filtrado colaborativo recomienda usando el patrón de quién consumió qué, sin necesitar describir los ítems. Puede buscar vecinos entre usuarios o ítems, o factorizar la matriz. Capta gustos que los atributos no reflejan y funciona muy bien con historial suficiente. Su punto débil son los usuarios e ítems nuevos, sin interacciones, y la tendencia a favorecer lo popular. Ahí se combina con métodos por contenido.",
+  "ejemplo": "Quienes vieron lo mismo que vos también vieron otra cosa.",
+  "relacionados": [
+   "cb",
+   "hibrido",
+   "matrizusuarioitemr",
+   "als",
+   "itemfrio"
+  ]
+ },
+ "cb": {
+  "explicacion": "La recomendación basada en contenido compara los atributos de los ítems con lo que le gustó a cada persona. No necesita que otros hayan interactuado, así que puede sugerir un ítem recién publicado y explicar por qué. Usala cuando hay buenas descripciones o catálogos que cambian rápido. Depende de la calidad de los atributos, tiende a repetir temas y no resuelve al usuario sin historial.",
+  "cuidado": "La sigla CB acá significa content-based.",
+  "relacionados": [
+   "cf",
+   "hibrido",
+   "perfildeitem",
+   "perfildeusuario",
+   "sobreespecializacion"
+  ]
+ },
+ "hibrido": {
+  "explicacion": "Combina recomendadores para compensar las debilidades de cada uno, típicamente el colaborativo y el de contenido. Se puede mezclar puntajes con pesos, cambiar de modelo según el caso, mostrar listas separadas, encadenar etapas o entrenar un modelo único que use ambas señales. Usalo cuando tenés interacciones y atributos útiles. Mirá resultados por segmento, porque un buen total puede dejar en cero a los ítems nuevos.",
+  "cuidado": "Antes de sumar puntajes, llevalos a una escala comparable.",
+  "relacionados": [
+   "cf",
+   "cb",
+   "cascada",
+   "`α`",
+   "itemfrio"
+  ]
+ },
+ "`α`": {
+  "explicacion": "En un híbrido ponderado es el número entre cero y uno que reparte el peso: alfa para el puntaje colaborativo y uno menos alfa para el de contenido. En los extremos queda un solo método. Se elige en validación, después de normalizar los puntajes, y puede variar según cuánto historial haya. El mismo símbolo tiene otros significados en estadística, regularización y confianza de ALS.",
+  "ejemplo": "Con CF 0,2, CB 0,8 y alfa 0,75 el puntaje es 0,35.",
+  "cuidado": "El alfa con mejor total puede no recomendar ningún ítem frío.",
+  "relacionados": [
+   "hibrido",
+   "cf",
+   "cb",
+   "confianzac",
+   "alpha"
+  ]
+ },
+ "itemfrio": {
+  "explicacion": "Es un ítem que no tiene interacciones en los datos de entrenamiento, como un producto recién publicado. Para el filtrado colaborativo no hay señal: no tiene vecinos ni un vector aprendido útil. Se puede recomendar por sus atributos, reservarle posiciones o explorar mostrándolo a algunos usuarios. Evaluá estos ítems por separado, porque el promedio general puede ocultar que nunca aparecen.",
+  "cuidado": "Una cascada que preselecciona con CF los deja afuera antes de que otra señal pueda rescatarlos.",
+  "relacionados": [
+   "coldstart",
+   "cb",
+   "hibrido",
+   "bandit",
+   "cascada"
+  ]
+ },
+ "cascada": {
+  "explicacion": "Es una arquitectura en etapas: un primer recomendador, rápido, selecciona candidatos de todo el catálogo y un segundo, más preciso o con otra señal, los reordena. Permite gastar cómputo caro solo en pocos elementos. Su límite es que la segunda etapa no recupera lo que la primera descartó, así que conviene medir el recall de candidatos y sumar fuentes para ítems nuevos.",
+  "ejemplo": "El filtrado colaborativo propone y el contenido reordena.",
+  "relacionados": [
+   "retrieval",
+   "reranking",
+   "hibrido",
+   "itemfrio"
+  ]
+ },
+ "relevante": {
+  "explicacion": "En evaluación de recomendadores es un ítem que cuenta como acierto porque la persona mostró interés en el período de prueba: lo compró, lo vio o lo calificó bien según el criterio elegido. Las métricas como precision, recall o NDCG dependen de esa definición, que hay que fijar antes. Lo no observado se trata como no relevante, aunque quizá habría gustado de haberse mostrado.",
+  "cuidado": "Cambiar el criterio de relevancia cambia las métricas: documentalo.",
+  "relacionados": [
+   "k",
+   "apmap",
+   "ndcg",
+   "topn",
+   "hitrate10"
+  ]
+ },
+ "k": {
+  "explicacion": "Indica el corte de una métrica de ranking: solo se consideran las primeras k posiciones de la lista, que representan lo que la persona probablemente ve. Precision en k mide la fracción de aciertos entre ellas y recall en k cuántos de los relevantes quedaron incluidos. Elegí k según la interfaz real y mantenelo igual al comparar modelos, para que los números sean comparables.",
+  "ejemplo": "Con 10 relevantes y k igual a 5, el recall máximo es 0,5.",
+  "relacionados": [
+   "topn",
+   "recallk",
+   "ndcg",
+   "apmap",
+   "hitrate10"
+  ]
+ },
+ "apmap": {
+  "explicacion": "La precisión media evalúa una lista teniendo en cuenta el orden: calcula la precision en cada posición donde hay un acierto y las promedia sobre los relevantes alcanzables. Así los aciertos arriba valen más. MAP es el promedio de ese valor entre usuarios o consultas. Usalo con relevancia binaria cuando importan las primeras posiciones y querés un solo número para comparar rankings.",
+  "ejemplo": "Con aciertos en las posiciones 1 y 3 y tres relevantes, AP en 5 es cercano a 0,556.",
+  "cuidado": "Las librerías difieren en el denominador de AP: declará cuál usás.",
+  "relacionados": [
+   "ndcg",
+   "k",
+   "relevante",
+   "hitrate10"
+  ]
+ },
+ "ndcg": {
+  "explicacion": "Mide la calidad de un orden premiando que lo más relevante aparezca arriba. Cada acierto suma una ganancia descontada por el logaritmo de su posición, y el total se divide por el que lograría el orden ideal, de modo que queda entre cero y uno. Admite grados de relevancia, no solo sí o no. Usalo para comparar rankings con el mismo corte y los mismos datos.",
+  "ejemplo": "Un único relevante en la posición 3 da 0,5.",
+  "cuidado": "Un valor mayor que uno indica que el ideal está mal calculado.",
+  "relacionados": [
+   "apmap",
+   "k",
+   "relevante",
+   "topn"
+  ]
+ },
+ "shrinkage": {
+  "explicacion": "Protege contra conclusiones extremas basadas en pocos datos. La estimación de cada elemento se acerca a un promedio global, con más fuerza cuantas menos observaciones tiene; al acumular datos domina su propio valor. En un ranking por notas evita que dos opiniones perfectas superen a cientos de muy buenas. La intensidad es un parámetro que se ajusta por validación. Así el orden resulta más estable.",
+  "ejemplo": "Con dos notas de 5, media global 3,5 y peso 10, el puntaje es 3,75.",
+  "cuidado": "Un peso demasiado grande deja a todos casi iguales.",
+  "relacionados": [
+   "prior",
+   "modelojerarquico",
+   "coldstart",
+   "smoothing"
+  ]
+ },
+ "onboarding": {
+  "explicacion": "Es el paso inicial en que se le preguntan al usuario nuevo sus gustos para poder personalizar antes de que haya historial, por ejemplo eligiendo temas o ítems. Reduce el problema de arranque en frío. Conviene pedir pocas respuestas útiles, porque un cuestionario largo hace que la gente abandone, y complementar con lo que se observe en las primeras interacciones.",
+  "ejemplo": "Elegir unos pocos géneros al registrarse.",
+  "cuidado": "Las respuestas reales son parciales y ruidosas: una simulación con gustos perfectos es optimista.",
+  "relacionados": [
+   "coldstart",
+   "perfildeusuario",
+   "foldin",
+   "bandit"
+  ]
+ },
+ "foldin": {
+  "explicacion": "Permite personalizar a un usuario nuevo en un modelo de factorización sin reentrenar todo. Se dejan fijos los vectores de ítem y se resuelve solo el vector de esa persona con sus interacciones, igual que un paso de ALS. Es rápido y apto para el momento de la consulta. Necesita algo de historial: sin interacciones el resultado es el vector cero, y con muy pocas puede perder contra la popularidad.",
+  "cuidado": "No resuelve ítems ni patrones que el modelo nunca aprendió: igual hay que reentrenar periódicamente.",
+  "relacionados": [
+   "als",
+   "pyq",
+   "coldstart",
+   "onboarding"
+  ]
+ },
+ "bandit": {
+  "explicacion": "Sirve para decidir qué mostrar cuando todavía no se sabe qué funciona. En cada ronda equilibra explorar opciones poco probadas y explotar la que parece mejor, y actualiza sus estimaciones con la respuesta. Epsilon-greedy explora al azar una fracción fija; Thompson sampling sortea según la incertidumbre de cada opción. Usalo para ítems nuevos o decisiones repetidas con respuesta rápida. Aprende mientras atiende.",
+  "ejemplo": "Thompson mantiene una distribución Beta de la tasa de clics de cada ítem.",
+  "cuidado": "No explores sin límites donde un error sea costoso o riesgoso.",
+  "relacionados": [
+   "coldstart",
+   "itemfrio",
+   "abtest",
+   "prior",
+   "posterior"
+  ]
+ },
+ "explicito": {
+  "explicacion": "Es el feedback que la persona entrega a propósito como opinión: estrellas, puntajes o me gusta y no me gusta. Es claro sobre cuánto gustó algo y permite predecir notas y medir el error. Su problema es que escasea y no es una muestra neutral, porque se opina sobre lo que se eligió y a menudo solo ante experiencias marcadas. Librerías como Surprise se orientan a este caso.",
+  "ejemplo": "Calificar una película con estrellas.",
+  "cuidado": "Predecir bien notas no garantiza una buena lista de recomendaciones.",
+  "relacionados": [
+   "implicito",
+   "feedbackimplicito",
+   "rmse"
+  ]
+ },
+ "implicito": {
+  "explicacion": "Es el tipo de dato en que la preferencia se infiere de la conducta: reproducciones, clics, compras o tiempo de uso. Hay mucho volumen sin pedir nada al usuario, pero no existe una señal clara de rechazo. Por eso se usan métodos que ponderan la confianza, como ALS implícito, o que aprenden a ordenar, como BPR. Elegí la librería y la métrica según este tipo de dato.",
+  "cuidado": "Un ítem no visto no es necesariamente un ítem que no gusta.",
+  "relacionados": [
+   "feedbackimplicito",
+   "explicito",
+   "bpr",
+   "confianzac",
+   "als"
+  ]
+ },
+ "bpr": {
+  "explicacion": "El ranking bayesiano personalizado entrena para ordenar y no para predecir notas, lo que encaja con feedback implícito. Toma tripletas de usuario, ítem visto e ítem no visto, y ajusta los vectores para que el primero puntúe más, maximizando el logaritmo de la sigmoide de la diferencia. Los pares mal ordenados reciben correcciones mayores. Se entrena con descenso de gradiente y muestreo de negativos.",
+  "ejemplo": "Si la diferencia entre puntajes es cero, el tamaño de la corrección es 0,5.",
+  "cuidado": "El ítem muestreado como negativo puede ser algo que habría gustado.",
+  "relacionados": [
+   "implicito",
+   "pyq",
+   "topn",
+   "feedbackimplicito"
+  ]
+ },
+ "retrieval": {
+  "explicacion": "Es la etapa de recuperación de candidatos: entre un catálogo enorme encuentra en poco tiempo unos cientos de ítems prometedores, normalmente buscando los vectores más cercanos al del usuario o la consulta. Después una etapa de reordenamiento aplica modelos más costosos. Usalo cuando puntuar todo con el modelo completo no es viable. Lo importante acá es el recall: lo que no entra se pierde.",
+  "cuidado": "Medí cuánto pierde la búsqueda rápida frente a la exacta.",
+  "relacionados": [
+   "indiceaproximado",
+   "cascada",
+   "reranking",
+   "recallk"
+  ]
+ },
+ "indiceaproximado": {
+  "explicacion": "Acelera la búsqueda de vecinos revisando solo una parte del catálogo. Un índice IVF agrupa los vectores y consulta los grupos más cercanos; subir la cantidad revisada mejora el recall y cuesta tiempo. Conviene con catálogos grandes donde la búsqueda exacta es lenta. Acelerar no implica ahorrar memoria: para eso hace falta comprimir, por ejemplo con cuantización por productos. Compará siempre contra la búsqueda exacta.",
+  "ejemplo": "Revisar todos los grupos equivale a la búsqueda exacta.",
+  "cuidado": "La ganancia depende de la estructura de los vectores: medila con tus datos.",
+  "relacionados": [
+   "retrieval",
+   "vecinomascercano",
+   "similitudcoseno",
+   "cuantizacion"
+  ]
+ },
+ "sesgoalgoritmico": {
+  "explicacion": "Describe fallas que no son errores aleatorios: un sistema trata o acierta de manera distinta según el grupo y eso perjudica a personas. Puede originarse en datos históricos, representación, medición, agregación, evaluación o despliegue, entre otras etapas. Identificar dónde entra orienta el arreglo, porque más filas no corrigen etiquetas sesgadas. Auditá métricas por grupo en cualquier modelo que afecte a personas.",
+  "ejemplo": "Buen promedio general y desempeño muy bajo en un grupo minoritario.",
+  "cuidado": "No encontrar diferencias en los grupos mirados no prueba nada sobre los demás.",
+  "relacionados": [
+   "atributosensible",
+   "proxy",
+   "tprfpr",
+   "tasadeseleccion",
+   "samplingbias"
+  ]
+ },
+ "atributosensible": {
+  "explicacion": "Es una característica de las personas respecto de la cual querés comprobar que no haya trato desigual, como sexo, edad u origen. Aunque no se use como entrada, hace falta conocerla para medir diferencias entre grupos. Qué atributos considerar depende del contexto y la normativa. Guardarlos exige base legal, control de acceso y cuidado, y conviene mirar también cruces entre ellos.",
+  "ejemplo": "Calcular el recall por separado según el grupo.",
+  "cuidado": "Quitar la columna no elimina el sesgo, porque otras pueden reconstruirla.",
+  "relacionados": [
+   "proxy",
+   "sesgoalgoritmico",
+   "datopersonal",
+   "baselegal"
+  ]
+ },
+ "proxy": {
+  "explicacion": "Es una variable que contiene información de otra que no se observa o no se quiere usar. En equidad, el código postal o el historial pueden permitir inferir el origen, así que el modelo discrimina aunque no reciba el atributo. En medición, usar el gasto como sustituto de la necesidad también introduce sesgo. Para detectarlo, probá predecir el atributo con las demás variables y compará resultados por grupo.",
+  "ejemplo": "El código postal como indicio del origen.",
+  "cuidado": "Cambiar solo la columna sensible en un test no detecta este uso indirecto.",
+  "relacionados": [
+   "atributosensible",
+   "sesgoalgoritmico",
+   "invarianzainv",
+   "targetleakage"
+  ]
+ },
+ "yys": {
+  "explicacion": "Es la notación para separar tres cosas que se confunden en equidad: Y es el resultado real observado, Y con sombrero la decisión del modelo y S con sombrero el puntaje continuo antes del umbral. La paridad demográfica mira la decisión; las tasas de error la comparan con la realidad; la calibración compara el puntaje con la frecuencia real. Mover el umbral cambia la decisión, no el puntaje.",
+  "cuidado": "Si Y proviene de un proceso sesgado, las métricas que la usan heredan el sesgo.",
+  "relacionados": [
+   "tasabase",
+   "tprfpr",
+   "ppv",
+   "calibracion",
+   "umbral"
+  ]
+ },
+ "tasabase": {
+  "explicacion": "Es la proporción de casos realmente positivos dentro de un grupo, antes de que intervenga el modelo. Importa porque cuando difiere entre grupos no se pueden igualar a la vez el valor predictivo, la tasa de verdaderos positivos y la de falsos positivos, salvo casos especiales como la predicción perfecta. Informala siempre al auditar: explica por qué un mismo umbral produce resultados distintos.",
+  "cuidado": "Una tasa base observada puede reflejar cómo se recolectaron las etiquetas, no una diferencia real.",
+  "relacionados": [
+   "prevalencia",
+   "ppv",
+   "tprfpr",
+   "tasadeseleccion",
+   "yys"
+  ]
+ },
+ "tasadeseleccion": {
+  "explicacion": "Es la fracción de personas de un grupo que recibe una decisión positiva. Compararla entre grupos es la base de la paridad demográfica, como diferencia o como razón. Es útil cuando importa repartir acceso o no se confía en las etiquetas. No mira si las decisiones fueron correctas. La regla de los cuatro quintos usada en selección de personal en Estados Unidos es una alerta orientativa, no un aprobado legal.",
+  "ejemplo": "Seleccionar 50 de 100 en un grupo y 25 de 100 en otro da una razón de 0,5.",
+  "cuidado": "Con pocas filas, la brecha puede ser ruido: informá los conteos.",
+  "relacionados": [
+   "tprfpr",
+   "ppv",
+   "tasabase",
+   "atributosensible"
+  ]
+ },
+ "tprfpr": {
+  "explicacion": "La tasa de verdaderos positivos es la fracción de positivos reales que reciben un sí; la de falsos positivos, la fracción de negativos reales que lo reciben. En equidad se comparan entre grupos: igualdad de oportunidades exige igualar la primera y equalized odds ambas. Mirá la que se relaciona con el daño: negar a quien merecía o marcar a quien no correspondía.",
+  "ejemplo": "Aprobar a 40 de 60 positivos es una tasa de verdaderos positivos de 0,67.",
+  "cuidado": "Requieren etiquetas confiables y suficientes casos por grupo.",
+  "relacionados": [
+   "tpr",
+   "fpr",
+   "ppv",
+   "tasabase",
+   "tprrecall"
+  ]
+ },
+ "ppv": {
+  "explicacion": "El valor predictivo positivo es la proporción de decisiones positivas que resultaron correctas; equivale a la precision. Responde cuánto vale un sí del modelo, y comparar ese valor entre grupos es la paridad predictiva. Usalo cuando importa que la señal signifique lo mismo para todos. Puede coincidir entre grupos mientras las tasas de error difieren, y no es lo mismo que la calibración del puntaje.",
+  "ejemplo": "40 aciertos entre 50 aprobados dan 0,8.",
+  "cuidado": "Si el grupo no tiene decisiones positivas, no está definido.",
+  "relacionados": [
+   "precision",
+   "tprfpr",
+   "tasabase",
+   "calibracion"
+  ]
+ },
+ "datasetsvecinos": {
+  "explicacion": "Es la idea sobre la que se define la privacidad diferencial: dos bases iguales salvo por los datos de una persona. La garantía exige que cualquier resultado tenga probabilidades parecidas con una u otra. Vecino puede significar agregar o quitar a alguien, o reemplazarlo, y la elección cambia la sensibilidad. Declarala siempre junto con la unidad que se protege. Sin esa definición, la garantía es ambigua.",
+  "ejemplo": "En un histograma, quitar a alguien cambia un bin; reemplazarlo puede cambiar dos.",
+  "cuidado": "Si una persona aporta muchas filas, proteger una fila no es proteger a la persona.",
+  "relacionados": [
+   "sensibilidadf",
+   "epsilon",
+   "ruidodelaplace",
+   "presupuesto"
+  ]
+ },
+ "sensibilidadf": {
+  "explicacion": "Mide cuánto puede influir como máximo una persona en el resultado de una consulta, comparando bases vecinas. Determina cuánto ruido hace falta: más sensibilidad, más ruido para el mismo épsilon. Un conteo tiene sensibilidad uno; para sumas o medias hay que recortar los valores a un rango fijado de antemano. No confundir con la sensibilidad en el sentido de recall.",
+  "ejemplo": "Media de 1000 valores entre 0 y 100, reemplazando a alguien: 0,1.",
+  "cuidado": "Elegir las cotas mirando los datos privados también filtra información.",
+  "relacionados": [
+   "datasetsvecinos",
+   "ruidodelaplace",
+   "epsilon",
+   "clipping"
+  ]
+ },
+ "epsilon": {
+  "explicacion": "Es el parámetro que fija la fuerza de la garantía de privacidad diferencial: limita cuánto puede cambiar la probabilidad de cualquier resultado por la presencia de una persona, con un factor de e elevado a épsilon. Más chico protege más y exige más ruido. Interpretalo junto con la definición de vecino y sumá lo gastado en todas las consultas. Valores muy grandes dejan una garantía débil.",
+  "ejemplo": "Para un conteo con épsilon 0,5, la escala de Laplace es 2.",
+  "cuidado": "No confundir con el eps de DBSCAN ni el de epsilon-greedy.",
+  "relacionados": [
+   "presupuesto",
+   "sensibilidadf",
+   "ruidodelaplace",
+   "datasetsvecinos"
+  ]
+ },
+ "ruidodelaplace": {
+  "explicacion": "Es el mecanismo clásico para publicar un número con privacidad diferencial. Se suma al resultado real un valor aleatorio de la distribución de Laplace, centrado en cero, con escala igual a la sensibilidad dividida por épsilon. Funciona bien en conteos y sumas acotadas sobre grupos grandes; en grupos diminutos el ruido tapa la señal. En producción usá bibliotecas revisadas. A menor épsilon, más ruido.",
+  "ejemplo": "Un conteo con épsilon 1 recibe ruido de escala 1.",
+  "cuidado": "Repetir la consulta y promediar elimina el ruido: cada respuesta gasta presupuesto.",
+  "relacionados": [
+   "sensibilidadf",
+   "epsilon",
+   "presupuesto",
+   "datasetsvecinos"
+  ]
+ },
+ "presupuesto": {
+  "explicacion": "Es el límite total de pérdida de privacidad que se acepta para un conjunto de datos. Cada consulta consume una parte y, por composición básica, los épsilon se suman; al agotarlo no deberían publicarse más resultados. Existe porque promediando muchas respuestas ruidosas se puede recuperar el valor real. Planificá cómo repartirlo entre consultas, incluida la validación. Registrá cada gasto realizado.",
+  "ejemplo": "Cinco consultas con épsilon 0,2 gastan 1 en total.",
+  "cuidado": "Procesar una salida ya publicada no gasta más, pero volver a mirar los datos sí.",
+  "relacionados": [
+   "epsilon",
+   "sensibilidadf",
+   "ruidodelaplace"
+  ]
+ },
+ "cliente": {
+  "explicacion": "En aprendizaje federado es cada participante que conserva sus datos y entrena una copia del modelo localmente, como un teléfono o un hospital. Envía actualizaciones o pesos, no los registros crudos. Suelen diferir en cantidad de datos, distribución, capacidad y disponibilidad, lo que afecta al modelo común. Conviene revisar resultados por cliente y quiénes quedan fuera por conectarse poco. Es el dueño local del dato.",
+  "cuidado": "No enviar datos crudos no garantiza privacidad: las actualizaciones pueden revelarlos.",
+  "relacionados": [
+   "servidor",
+   "ronda",
+   "fedavg",
+   "noniid",
+   "fugadegradiente"
+  ]
+ },
+ "servidor": {
+  "explicacion": "En aprendizaje federado es el coordinador: elige qué clientes participan, les envía el modelo actual, recibe sus versiones y las combina, normalmente con un promedio ponderado. No necesita los datos originales, pero ve las actualizaciones individuales salvo que se use agregación segura. Es una pieza de confianza y de infraestructura: debe manejar desconexiones, costos de comunicación y aportes defectuosos o maliciosos.",
+  "cuidado": "La agregación segura y los filtros de robustez entran en tensión, porque estos quieren ver cada aporte.",
+  "relacionados": [
+   "cliente",
+   "ronda",
+   "fedavg",
+   "fugadegradiente"
+  ]
+ },
+ "ronda": {
+  "explicacion": "Es un ciclo completo del aprendizaje federado: el servidor envía el modelo a un grupo de clientes, cada uno entrena unas épocas con sus datos y devuelve el resultado, que se combina en un modelo nuevo. Se repite muchas veces. La cantidad de clientes y épocas locales equilibra comunicación contra estabilidad. Con datos desiguales, mirá la curva por rondas y no solo el último valor.",
+  "cuidado": "Demasiadas épocas locales pueden hacer que cada cliente se aleje del objetivo común.",
+  "relacionados": [
+   "cliente",
+   "servidor",
+   "fedavg",
+   "noniid",
+   "epoch"
+  ]
+ },
+ "fedavg": {
+  "explicacion": "Es el algoritmo básico para combinar lo aprendido en distintos clientes. Después del entrenamiento local, el servidor promedia sus pesos dando a cada uno una proporción según su cantidad de ejemplos, y usa ese promedio como nuevo modelo. Reduce la comunicación al permitir varios pasos locales. Con distribuciones muy distintas puede oscilar; probá menos épocas, más clientes o variantes como FedProx.",
+  "ejemplo": "Pesos 2 y 4 con 100 y 300 ejemplos dan 3,5.",
+  "cuidado": "Ponderar por cantidad puede perjudicar a los clientes pequeños.",
+  "relacionados": [
+   "ronda",
+   "cliente",
+   "servidor",
+   "noniid"
+  ]
+ },
+ "noniid": {
+  "explicacion": "Significa que los datos no son independientes ni idénticamente distribuidos entre participantes: cada cliente ve su propia mezcla de clases, estilos o condiciones. Es lo habitual en aprendizaje federado y hace que los modelos locales tiren en direcciones distintas, volviendo inestable el promedio. Evaluá la curva completa y por cliente, y compará contra entrenamiento central simulado y local. No lo supongas parejo.",
+  "ejemplo": "Un caso extremo es que cada cliente tenga una sola clase.",
+  "cuidado": "El efecto depende del problema: no se puede asumir cuánto degrada.",
+  "relacionados": [
+   "fedavg",
+   "cliente",
+   "ronda"
+  ]
+ },
+ "fugadegradiente": {
+  "explicacion": "Es un ataque en el que se reconstruye información privada a partir de los gradientes o actualizaciones que envía un cliente. En casos simples, como regresión logística con un solo ejemplo, el dato se recupera casi exacto dividiendo gradientes. Muestra que no compartir registros no basta. Se combate con agregación segura, privacidad diferencial con recorte y contabilidad, y lotes mayores, cada cosa con sus costos.",
+  "cuidado": "Agregar ruido sin recortar ni contabilizar no da ninguna garantía formal.",
+  "relacionados": [
+   "cliente",
+   "servidor",
+   "epsilon",
+   "gradiente"
+  ]
+ },
+ "datopersonal": {
+  "explicacion": "En el GDPR es cualquier información sobre una persona identificada o que se puede identificar, directa o indirectamente. Incluye identificadores en línea y combinaciones de campos que permiten reconocer a alguien. Identificarlos es el primer paso para saber qué obligaciones aplican, incluso en desarrollo o prototipos. Quitar nombres o reemplazarlos por un código no los vuelve anónimos. Ante la duda, tratalo como personal.",
+  "ejemplo": "Una dirección IP asociada a la actividad de alguien.",
+  "cuidado": "Lo seudonimizado sigue siendo dato personal. Esto es orientación didáctica, no asesoría legal.",
+  "relacionados": [
+   "responsable",
+   "encargado",
+   "baselegal",
+   "dpia"
+  ]
+ },
+ "responsable": {
+  "explicacion": "Según el GDPR es quien decide para qué se tratan los datos personales y con qué medios. Sobre él recae buena parte de las obligaciones: contar con base legal, informar, atender derechos, aplicar medidas y poder demostrarlo. El rol depende de lo que se decide en los hechos, no solo del nombre en un contrato, y puede ser compartido. Definilo antes de empezar un proyecto.",
+  "ejemplo": "Una empresa que decide usar datos de sus clientes para un modelo.",
+  "cuidado": "No confundir con el responsable del despliegue del AI Act.",
+  "relacionados": [
+   "encargado",
+   "datopersonal",
+   "baselegal",
+   "proveedorresponsabledeldespliegue"
+  ]
+ },
+ "encargado": {
+  "explicacion": "Es quien trata datos personales por cuenta del responsable y siguiendo sus instrucciones, como un proveedor de infraestructura o de procesamiento. La relación debe quedar regulada, con obligaciones de seguridad y condiciones para subcontratar. Si empieza a decidir sus propios fines con esos datos, puede pasar a considerarse responsable. Identificá a todos los encargados para poder atender pedidos como una supresión.",
+  "ejemplo": "Un servicio externo que aloja la base de clientes.",
+  "cuidado": "Delegar el tratamiento no elimina las obligaciones del responsable.",
+  "relacionados": [
+   "responsable",
+   "datopersonal",
+   "baselegal"
+  ]
+ },
+ "baselegal": {
+  "explicacion": "Es la justificación prevista por la norma sin la cual no se pueden tratar datos personales: por ejemplo consentimiento, contrato, obligación legal o interés legítimo, entre otras. Se elige según la finalidad y antes de empezar. Si la finalidad cambia, hay que revisarla. Las categorías especiales de datos tienen condiciones adicionales. Consultá el texto vigente y buscá asesoramiento para tu caso.",
+  "cuidado": "El consentimiento debe ser libre, específico, informado y revocable; no sirve una casilla premarcada.",
+  "relacionados": [
+   "datopersonal",
+   "responsable",
+   "dpia"
+  ]
+ },
+ "dpia": {
+  "explicacion": "La evaluación de impacto en protección de datos analiza, antes de empezar, qué riesgos puede causar un tratamiento a las personas y cómo reducirlos. El GDPR la exige cuando es probable un riesgo alto, como en ciertos usos de perfiles automatizados o datos sensibles a gran escala. Describe finalidad, necesidad, riesgos y medidas, y conviene revisarla cuando cambia el sistema.",
+  "ejemplo": "Evaluar un sistema que ordena candidatos a un empleo antes de construirlo.",
+  "cuidado": "No es un trámite posterior ni un certificado de cumplimiento.",
+  "relacionados": [
+   "datopersonal",
+   "baselegal",
+   "responsable"
+  ]
+ },
+ "proveedorresponsabledeldespliegue": {
+  "explicacion": "El AI Act distribuye obligaciones según el papel de cada actor. El proveedor desarrolla un sistema o lo ofrece bajo su nombre; el responsable del despliegue lo usa bajo su propia autoridad en una actividad. Una organización puede ocupar ambos papeles, y modificar un sistema o cambiar su finalidad puede alterar sus obligaciones. Determiná tu rol junto con la categoría de riesgo, confirmando en el texto vigente.",
+  "ejemplo": "Una empresa ofrece un filtro de currículos y otra lo usa para seleccionar.",
+  "cuidado": "Estos roles son distintos de responsable y encargado del GDPR, que también pueden aplicar.",
+  "relacionados": [
+   "responsable",
+   "encargado",
+   "dpia"
+  ]
+ },
+ "lockfile": {
+  "explicacion": "Fija exactamente qué se instala. A partir de las dependencias que pediste, un resolvedor elige versiones compatibles, incluidas las indirectas, y las anota, a menudo con hashes de los paquetes. Así otra máquina instala lo mismo en vez de lo más reciente. Usalo en proyectos que deban reproducirse o desplegarse, y actualizalo de forma deliberada. Conviene confirmarlo en git junto con el código que lo usa.",
+  "ejemplo": "uv.lock o poetry.lock confirmados en el repositorio.",
+  "cuidado": "No fija por sí solo el sistema operativo, controladores de GPU ni bibliotecas del sistema.",
+  "relacionados": [
+   "manifiesto",
+   "determinismo",
+   "requirementstxtvspyprojecttomlvsenvironmentyml",
+   "imagen",
+   "hash"
+  ]
+ },
+ "manifiesto": {
+  "explicacion": "Registra con qué se produjo un resultado para poder explicarlo y repetirlo: commit y cambios sin guardar, hash y ubicación de los datos, versiones, semillas, parámetros, hardware y métricas. Generalo automáticamente en cada corrida que importe. Cuando dos resultados difieren, comparar manifiestos permite encontrar qué cambió. Es el complemento del lock file, que solo cubre dependencias. Guardalo junto al resultado que describe.",
+  "cuidado": "Nunca incluyas contraseñas ni datos personales.",
+  "relacionados": [
+   "hash",
+   "lockfile",
+   "determinismo",
+   "run",
+   "modelcard"
+  ]
+ },
+ "determinismo": {
+  "explicacion": "Es la propiedad de producir la misma salida con las mismas entradas y el mismo ambiente. En ML hay que controlar semillas, orden de datos, paralelismo y operaciones numéricas, porque sumar en otro orden cambia redondeos. Es muy útil para depurar y auditar. Lograr igualdad bit a bit entre hardware distinto puede costar mucho o no ser posible; ahí conviene una tolerancia justificada.",
+  "ejemplo": "Con suma en coma flotante, cambiar la agrupación puede alterar el resultado.",
+  "cuidado": "Un resultado reproducible puede estar igualmente mal, por ejemplo con fuga de datos.",
+  "relacionados": [
+   "seedsemilla",
+   "lockfile",
+   "manifiesto",
+   "reproducible"
+  ]
+ },
+ "fugaleakage": {
+  "explicacion": "Ocurre cuando el entrenamiento accede a información que no existirá al predecir o que proviene del conjunto de evaluación. Las métricas salen excelentes y el modelo falla en uso real. Aparece al ajustar transformaciones con todos los datos, usar variables posteriores al evento, mezclar filas del mismo individuo o barajar series. Prevenila separando primero, usando pipelines y partiendo por tiempo o grupo.",
+  "ejemplo": "Usar la fecha de cancelación para predecir si alguien cancelará.",
+  "cuidado": "Una métrica sospechosamente perfecta merece buscar fuga antes de celebrar.",
+  "relacionados": [
+   "leakage",
+   "targetleakage",
+   "leaktemporal",
+   "pointintime",
+   "pipelinesklearn"
+  ]
+ },
+ "contratodelaapi": {
+  "explicacion": "Es el acuerdo sobre qué se puede enviar a un servicio y qué devuelve: campos, tipos, rangos y errores. Permite que otros equipos lo consuman sin conocer el modelo y evita que entradas imposibles lleguen a predecir. En FastAPI se expresa con esquemas de Pydantic y se documenta solo. Probalo en CI con casos válidos e inválidos y versioná los cambios incompatibles.",
+  "ejemplo": "Una entrada válida responde 200 y una inválida 422.",
+  "relacionados": [
+   "esquema",
+   "422",
+   "schemaevolution",
+   "endpoint"
+  ]
+ },
+ "backtesting": {
+  "explicacion": "Evalúa un pronóstico simulando cómo habría funcionado en el pasado. Elegís varios momentos de corte, entrenás solo con lo anterior a cada uno, predecís el horizonte siguiente y comparás con lo que ocurrió. Da una idea de la variación entre períodos, no solo de un test afortunado. Usalo en series de tiempo, con el mismo evaluador para modelos y baselines.",
+  "cuidado": "Nunca mezcles las filas ni uses variables que no estarían disponibles en el momento del corte.",
+  "relacionados": [
+   "walkforward",
+   "naiveestacional",
+   "horizonte",
+   "leaktemporal",
+   "mae"
+  ]
+ },
+ "naiveestacional": {
+  "explicacion": "Es el baseline mínimo para series con patrones repetidos: el pronóstico de cada momento es el valor observado en el mismo punto del ciclo anterior, como el mismo día de la semana pasada. No requiere entrenamiento y a menudo es difícil de superar. Calculalo con las mismas ventanas que tu modelo. También sirve de escala para MASE. Si tu modelo no lo mejora, usá este.",
+  "ejemplo": "Para el próximo lunes, repetir el valor del lunes anterior.",
+  "cuidado": "Un MASE menor que uno no asegura ganarle en el período evaluado, porque su escala sale del entrenamiento.",
+  "relacionados": [
+   "backtesting",
+   "baseline",
+   "mae",
+   "horizonte"
+  ]
+ },
+ "cuantilp10p90": {
+  "explicacion": "Permiten pronosticar un rango en lugar de un único número. El P10 es un valor por debajo del cual se espera que caiga lo observado cerca del 10 % de las veces, y el P90 cerca del 90 %; juntos forman un intervalo central de 80 %. Sirven para decidir con riesgo asimétrico, como inventario. Se entrenan con pérdida pinball y se verifica la cobertura observada.",
+  "ejemplo": "Si el real es 20 y el P90 estimado 18, la pérdida pinball es 1,8.",
+  "cuidado": "Sin medir cobertura no sabés cuánto confiar en el intervalo.",
+  "relacionados": [
+   "percentilequantile",
+   "backtesting",
+   "cobertura",
+   "horizonte"
+  ]
+ },
+ "backbone": {
+  "explicacion": "Es la parte principal de una red que transforma la imagen en una representación numérica útil. En transfer learning se toma preentrenado y se le agrega una cabeza nueva para tu tarea; primero se puede congelar y después afinar. Ahorra datos y cómputo cuando lo aprendido guarda relación con el problema. Usá el tamaño de imagen y la normalización que ese modelo declara.",
+  "cuidado": "La transferencia no siempre ayuda: comparala contra un baseline simple.",
+  "relacionados": [
+   "cabeza",
+   "congelar",
+   "finetuning",
+   "base",
+   "feature"
+  ]
+ },
+ "portafolio": {
+  "explicacion": "Es la vidriera pública de tu trabajo: un sitio que reúne pocos proyectos terminados y permite verificarlos. Cada uno muestra problema, datos y licencia, métrica comparada con un baseline, una figura, limitaciones y cómo ejecutarlo. Sirve a quien evalúa y dispone de poco tiempo. Conviene probarlo con otra persona y mantenerlo al día. Si el trabajo es confidencial, usá datos públicos.",
+  "cuidado": "Antes de publicar, revisá claves, datos personales y datasets que no puedas redistribuir.",
+  "relacionados": [
+   "evidencia",
+   "demo",
+   "sitioestatico",
+   "despliegue"
+  ]
+ },
+ "sitioestatico": {
+  "explicacion": "Es un sitio formado por archivos ya generados, como HTML, CSS e imágenes, que un hosting entrega tal cual sin ejecutar código tuyo en el servidor. Es barato o gratuito, simple de mantener y suficiente para un portafolio o documentación; GitHub Pages lo permite y herramientas como MkDocs lo generan. No sirve por sí solo para servir un modelo en Python, que necesita otro alojamiento.",
+  "ejemplo": "Publicar un portafolio con MkDocs en GitHub Pages.",
+  "cuidado": "Todo lo publicado es visible: nunca incluyas claves.",
+  "relacionados": [
+   "portafolio",
+   "despliegue",
+   "demo"
+  ]
+ },
+ "demo": {
+  "explicacion": "Es una versión usable de un proyecto que alguien puede probar desde el navegador sin preparar un entorno. Muestra el comportamiento mejor que una descripción. Elegí el proyecto que se explica solo, ofrecé ejemplos cargados y aclará los límites. Los hostings gratuitos pueden suspender aplicaciones sin tráfico, así que avisá que la primera carga tarda y probá el enlace antes de compartirlo.",
+  "ejemplo": "Una aplicación de Streamlit con entradas de ejemplo.",
+  "cuidado": "Una demo rota da peor impresión que no tenerla.",
+  "relacionados": [
+   "portafolio",
+   "despliegue",
+   "evidencia",
+   "coldstart"
+  ]
+ },
+ "evidencia": {
+  "explicacion": "Es todo lo que permite a quien lee comprobar una afirmación en vez de creerla: código que corre, métricas con baseline y forma de evaluación, enlaces que responden o una demo. En un portafolio distingue un trabajo real de una lista de tecnologías. Conviene generar las cifras desde el código para que no se desactualicen y declarar también las limitaciones.",
+  "ejemplo": "Informar la métrica del modelo junto a la del baseline y el comando que las produce.",
+  "cuidado": "Un control automático verifica secciones y enlaces locales, no que el argumento sea bueno.",
+  "relacionados": [
+   "portafolio",
+   "baseline",
+   "demo",
+   "manifiesto"
+  ]
+ },
+ "despliegue": {
+  "explicacion": "Es el paso que pone algo a disposición de sus usuarios en una dirección accesible: en un portafolio, publicar el sitio; en ML, también poner el modelo a servir. Conviene que sea un procedimiento repetible, idealmente automatizado, y verificar después lo publicado. Empezá con una versión mínima de una sola página y mejorala. En servicios, planificá además cómo volver atrás.",
+  "ejemplo": "Publicar la documentación en GitHub Pages con mkdocs gh-deploy.",
+  "cuidado": "Revisá secretos y datos antes: borrar un archivo después no limpia el historial.",
+  "relacionados": [
+   "sitioestatico",
+   "portafolio",
+   "deployment",
+   "cd",
+   "rollback"
+  ]
+ }
+}

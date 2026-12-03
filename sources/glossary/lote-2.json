@@ -1,0 +1,1898 @@
+{
+  "vector": {
+    "explicacion": "Resuelve el problema de tratar varios números relacionados como un solo objeto: las características de un cliente, las coordenadas de un punto o los factores de un usuario. En NumPy es un array de una dimensión y el orden importa, porque cada posición tiene un significado fijo. Con vectores podés sumar, escalar, medir longitudes y comparar direcciones sin escribir bucles. Usalo cada vez que una observación se describa con varias magnitudes que quieras operar juntas.",
+    "ejemplo": "Una casa descrita por superficie, cantidad de habitaciones y antigüedad es un vector de tres posiciones.",
+    "cuidado": "Un array de forma (n,) no es lo mismo que una matriz de forma (n, 1): se comportan distinto al transponer y al hacer broadcasting.",
+    "relacionados": [
+      "matriz",
+      "productopunto",
+      "norma",
+      "ndarray"
+    ]
+  },
+  "matriz": {
+    "explicacion": "Sirve para guardar muchos vectores juntos y operarlos de una sola vez. En ciencia de datos lo habitual es que cada fila sea una observación y cada columna una variable. También representa transformaciones: multiplicar una matriz por un vector produce otro vector. En NumPy es un array de dos dimensiones, y el atributo shape te dice cuántas filas y columnas tiene. La vas a usar en regresión, redes neuronales y sistemas de recomendación.",
+    "ejemplo": "Una matriz de usuarios por ítems guarda en cada celda la valoración que un usuario le dio a un ítem.",
+    "cuidado": "El operador asterisco multiplica elemento a elemento; el producto matricial se escribe con arroba.",
+    "relacionados": [
+      "vector",
+      "transpuestat",
+      "inversa",
+      "productopuntovsproductomatricial"
+    ]
+  },
+  "productopunto": {
+    "explicacion": "Condensa dos vectores del mismo largo en un único número: se multiplica cada par de posiciones y se suman los resultados. Mide cuánto apuntan en la misma dirección, ponderado por sus longitudes. Es la operación básica detrás de una predicción lineal, de una neurona y de la factorización de matrices, donde la afinidad entre un usuario y un ítem se estima cruzando sus factores. En NumPy se escribe con arroba o con np.dot.",
+    "ejemplo": "Con pesos y cantidades como dos vectores, el producto punto devuelve el total ponderado.",
+    "cuidado": "Un valor grande puede deberse a vectores largos y no a que sean parecidos; para comparar solo la dirección usá similitud coseno.",
+    "relacionados": [
+      "vector",
+      "norma",
+      "similitudcoseno",
+      "factorlatente"
+    ]
+  },
+  "transpuestat": {
+    "explicacion": "Intercambia filas por columnas: lo que estaba en la posición fila i, columna j pasa a fila j, columna i. Se usa para que las formas encajen antes de un producto matricial, o para cambiar la orientación en que leés una tabla. En NumPy y pandas se obtiene con el atributo .T, que en arrays no copia los datos sino que devuelve una vista. Aparece constantemente en álgebra lineal, por ejemplo en la ecuación normal.",
+    "ejemplo": "Una matriz de 3 filas y 2 columnas transpuesta queda de 2 filas y 3 columnas.",
+    "cuidado": "Aplicar .T a un array de una sola dimensión no hace nada; para obtener una columna tenés que cambiar la forma.",
+    "relacionados": [
+      "matriz",
+      "inversa",
+      "ecuacionnormal",
+      "vista"
+    ]
+  },
+  "inversa": {
+    "explicacion": "Permite deshacer una transformación lineal: si A multiplicada por x da b, la inversa de A aplicada a b recupera x. El producto de una matriz por su inversa da la identidad. Solo existe para matrices cuadradas cuyas columnas no sean redundantes entre sí. En la práctica casi nunca conviene calcularla para resolver un sistema: np.linalg.solve es más estable y directo. La inversa queda para cuando realmente necesitás la matriz en sí.",
+    "cuidado": "Una matriz singular no tiene inversa, y una mal condicionada puede devolver un resultado numéricamente poco confiable sin avisarte.",
+    "relacionados": [
+      "matriz",
+      "nplinalgsolveab",
+      "numerodecondicioncond",
+      "pseudoinversademoorepenrosex"
+    ]
+  },
+  "norma": {
+    "explicacion": "Mide el tamaño de un vector con un solo número. La más común es la euclidiana: la raíz de la suma de los cuadrados. Permite calcular distancias (la norma de una resta), normalizar vectores y vigilar magnitudes durante el entrenamiento. En redes profundas, observar la norma del gradiente ayuda a detectar si se desvanece o explota, y el gradient clipping la usa como umbral para recortar actualizaciones demasiado grandes. En NumPy se calcula con np.linalg.norm.",
+    "ejemplo": "El vector con componentes 3 y 4 tiene norma euclidiana 5.",
+    "cuidado": "Hay varias normas (L1, L2, máximo) y no dan el mismo valor; además, largo no significa cantidad de elementos.",
+    "relacionados": [
+      "vector",
+      "normadeunvector",
+      "clipping",
+      "l2ridge"
+    ]
+  },
+  "generadorpseudoaleatorioprng": {
+    "explicacion": "Una computadora necesita producir números que sirvan como azar para simular, barajar datos o inicializar modelos, y a la vez poder repetir el experimento. Un PRNG lo logra con un estado interno que avanza según una regla determinística: cada pedido entrega valores y actualiza el estado. Las propiedades estadísticas imitan al azar, pero la secuencia queda fijada por la semilla. NumPy usa PCG64 al crear un generador con default_rng.",
+    "cuidado": "No es apto para criptografía ni contraseñas; para eso existe el módulo secrets de Python.",
+    "relacionados": [
+      "seedsemilla",
+      "generadorrng",
+      "nprandomdefaultrngseed",
+      "numeropseudoaleatorio"
+    ]
+  },
+  "seedsemilla": {
+    "explicacion": "Fija el punto de arranque del generador, de modo que otra persona, o vos mismo más tarde, obtenga los mismos sorteos. Es útil para depurar, comparar modelos con la misma partición y documentar resultados. La repetición depende de usar la misma semilla, hacer las mismas llamadas en el mismo orden y mantener la versión de la librería. Conviene declararla una sola vez, en un lugar visible del código, y pasar el generador a las funciones.",
+    "ejemplo": "Si insertás una llamada nueva antes de partir los datos, la partición cambia aunque la semilla sea la misma.",
+    "cuidado": "Probar semillas hasta que el resultado se vea mejor es hacer trampa; si el resultado varía mucho, reportá esa variación.",
+    "relacionados": [
+      "generadorrng",
+      "generadorpseudoaleatorioprng",
+      "reproducible",
+      "semillaseed"
+    ]
+  },
+  "nprandomdefaultrngseed": {
+    "explicacion": "Crea un objeto Generator con estado propio, y así evita el problema del estado global, donde cualquier parte del programa puede alterar la secuencia de las demás. Pedís los números a través de sus métodos, como normal, integers, choice o permutation. Si le pasás una semilla, el resultado es repetible; si no, toma entropía del sistema. Es la forma recomendada para código nuevo, sobre todo cuando varias funciones o componentes necesitan azar independiente.",
+    "ejemplo": "Creás rng al inicio del script y lo recibís como argumento en la función que simula datos.",
+    "cuidado": "Llamar a default_rng con la misma semilla dentro de un bucle repite siempre los mismos valores.",
+    "relacionados": [
+      "generadorrng",
+      "seedsemilla",
+      "generatorrandom",
+      "distribucion"
+    ]
+  },
+  "distribucionescontinuascomunes": {
+    "explicacion": "Cada distribución modela una forma distinta de incertidumbre sobre valores continuos. La uniforme reparte parejo en un intervalo; la normal concentra alrededor de una media; la exponencial describe tiempos de espera entre eventos; la gamma extiende esa idea a valores positivos asimétricos; la beta vive entre cero y uno y sirve para proporciones. Elegirla bien importa cuando simulás datos, definís priors o probás cómo se comporta un método bajo supuestos conocidos.",
+    "ejemplo": "Para simular una tasa de conversión incierta, una beta es natural porque nunca sale del intervalo entre cero y uno.",
+    "cuidado": "La exponencial y la gamma de NumPy se parametrizan con scale, que es la inversa de la tasa.",
+    "relacionados": [
+      "distribucion",
+      "distribucionesdiscretas",
+      "pmfpdf",
+      "prior"
+    ]
+  },
+  "distribucionesdiscretas": {
+    "explicacion": "Describen resultados que se cuentan en lugar de medirse. Con integers sorteás enteros equiprobables dentro de un rango; binomial cuenta cuántos éxitos hay en una cantidad fija de intentos independientes con igual probabilidad; Poisson cuenta eventos en un intervalo cuando ocurren de forma independiente a un ritmo medio constante. Sirven para simular clics, fallas, llegadas o índices aleatorios, y para razonar sobre la variabilidad esperable de un conteo.",
+    "ejemplo": "La cantidad de compras entre un número fijo de visitantes independientes se puede simular con una binomial.",
+    "cuidado": "El límite superior de integers queda excluido salvo que indiques endpoint igual a True.",
+    "relacionados": [
+      "distribucion",
+      "distribucionescontinuascomunes",
+      "pmfpdf",
+      "variablealeatoria"
+    ]
+  },
+  "bootstrap": {
+    "explicacion": "Sirve para estimar cuánto variaría un estadístico si repitieras el muestreo, cuando no hay fórmula cómoda o no querés asumir una forma particular. Tomás tu muestra, sorteás con reemplazo otra del mismo tamaño, calculás el estadístico y repetís muchas veces. La dispersión de esos valores da errores estándar e intervalos. La misma idea de remuestrear alimenta el bagging, donde cada modelo se entrena con una muestra distinta.",
+    "ejemplo": "Para un intervalo de la mediana de tiempos de entrega, remuestreás las entregas y recalculás la mediana cada vez.",
+    "cuidado": "No corrige una muestra sesgada ni inventa información. En aprendizaje por refuerzo, bootstrap significa otra cosa: actualizar una estimación usando otra estimación.",
+    "relacionados": [
+      "remuestra",
+      "conreemplazo",
+      "baggingbootstrapaggregating",
+      "errorestandar",
+      "errortd"
+    ]
+  },
+  "numeropseudoaleatorio": {
+    "explicacion": "Es un valor calculado por una fórmula que, visto desde afuera, no muestra patrones útiles y se reparte como esperarías del azar. La ventaja frente al azar físico es que podés reproducirlo: con el mismo punto de partida salen los mismos números. Los usás para barajar filas, separar entrenamiento y prueba, inicializar pesos o simular escenarios. En NumPy los pedís a un objeto generador creado con default_rng.",
+    "cuidado": "Que una secuencia parezca azarosa no la hace impredecible: quien conozca el estado puede reconstruirla.",
+    "relacionados": [
+      "semillaseed",
+      "generadorrng",
+      "generadorpseudoaleatorioprng"
+    ]
+  },
+  "semillaseed": {
+    "explicacion": "Es el entero que le das al generador para decidir dónde empieza su secuencia. Resuelve el problema de que un análisis con sorteos dé resultados distintos en cada ejecución, lo que complica depurar y comparar. Con la semilla fijada, las mismas operaciones en el mismo orden y con la misma versión entregan los mismos valores. El número elegido no tiene significado especial: lo importante es dejarlo escrito junto al experimento.",
+    "ejemplo": "Al escribir default_rng con la semilla 42, la muestra sorteada coincide entre dos ejecuciones del script.",
+    "cuidado": "Fijar la semilla de NumPy no fija la de otras librerías que mantienen su propio generador.",
+    "relacionados": [
+      "seedsemilla",
+      "generadorrng",
+      "reproducible"
+    ]
+  },
+  "generadorrng": {
+    "explicacion": "Es el objeto, normalmente llamado rng, al que le pedís números aleatorios. Guarda un estado interno que avanza con cada pedido, por eso dos llamadas seguidas dan valores diferentes aunque la semilla sea una sola. Tener el generador como variable explícita permite saber qué parte del código consume azar y pasar la misma fuente a distintas funciones. Se crea con np.random.default_rng y ofrece métodos para distribuciones, elecciones y permutaciones.",
+    "ejemplo": "Llamás dos veces a rng.integers y obtenés valores de posiciones sucesivas de la secuencia.",
+    "cuidado": "Recrear el generador antes de cada sorteo reinicia la secuencia y hace que los resultados se repitan.",
+    "relacionados": [
+      "nprandomdefaultrngseed",
+      "semillaseed",
+      "generadorpseudoaleatorioprng"
+    ]
+  },
+  "distribucion": {
+    "explicacion": "Responde qué valores puede tomar una cantidad incierta y con qué probabilidad o densidad. Resumir datos solo con un promedio oculta si son simétricos, tienen colas largas o varios grupos; mirar la distribución lo revela. En la práctica la explorás con histogramas, boxplots o curvas de densidad, y la usás como modelo para simular o hacer inferencia. Cada familia teórica tiene parámetros que cambian su centro, dispersión y forma.",
+    "ejemplo": "Dos conjuntos de salarios con igual media pueden diferir mucho si uno tiene una cola larga hacia arriba.",
+    "cuidado": "La distribución teórica es un supuesto; que tus datos la sigan hay que comprobarlo, no darlo por hecho.",
+    "relacionados": [
+      "histogram",
+      "distribucionescontinuascomunes",
+      "distribucionesdiscretas",
+      "muestra"
+    ]
+  },
+  "muestra": {
+    "explicacion": "Casi nunca podés observar a toda la población, así que trabajás con una parte y sacás conclusiones sobre el total. La calidad de esas conclusiones depende de cómo se eligieron los casos: un sorteo aleatorio evita sesgos sistemáticos, mientras que quedarte con lo que tenés a mano puede distorsionar. El tamaño influye en la precisión de las estimaciones. En pandas y NumPy podés extraer muestras con sample o choice, con o sin reemplazo.",
+    "ejemplo": "Encuestar solo a usuarios activos no representa a quienes ya abandonaron el servicio.",
+    "cuidado": "Una muestra muy grande pero sesgada sigue siendo sesgada.",
+    "relacionados": [
+      "bootstrap",
+      "samplingbias",
+      "errorestandar",
+      "distribucion"
+    ]
+  },
+  "series": {
+    "explicacion": "Es la pieza básica de pandas: una columna de valores acompañada de etiquetas. Resuelve el problema de perder la identidad de cada dato al trabajar con arrays desnudos. Podés acceder por etiqueta con loc o por posición con iloc, aplicar operaciones vectorizadas y combinar Series que se emparejan solas por su index. Cada columna que sacás de un DataFrame es una Series, con un único dtype y un nombre.",
+    "ejemplo": "Una Series de ventas con los nombres de las tiendas como index permite pedir directamente la venta de una tienda.",
+    "cuidado": "Si el index es de enteros, escribir corchetes simples puede confundir etiqueta con posición; usá loc o iloc.",
+    "relacionados": [
+      "dataframe",
+      "index",
+      "etiqueta",
+      "alineacionautomatica"
+    ]
+  },
+  "dataframe": {
+    "explicacion": "Es la tabla de pandas, pensada para datos con columnas de tipos distintos, como texto, números y fechas en un mismo conjunto. Todas las columnas comparten el index, que identifica las filas. Sobre él filtrás, agrupás, unís y resumís. Al pedir una columna obtenés una Series, y al pedir una lista de columnas obtenés otro DataFrame. Usalo para datos tabulares; para cómputo numérico homogéneo puro, un array de NumPy suele ser más directo.",
+    "ejemplo": "Una tabla de pedidos con columnas de cliente, fecha e importe es un DataFrame típico.",
+    "cuidado": "Corchetes simples devuelven Series y corchetes dobles devuelven DataFrame, y eso cambia qué métodos tenés.",
+    "relacionados": [
+      "series",
+      "index",
+      "dtypeenpandas",
+      "ndarray"
+    ]
+  },
+  "index": {
+    "explicacion": "Es el sistema de etiquetas que da identidad a filas y columnas. Permite buscar por nombre o fecha, alinear datos de distintas fuentes y organizar jerarquías. Por defecto es un rango de enteros, pero podés promover una columna con set_index y devolverla con reset_index. El objeto es inmutable, aunque podés reemplazarlo entero. Un buen index hace el código más legible y habilita selecciones por intervalo, por ejemplo sobre fechas.",
+    "ejemplo": "Al poner la fecha como index podés pedir con loc todas las filas de un mes.",
+    "cuidado": "Pandas permite etiquetas repetidas; si esperás unicidad, verificala con index.is_unique.",
+    "relacionados": [
+      "series",
+      "dataframe",
+      "multiindex",
+      "datetimeindex",
+      "etiqueta"
+    ]
+  },
+  "alineacionautomatica": {
+    "explicacion": "Evita sumar datos que no corresponden entre sí solo porque ocupan el mismo lugar. Al operar dos Series o DataFrames, pandas empareja por etiqueta de fila y de columna, arma la unión de ambas y deja faltante donde una de las dos no tiene dato. Es muy útil al combinar fuentes en distinto orden. Si de verdad querés operar por posición, tenés que convertir a array o reiniciar los índices antes.",
+    "ejemplo": "Dos Series de stock con productos en distinto orden se suman producto por producto, no renglón por renglón.",
+    "cuidado": "Un resultado lleno de NaN suele indicar índices que no coinciden, por ejemplo después de filtrar o reordenar.",
+    "relacionados": [
+      "index",
+      "alineacionporindex",
+      "fillvalueenoperaciones",
+      "nan"
+    ]
+  },
+  "dtypeenpandas": {
+    "explicacion": "El dtype define cómo se guarda cada columna y qué operaciones tienen sentido. Importa para la memoria, la velocidad y la corrección: un número leído como texto no se suma bien y una fecha como cadena no permite agrupar por mes. Revisá df.dtypes al cargar datos y convertí con astype, to_numeric o to_datetime. Los tipos nullable permiten enteros o booleanos con faltantes sin transformar la columna a decimal.",
+    "ejemplo": "Una columna de enteros clásica con un dato faltante pasa a float64; con el dtype Int64 sigue siendo entera.",
+    "cuidado": "Int64 con mayúscula e int64 con minúscula son tipos distintos, y object suele esconder mezclas no deseadas.",
+    "relacionados": [
+      "dtype",
+      "pdna",
+      "categorical",
+      "dtypestringnullable"
+    ]
+  },
+  "etiqueta": {
+    "explicacion": "Es el nombre con el que pandas reconoce una fila o columna, independientemente de dónde esté ubicada. Si reordenás o filtrás la tabla, la etiqueta viaja con su dato, y por eso es una referencia más estable que la posición. Se usa con loc y es la base de la alineación entre objetos. En web scraping la misma palabra suele aludir a un tag HTML, que es otra cosa.",
+    "ejemplo": "Después de ordenar por precio, la fila con etiqueta 3 sigue siendo el mismo producto aunque ahora aparezca primera.",
+    "cuidado": "No la confundas con la etiqueta de aprendizaje supervisado, que es la variable que un modelo intenta predecir.",
+    "relacionados": [
+      "index",
+      "locfilacol",
+      "posicion",
+      "etiquetay"
+    ]
+  },
+  "locfilacol": {
+    "explicacion": "Selecciona y modifica datos usando nombres de filas y columnas. Admite una etiqueta, una lista, un intervalo o una máscara booleana, y permite elegir filas y columnas en una sola operación, que es la forma segura de asignar valores condicionados. A diferencia del slicing normal de Python, el intervalo incluye el final, porque con nombres no siempre se sabe cuál viene después. Usalo como opción por defecto cuando conocés las etiquetas.",
+    "ejemplo": "Con loc podés marcar como revisadas todas las filas cuyo importe supera un umbral, indicando la columna en la misma instrucción.",
+    "cuidado": "Con un index entero, loc interpreta los números como etiquetas, no como posiciones.",
+    "relacionados": [
+      "ilocfilacol",
+      "etiqueta",
+      "mascarabooleana",
+      "indexerchainingdfcondcolx"
+    ]
+  },
+  "ilocfilacol": {
+    "explicacion": "Selecciona por ubicación entera, contando desde cero, sin importar cómo se llamen las filas o columnas. Sirve para tomar las primeras filas, la última, o partir una tabla ya ordenada en tramos. Sigue las reglas de slicing de Python: el extremo final no se incluye y los negativos cuentan desde atrás. Cuando la selección depende del significado del dato, preferí loc, porque las posiciones cambian al ordenar o filtrar.",
+    "ejemplo": "Luego de ordenar por fecha, iloc con menos uno devuelve el registro más reciente.",
+    "cuidado": "El mismo rango da un elemento menos con iloc que con loc cuando las etiquetas coinciden con las posiciones.",
+    "relacionados": [
+      "locfilacol",
+      "posicion",
+      "slicing",
+      "atfilacoliatfilacol"
+    ]
+  },
+  "atfilacoliatfilacol": {
+    "explicacion": "Son accesos especializados para una sola celda: at usa etiquetas e iat usa posiciones enteras. Al no tener que contemplar listas, rangos ni máscaras, hacen menos trabajo que loc e iloc. Conviene usarlos cuando leés o escribís valores puntuales. Si te encontrás llamándolos dentro de un bucle sobre toda la tabla, el problema real es el bucle, y casi siempre existe una operación vectorizada que resuelve todo de una vez.",
+    "ejemplo": "Corregir el precio de un único producto identificado por su código es un caso natural para at.",
+    "cuidado": "No sirven para seleccionar varias filas o columnas a la vez.",
+    "relacionados": [
+      "locfilacol",
+      "ilocfilacol",
+      "operacionvectorizada"
+    ]
+  },
+  "indexerchainingdfcondcolx": {
+    "explicacion": "Ocurre al seleccionar en dos pasos y asignar sobre el segundo. El primer corchete devuelve un objeto intermedio, y la asignación modifica ese objeto en vez de la tabla original. En pandas 3, con Copy-on-Write, el original nunca cambia por esta vía; en versiones anteriores el resultado dependía del caso. La solución es expresar filas y columna en una única llamada a loc, que deja clara la intención.",
+    "ejemplo": "En lugar de filtrar y después elegir la columna para asignar, pasá la condición y el nombre de columna juntos a loc.",
+    "cuidado": "El encadenado puede esconderse en dos líneas: guardar un filtrado en una variable y asignarle valores no actualiza la tabla de origen.",
+    "relacionados": [
+      "settingwithcopywarning",
+      "locfilacol",
+      "vista",
+      "copia"
+    ]
+  },
+  "settingwithcopywarning": {
+    "explicacion": "Es la advertencia con la que pandas 2.x señalaba que una asignación podía estar cayendo sobre una copia y perderse. No siempre indicaba un error real, pero sí código ambiguo. Para resolverla, asigná con una sola llamada a loc sobre la tabla original, o si querés trabajar sobre un subconjunto independiente, creá la copia explícitamente con copy. Pandas 3 adopta Copy-on-Write y elimina este aviso porque el comportamiento pasa a ser predecible.",
+    "cuidado": "Silenciar la advertencia no arregla nada; y que en pandas 3 no aparezca no significa que el encadenado ahora modifique el original.",
+    "relacionados": [
+      "indexerchainingdfcondcolx",
+      "locfilacol",
+      "copia"
+    ]
+  },
+  "indexar": {
+    "explicacion": "Es elegir qué parte de los datos vas a leer o modificar. Podés hacerlo por nombre, por posición o por condición, y cada forma responde a una necesidad distinta: buscar un registro conocido, tomar los primeros casos o quedarte con los que cumplen un criterio. Pandas ofrece loc, iloc, at e iat para que la intención quede explícita. Escribir selecciones claras evita errores silenciosos y asignaciones que no se aplican.",
+    "ejemplo": "Pedir las filas de un país y solo la columna de población es indexar en dos dimensiones.",
+    "cuidado": "No confundas indexar, que es seleccionar, con definir el index de una tabla.",
+    "relacionados": [
+      "locfilacol",
+      "ilocfilacol",
+      "mascarabooleana",
+      "slicing"
+    ]
+  },
+  "posicion": {
+    "explicacion": "Es el número de orden de un elemento, empezando en cero, igual que en listas de Python y arrays de NumPy. Depende del orden actual de los datos: si ordenás o filtrás, el dato en una posición cambia. Se usa con iloc e iat. Resulta útil para recorrer tramos o tomar extremos, pero es frágil como forma de identificar un registro concreto, tarea para la que conviene la etiqueta.",
+    "ejemplo": "La primera fila de una tabla está en la posición 0.",
+    "cuidado": "Un index numérico puede parecer una posición, pero tras filtrar filas las etiquetas quedan salteadas y ya no coinciden.",
+    "relacionados": [
+      "etiqueta",
+      "ilocfilacol",
+      "indice"
+    ]
+  },
+  "alineacionporindex": {
+    "explicacion": "Es la regla por la que una operación aritmética entre objetos de pandas empareja valores según sus etiquetas. El resultado incluye la unión de las etiquetas de ambos lados, y las que faltan en uno producen faltante. En DataFrames se aplica tanto a filas como a columnas. Protege contra cruces erróneos, pero exige que los índices representen la misma entidad. Si necesitás tratar los ausentes como un valor, usá métodos como add con fill_value.",
+    "ejemplo": "Al restar presupuesto menos gasto por área, un área presente solo en el gasto queda como faltante.",
+    "cuidado": "Si hay etiquetas duplicadas, la alineación puede multiplicar filas y dar un resultado más largo de lo esperado.",
+    "relacionados": [
+      "alineacionautomatica",
+      "fillvalueenoperaciones",
+      "index",
+      "alineacion"
+    ]
+  },
+  "fillvalueenoperaciones": {
+    "explicacion": "Permite decidir qué valer cuando uno de los dos operandos no tiene dato para una etiqueta. Está disponible en los métodos aritméticos como add, sub, mul y div, no en los operadores simbólicos. Reemplaza el hueco antes de operar, de modo que la información del otro lado se conserva. Usalo solo cuando el valor neutro tenga sentido en el problema, por ejemplo cero ventas para un producto que no figura en un período.",
+    "ejemplo": "Sumás las ventas de dos meses con add y fill_value cero para no perder productos vendidos en uno solo.",
+    "cuidado": "Si el dato falta en ambos lados, el resultado sigue siendo faltante; y cero no es neutro al dividir.",
+    "relacionados": [
+      "alineacionporindex",
+      "nan",
+      "imputacion"
+    ]
+  },
+  "apply": {
+    "explicacion": "Permite aprovechar una función propia sobre columnas, filas o elementos cuando no existe una operación vectorizada equivalente. En un DataFrame, axis igual a 0 le pasa cada columna y axis igual a 1 cada fila. Es flexible porque puede devolver escalares o Series, pero por lo general ejecuta Python repetidamente y resulta lento en tablas grandes. Antes de usarlo, buscá métodos nativos, aritmética entre columnas, np.where o los accesorios de texto y fechas.",
+    "ejemplo": "Una regla de negocio que combina varias columnas con lógica difícil de expresar puede escribirse con apply por fila.",
+    "cuidado": "axis igual a 1 significa que la función recibe una fila, no que opera sobre una columna.",
+    "relacionados": [
+      "mapseries",
+      "operacionvectorizada",
+      "applygroupby",
+      "dfmapantesapplymap"
+    ]
+  },
+  "mapseries": {
+    "explicacion": "Transforma cada valor de una Series con una función, un diccionario u otra Series que actúa como tabla de búsqueda. Es ideal para recodificar categorías o traducir códigos a nombres. Conserva el index y devuelve una Series del mismo largo. Para operaciones que ya tienen versión vectorizada, esa suele ser mejor opción. Con diccionarios conviene verificar que todas las categorías estén cubiertas.",
+    "ejemplo": "Convertir códigos de región en sus nombres completos con un diccionario.",
+    "cuidado": "Los valores que no aparecen en el diccionario se convierten en NaN, no se dejan como estaban.",
+    "relacionados": [
+      "map",
+      "apply",
+      "dfmapantesapplymap",
+      "nan"
+    ]
+  },
+  "dfmapantesapplymap": {
+    "explicacion": "Aplica una función a cada celda de un DataFrame, de a una por vez. Sirve para formateos o limpiezas genéricas que deben afectar a todos los valores por igual. Desde pandas 2.1 el método se llama map y el nombre applymap quedó obsoleto. Como llama a Python una vez por celda, no conviene en tablas grandes si la misma tarea puede expresarse con operaciones sobre columnas completas.",
+    "ejemplo": "Dar formato de texto con dos decimales a todas las celdas antes de mostrar una tabla.",
+    "cuidado": "DataFrame.map trabaja celda por celda, mientras apply trabaja por columna o fila entera.",
+    "relacionados": [
+      "mapseries",
+      "apply",
+      "operacionvectorizada"
+    ]
+  },
+  "ufuncaware": {
+    "explicacion": "Significa que las funciones universales de NumPy se pueden aplicar directamente a objetos de pandas y el resultado sigue siendo una Series o DataFrame con sus etiquetas. Así obtenés la velocidad del cálculo vectorizado sin perder la identidad de cada fila. Es práctico para transformaciones como logaritmos, raíces o exponenciales. En ufuncs de dos argumentos entre objetos de pandas, además, se respeta la alineación por etiqueta.",
+    "ejemplo": "Aplicar np.log a una Series de precios devuelve los logaritmos con los mismos nombres de producto.",
+    "cuidado": "Convertir primero con to_numpy descarta el index, y al reasignar podés cruzar valores sin notarlo.",
+    "relacionados": [
+      "ufunc",
+      "ufuncuniversalfunction",
+      "series",
+      "operacionvectorizada"
+    ]
+  },
+  "operacionvectorizada": {
+    "explicacion": "Consiste en expresar un cálculo sobre una columna completa y dejar que la librería recorra los elementos en código compilado. Evita bucles de Python, que suelen ser más lentos y más largos de leer. Aritmética, comparaciones, funciones de NumPy y muchos métodos de pandas funcionan así. Usalo como primera opción; recurrí a apply o a un bucle solo cuando la lógica no se pueda expresar sobre columnas.",
+    "ejemplo": "Calcular el total multiplicando la columna de precio por la de cantidad en una sola línea.",
+    "cuidado": "No todo lo que se escribe sin bucle es rápido: apply oculta uno por dentro.",
+    "relacionados": [
+      "vectorizado",
+      "vectorizacion",
+      "apply",
+      "ufuncaware"
+    ]
+  },
+  "alineacion": {
+    "explicacion": "Es el paso previo en que pandas hace corresponder los datos de dos objetos según sus etiquetas antes de calcular. Gracias a eso, el orden de las filas no altera el resultado. La contracara es que las etiquetas sin pareja generan huecos, así que conviene revisar los índices cuando algo sale inesperadamente vacío. También interviene al asignar una Series como columna nueva de un DataFrame.",
+    "ejemplo": "Al agregar una columna desde otra Series, cada valor cae en la fila de su misma etiqueta.",
+    "cuidado": "Si querías copiar por orden, la alineación puede reubicar o vaciar valores.",
+    "relacionados": [
+      "alineacionporindex",
+      "alineacionautomatica",
+      "index",
+      "etiqueta"
+    ]
+  },
+  "nan": {
+    "explicacion": "Es la forma en que pandas y NumPy anotan que un valor numérico no está disponible. Se propaga en la aritmética elemento a elemento, mientras que muchas agregaciones de pandas lo omiten por defecto. Para detectarlo usá isna, para quitarlo dropna y para rellenarlo fillna. Antes de decidir, conviene entender por qué falta el dato, porque eliminar o completar sin criterio puede sesgar el análisis.",
+    "ejemplo": "El promedio de una columna en pandas ignora los NaN, así que se calcula sobre menos filas de las que ves.",
+    "cuidado": "NaN no es cero ni cadena vacía, y compararlo con igualdad siempre da falso.",
+    "relacionados": [
+      "nannotanumber",
+      "datofaltante",
+      "pdna",
+      "imputar"
+    ]
+  },
+  "map": {
+    "explicacion": "Es la operación que toma cada elemento y devuelve su equivalente transformado, sin cambiar la cantidad ni el orden. La transformación puede ser una función o una correspondencia escrita en un diccionario. En pandas existe para Series y, desde la versión 2.1, para DataFrames celda a celda. Es una buena opción para traducir categorías o normalizar valores sueltos cuando no hay un método vectorizado específico.",
+    "ejemplo": "Reemplazar las letras de una calificación por puntajes usando un diccionario.",
+    "cuidado": "No es lo mismo que el map incorporado de Python, que devuelve un iterador perezoso; y no sirve para reducir muchos valores a uno.",
+    "relacionados": [
+      "mapseries",
+      "dfmapantesapplymap",
+      "apply"
+    ]
+  },
+  "nannotanumber": {
+    "explicacion": "Es un valor especial del estándar de punto flotante que pandas reutiliza para indicar ausencia en columnas numéricas. Por ser un float, introducirlo en una columna entera clásica la convierte a decimal. Su particularidad es que no es igual a nada, ni siquiera a sí mismo, de modo que los filtros por igualdad no lo encuentran. La detección correcta se hace con pd.isna o con el método isna.",
+    "ejemplo": "Filtrar con igualdad contra np.nan devuelve vacío aunque la columna tenga huecos.",
+    "cuidado": "En cálculos de NumPy un solo NaN contamina la suma o la media, salvo que uses las variantes que lo ignoran.",
+    "relacionados": [
+      "nan",
+      "variantesnan",
+      "nonevsnan",
+      "pdna"
+    ]
+  },
+  "nonevsnan": {
+    "explicacion": "Ambos representan ausencia, pero tienen naturaleza distinta. None es el objeto nulo de Python y se compara por identidad; NaN es un número flotante especial que no es igual a sí mismo. En una Series numérica pandas convierte None en NaN, mientras que en una columna object puede conservarlo. Las funciones isna y notna reconocen los dos, y por eso son la manera segura de preguntar si falta un dato.",
+    "ejemplo": "Una lista con números y None, al volverse Series, queda como float con NaN.",
+    "cuidado": "Preguntar por igualdad con None sobre una columna no detecta los faltantes.",
+    "relacionados": [
+      "nannotanumber",
+      "pdna",
+      "dtypeenpandas"
+    ]
+  },
+  "pdna": {
+    "explicacion": "Es un marcador de faltante pensado para funcionar igual en enteros, booleanos y texto, mediante los tipos nullable. Permite que una columna entera siga siendo entera aunque tenga huecos. En comparaciones sigue lógica de tres valores: el resultado de comparar con algo desconocido también es desconocido. Para usarlo, convertí las columnas al dtype correspondiente o aplicá convert_dtypes. Resulta útil cuando querés que los tipos se conserven al limpiar y unir datos.",
+    "ejemplo": "Una columna Int64 con un dato ausente muestra NA y mantiene el resto como enteros.",
+    "cuidado": "Usar pd.NA directamente en un if produce un error porque su valor de verdad es ambiguo.",
+    "relacionados": [
+      "nan",
+      "nannatpdna",
+      "dtypestringnullable",
+      "dtypeenpandas"
+    ]
+  },
+  "mcarmarmnar": {
+    "explicacion": "Clasifica por qué faltan los datos, algo que determina qué podés hacer sin sesgar. Si el hueco no depende de nada, eliminar filas solo pierde precisión. Si depende de variables que sí observás, podés imputar condicionando en ellas. Si depende del valor que falta, los datos disponibles no alcanzan para corregirlo y necesitás supuestos, información externa o análisis de sensibilidad. Pensá en el mecanismo de recolección antes de elegir estrategia.",
+    "ejemplo": "Si quienes tienen ingresos altos evitan declararlos por esa razón, el faltante es MNAR.",
+    "cuidado": "MAR no significa completamente al azar, y los datos observados por sí solos no permiten distinguirlo con certeza de MNAR.",
+    "relacionados": [
+      "datofaltante",
+      "imputacion",
+      "wasmissingflag",
+      "samplingbias"
+    ]
+  },
+  "imputacion": {
+    "explicacion": "Muchos algoritmos no aceptan huecos y borrar filas puede desperdiciar información o sesgar la muestra. Imputar completa esos lugares con estimaciones: un estadístico global, uno por grupo, el último valor en series temporales o un modelo basado en otras variables. Los métodos simples son transparentes pero reducen la variabilidad. En modelado, el imputador se ajusta solo con entrenamiento y luego se aplica a validación y prueba.",
+    "ejemplo": "Completar el precio faltante con la mediana de productos de la misma categoría.",
+    "cuidado": "Calcular la media con todos los datos antes de partirlos filtra información de prueba.",
+    "relacionados": [
+      "imputar",
+      "simpleimputer",
+      "imputacionmultivariada",
+      "wasmissingflag",
+      "leakage"
+    ]
+  },
+  "wasmissingflag": {
+    "explicacion": "Al imputar se borra la huella de qué valores eran originales. Esta columna booleana la conserva: indica en cada fila si el dato faltaba. A veces la ausencia misma informa algo, como un cliente que no completó un campo, y el modelo puede aprovecharlo. También sirve para auditar cuánto de un resultado descansa en datos rellenados. Creala antes de imputar, porque después ya no podés reconstruirla.",
+    "ejemplo": "Antes de rellenar la edad, generás una columna a partir de isna sobre esa variable.",
+    "cuidado": "Que el indicador resulte predictivo puede deberse a un proceso de registro que cambie en producción.",
+    "relacionados": [
+      "indicador",
+      "imputacion",
+      "mcarmarmnar",
+      "featureengineering"
+    ]
+  },
+  "datofaltante": {
+    "explicacion": "Es una celda sin información donde se esperaba un valor, ya sea por errores de captura, preguntas sin responder, uniones sin coincidencia o fallas de sensores. Afecta promedios, conteos y modelos, a veces sin aviso. El primer paso es medir cuántos hay por columna con isna y sum, y revisar si se concentran en ciertos grupos. Recién después decidís entre conservar, eliminar o imputar.",
+    "ejemplo": "Una unión por la izquierda deja huecos en las columnas derechas de los clientes sin compras.",
+    "cuidado": "Valores centinela como menos 999 o un texto vacío también son faltantes disfrazados que isna no detecta.",
+    "relacionados": [
+      "nan",
+      "imputacion",
+      "mcarmarmnar",
+      "leftjoin"
+    ]
+  },
+  "nannatpdna": {
+    "explicacion": "Son las tres marcas que vas a encontrar según el tipo de columna: NaN en decimales, NaT en fechas y tiempos, y pd.NA en los tipos nullable. Aunque se vean distintas, isna, dropna y fillna las tratan como faltantes. Conviene reconocerlas para entender qué dtype tiene la columna y cómo se va a comportar en comparaciones y operaciones. Contalas por columna antes de decidir cómo tratarlas.",
+    "ejemplo": "Al convertir fechas con errores en modo coerce, las cadenas inválidas aparecen como NaT.",
+    "cuidado": "No las busques comparando con igualdad; usá siempre isna.",
+    "relacionados": [
+      "nan",
+      "pdna",
+      "pdtodatetime",
+      "datofaltante"
+    ]
+  },
+  "mascara": {
+    "explicacion": "En datos, es una estructura de verdaderos y falsos con la misma forma que aquello que describe, y sirve para seleccionar, contar o modificar posiciones. Con isna señala los faltantes y sumarla los cuenta. La idea reaparece en visión, donde una máscara de segmentación marca qué píxeles pertenecen a un objeto, y en atención, donde indica qué posiciones no deben considerarse, por ejemplo el relleno o los tokens futuros.",
+    "ejemplo": "Sumar df.isna() devuelve la cantidad de huecos de cada columna.",
+    "cuidado": "La convención de qué significa verdadero cambia entre librerías de atención; revisá la documentación antes de pasarla.",
+    "relacionados": [
+      "mascarabooleana",
+      "booleanmask",
+      "paddingymascara",
+      "decoderdemascaras"
+    ]
+  },
+  "imputar": {
+    "explicacion": "Es la acción de poner un valor estimado donde había un hueco, para poder seguir analizando o entrenando. En pandas se hace con fillna, ffill o transformaciones por grupo; en scikit-learn con imputadores que encajan en un pipeline. El valor elegido es una suposición, no una medición recuperada, así que conviene documentar el criterio y comprobar si cambia las conclusiones.",
+    "ejemplo": "Rellenar con la categoría Desconocido una columna de texto sin dato.",
+    "cuidado": "Rellenar todo con cero puede inventar un significado que el dato no tenía.",
+    "relacionados": [
+      "imputacion",
+      "datofaltante",
+      "indicador",
+      "simpleimputer"
+    ]
+  },
+  "indicador": {
+    "explicacion": "Es una columna adicional, de verdadero o falso, que deja registrado que un valor original no estaba. Sirve para no confundir después un dato imputado con uno medido y para que un modelo pueda usar la ausencia como señal. Se construye con isna antes de completar. Scikit-learn permite generarlo automáticamente al configurar el imputador con add_indicator. Así la decisión de rellenar queda visible y se puede revisar.",
+    "ejemplo": "Junto a la columna de ingreso rellenada, otra señala qué clientes no lo habían informado.",
+    "cuidado": "No confundirlo con indicator de merge, que informa de qué lado provino cada fila.",
+    "relacionados": [
+      "wasmissingflag",
+      "imputar",
+      "indicatortrue"
+    ]
+  },
+  "multiindex": {
+    "explicacion": "Representa datos con varias dimensiones de identificación en una tabla de dos ejes. Cada fila o columna se nombra con una combinación de etiquetas ordenadas por niveles. Facilita seleccionar bloques enteros, agrupar por nivel y reorganizar con stack y unstack. Aparece solo al agrupar o pivotar por varias claves. Si complica el código o la exportación, podés aplanarlo con reset_index y trabajar con columnas comunes.",
+    "ejemplo": "Ventas identificadas por país y año permiten pedir todos los años de un país con una sola etiqueta.",
+    "cuidado": "Los cortes por rango sobre varios niveles pueden fallar si el índice no está ordenado; aplicá sort_index.",
+    "relacionados": [
+      "nivellevel",
+      "stackunstack",
+      "xscrosssection",
+      "aplanarflatten"
+    ]
+  },
+  "nivellevel": {
+    "explicacion": "Cada nivel es una de las dimensiones que componen un índice jerárquico. Nombrarlos permite referirse a ellos sin recordar el orden: para agrupar, seleccionar, intercambiar o mover entre filas y columnas. El nivel 0 es el más externo. Poner nombres claros al construir el índice hace que las operaciones posteriores se lean como una descripción del dato. Podés consultar los nombres disponibles con index.names.",
+    "ejemplo": "En un índice de país y mes, agrupar por el nivel mes suma los países para cada mes.",
+    "cuidado": "Después de reorganizar, la numeración de niveles cambia; referirte por nombre es más seguro.",
+    "relacionados": [
+      "multiindex",
+      "stackunstack",
+      "xscrosssection",
+      "tupla"
+    ]
+  },
+  "stackunstack": {
+    "explicacion": "Cambian la forma de una tabla sin recalcular valores. unstack toma un nivel de las filas y lo despliega como columnas, útil para comparar categorías lado a lado; stack hace el camino inverso y deja una fila por combinación, práctico para graficar o modelar. Por defecto trabajan con el nivel más interno, pero podés indicar otro. Complementan a pivot y melt.",
+    "ejemplo": "Con ventas por país y año, unstack del año produce una columna por cada año.",
+    "cuidado": "La ida y vuelta puede no ser idéntica: aparecen faltantes para combinaciones ausentes y pueden cambiar tipos u orden.",
+    "relacionados": [
+      "multiindex",
+      "formatoancho",
+      "formatolargo",
+      "pivotsintable"
+    ]
+  },
+  "xscrosssection": {
+    "explicacion": "Extrae una rebanada transversal: fija un valor en un nivel del índice jerárquico y devuelve todo lo que corresponde a él. Evita escribir tuplas con huecos o slices especiales cuando el nivel buscado no es el primero. Por defecto elimina el nivel usado en la selección, aunque podés conservarlo con drop_level en falso. Es una herramienta de lectura. Resulta cómoda para explorar un corte puntual de datos jerárquicos.",
+    "ejemplo": "Pedir con xs un año concreto devuelve los valores de todos los países para ese año.",
+    "cuidado": "No sirve para asignar valores; para modificar usá loc.",
+    "relacionados": [
+      "multiindex",
+      "nivellevel",
+      "locfilacol"
+    ]
+  },
+  "aplanarflatten": {
+    "explicacion": "Convierte una estructura jerárquica en una tabla simple, más fácil de exportar, unir o graficar. Con reset_index los niveles de filas pasan a ser columnas normales. Cuando la jerarquía está en las columnas, algo frecuente tras agregar con varias funciones, podés unir los textos de cada tupla en un nombre único. Hacelo al final de la transformación, cuando ya no necesites operar por niveles.",
+    "ejemplo": "Las columnas monto y sum, jerárquicas, pasan a llamarse monto_sum.",
+    "cuidado": "reset_index actúa sobre el índice de filas; no aplana nombres de columnas jerárquicos.",
+    "relacionados": [
+      "multiindex",
+      "namedaggregation",
+      "nivellevel"
+    ]
+  },
+  "tupla": {
+    "explicacion": "Es una secuencia ordenada e inmutable de valores de Python. En pandas se usa para nombrar una fila o columna dentro de un índice jerárquico: cada elemento corresponde a un nivel, y el orden importa. Pasarla a loc selecciona la combinación exacta. También aparece como resultado al agrupar por varias columnas o como forma de un array. Al no poder modificarse, sirve como identificador estable.",
+    "ejemplo": "La tupla con Chile y 2024 identifica la fila de ese país en ese año.",
+    "cuidado": "Para una tupla de un solo elemento hace falta la coma final; los paréntesis solos no la crean.",
+    "relacionados": [
+      "multiindex",
+      "nivellevel",
+      "inmutable"
+    ]
+  },
+  "formatolargo": {
+    "explicacion": "Organiza los datos con una fila por observación y columnas que dicen a qué categorías pertenece y cuál es su valor. Es cómodo para filtrar, agrupar y graficar, en especial con seaborn, donde una columna puede definir color o faceta. Agregar una categoría nueva suma filas, no columnas. Se obtiene desde el formato ancho con melt o stack. Es el que suele llamarse formato ordenado o tidy.",
+    "ejemplo": "Una tabla con columnas país, año y ventas, con una fila por cada par, está en formato largo.",
+    "cuidado": "Largo no implica desordenado ni duplicado: la repetición de etiquetas es parte del diseño.",
+    "relacionados": [
+      "formatoancho",
+      "stackunstack",
+      "tablalargatidy"
+    ]
+  },
+  "formatoancho": {
+    "explicacion": "Distribuye los valores de una categoría como columnas separadas, lo que facilita comparar a simple vista y presentar reportes. Es la forma típica de una tabla dinámica o una matriz para un mapa de calor. Se consigue con pivot, pivot_table o unstack. Para modelar o graficar por categorías suele convenir volver al formato largo, porque en el ancho la información queda escondida en los nombres de columna.",
+    "ejemplo": "Una fila por país y una columna por cada año es formato ancho.",
+    "cuidado": "Las combinaciones inexistentes aparecen como faltantes, que no siempre equivalen a cero.",
+    "relacionados": [
+      "formatolargo",
+      "pivottable",
+      "stackunstack",
+      "heatmapdepivot"
+    ]
+  },
+  "concat": {
+    "explicacion": "Junta varios objetos de pandas a lo largo de un eje. Por filas sirve para acumular lotes con la misma estructura, como archivos mensuales; por columnas, para poner lado a lado datos que comparten index. En el otro eje alinea por etiqueta, no por posición. Conviene reunir todas las partes en una lista y concatenar una sola vez, en vez de ir pegando dentro de un bucle.",
+    "ejemplo": "Unir los archivos de enero y febrero en una sola tabla de ventas.",
+    "cuidado": "Se pueden repetir etiquetas del index; usá ignore_index si no tienen significado, y recordá que columnas con nombres distintos generan huecos.",
+    "relacionados": [
+      "concatenar",
+      "mergesqlstylejoin",
+      "alineacionautomatica"
+    ]
+  },
+  "mergesqlstylejoin": {
+    "explicacion": "Reúne información repartida en tablas que se relacionan por una o más columnas, como pedidos y clientes. El parámetro how decide qué filas sobreviven y on, o left_on y right_on, indican las claves. Antes de unir, revisá tipos, duplicados y faltantes en las claves. Después, compará la cantidad de filas con lo esperado. validate e indicator ayudan a automatizar esos controles.",
+    "ejemplo": "Agregar a cada pedido la ciudad del cliente uniendo por el identificador de cliente.",
+    "cuidado": "Una clave repetida en ambos lados genera todas las combinaciones y puede inflar totales sin ningún error.",
+    "relacionados": [
+      "join",
+      "innerjoin",
+      "leftjoin",
+      "validate",
+      "cardinalidad"
+    ]
+  },
+  "innerjoin": {
+    "explicacion": "Conserva únicamente las claves que aparecen en las dos tablas. Es apropiado cuando una fila sin información del otro lado no sirve para el análisis. Tiene el riesgo de descartar datos en silencio: una diferencia de tipo, espacios o mayúsculas en la clave hace que no coincida. Compará el número de filas antes y después, o probá primero una unión externa con indicator para ver qué quedaría afuera.",
+    "ejemplo": "Cruzar inscripciones con pagos y quedarte solo con quienes figuran en ambos.",
+    "cuidado": "No garantiza que haya igual o menos filas: con claves duplicadas el resultado puede crecer.",
+    "relacionados": [
+      "leftjoin",
+      "outerjoin",
+      "mergesqlstylejoin",
+      "clave"
+    ]
+  },
+  "leftjoin": {
+    "explicacion": "Mantiene completa la tabla izquierda y le agrega datos de la derecha cuando la clave coincide. Es la elección habitual para enriquecer una tabla principal sin perder registros. Donde no hay pareja, las columnas nuevas quedan vacías, lo que también revela referencias incompletas. Si esperás que cada fila izquierda siga siendo una sola, la tabla derecha debe tener claves únicas; podés exigirlo con validate.",
+    "ejemplo": "Sumar a la lista de clientes su última compra, conservando a quienes nunca compraron.",
+    "cuidado": "Left join no asegura el mismo número de filas si la clave se repite a la derecha.",
+    "relacionados": [
+      "innerjoin",
+      "outerjoin",
+      "validate",
+      "huerfano"
+    ]
+  },
+  "outerjoin": {
+    "explicacion": "Reúne todo lo que hay en ambos lados, coincida o no. Sirve para reconciliar dos fuentes y descubrir qué registros existen solo en una de ellas. Con indicator obtenés una columna que clasifica cada fila según su origen. Como produce faltantes en los dos lados, suele ser un paso de diagnóstico antes de decidir qué unión usar en el análisis definitivo.",
+    "ejemplo": "Comparar el padrón de un sistema con el de otro para listar altas que faltan en cada uno.",
+    "cuidado": "Los huecos introducidos pueden cambiar columnas enteras a decimales en los tipos clásicos.",
+    "relacionados": [
+      "innerjoin",
+      "leftjoin",
+      "indicatortrue",
+      "huerfano"
+    ]
+  },
+  "validate": {
+    "explicacion": "Hace explícita tu expectativa sobre cómo se repiten las claves antes de unir. Si declarás muchos a uno y la tabla derecha tiene duplicados, merge falla en lugar de devolver filas multiplicadas. Es un control barato y valioso en pipelines, donde los datos de entrada cambian con el tiempo. Elegí el valor según el significado de las tablas, no según lo que haga pasar la ejecución.",
+    "ejemplo": "Al unir ventas con un catálogo de productos, exigís muchos a uno para asegurar un solo registro por producto.",
+    "cuidado": "La opción many_to_many no impone ninguna restricción, y validate tampoco comprueba que todas las claves encuentren pareja.",
+    "relacionados": [
+      "cardinalidad",
+      "mergesqlstylejoin",
+      "indicatortrue"
+    ]
+  },
+  "indicatortrue": {
+    "explicacion": "Agrega al resultado de merge una columna llamada _merge que dice si cada fila vino solo de la izquierda, solo de la derecha o de ambas. Convierte una unión en una auditoría: contando esos valores sabés cuántas claves coincidieron y cuáles quedaron sin pareja. Es especialmente informativo con uniones externas. Una vez revisado, podés filtrar por la columna y luego eliminarla.",
+    "ejemplo": "Filtrar las filas marcadas left_only muestra los pedidos cuyo cliente no existe en el maestro.",
+    "cuidado": "Con inner join todas las filas dicen both, así que no revela lo que se descartó.",
+    "relacionados": [
+      "outerjoin",
+      "huerfano",
+      "mergesqlstylejoin",
+      "validate"
+    ]
+  },
+  "concatenar": {
+    "explicacion": "Es pegar tablas sin buscar relaciones entre registros mediante una clave: se apilan filas o se agregan columnas. Corresponde cuando las partes son trozos de un mismo conjunto, por ejemplo la misma planilla de distintos períodos. En pandas se hace con concat. Si lo que querés es completar cada registro con atributos de otra entidad, necesitás una unión. Verificá después que el total de filas sea el esperado.",
+    "ejemplo": "Apilar las encuestas de dos sedes que tienen las mismas columnas.",
+    "cuidado": "Al pegar columnas, las filas se emparejan por index y no necesariamente por orden.",
+    "relacionados": [
+      "concat",
+      "join",
+      "alineacion"
+    ]
+  },
+  "clave": {
+    "explicacion": "Es la columna, o combinación de columnas, que permite decir que dos filas de tablas distintas hablan de lo mismo. De su calidad depende toda la unión. Conviene que sea estable, del mismo tipo en ambos lados y única en la tabla que describe la entidad. Antes de unir, limpiá espacios y formatos y buscá duplicados y faltantes. Si no existe una única columna confiable, combiná varias.",
+    "ejemplo": "El identificador de cliente presente en pedidos y en clientes actúa como clave.",
+    "cuidado": "Un nombre de persona suele ser mala clave: se repite y se escribe de varias maneras.",
+    "relacionados": [
+      "join",
+      "cardinalidad",
+      "claveprimariaid",
+      "claveforaneaclienteid"
+    ]
+  },
+  "join": {
+    "explicacion": "Es la operación de combinar filas de dos tablas cuando comparten el valor de una clave. Permite guardar cada dato una vez y reunirlo cuando hace falta. El tipo de unión define qué pasa con las filas sin coincidencia. En SQL se escribe con JOIN y una condición ON; en pandas, normalmente con merge, ya que el método join trabaja sobre el índice por defecto.",
+    "ejemplo": "Unir pedidos con productos para conocer la categoría de cada venta.",
+    "cuidado": "Olvidar o escribir mal la condición puede generar un producto cartesiano enorme.",
+    "relacionados": [
+      "mergesqlstylejoin",
+      "innerjoin",
+      "leftjoin",
+      "clave"
+    ]
+  },
+  "cardinalidad": {
+    "explicacion": "Describe cuántas veces puede repetirse la clave de cada lado de una relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Conocerla anticipa cuántas filas producirá una unión. La palabra también se usa para contar valores distintos de una columna, lo que decide si conviene un tipo categórico o qué codificación aplicar antes de modelar.",
+    "ejemplo": "Un cliente con varios pedidos es una relación uno a muchos.",
+    "cuidado": "Distinguí los dos sentidos: cardinalidad de una relación y cardinalidad como cantidad de categorías únicas.",
+    "relacionados": [
+      "validate",
+      "clave",
+      "categorical",
+      "targetencoding"
+    ]
+  },
+  "huerfano": {
+    "explicacion": "Es una fila cuya clave no encuentra correspondencia en la otra tabla. Puede deberse a datos borrados, cargas incompletas o diferencias de formato. Según el tipo de unión, se descarta o aparece con faltantes. Detectarlos temprano evita totales que no cierran. Una unión externa con indicator, o un filtro con isin, permite listarlos para investigar la causa. Registrá cuántos hay para decidir con criterio.",
+    "ejemplo": "Un pedido que apunta a un identificador de cliente inexistente.",
+    "cuidado": "Un inner join los elimina sin avisar, y los totales pueden bajar sin que lo notes.",
+    "relacionados": [
+      "indicatortrue",
+      "innerjoin",
+      "outerjoin",
+      "claveforaneaclienteid"
+    ]
+  },
+  "splitapplycombine": {
+    "explicacion": "Es la estructura mental para responder preguntas del tipo por cada grupo. Primero se separan las filas según una o más claves, después se aplica un cálculo a cada parte y al final se reúnen los resultados. En pandas lo expresás con groupby seguido de una operación. Según cuál elijas, obtenés una fila por grupo, un valor por fila original o un subconjunto de filas.",
+    "ejemplo": "Calcular el gasto promedio de cada ciudad a partir de una tabla de compras.",
+    "cuidado": "Llamar a groupby solo no calcula resultados todavía; y por defecto las claves faltantes se excluyen.",
+    "relacionados": [
+      "aggaggregate",
+      "transform",
+      "filtergroupby",
+      "grupo"
+    ]
+  },
+  "aggaggregate": {
+    "explicacion": "Resume cada grupo en uno o pocos números. Podés pasar el nombre de una función, una lista para obtener varias métricas, o indicar cuáles aplicar a cada columna. Las funciones nombradas como sum o mean usan implementaciones optimizadas, preferibles a funciones propias. Usalo cuando el resultado debe tener una fila por grupo; si necesitás conservar las filas originales, corresponde transform.",
+    "ejemplo": "Obtener por tienda el total vendido y el ticket promedio.",
+    "cuidado": "count cuenta valores no faltantes y size cuenta todas las filas del grupo.",
+    "relacionados": [
+      "splitapplycombine",
+      "namedaggregation",
+      "transform",
+      "agregar"
+    ]
+  },
+  "transform": {
+    "explicacion": "Calcula algo por grupo y lo devuelve repetido o ajustado para cada fila original, con el mismo index. Así podés comparar cada registro contra su propio grupo sin hacer una unión posterior. Sirve para proporciones dentro de una categoría, centrado, estandarización o relleno de faltantes con un estadístico del grupo. El resultado puede asignarse directamente como columna nueva. La función debe devolver un valor por grupo o tantos como filas tenga el grupo.",
+    "ejemplo": "Calcular qué parte del total de su sucursal representa cada venta.",
+    "cuidado": "Si usás estadísticos de todo el conjunto antes de separar entrenamiento y prueba, hay fuga de información.",
+    "relacionados": [
+      "aggaggregate",
+      "splitapplycombine",
+      "imputacion",
+      "estandarizar"
+    ]
+  },
+  "filtergroupby": {
+    "explicacion": "Decide si cada grupo entero permanece o se descarta según una condición calculada sobre él. La función recibe el grupo y debe devolver un único verdadero o falso. El resultado son las filas originales de los grupos aprobados, sin resumir. Es útil para exigir un mínimo de observaciones o quedarte con categorías relevantes antes de analizar. Pensalo como un control de admisión aplicado a cada categoría completa.",
+    "ejemplo": "Conservar solo los clientes que tienen más de una compra para estudiar recurrencia.",
+    "cuidado": "No filtra filas individuales; para eso usá una máscara booleana.",
+    "relacionados": [
+      "filter",
+      "splitapplycombine",
+      "aggaggregate",
+      "mascarabooleana"
+    ]
+  },
+  "applygroupby": {
+    "explicacion": "Entrega cada grupo a una función tuya, que puede devolver un número, una Series o una tabla, y pandas intenta ensamblar los resultados. Esa libertad cubre lógica que no encaja en resumir, transformar o filtrar, pero cuesta rendimiento y hace menos predecible la forma de salida. Probá la función sobre un solo grupo antes de aplicarla a todos. Dejalo como último recurso, cuando las otras opciones no alcanzan.",
+    "ejemplo": "Devolver las dos ventas más grandes de cada vendedor.",
+    "cuidado": "La forma del resultado cambia según lo que devuelva la función, y el tratamiento de las columnas de agrupación varió entre versiones.",
+    "relacionados": [
+      "apply",
+      "aggaggregate",
+      "transform",
+      "splitapplycombine"
+    ]
+  },
+  "namedaggregation": {
+    "explicacion": "Permite declarar en una sola llamada el nombre de cada columna de salida, de qué columna sale y qué función se usa. Evita encabezados jerárquicos y renombres posteriores, así que el resumen queda listo para unir o exportar. Cada argumento recibe un par con columna y función. Usalo cuando calculás varias métricas y querés que el código documente qué significa cada una.",
+    "ejemplo": "Definir total como suma de monto y pedidos como conteo de identificadores, por cliente.",
+    "cuidado": "El nombre de salida va como nombre de argumento, no dentro de la tupla.",
+    "relacionados": [
+      "aggaggregate",
+      "aplanarflatten",
+      "grupo"
+    ]
+  },
+  "grupo": {
+    "explicacion": "Es el conjunto de filas que tienen el mismo valor, o la misma combinación de valores, en las columnas usadas para agrupar. Cada grupo se procesa por separado. Mirar su tamaño es clave: un promedio basado en muy pocas filas es mucho menos confiable. Con size podés revisar cuántos casos tiene cada uno antes de comparar resultados. Conocer su composición ayuda a interpretar cada resumen.",
+    "ejemplo": "Todas las ventas de una misma región forman un grupo al agrupar por región.",
+    "cuidado": "Variantes de escritura de una categoría crean grupos separados sin que lo busques.",
+    "relacionados": [
+      "splitapplycombine",
+      "clave",
+      "agregar"
+    ]
+  },
+  "agregar": {
+    "explicacion": "Es condensar muchas filas en una medida resumen, como suma, conteo, media o máximo. Permite pasar del detalle de transacciones a indicadores por categoría o período. La función elegida determina qué pregunta respondés y qué información se pierde. En pandas aparece en groupby, pivot_table y resample. Conviene calcular junto al resumen la cantidad de casos que lo sostienen, para saber cuánto confiar en cada número antes de comparar categorías.",
+    "ejemplo": "Reducir las ventas de cada día a un único total diario.",
+    "cuidado": "Promediar promedios de grupos de distinto tamaño no da el promedio general; y acá agregar significa resumir, no añadir.",
+    "relacionados": [
+      "aggaggregate",
+      "aggfunc",
+      "agregacionreduccion",
+      "resampling"
+    ]
+  },
+  "filter": {
+    "explicacion": "En el contexto de agrupaciones, es la operación que evalúa cada grupo completo y mantiene todas sus filas o ninguna. Responde preguntas como cuáles categorías tienen suficiente volumen para analizarlas. No cambia los valores ni reduce el detalle. Ojo que en pandas también existe un filter de DataFrame que selecciona por nombres de columnas o etiquetas, con otro propósito. La condición se calcula sobre el grupo y no sobre cada fila.",
+    "ejemplo": "Descartar las tiendas que registraron muy pocas ventas, conservando el detalle de las demás.",
+    "cuidado": "DataFrame.filter no filtra según valores de las celdas.",
+    "relacionados": [
+      "filtergroupby",
+      "grupo",
+      "splitapplycombine"
+    ]
+  },
+  "pivottable": {
+    "explicacion": "Convierte datos en formato largo en una tabla resumen cruzada: elegís qué va en filas, qué en columnas, qué valor se resume y con qué función. Si varias filas caen en la misma celda, las agrega. Es práctico para reportes y para preparar un mapa de calor. Podés sumar totales con margins y controlar las celdas vacías con fill_value. Revisá el resultado contra un total conocido.",
+    "ejemplo": "Ventas por región en filas y mes en columnas, sumando importes.",
+    "cuidado": "La función por defecto es la media; si querés totales, indicá la suma.",
+    "relacionados": [
+      "aggfunc",
+      "pivotsintable",
+      "marginstrue",
+      "crosstab",
+      "formatoancho"
+    ]
+  },
+  "pivotsintable": {
+    "explicacion": "Reorganiza datos largos a formato ancho sin calcular nada. Cada combinación de fila y columna debe aparecer a lo sumo una vez; si hay repetidos, lanza un error, lo que funciona como control de calidad. Usalo cuando solo querés cambiar la forma. Si esperás varias observaciones por celda, necesitás pivot_table y decidir cómo resumirlas. Los argumentos principales son index, columns y values.",
+    "ejemplo": "Pasar una lectura única por sensor y fecha a una columna por sensor.",
+    "cuidado": "Cambiar a pivot_table para esquivar el error puede promediar duplicados que en realidad eran un problema.",
+    "relacionados": [
+      "pivottable",
+      "stackunstack",
+      "formatoancho"
+    ]
+  },
+  "crosstab": {
+    "explicacion": "Cuenta cuántas observaciones caen en cada combinación de dos variables categóricas. Sirve para explorar asociaciones y preparar pruebas de independencia. Con normalize convertís conteos en proporciones: por fila respondés cómo se reparte cada categoría de las filas, por columna lo mismo para las columnas, y con all la participación sobre el total. Mirá también los conteos para no sobreinterpretar porcentajes.",
+    "ejemplo": "Cruzar plan contratado con estado de baja para ver la proporción de bajas por plan.",
+    "cuidado": "Normalizar por filas o columnas cambia la pregunta que responde la tabla.",
+    "relacionados": [
+      "contingencia",
+      "tabladecontingencia",
+      "pivottable",
+      "vdecramer"
+    ]
+  },
+  "marginstrue": {
+    "explicacion": "Añade a una tabla dinámica o cruzada una fila y una columna de resumen general. Permite chequear que las celdas sean coherentes con el total y entrega reportes más completos. El resumen se calcula con la misma función de agregación sobre los datos subyacentes. El nombre por defecto es All y se cambia con margins_name. Quitá esos totales antes de graficar.",
+    "ejemplo": "Ver junto a las ventas por región y mes el total de cada región.",
+    "cuidado": "Con media como función, el margen es la media general de los datos, no la media simple de las celdas.",
+    "relacionados": [
+      "pivottable",
+      "crosstab",
+      "aggfunc"
+    ]
+  },
+  "heatmapdepivot": {
+    "explicacion": "Colorea cada celda de una tabla cruzada según su valor, de modo que concentraciones, huecos y tendencias se perciben antes que leyendo números. Se construye con pivot_table y luego seaborn o imshow. Conviene ordenar filas y columnas con sentido, elegir una paleta adecuada y anotar valores si la grilla es chica. Para datos con un centro natural, usá una paleta divergente.",
+    "ejemplo": "Un mapa de actividad por día de la semana y hora destaca los horarios pico.",
+    "cuidado": "Una sola categoría muy grande puede aplastar la escala de color y ocultar diferencias en las demás.",
+    "relacionados": [
+      "pivottable",
+      "colormap",
+      "colorbar",
+      "seaborn"
+    ]
+  },
+  "aggfunc": {
+    "explicacion": "Es el parámetro que indica cómo resumir cuando varias filas corresponden a la misma celda de una tabla dinámica. Puede ser media, suma, conteo, máximo, una lista de funciones o un diccionario por columna. La elección cambia por completo la interpretación, así que conviene declararla siempre. En pivot_table la opción por defecto es la media. Pensá primero la pregunta y después la función.",
+    "ejemplo": "Usar suma para ingresos y conteo para saber cuántas operaciones hubo.",
+    "cuidado": "Omitirlo y creer que la tabla muestra totales cuando muestra promedios.",
+    "relacionados": [
+      "pivottable",
+      "agregar",
+      "aggaggregate"
+    ]
+  },
+  "contingencia": {
+    "explicacion": "Es la tabla de frecuencias conjuntas de dos categorías: cada celda indica cuántos casos tienen a la vez ese par de valores. Permite ver si la distribución de una variable cambia según la otra. Es el punto de partida para proporciones condicionales y para la prueba chi cuadrado. En pandas se arma con crosstab. Revisá que cada celda tenga suficientes casos antes de comparar.",
+    "ejemplo": "Cuántas personas de cada ciudad prefieren cada medio de pago.",
+    "cuidado": "Observar una asociación en la tabla no prueba que una variable cause la otra.",
+    "relacionados": [
+      "crosstab",
+      "tabladecontingencia",
+      "χ²",
+      "confounder"
+    ]
+  },
+  "accessorstr": {
+    "explicacion": "Da acceso a operaciones de texto sobre toda una Series: pasar a minúsculas, quitar espacios, buscar, reemplazar o cortar. Evita bucles y maneja los faltantes propagándolos en lugar de fallar. Se pueden encadenar, repitiendo el accesorio en cada paso. Es la herramienta habitual para normalizar categorías y claves antes de agrupar o unir. Solo está disponible en columnas que contienen texto.",
+    "ejemplo": "Limpiar nombres de ciudades quitando espacios y unificando mayúsculas.",
+    "cuidado": "Algunos métodos como contains interpretan el patrón como regex; si buscás un punto literal, usá regex en falso.",
+    "relacionados": [
+      "string",
+      "regex",
+      "strextractpattern",
+      "strsplitsepexpandtrue"
+    ]
+  },
+  "strextractpattern": {
+    "explicacion": "Obtiene partes específicas de un texto usando una expresión regular con grupos de captura. Cada grupo se convierte en una columna, y si los grupos tienen nombre, esos nombres encabezan el resultado. Sirve para separar códigos, dominios de correo o números embebidos en descripciones. Toma la primera coincidencia de cada texto; para todas existe extractall. Probá el patrón con casos límite antes de aplicarlo a toda la columna.",
+    "ejemplo": "Extraer el dominio de una columna de correos con un grupo posterior a la arroba.",
+    "cuidado": "Las filas que no coinciden quedan como faltantes sin error, y lo extraído sigue siendo texto.",
+    "relacionados": [
+      "regex",
+      "accessorstr",
+      "strsplitsepexpandtrue"
+    ]
+  },
+  "strsplitsepexpandtrue": {
+    "explicacion": "Parte cada texto por un separador y, con expand activado, reparte las piezas en columnas. Es útil cuando un campo mezcla varios datos con una estructura constante. Podés limitar la cantidad de cortes con n para conservar el resto junto. Después conviene quitar espacios sobrantes y asignar nombres claros a las columnas. Revisá el resultado con ejemplos irregulares antes de confiar en él.",
+    "ejemplo": "Separar un campo con apellido y nombre usando la coma.",
+    "cuidado": "Si algunas filas tienen más o menos separadores, cambia la cantidad de columnas y aparecen faltantes.",
+    "relacionados": [
+      "accessorstr",
+      "strextractpattern",
+      "string"
+    ]
+  },
+  "dtypestringnullable": {
+    "explicacion": "Es un tipo dedicado a texto que marca los faltantes con pd.NA y deja claro que la columna no mezcla otros objetos, como sí permite object. Los métodos de texto devuelven además tipos nullable coherentes. Se solicita con astype o convert_dtypes. En pandas 3 la inferencia por defecto produce el tipo str, parecido en uso pero que representa los faltantes con NaN.",
+    "ejemplo": "Convertir una columna de códigos postales a string para conservarlos como texto.",
+    "cuidado": "El tipo string con pd.NA y el str por defecto de pandas 3 no se comportan igual ante faltantes.",
+    "relacionados": [
+      "pdna",
+      "dtypeenpandas",
+      "accessorstr"
+    ]
+  },
+  "categorical": {
+    "explicacion": "Cuando una columna repite pocos valores muchas veces, guardar cada texto completo desperdicia memoria. El tipo categórico almacena la lista de categorías una vez y un código entero por fila. Además permite definir un orden lógico, como bajo, medio y alto, que se respeta al ordenar. El ahorro depende de cuántos valores únicos haya; medilo con memory_usage. Es una buena opción para etiquetas estables y conocidas de antemano.",
+    "ejemplo": "Una columna de país en millones de filas con pocos países distintos es buen candidato.",
+    "cuidado": "Asignar un valor que no está en las categorías da error, y con cardinalidad alta puede no ahorrar nada.",
+    "relacionados": [
+      "cardinalidad",
+      "dtypeenpandas",
+      "onehot",
+      "variablecategorica"
+    ]
+  },
+  "string": {
+    "explicacion": "Es una secuencia de caracteres, el tipo str de Python, usado para nombres, códigos, descripciones o mensajes. Es inmutable: cada transformación produce una cadena nueva. En datos reales suele venir con mayúsculas inconsistentes, espacios o acentos que impiden coincidencias, así que normalizar texto es parte frecuente de la limpieza. En pandas las operaciones sobre columnas de texto se hacen con el accesorio str.",
+    "ejemplo": "La cadena Ana con un espacio al final no es igual a Ana sin él.",
+    "cuidado": "Un número guardado como texto concatena en vez de sumar.",
+    "relacionados": [
+      "accessorstr",
+      "regex",
+      "inmutable",
+      "codificacion"
+    ]
+  },
+  "vectorizado": {
+    "explicacion": "Describe un código en el que indicás la operación sobre un conjunto completo y la librería se encarga de recorrerlo. Gana en claridad y, cuando por debajo hay código compilado, también en velocidad. Es el estilo natural de NumPy, pandas y Polars. Pensar vectorizado implica trabajar con columnas y máscaras en lugar de fila por fila. Es la idea contraria a escribir un for que visite cada elemento.",
+    "ejemplo": "Multiplicar toda una columna por un factor en una sola expresión.",
+    "cuidado": "Algunos métodos de texto de pandas se escriben vectorizados pero internamente siguen recorriendo en Python según el tipo de dato.",
+    "relacionados": [
+      "operacionvectorizada",
+      "vectorizacion",
+      "broadcasting",
+      "accessorstr"
+    ]
+  },
+  "regex": {
+    "explicacion": "Es un lenguaje compacto para describir patrones: dígitos, letras, repeticiones, posiciones y grupos. Permite validar formatos, buscar, extraer y reemplazar sin enumerar todos los casos posibles. En pandas lo usan contains, extract y replace. Conviene escribir los patrones como cadenas crudas, probarlos con ejemplos que deben y no deben coincidir, y preferir métodos simples cuando alcanzan. En Python el módulo re ofrece las mismas capacidades.",
+    "ejemplo": "Un patrón de cuatro dígitos seguidos permite localizar años dentro de un texto.",
+    "cuidado": "Caracteres como el punto o los paréntesis tienen significado especial y hay que escaparlos para buscarlos literalmente.",
+    "relacionados": [
+      "strextractpattern",
+      "accessorstr",
+      "string"
+    ]
+  },
+  "timestampdatetimeindex": {
+    "explicacion": "Timestamp representa un instante y DatetimeIndex una colección de instantes usada como índice. Tener fechas como tipo propio, en lugar de texto, permite restarlas, extraer componentes, remuestrear y seleccionar períodos escribiendo solo el año o el mes. Conviene ordenar el índice antes de hacer cortes por rango y definir la zona horaria cuando los datos vienen de distintos lugares. Es la base de todo el trabajo con series temporales en pandas.",
+    "ejemplo": "Pedir con loc un trimestre completo usando cadenas de año y mes.",
+    "cuidado": "Si la columna sigue siendo texto, el orden es alfabético y puede no coincidir con el cronológico.",
+    "relacionados": [
+      "timestamp",
+      "datetimeindex",
+      "pdtodatetime",
+      "resampling"
+    ]
+  },
+  "pdtodatetime": {
+    "explicacion": "Convierte textos o números en fechas de pandas. Podés indicar el formato para evitar ambigüedades y acelerar, y decidir qué hacer con valores inválidos: fallar o transformarlos en NaT. Conviene hacerlo apenas cargás los datos y luego revisar cuántos no se pudieron interpretar, porque silenciarlos puede esconder un problema de origen. Si mezclás orígenes con distintas zonas horarias, el argumento utc unifica todo en una sola referencia.",
+    "ejemplo": "Con formato día, mes y año explícito, una fecha como 03/04 no se confunde con marzo.",
+    "cuidado": "La opción coerce oculta errores si no contás los NaT que aparecieron.",
+    "relacionados": [
+      "timestampdatetimeindex",
+      "nannatpdna",
+      "tzlocalizevstzconvert"
+    ]
+  },
+  "resampling": {
+    "explicacion": "Cambia la granularidad temporal de una serie agrupando por intervalos regulares. Al bajar la frecuencia tenés que decidir cómo resumir, y al subirla aparecen huecos que podés dejar o rellenar. La función depende de la naturaleza de la variable: los flujos como ventas se suman, los niveles como stock suelen tomarse al cierre. Requiere un índice de fechas o indicar la columna.",
+    "ejemplo": "Pasar ventas diarias a totales mensuales con la frecuencia de fin de mes.",
+    "cuidado": "Un período incompleto al principio o al final puede parecer una caída que no existe.",
+    "relacionados": [
+      "frecuencia",
+      "datetimeindex",
+      "rollingwindow",
+      "agregar"
+    ]
+  },
+  "rollingwindow": {
+    "explicacion": "Calcula una medida sobre un tramo reciente que avanza observación por observación. Suaviza el ruido y muestra la tendencia local, o sigue cómo cambia la variabilidad. La ventana puede definirse como cantidad de filas o como duración si el índice es temporal. Ventanas largas suavizan más pero reaccionan tarde. Al principio hay faltantes hasta juntar los datos mínimos. El argumento min_periods controla ese mínimo.",
+    "ejemplo": "Una media móvil de siete días atenúa el efecto del día de la semana en datos diarios.",
+    "cuidado": "La ventana incluye el valor actual; para predecirlo tenés que desplazar con shift antes, o filtrás información.",
+    "relacionados": [
+      "ventanamovil",
+      "shiftdiffpctchange",
+      "resampling",
+      "leaktemporal"
+    ]
+  },
+  "shiftdiffpctchange": {
+    "explicacion": "Permiten comparar cada momento con uno anterior. shift mueve los valores respecto del índice y sirve para crear rezagos; diff calcula el cambio absoluto; pct_change el cambio relativo. Son base para análisis de crecimiento y para variables predictivas en series temporales. Los datos deben estar ordenados y, si hay varias entidades, la operación debe hacerse por grupo. El argumento indica cuántos períodos retroceder.",
+    "ejemplo": "Calcular cuánto varió la venta respecto del día anterior.",
+    "cuidado": "pct_change devuelve una fracción, no un porcentaje multiplicado por cien; un shift negativo trae datos del futuro.",
+    "relacionados": [
+      "lag",
+      "rollingwindow",
+      "leaktemporal",
+      "serietemporal"
+    ]
+  },
+  "tzlocalizevstzconvert": {
+    "explicacion": "Resuelven dos necesidades distintas con husos horarios. tz_localize le dice a pandas en qué zona fueron registradas fechas que no la tenían, sin cambiar la hora que se lee. tz_convert toma fechas que ya tienen zona y las expresa en otra, cambiando la hora mostrada pero no el instante. Una práctica común es llevar todo a UTC para almacenar y convertir solo al presentar.",
+    "ejemplo": "Localizás registros en la hora de la oficina y después los convertís a UTC.",
+    "cuidado": "Los cambios de horario de verano generan horas inexistentes o repetidas que pueden producir errores al localizar.",
+    "relacionados": [
+      "timestampdatetimeindex",
+      "timestamp",
+      "pdtodatetime"
+    ]
+  },
+  "timestamp": {
+    "explicacion": "Es un punto preciso en el tiempo, con fecha, hora y opcionalmente zona horaria. A diferencia de un texto, admite aritmética: restar dos da una duración y sumar una duración da otro instante. También permite consultar año, mes o día de la semana. En columnas se accede a esos componentes mediante el accesorio dt. Es el equivalente en pandas del datetime de Python.",
+    "ejemplo": "Restar la fecha de pedido a la de entrega da el tiempo que tardó.",
+    "cuidado": "Un instante sin zona horaria es ambiguo si los datos provienen de lugares distintos.",
+    "relacionados": [
+      "datetimeindex",
+      "pdtodatetime",
+      "tzlocalizevstzconvert"
+    ]
+  },
+  "datetimeindex": {
+    "explicacion": "Es un índice cuyas etiquetas son instantes. Convierte una tabla en una serie temporal con la que podés cortar por períodos, remuestrear, usar ventanas definidas por duración y alinear fuentes por fecha. Se obtiene al fijar como índice una columna ya convertida a fecha. Ordenarlo y revisar duplicados o saltos evita sorpresas en los cálculos. Es el punto de partida típico antes de analizar tendencias.",
+    "ejemplo": "Con fechas como índice, pedir un año devuelve todas sus filas.",
+    "cuidado": "Que sea un índice de fechas no garantiza una frecuencia regular ni que no falten días.",
+    "relacionados": [
+      "timestamp",
+      "timestampdatetimeindex",
+      "resampling",
+      "frecuencia"
+    ]
+  },
+  "frecuencia": {
+    "explicacion": "Indica el espaciado temporal de las observaciones. Determina qué patrones podés ver, cómo interpretar los desplazamientos y qué ventanas tienen sentido. En pandas se escribe con códigos como D para día, h para hora o ME para fin de mes. Antes de modelar conviene comprobar que sea regular y decidir cómo tratar los intervalos sin registro. El método asfreq permite imponer una y hacer visibles los huecos.",
+    "ejemplo": "Un shift de uno significa un día en datos diarios y un mes en datos mensuales.",
+    "cuidado": "Si faltan fechas, desplazar una fila no equivale a retroceder un período.",
+    "relacionados": [
+      "resampling",
+      "datetimeindex",
+      "serietemporal",
+      "horizonte"
+    ]
+  },
+  "ventanamovil": {
+    "explicacion": "Es el bloque de observaciones recientes sobre el que se calcula una medida, y que avanza un paso cada vez: entra un dato nuevo y sale el más antiguo. Sirve para seguir tendencias y detectar cambios sin depender de un valor aislado. El tamaño es una decisión: corto reacciona rápido y con ruido, largo es estable y retrasado. En pandas se define con rolling.",
+    "ejemplo": "El promedio de los últimos treinta días recalculado cada día.",
+    "cuidado": "No es lo mismo que resample, que usa bloques fijos sin solaparse.",
+    "relacionados": [
+      "rollingwindow",
+      "resampling",
+      "lag",
+      "walkforward"
+    ]
+  },
+  "dfquery": {
+    "explicacion": "Permite filtrar filas escribiendo la condición como texto, con nombres de columnas y operadores como and u or. Reduce la repetición del nombre de la tabla y los paréntesis de las máscaras compuestas. Resulta cómodo en cadenas de métodos. Los nombres de columnas con espacios van entre acentos graves, y las variables externas se anteponen con arroba. Elegilo cuando la condición se lea mejor como frase.",
+    "ejemplo": "Filtrar productos caros de una categoría con una sola expresión legible.",
+    "cuidado": "No construyas la cadena concatenando entradas de usuarios, porque se evalúa como expresión.",
+    "relacionados": [
+      "query",
+      "variableslocalesvar",
+      "mascarabooleana",
+      "numexpr"
+    ]
+  },
+  "dfeval": {
+    "explicacion": "Evalúa una expresión aritmética o lógica escrita como texto usando las columnas como variables. Puede devolver el resultado o definir una columna nueva mediante una asignación dentro de la cadena. Sin inplace devuelve una tabla nueva con la columna agregada. Ayuda a la legibilidad en fórmulas largas y, en datos grandes, puede aprovechar numexpr. Para tablas chicas no esperes mejoras de velocidad.",
+    "ejemplo": "Definir total como precio por cantidad en una sola instrucción.",
+    "cuidado": "No es el eval de Python: admite una sintaxis restringida, pero igual no conviene alimentarlo con texto no confiable.",
+    "relacionados": [
+      "eval",
+      "dfquery",
+      "numexpr",
+      "expresion"
+    ]
+  },
+  "variableslocalesvar": {
+    "explicacion": "Dentro de query y eval los nombres se interpretan como columnas. La arroba indica que querés usar una variable de Python del entorno, como un umbral o una lista de valores permitidos. Así evitás armar la cadena con formateo, que es frágil con comillas y fechas. Facilita reutilizar el mismo filtro con distintos parámetros. El prefijo vale solo dentro de esas cadenas.",
+    "ejemplo": "Filtrar las filas cuyo valor supera una variable llamada umbral anteponiéndole arroba.",
+    "cuidado": "Si olvidás la arroba, pandas busca una columna con ese nombre y puede fallar o usar la equivocada.",
+    "relacionados": [
+      "dfquery",
+      "dfeval",
+      "query"
+    ]
+  },
+  "numexpr": {
+    "explicacion": "Es una librería que evalúa expresiones numéricas por bloques y puede usar varios núcleos, evitando crear muchos arrays intermedios. Pandas la aprovecha como motor opcional en eval y query cuando está instalada. El beneficio aparece sobre todo con muchos datos y expresiones compuestas; en tablas pequeñas el costo de interpretar la cadena puede pesar más que la ganancia. Medí antes de decidir.",
+    "cuidado": "No acelera funciones Python arbitrarias, y si no está instalada pandas usa otro motor.",
+    "relacionados": [
+      "dfeval",
+      "dfquery",
+      "vectorizacion"
+    ]
+  },
+  "tradeofflegibilidadvside": {
+    "explicacion": "Elegir entre expresiones en texto y código Python normal implica un equilibrio. Las cadenas de query se leen casi como una frase, pero el editor no autocompleta los nombres ni detecta errores tipográficos hasta ejecutar. Las máscaras tradicionales son más verbosas, aunque las herramientas las analizan mejor y son fáciles de depurar por partes. Decidí según quién va a mantener el código y cuán compleja es la condición.",
+    "ejemplo": "Un filtro exploratorio en un notebook puede ir con query; una regla central de un pipeline quizá convenga como máscara probada.",
+    "relacionados": [
+      "dfquery",
+      "mascarabooleana",
+      "linter",
+      "typehint"
+    ]
+  },
+  "expresion": {
+    "explicacion": "Es la descripción de un cálculo a partir de columnas, constantes y operadores. En pandas puede escribirse como cadena para eval; en Polars es un objeto, construido con col y métodos, que describe qué hacer y se ejecuta dentro de un contexto. Separar la descripción de la ejecución permite combinar expresiones, reutilizarlas y que el motor las optimice. Pensala como una receta que todavía no se cocinó.",
+    "ejemplo": "La expresión precio por cantidad con un alias define una columna de importe.",
+    "cuidado": "En Polars, crear una expresión no calcula nada hasta usarla en un contexto.",
+    "relacionados": [
+      "contexto",
+      "eval",
+      "lazy",
+      "dfeval"
+    ]
+  },
+  "query": {
+    "explicacion": "Es el método para quedarte con las filas que cumplen una condición escrita como cadena. Las columnas se nombran directamente y se combinan con operadores lógicos legibles. Devuelve una tabla nueva sin modificar la original. Es útil para filtros con varias condiciones dentro de un encadenamiento de transformaciones. El nombre significa consulta, y recuerda a la cláusula WHERE de SQL en cuanto a seleccionar filas.",
+    "ejemplo": "Pedir las filas donde la edad supera un valor y la ciudad coincide con otra condición.",
+    "cuidado": "Los textos dentro de la condición necesitan comillas distintas de las que delimitan la cadena. No confundir con una consulta SQL completa.",
+    "relacionados": [
+      "dfquery",
+      "variableslocalesvar",
+      "mascarabooleana"
+    ]
+  },
+  "eval": {
+    "explicacion": "Calcula una fórmula escrita en texto sobre las columnas de una tabla. Puede devolver una Series o crear una columna si la cadena incluye una asignación. Resulta práctico para cálculos aritméticos largos y legibles. Para lógica con métodos complejos o funciones propias, el código Python habitual es más claro y flexible. Sirve para expresar el cálculo con los nombres de columna, sin repetir la variable de la tabla.",
+    "ejemplo": "Calcular un margen restando la columna de costo a la de ingreso.",
+    "cuidado": "El eval incorporado de Python ejecuta código arbitrario y es peligroso con entradas externas; no los mezcles.",
+    "relacionados": [
+      "dfeval",
+      "expresion",
+      "numexpr"
+    ]
+  },
+  "contexto": {
+    "explicacion": "En Polars, una expresión describe un cálculo y el contexto determina cómo se aplica: select elige y calcula columnas, with_columns agrega o reemplaza conservando las demás, filter retiene filas según un booleano y agg resume dentro de group_by. La misma expresión puede producir resultados distintos según dónde la pongas. Entender esa separación es la clave para leer y escribir consultas en Polars.",
+    "ejemplo": "Una suma dentro de agg da un total por grupo; en select, un total de toda la columna.",
+    "cuidado": "No tiene que ver con los context managers de Python ni con el contexto de un modelo de lenguaje.",
+    "relacionados": [
+      "expresion",
+      "lazy",
+      "eager",
+      "collect"
+    ]
+  },
+  "eager": {
+    "explicacion": "Es el modo en que cada operación se ejecuta apenas la escribís y devuelve un resultado materializado. Es intuitivo para explorar y depurar, porque podés inspeccionar cada paso. Como contrapartida, el motor no ve el conjunto de operaciones y optimiza menos. Pandas trabaja así; Polars lo ofrece junto al modo diferido. En frameworks de deep learning existe la misma distinción frente a la ejecución por grafos.",
+    "cuidado": "Eager no significa lento por sí mismo; para datos chicos puede ser la opción más cómoda.",
+    "relacionados": [
+      "lazy",
+      "collect",
+      "autograph",
+      "evaluacionperezosa"
+    ]
+  },
+  "lazy": {
+    "explicacion": "En lugar de calcular en cada paso, se acumula una descripción de las operaciones. Cuando pedís el resultado, el motor analiza el plan completo y puede aplicar filtros antes, leer solo las columnas necesarias y paralelizar. En Polars se parte de scan o lazy y se termina con collect. Conviene para pipelines largos o archivos grandes. Es la forma recomendada cuando el volumen empieza a pesar.",
+    "ejemplo": "Escanear un Parquet, filtrar y agrupar permite evitar la lectura de columnas que no se usan.",
+    "cuidado": "Algunos errores recién aparecen al ejecutar, y recolectar varias veces puede repetir trabajo.",
+    "relacionados": [
+      "eager",
+      "collect",
+      "predicatepushdown",
+      "projectionpushdown",
+      "evaluacionperezosa"
+    ]
+  },
+  "collect": {
+    "explicacion": "Es la llamada que le dice a Polars que optimice y ejecute el plan armado sobre un LazyFrame, devolviendo un DataFrame real. Hasta ese momento no se procesaron los datos de la consulta. Conviene dejarla al final, para que el optimizador vea todos los pasos. Antes podés inspeccionar el plan con explain. El nombre resume la idea de juntar el resultado recién cuando hace falta.",
+    "ejemplo": "Encadenás lectura diferida, filtro y resumen, y recién al final llamás a collect.",
+    "cuidado": "Llamarla en medio y volver a lazy corta oportunidades de optimización; además el resultado debe caber en memoria salvo que uses ejecución por flujo.",
+    "relacionados": [
+      "lazy",
+      "eager",
+      "contexto"
+    ]
+  },
+  "formatocolumnar": {
+    "explicacion": "Organiza el almacenamiento por columnas en lugar de por filas. Como una consulta analítica suele usar pocas columnas de tablas anchas, puede leer solo esas y saltarse el resto. Además, los valores contiguos comparten tipo y se parecen, lo que mejora la compresión y el procesamiento por bloques. Es la elección típica para análisis; para insertar o modificar registros sueltos, un formato por filas suele ser más adecuado.",
+    "ejemplo": "Calcular el promedio de una columna en una tabla de cien columnas sin leer las otras noventa y nueve.",
+    "cuidado": "Columnar describe la disposición de los datos, no un formato de archivo único.",
+    "relacionados": [
+      "parquet",
+      "arrow",
+      "formatoporfilas",
+      "almacenamientocolumnar",
+      "projectionpushdown"
+    ]
+  },
+  "parquet": {
+    "explicacion": "Es un formato binario de archivo pensado para análisis. Guarda los datos por columnas, agrupados en bloques de filas, con su esquema, compresión y estadísticas que permiten saltar partes irrelevantes. Frente a CSV conserva los tipos y suele ocupar menos. Usalo para intercambiar y almacenar conjuntos que se leen muchas veces. En pandas se maneja con read_parquet y to_parquet. Es muy común en lagos de datos y pipelines analíticos.",
+    "ejemplo": "Guardar un dataset limpio en Parquet evita volver a inferir fechas y tipos en cada carga.",
+    "cuidado": "No se puede editar a mano ni está pensado para actualizar filas individuales.",
+    "relacionados": [
+      "formatocolumnar",
+      "rowgroup",
+      "arrow",
+      "pyarrow",
+      "schema"
+    ]
+  },
+  "arrow": {
+    "explicacion": "Define cómo representar tablas columnares en memoria de forma estándar e independiente del lenguaje. Así distintas herramientas pueden compartir datos sin convertirlos una y otra vez, a veces sin copiarlos. Es la base interna o el puente de varias librerías de datos. Complementa a Parquet: uno está pensado para trabajar en memoria y el otro para persistir en disco. Reduce el costo de pasar datos entre sistemas.",
+    "ejemplo": "Una tabla Arrow puede ser consultada por DuckDB sin exportarla antes a un archivo.",
+    "cuidado": "No toda conversión desde o hacia Arrow es sin copia; depende de los tipos.",
+    "relacionados": [
+      "parquet",
+      "pyarrow",
+      "formatocolumnar",
+      "duckdb"
+    ]
+  },
+  "pyarrow": {
+    "explicacion": "Es el paquete que da acceso a Arrow desde Python. Permite crear tablas, leer y escribir Parquet, trabajar con conjuntos particionados y convertir hacia y desde pandas. Pandas puede usarlo como motor para Parquet y para ciertos tipos de datos. Lo vas a usar directamente cuando necesites controlar esquema, compresión o lectura selectiva. También sirve de puente entre archivos columnares y otras herramientas.",
+    "ejemplo": "Leer solo dos columnas de un archivo Parquet grande.",
+    "cuidado": "Convertir una tabla Arrow completa a pandas materializa todo en memoria.",
+    "relacionados": [
+      "arrow",
+      "parquet",
+      "formatocolumnar",
+      "schema"
+    ]
+  },
+  "duckdb": {
+    "explicacion": "Es un motor SQL analítico embebido: se instala como librería y corre en el mismo proceso, sin servidor que administrar. Puede consultar archivos Parquet y CSV directamente y también DataFrames en memoria. Su ejecución columnar lo hace apropiado para agregaciones y uniones sobre volúmenes medianos o grandes en una sola máquina. No está pensado como base transaccional con muchos escritores concurrentes.",
+    "ejemplo": "Hacer un GROUP BY directamente sobre un archivo Parquet desde un script de Python.",
+    "cuidado": "Que no tenga servidor no significa que no persista: puede trabajar en memoria o sobre un archivo.",
+    "relacionados": [
+      "sqlstructuredquerylanguage",
+      "sqlite3stdlib",
+      "olap",
+      "parquet"
+    ]
+  },
+  "figure": {
+    "explicacion": "Es el contenedor de nivel superior en matplotlib: la hoja completa donde se dibujan uno o varios gráficos, con título general y elementos compartidos. Controlás su tamaño y la exportás a archivo con savefig. Normalmente la creás junto con sus Axes mediante plt.subplots. Pensar en figura y ejes por separado permite armar composiciones y modificar cada parte con precisión. Todo lo que guardás en un archivo pertenece a ella.",
+    "ejemplo": "Una figura con dos gráficos lado a lado guardada como una sola imagen.",
+    "cuidado": "Crear muchas figuras sin cerrarlas consume memoria; usá plt.close.",
+    "relacionados": [
+      "axes",
+      "artist",
+      "pltsubplotsnm",
+      "layout"
+    ]
+  },
+  "axes": {
+    "explicacion": "Es el área donde efectivamente se grafican los datos, con sus escalas, etiquetas, título y leyenda. Una figura puede contener varios. Los métodos como plot, scatter o set_xlabel se llaman sobre el objeto Axes, lo que deja claro en qué panel estás trabajando. Es la unidad que conviene pasar como argumento a funciones de graficado reutilizables. La mayoría de las personalizaciones ocurren a este nivel.",
+    "ejemplo": "Con dos Axes podés mostrar la serie original en uno y su distribución en otro.",
+    "cuidado": "Axes es un gráfico completo y Axis es cada uno de sus ejes; los nombres de métodos cambian respecto de pyplot, como set_title.",
+    "relacionados": [
+      "figure",
+      "apioovspyplot",
+      "tick",
+      "artist"
+    ]
+  },
+  "artist": {
+    "explicacion": "En matplotlib todo lo visible es un objeto de este tipo: figura, ejes, líneas, textos, parches y leyendas. Esa jerarquía permite modificar cualquier elemento después de crearlo. Muchas funciones de graficado devuelven los artistas generados, y podés guardarlos para cambiar color, grosor o transparencia, o para construir una leyenda a medida y animaciones. Entenderlo te ayuda cuando una opción no aparece como argumento.",
+    "ejemplo": "Guardar la línea devuelta por plot y cambiar su grosor más tarde.",
+    "cuidado": "plot devuelve una lista de líneas, no una sola; hay que desempaquetarla.",
+    "relacionados": [
+      "figure",
+      "axes",
+      "leyendaaxlegend"
+    ]
+  },
+  "apioovspyplot": {
+    "explicacion": "Matplotlib ofrece dos estilos. En el orientado a objetos tenés variables para la figura y los ejes y llamás métodos sobre ellas. En pyplot las funciones actúan sobre la figura y el eje actuales, que quedan implícitos. Para una prueba rápida el segundo alcanza; con varios paneles, funciones o código que se mantiene, el primero evita dibujar en el lugar equivocado.",
+    "ejemplo": "Una función que recibe un eje y dibuja en él se puede reutilizar en cualquier composición.",
+    "cuidado": "Mezclar ambos estilos sin saber cuál es el eje actual produce resultados confusos.",
+    "relacionados": [
+      "axes",
+      "figure",
+      "pltsubplotsnm",
+      "axeslevel"
+    ]
+  },
+  "rcparams": {
+    "explicacion": "Es la configuración global de matplotlib: un diccionario que define tamaños, fuentes, colores, grillas y muchas otras opciones por defecto. Cambiarlo una vez evita repetir argumentos en cada gráfico y mantiene coherencia visual. Para cambios acotados existe rc_context, y para volver a los valores originales, rcdefaults. Las hojas de estilo son conjuntos de estos mismos parámetros. Consultá una clave para ver su valor actual.",
+    "ejemplo": "Fijar al inicio del script un tamaño de fuente común para todas las figuras.",
+    "cuidado": "Un cambio global persiste en la sesión y puede afectar gráficos que no esperabas, algo típico en notebooks.",
+    "relacionados": [
+      "stylesheet",
+      "rcparamsoverrideencontext",
+      "mplstyle"
+    ]
+  },
+  "tick": {
+    "explicacion": "Son las marcas de referencia sobre un eje, normalmente acompañadas por un texto. Permiten leer magnitudes. Podés controlar dónde se ubican con un locator y cómo se escriben con un formatter, rotar etiquetas o reducir su cantidad para que no se superpongan. Elegirlas bien mejora mucho la lectura sin cambiar los datos. Las marcas menores agregan referencia sin texto. Decidí siempre según lo que quieras comunicar.",
+    "ejemplo": "Mostrar los valores de un eje como porcentajes en lugar de fracciones.",
+    "cuidado": "Reemplazar solo los textos sin fijar las posiciones puede dejar etiquetas desalineadas con los datos.",
+    "relacionados": [
+      "ticktickformatter",
+      "axes",
+      "escalalog"
+    ]
+  },
+  "lineplot": {
+    "explicacion": "Muestra cómo cambia una variable a lo largo de otra que tiene orden, y la línea sugiere continuidad entre puntos consecutivos. Es ideal para series temporales o curvas de una función. Los datos deben estar ordenados según el eje horizontal. Para comparar varias series, usá pocas líneas con leyenda clara o separalas en paneles. Los marcadores ayudan a ver dónde hay datos reales.",
+    "ejemplo": "La evolución mensual de usuarios activos.",
+    "cuidado": "Unir categorías sin orden inventa una tendencia, y los huecos temporales pueden quedar disimulados.",
+    "relacionados": [
+      "scatter",
+      "barbarh",
+      "serietemporal"
+    ]
+  },
+  "scatter": {
+    "explicacion": "Representa cada observación como un punto según dos variables numéricas. Permite ver relaciones, grupos, curvaturas, dispersión desigual y valores atípicos que un coeficiente resumen no muestra. Color y tamaño agregan dimensiones. Con muchos puntos superpuestos conviene bajar la opacidad o pasar a un mapa de densidad. Es el primer gráfico a mirar antes de ajustar una regresión. Decidí siempre según lo que quieras comunicar.",
+    "ejemplo": "Graficar superficie contra precio de viviendas para ver si la relación es lineal.",
+    "cuidado": "Una nube con tendencia no demuestra causalidad.",
+    "relacionados": [
+      "lineplot",
+      "variablecontinua",
+      "outlier",
+      "confounder"
+    ]
+  },
+  "barbarh": {
+    "explicacion": "Compara una magnitud entre categorías mediante la longitud de cada barra. Las verticales funcionan con pocos nombres cortos; las horizontales dejan espacio para etiquetas largas y listas extensas. Ordenarlas por valor facilita la lectura, salvo que las categorías tengan un orden propio. El eje de la magnitud debe partir de cero para que las longitudes sean proporcionales. Las barras agrupadas o apiladas permiten una segunda categoría.",
+    "ejemplo": "Mostrar ventas por producto en barras horizontales ordenadas.",
+    "cuidado": "Barras que muestran solo promedios ocultan dispersión y tamaño de cada grupo.",
+    "relacionados": [
+      "errorbar",
+      "variablecategorica",
+      "histogram"
+    ]
+  },
+  "histogram": {
+    "explicacion": "Agrupa los valores de una variable numérica en intervalos y dibuja cuántos caen en cada uno. Revela centro, dispersión, asimetría, varios picos o valores extraños. La cantidad de intervalos cambia la impresión visual, así que conviene probar más de una. Para comparar grupos de distinto tamaño, mostrá densidades y usá los mismos límites. En matplotlib se crea con hist. Decidí siempre según lo que quieras comunicar.",
+    "ejemplo": "Ver si los tiempos de respuesta tienen una cola larga.",
+    "cuidado": "No es un gráfico de barras de categorías: sus intervalos son contiguos y ordenados.",
+    "relacionados": [
+      "bin",
+      "distribucion",
+      "boxplot",
+      "kde"
+    ]
+  },
+  "boxplot": {
+    "explicacion": "Resume una distribución en pocos elementos: mediana, caja entre el primer y tercer cuartil, bigotes y puntos alejados. Permite comparar muchos grupos en poco espacio. Los bigotes llegan hasta el último dato dentro de una vez y media el rango intercuartílico desde la caja. Cuando importa la forma detallada, complementalo con histogramas o puntos individuales. Mostrá también el tamaño de cada grupo.",
+    "ejemplo": "Comparar tiempos de entrega entre varias sucursales en una sola figura.",
+    "cuidado": "No muestra si hay dos picos, y los puntos marcados como atípicos no son necesariamente errores.",
+    "relacionados": [
+      "cuartil",
+      "iqr",
+      "outlier",
+      "histogram",
+      "mediana"
+    ]
+  },
+  "errorbar": {
+    "explicacion": "Agrega a un punto o barra un segmento que comunica variabilidad o incertidumbre. Ayuda a no leer diferencias pequeñas como si fueran seguras. El segmento puede representar desvío estándar, error estándar o intervalo de confianza, que significan cosas distintas, así que tenés que declararlo en el gráfico o su descripción. Se crea con errorbar o con el argumento yerr. Informá también cuántas observaciones hay detrás.",
+    "ejemplo": "Mostrar la media de cada tratamiento con su intervalo de confianza.",
+    "cuidado": "Que dos intervalos se solapen no demuestra por sí solo que no haya diferencia.",
+    "relacionados": [
+      "errorestandar",
+      "desviacionestandar",
+      "barbarh",
+      "margendeerror"
+    ]
+  },
+  "variablecontinua": {
+    "explicacion": "Es una magnitud numérica que, en principio, puede tomar cualquier valor dentro de un rango, limitada por la precisión de la medición. Permite calcular diferencias y promedios con sentido. Se explora con histogramas, densidades o boxplots, y su relación con otra se ve con dispersión. Algunos modelos requieren escalarla o transformarla si es muy asimétrica. Su tipo habitual en pandas es float.",
+    "ejemplo": "El peso de un paquete o el tiempo que tarda una consulta.",
+    "cuidado": "Un número no siempre es continuo: un código postal es una categoría.",
+    "relacionados": [
+      "variablecategorica",
+      "histogram",
+      "scatter",
+      "featurescaling"
+    ]
+  },
+  "variablecategorica": {
+    "explicacion": "Indica a qué grupo pertenece cada observación. Puede ser nominal, sin orden, u ordinal, con un orden natural. Se resume con conteos y proporciones y se grafica con barras; para comparar una medida numérica entre grupos sirven las cajas. Muchos modelos necesitan convertirla a números mediante codificaciones como one-hot, y pandas ofrece el tipo categórico para almacenarla. Revisá categorías raras o mal escritas antes de modelar.",
+    "ejemplo": "La especie de una planta o el medio de pago de una compra.",
+    "cuidado": "Codificar categorías sin orden como 1, 2 y 3 puede hacer que un modelo crea que hay una jerarquía.",
+    "relacionados": [
+      "categorical",
+      "onehot",
+      "variablecontinua",
+      "barbarh"
+    ]
+  },
+  "bin": {
+    "explicacion": "Es cada tramo en el que se divide un rango numérico para contar o resumir los casos que caen ahí. En histogramas define la resolución de la figura. En calibración se agrupan predicciones por probabilidad y se compara la probabilidad media de cada tramo con la frecuencia observada. Pueden ser de igual ancho o contener cantidades similares de datos. Probá más de una configuración.",
+    "ejemplo": "Agrupar edades en tramos de diez años para ver cuántas personas hay en cada uno.",
+    "cuidado": "Los resultados dependen de los bordes elegidos, y un tramo con pocos casos es muy ruidoso.",
+    "relacionados": [
+      "histogram",
+      "reliabilitydiagram",
+      "calibracion",
+      "ece"
+    ]
+  },
+  "cuartil": {
+    "explicacion": "Son los cortes que dividen los datos ordenados en cuatro partes con proporciones similares. El primero deja por debajo cerca de un cuarto, el segundo es la mediana y el tercero deja cerca de tres cuartos. Describen posición y dispersión sin depender tanto de valores extremos como la media. Se calculan con quantile y sostienen el boxplot. Son un caso particular de los percentiles.",
+    "ejemplo": "Saber que un valor supera Q3 indica que está en el cuarto más alto.",
+    "cuidado": "Distintas librerías interpolan de formas diferentes y pueden dar cifras ligeramente distintas en muestras chicas.",
+    "relacionados": [
+      "iqr",
+      "mediana",
+      "percentilequantile",
+      "boxplot"
+    ]
+  },
+  "iqr": {
+    "explicacion": "El rango intercuartílico mide la amplitud de la mitad central de los datos, restando el primer cuartil al tercero. Es una medida de dispersión resistente a valores extremos, útil en distribuciones asimétricas. También se usa en la regla habitual de atípicos: marcar lo que queda a más de una vez y media ese rango por fuera de la caja. Es una convención de exploración.",
+    "ejemplo": "En un boxplot, el IQR es el largo de la caja.",
+    "cuidado": "Un IQR igual a cero puede aparecer cuando un mismo valor se repite mucho, y entonces la regla marca demasiado.",
+    "relacionados": [
+      "cuartil",
+      "boxplot",
+      "outlier",
+      "desviacionestandar"
+    ]
+  },
+  "outlier": {
+    "explicacion": "Es una observación que se aparta mucho del patrón general según algún criterio, como el rango intercuartílico o la distancia en desvíos. Puede ser un error de carga, un caso legítimo raro o justamente lo más interesante, como un fraude. Antes de actuar, investigá su origen. Podés conservarlo, corregirlo, usar métodos robustos o analizar con y sin él, documentando la decisión.",
+    "ejemplo": "Una compra enorme puede ser un cliente mayorista real y no una falla.",
+    "cuidado": "Eliminar automáticamente todo lo extremo sesga el análisis.",
+    "relacionados": [
+      "iqr",
+      "boxplot",
+      "anomalyoutlierdetection",
+      "isolationforest"
+    ]
+  },
+  "pltsubplotsnm": {
+    "explicacion": "Crea en una línea la figura y una cuadrícula de paneles. Devuelve la figura y los ejes: un solo objeto si es un panel, un array de una dimensión si hay una fila o columna, y de dos dimensiones en una grilla. Recorrer con flat permite llenar todos en un bucle. Usalo para composiciones regulares; para tamaños desiguales, GridSpec. Combinalo con figsize para dar aire a cada panel.",
+    "ejemplo": "Una grilla de dos por tres para mostrar la distribución de seis variables.",
+    "cuidado": "La forma del objeto devuelto cambia con n y m; squeeze en falso la mantiene siempre bidimensional.",
+    "relacionados": [
+      "figure",
+      "axes",
+      "gridspec",
+      "sharexsharey"
+    ]
+  },
+  "sharexsharey": {
+    "explicacion": "Hacen que varios paneles usen los mismos límites en el eje horizontal o vertical. Así las diferencias visuales reflejan diferencias reales y no escalas distintas, y se reducen etiquetas repetidas. Conviene cuando todos muestran la misma magnitud. Si las unidades u órdenes de magnitud difieren, compartir la escala puede aplastar algunos gráficos. Se pasan como argumentos al crear la grilla, y pueden compartirse todos, solo por fila o solo por columna.",
+    "ejemplo": "Comparar histogramas de tiempos por región con el mismo eje horizontal.",
+    "cuidado": "Al compartir ejes, cambiar los límites o la escala en un panel modifica los demás.",
+    "relacionados": [
+      "pltsubplotsnm",
+      "gridspec",
+      "escalalog"
+    ]
+  },
+  "gridspec": {
+    "explicacion": "Permite diseñar composiciones en las que algunos gráficos ocupan más espacio que otros. Definís una grilla y asignás a cada eje un rango de celdas con la misma notación de slicing de arrays. También se pueden fijar proporciones de anchos y altos. Sirve para tableros con un panel principal y paneles auxiliares. Usalo cuando la composición no sea uniforme. Decidí siempre según lo que quieras comunicar.",
+    "ejemplo": "Un gráfico grande arriba que ocupa toda la fila y tres pequeños debajo.",
+    "cuidado": "Definir la grilla no dibuja nada; hay que crear cada eje con add_subplot.",
+    "relacionados": [
+      "grilla",
+      "span",
+      "addsubplotspec",
+      "pltsubplotsnm"
+    ]
+  },
+  "addsubplotspec": {
+    "explicacion": "Es el método de la figura para sumar un eje en una ubicación determinada. La posición puede expresarse con tres números, que indican filas, columnas e índice, o con una porción de un GridSpec. Es útil cuando construís el panel de a uno, mezclás proyecciones distintas o necesitás un eje 3D junto a otros en dos dimensiones. Cada llamada devuelve el eje creado para que grafiques en él.",
+    "ejemplo": "Agregar un eje con proyección 3D al lado de uno común en la misma figura.",
+    "cuidado": "El índice de la notación numérica empieza en uno, no en cero.",
+    "relacionados": [
+      "gridspec",
+      "figure",
+      "projection3d",
+      "span"
+    ]
+  },
+  "constrainedlayouttrue": {
+    "explicacion": "Activa un motor que calcula el espacio de cada elemento para que títulos, etiquetas, leyendas y barras de color no se pisen. Se pide al crear la figura. En versiones actuales también puede escribirse como layout igual a constrained. Evita ajustar márgenes a mano y funciona bien con grillas complejas. No lo combines con otras llamadas de ajuste como tight_layout.",
+    "cuidado": "No está activado por defecto, y si el contenido no entra puede advertir y dejar el diseño sin ajustar.",
+    "relacionados": [
+      "layout",
+      "gridspec",
+      "colorbar",
+      "pltsubplotsnm"
+    ]
+  },
+  "grilla": {
+    "explicacion": "Es la división imaginaria de la figura en filas y columnas que sirve de plantilla para ubicar gráficos. Cada eje puede ocupar una celda o varias. Pensar primero la grilla ayuda a decidir jerarquía: qué panel es el principal y cuáles acompañan. La grilla de líneas de referencia dentro de un gráfico es otra cosa, que se activa con grid.",
+    "ejemplo": "Un diseño de dos filas y tres columnas tiene seis celdas disponibles.",
+    "cuidado": "No confundir la grilla de paneles con las líneas guía de un eje.",
+    "relacionados": [
+      "gridspec",
+      "span",
+      "pltsubplotsnm"
+    ]
+  },
+  "span": {
+    "explicacion": "Se llama así al hecho de que un gráfico abarque varias celdas contiguas de la grilla, a lo ancho, a lo alto o ambas. Permite darle más espacio al panel principal. Con GridSpec se indica usando rangos de filas y columnas. Conviene reservar el tamaño según la importancia y la cantidad de detalle de cada vista. Es lo que permite composiciones asimétricas.",
+    "ejemplo": "Un panel superior que cubre las tres columnas de la primera fila.",
+    "cuidado": "Como en los slices de Python, el extremo final del rango no se incluye. En axvspan y axhspan, span significa una banda sombreada.",
+    "relacionados": [
+      "gridspec",
+      "grilla",
+      "lineasbandasdereferencia"
+    ]
+  },
+  "layout": {
+    "explicacion": "Es la forma en que se distribuye el espacio de una figura entre paneles, títulos, etiquetas y leyendas. Un algoritmo automático ajusta márgenes para evitar superposiciones. Matplotlib ofrece constrained y tight; el primero maneja mejor composiciones complejas. Definí el tamaño de la figura pensando en el destino final, porque un mismo layout puede funcionar en pantalla y quedar apretado en un informe.",
+    "cuidado": "Guardar con bbox_inches ajustado puede cambiar el tamaño final de la imagen.",
+    "relacionados": [
+      "constrainedlayouttrue",
+      "figure",
+      "gridspec"
+    ]
+  },
+  "leyendaaxlegend": {
+    "explicacion": "Identifica qué representa cada color, marcador o línea. Matplotlib la construye a partir del texto que pasás en label al graficar, y la mostrás llamando a legend sobre el eje. Podés elegir ubicación, columnas y título, o anclarla fuera del área de datos. Con pocas series, a veces es más claro rotular directamente cada línea. Revisá que no tape puntos relevantes.",
+    "ejemplo": "Distinguir en un mismo gráfico las curvas de entrenamiento y validación.",
+    "cuidado": "Definir label sin llamar a legend no muestra nada.",
+    "relacionados": [
+      "leyenda",
+      "axes",
+      "artist",
+      "anotacion"
+    ]
+  },
+  "colorbar": {
+    "explicacion": "Es la guía que traduce colores a valores cuando el color codifica una magnitud continua. Se crea a partir del objeto que devuelve scatter, imshow o contourf y se asocia a uno o varios ejes. Sin ella, el lector no puede saber qué significa cada tono. Rotulala con la variable y sus unidades, y usá límites comunes si comparás paneles.",
+    "ejemplo": "Un mapa de calor de temperaturas con su barra rotulada.",
+    "cuidado": "Si cada panel tiene su propia escala, colores iguales pueden representar valores distintos.",
+    "relacionados": [
+      "colormap",
+      "scatter",
+      "leyenda",
+      "heatmapdepivot"
+    ]
+  },
+  "ticktickformatter": {
+    "explicacion": "Las marcas dicen dónde leer y el formateador decide cómo se escribe cada valor: porcentaje, moneda, miles abreviados o escala logarítmica. Separar ambas cosas permite mantener los datos en sus unidades originales y cambiar solo la presentación. Se asigna al eje con set_major_formatter. Un formato coherente evita notación científica confusa. Así evitás convertir los datos solo para que se vean bien.",
+    "ejemplo": "Mostrar una proporción como porcentaje con PercentFormatter indicando que el máximo es uno.",
+    "cuidado": "PercentFormatter asume por defecto que el total es cien; con fracciones hay que ajustar xmax.",
+    "relacionados": [
+      "tick",
+      "escalalog",
+      "axes"
+    ]
+  },
+  "axannotate": {
+    "explicacion": "Coloca un texto vinculado a un punto específico, con una flecha opcional, para guiar la atención hacia lo importante: un máximo, un evento o un caso raro. xy marca el objetivo y xytext la ubicación del mensaje, en el sistema de coordenadas que elijas. Usalo con moderación, porque demasiadas notas compiten entre sí. Es parte de convertir un gráfico exploratorio en uno explicativo.",
+    "ejemplo": "Señalar en una serie el día en que se lanzó una campaña.",
+    "cuidado": "Si el texto queda fuera de los límites, puede no verse o deformar la figura al exportar.",
+    "relacionados": [
+      "anotacion",
+      "lineasbandasdereferencia",
+      "axes"
+    ]
+  },
+  "lineasbandasdereferencia": {
+    "explicacion": "Agregan contexto visual para juzgar los datos: un objetivo, un límite, un promedio o un período especial. Las líneas marcan un valor o un momento y las bandas un intervalo. axhline y axvline trazan rectas horizontales y verticales; axhspan y axvspan sombrean franjas. Conviene dibujarlas discretas y explicar qué representan. Dales una etiqueta si querés incluirlas en la leyenda. Decidí siempre según lo que quieras comunicar.",
+    "ejemplo": "Una línea horizontal con la meta mensual sobre las ventas reales.",
+    "cuidado": "Una banda sombreada manualmente no es un intervalo de confianza salvo que la hayas calculado como tal.",
+    "relacionados": [
+      "axannotate",
+      "leyenda",
+      "errorbar"
+    ]
+  },
+  "leyenda": {
+    "explicacion": "Es el recuadro que relaciona cada estilo visual con su significado. Permite leer gráficos con varias series sin adivinar. Debe usar nombres claros, aparecer en un lugar que no tape datos y mantener los mismos colores entre figuras relacionadas. Si hay demasiadas entradas, probablemente convenga dividir en paneles o destacar solo lo importante. Sin ella, un gráfico con varias series queda ambiguo.",
+    "cuidado": "Depender solo del color dificulta la lectura en blanco y negro o para personas con daltonismo.",
+    "relacionados": [
+      "leyendaaxlegend",
+      "ciclodecolores",
+      "luminancia"
+    ]
+  },
+  "colormap": {
+    "explicacion": "Es la función que convierte un valor normalizado en un color. Las paletas secuenciales sirven para magnitudes que van de menos a más, las divergentes para desvíos respecto de un centro y las cualitativas para categorías. Las perceptualmente uniformes, como viridis, hacen que cambios iguales en los datos se vean parecidos. Elegir bien evita crear bordes o contrastes ficticios. En matplotlib se elige con el argumento cmap.",
+    "ejemplo": "Usar una paleta divergente centrada en cero para correlaciones.",
+    "cuidado": "Las paletas tipo arcoíris pueden sugerir saltos que no existen en los datos.",
+    "relacionados": [
+      "colorbar",
+      "luminancia",
+      "ciclodecolores",
+      "heatmapdepivot"
+    ]
+  },
+  "anotacion": {
+    "explicacion": "Es un rótulo puesto sobre el gráfico para explicar algo puntual que los datos por sí solos no dicen, a veces con una flecha hacia el lugar exacto. Ayuda a que el lector entienda la conclusión sin buscarla. En matplotlib se hace con annotate o text. Debe ser breve y no tapar información. Reservala para el mensaje que querés que el lector se lleve.",
+    "ejemplo": "Escribir junto a un pico la causa conocida de ese valor.",
+    "cuidado": "Una anotación que afirma una causa no la demuestra.",
+    "relacionados": [
+      "axannotate",
+      "leyenda",
+      "lineasbandasdereferencia"
+    ]
+  },
+  "escalalog": {
+    "explicacion": "Distribuye el eje según órdenes de magnitud: la distancia entre uno y diez es igual a la que hay entre diez y cien. Permite ver juntos valores muy pequeños y muy grandes, y muestra el crecimiento exponencial como una recta cuando se aplica al eje vertical. Se activa con set_xscale o set_yscale. Avisalo en el gráfico para que no se lea como lineal.",
+    "ejemplo": "Comparar tiempos de ejecución que van de milisegundos a minutos.",
+    "cuidado": "No admite cero ni negativos en la escala log común; para eso existe symlog.",
+    "relacionados": [
+      "tick",
+      "ticktickformatter",
+      "loguniforme",
+      "logodds"
+    ]
+  },
+  "stylesheet": {
+    "explicacion": "Reúne en un solo nombre un conjunto de preferencias visuales, de modo que todos los gráficos tengan la misma apariencia sin repetir código. Matplotlib trae varios y podés crear los tuyos. Se activa globalmente con plt.style.use o de forma temporal con un contexto. Es útil para identidad de equipo, publicaciones o impresión. Así separás las decisiones estéticas del código que analiza datos.",
+    "ejemplo": "Aplicar un estilo en escala de grises para un informe que se imprimirá.",
+    "cuidado": "Los estilos afectan lo que se crea después de activarlos y pueden combinarse, pisando valores anteriores.",
+    "relacionados": [
+      "rcparams",
+      "mplstyle",
+      "pltstylecontextname",
+      "pltstyleavailable"
+    ]
+  },
+  "pltstyleavailable": {
+    "explicacion": "Es la lista con los nombres de las hojas de estilo que tu instalación puede usar. Consultarla evita adivinar nombres, que cambian entre versiones; por ejemplo, los estilos inspirados en seaborn llevan el sufijo v0_8. Podés recorrerla y dibujar el mismo gráfico con cada uno para elegir. La lista puede incluir además estilos propios instalados en la carpeta de configuración de matplotlib.",
+    "cuidado": "Es un atributo, no una función: no se llama con paréntesis.",
+    "relacionados": [
+      "stylesheet",
+      "pltstylecontextname",
+      "seaborn"
+    ]
+  },
+  "pltstylecontextname": {
+    "explicacion": "Aplica una hoja de estilo solo dentro de un bloque with y restaura la configuración anterior al salir. Sirve para generar una figura especial, o comparar estilos, sin contaminar el resto del script o notebook. Creá la figura dentro del bloque para que tome los parámetros. También podés pasar una lista de estilos, que se aplican en orden y permiten combinar una base con ajustes propios.",
+    "ejemplo": "Generar una versión con fondo oscuro de un gráfico para una presentación.",
+    "cuidado": "Una figura creada fuera del bloque no adopta el estilo aunque dibujes dentro.",
+    "relacionados": [
+      "stylesheet",
+      "rcparamsoverrideencontext",
+      "contextmanager"
+    ]
+  },
+  "mplstylepropio": {
+    "explicacion": "Es un archivo que escribís con tus preferencias de gráficos, una por línea, usando los nombres de rcParams. Permite versionar el estilo junto al proyecto y compartirlo, de modo que las figuras de un equipo se vean iguales. Se carga pasando la ruta a plt.style.use. Incluí solo lo que querés cambiar. Las líneas que empiezan con numeral funcionan como comentarios.",
+    "ejemplo": "Un archivo que fija tamaño de figura, fuente y ciclo de colores del equipo.",
+    "cuidado": "Una ruta relativa depende del directorio de trabajo; construila a partir de la ubicación del proyecto.",
+    "relacionados": [
+      "mplstyle",
+      "rcparams",
+      "stylesheet",
+      "rutarelativa"
+    ]
+  },
+  "rcparamsoverrideencontext": {
+    "explicacion": "Con rc_context cambiás algunos parámetros durante un bloque y se restauran al terminar. Es la opción más precisa cuando querés conservar el estilo vigente y ajustar un par de cosas para una figura. Evita modificar el estado global y olvidarse de revertirlo. Recibe un diccionario con las claves y valores a modificar, y al salir del bloque todo vuelve como estaba, incluso si ocurrió un error dentro.",
+    "ejemplo": "Agrandar la fuente únicamente para el gráfico que irá en una diapositiva.",
+    "cuidado": "Las claves deben ser nombres válidos de rcParams; y la figura tiene que crearse dentro del bloque.",
+    "relacionados": [
+      "rcparams",
+      "pltstylecontextname",
+      "contextmanager"
+    ]
+  },
+  "mplstyle": {
+    "explicacion": "Es la extensión de los archivos de texto que definen un estilo de matplotlib. Cada línea asigna un valor a un parámetro, separados por dos puntos. Mantener el estilo en un archivo separa la apariencia del código de análisis y permite reutilizarlo en varios proyectos. Se activa con plt.style.use. Es una forma simple de fijar la identidad visual de tus figuras sin repetir configuración.",
+    "ejemplo": "Una línea que activa la grilla en todos los ejes.",
+    "cuidado": "No es código Python: no se usan comillas ni signos igual como en un script.",
+    "relacionados": [
+      "mplstylepropio",
+      "stylesheet",
+      "rcparams"
+    ]
+  },
+  "ciclodecolores": {
+    "explicacion": "Es la secuencia que matplotlib usa para asignar colores automáticamente a cada nueva serie de un mismo eje. Cuando se acaba, vuelve a empezar. Se configura con el parámetro axes.prop_cycle. Elegir un ciclo con colores bien distinguibles, y combinarlo con tipos de línea o marcadores, mejora la accesibilidad. Podés pedir un color específico con el argumento color cuando una categoría deba mantenerse constante en todo un informe.",
+    "ejemplo": "La segunda línea que dibujás toma el siguiente color de la lista.",
+    "cuidado": "Con más series que colores aparecen repetidos; además una categoría puede cambiar de color entre gráficos si cambia el orden.",
+    "relacionados": [
+      "colormap",
+      "rcparams",
+      "leyenda",
+      "luminancia"
+    ]
+  },
+  "luminancia": {
+    "explicacion": "Es el brillo percibido de un color. Cuando se imprime en blanco y negro, o cuando alguien distingue mal los tonos, las diferencias de claridad son las que siguen visibles. Por eso las buenas paletas secuenciales cambian la luminancia de forma progresiva. Podés probar un gráfico convirtiéndolo a grises y comprobar que las categorías sigan separadas. Conviene revisarlo antes de publicar.",
+    "ejemplo": "Dos colores vivos de claridad parecida pueden verse como el mismo gris.",
+    "cuidado": "Tonos muy distintos no garantizan contraste suficiente.",
+    "relacionados": [
+      "colormap",
+      "ciclodecolores",
+      "stylesheet"
+    ]
+  },
+  "projection3d": {
+    "explicacion": "Es la opción que convierte un eje común en uno tridimensional de mplot3d, con un tercer eje y métodos para superficies, mallas y puntos en el espacio. Se indica al crear el eje. Usalo cuando la forma volumétrica aporte comprensión; para comparar valores con precisión, un gráfico de contorno o un mapa de calor suele ser mejor. Después graficás con métodos del propio eje.",
+    "ejemplo": "Visualizar la superficie de una función de costo con dos parámetros.",
+    "cuidado": "La proyección se elige al crear el eje; no se le puede agregar después a uno de dos dimensiones.",
+    "relacionados": [
+      "addsubplotspec",
+      "plotsurfacexyz",
+      "oclusion",
+      "viewinitelevazim"
+    ]
+  },
+  "plotsurfacexyz": {
+    "explicacion": "Dibuja una superficie continua a partir de tres matrices de igual forma que dan las coordenadas de cada punto de una malla. Normalmente se evalúa una función sobre las combinaciones de x e y. El color según la altura ayuda a leer el relieve. Los parámetros rstride, cstride, rcount y ccount controlan cuántas muestras se dibujan. Agregá una barra de color para leer las alturas.",
+    "ejemplo": "Mostrar el valle de una función cuadrática de dos variables.",
+    "cuidado": "Pasar vectores de una dimensión en lugar de matrices produce error o un resultado que no esperás.",
+    "relacionados": [
+      "mallamesh",
+      "superficie",
+      "plotwireframexyz",
+      "colormap"
+    ]
+  },
+  "plotwireframexyz": {
+    "explicacion": "Representa la superficie solo con las líneas de la malla, sin rellenar las caras. Deja ver parte de lo que hay detrás y suele ser liviano de dibujar. Requiere las mismas matrices que la superficie. Conviene regular la separación entre líneas: demasiadas se convierten en una mancha y muy pocas pierden la forma. Es una alternativa simple a la superficie rellena.",
+    "ejemplo": "Superponer puntos observados a una malla de un modelo ajustado para ver desvíos.",
+    "cuidado": "La definición dice mejor para densidad alta; con líneas muy juntas la lectura empeora, así que muestreá la malla.",
+    "relacionados": [
+      "wireframe",
+      "plotsurfacexyz",
+      "mallamesh"
+    ]
+  },
+  "viewinitelevazim": {
+    "explicacion": "Fija desde dónde se mira un gráfico 3D mediante la elevación y el giro alrededor del eje vertical. La vista inicial puede esconder justo la característica importante, así que conviene probar varios ángulos y dejar escrito el elegido para que la figura sea reproducible. Variar el azimut en una secuencia genera una animación giratoria. Se llama sobre el eje, después de graficar.",
+    "ejemplo": "Mirar desde arriba, con elevación de noventa grados, para ver la distribución en el plano.",
+    "cuidado": "Un ángulo elegido para favorecer una lectura puede distorsionar la impresión de pendientes y distancias.",
+    "relacionados": [
+      "projection3d",
+      "proyeccion",
+      "oclusion"
+    ]
+  },
+  "oclusion": {
+    "explicacion": "Ocurre cuando partes cercanas de una escena tridimensional tapan a las más lejanas. En una imagen estática el lector no puede rodear el objeto, así que pierde información sin saberlo. Se atenúa cambiando el ángulo, usando transparencia o malla, o reemplazando la vista por contornos, mapas de calor o varios cortes en dos dimensiones. Es un motivo para desconfiar del 3D en reportes.",
+    "ejemplo": "Un pico delantero esconde un valle ubicado detrás.",
+    "cuidado": "Rotar interactivamente ayuda al explorar, pero no resuelve el problema en un informe impreso.",
+    "relacionados": [
+      "projection3d",
+      "viewinitelevazim",
+      "contorno"
+    ]
+  },
+  "proyeccion": {
+    "explicacion": "Es la transformación que lleva puntos de tres dimensiones a la superficie plana de la pantalla. Como se pierde una dimensión, distancias y ángulos aparentes dependen del punto de vista, y puntos distintos pueden caer en el mismo lugar. Por eso conviene complementar un gráfico 3D con otras vistas. En reducción de dimensionalidad, proyectar tiene una idea afín. El tipo de perspectiva elegido también influye.",
+    "ejemplo": "Dos puntos que parecen juntos pueden estar muy separados en profundidad.",
+    "cuidado": "No leas valores exactos a ojo en una vista proyectada.",
+    "relacionados": [
+      "projection3d",
+      "oclusion",
+      "viewinitelevazim",
+      "proyectar"
+    ]
+  },
+  "mallamesh": {
+    "explicacion": "Es el conjunto de pares formados al combinar todos los valores de un eje con todos los del otro. Se crea con np.meshgrid, que devuelve dos matrices con las coordenadas. Al evaluar una función sobre ellas obtenés la altura en cada punto. Se usa en superficies, contornos y para visualizar fronteras de decisión. Es el paso previo a evaluar la función.",
+    "ejemplo": "Con tres valores de x y dos de y, la malla tiene seis puntos.",
+    "cuidado": "Una malla muy fina crece con el producto de las dimensiones y puede consumir mucha memoria.",
+    "relacionados": [
+      "plotsurfacexyz",
+      "superficie",
+      "contorno",
+      "broadcasting"
+    ]
+  },
+  "superficie": {
+    "explicacion": "Es la representación de una cantidad que depende de dos variables como una forma en el espacio: cada posición del plano tiene una altura. Permite intuir mínimos, máximos, pendientes e interacciones, por ejemplo en una función de costo. Se calcula evaluando la función sobre una malla. Para lectura precisa, un gráfico de contorno suele ser más claro. Elegí ejes y unidades claros.",
+    "ejemplo": "La pérdida de un modelo según dos de sus parámetros.",
+    "cuidado": "El dibujo interpola entre puntos de la malla; con poca resolución puede ocultar detalles.",
+    "relacionados": [
+      "mallamesh",
+      "plotsurfacexyz",
+      "contorno",
+      "wireframe"
+    ]
+  },
+  "wireframe": {
+    "explicacion": "Es el modo de mostrar una superficie dibujando únicamente su armazón de líneas. Permite entender la forma y a la vez entrever lo que queda detrás. Resulta práctico para exploraciones rápidas o para superponer datos. Si las líneas son demasiado densas, se pierde la transparencia que lo hace útil. Es útil como boceto de la forma. Decidí siempre según lo que quieras comunicar.",
+    "cuidado": "No elimina la ambigüedad de profundidad: al no haber caras, a veces cuesta saber qué está adelante.",
+    "relacionados": [
+      "plotwireframexyz",
+      "superficie",
+      "oclusion"
+    ]
+  },
+  "contorno": {
+    "explicacion": "Une los puntos del plano donde una función vale lo mismo, como las curvas de nivel de un mapa topográfico. Permite representar una tercera variable sin recurrir a 3D y sin oclusión. Curvas juntas indican cambios rápidos. En matplotlib se usa contour para líneas y contourf para zonas rellenas. También sirve para ver trayectorias de optimización. Se puede rotular cada curva con clabel.",
+    "ejemplo": "Mostrar sobre las curvas de una función de costo el recorrido del descenso por gradiente.",
+    "cuidado": "La separación visual depende de los niveles elegidos; revisá sus valores.",
+    "relacionados": [
+      "superficie",
+      "mallamesh",
+      "gradientdescentintuicion",
+      "oclusion"
+    ]
+  },
+  "seaborn": {
+    "explicacion": "Es una librería de visualización estadística construida sobre matplotlib. Trabaja directamente con columnas de un DataFrame, asigna color según categorías, calcula resúmenes y crea facetas con poco código. Es muy útil en análisis exploratorio. Como el resultado sigue siendo matplotlib, podés ajustar detalles con sus métodos. Rinde mejor con datos en formato largo. También incluye temas que mejoran la apariencia general.",
+    "ejemplo": "Un diagrama de dispersión coloreado por especie indicando solo los nombres de columnas.",
+    "cuidado": "Algunas funciones agregan datos y muestran intervalos automáticamente; verificá qué se está calculando.",
+    "relacionados": [
+      "huestylesize",
+      "figurelevel",
+      "axeslevel",
+      "tablalargatidy"
+    ]
+  },
+  "figureleveldisplotrelplotcatplot": {
+    "explicacion": "Son funciones de seaborn que administran la figura completa y pueden dividirla en paneles según variables, usando col y row. Devuelven un objeto de grilla, con métodos para títulos y etiquetas globales. Convienen para comparar subconjuntos rápidamente. El tamaño se controla con height y aspect, no con figsize. El argumento kind elige el tipo de gráfico dentro de cada familia, y hue agrega color por categoría en todos los paneles.",
+    "ejemplo": "Usar relplot con una columna de región genera un panel por cada región.",
+    "cuidado": "No aceptan que les pases un ax propio; para eso usá las funciones de nivel axes.",
+    "relacionados": [
+      "figurelevel",
+      "facetacolrow",
+      "axeslevelhistplotscatterplotboxplot",
+      "seaborn"
+    ]
+  },
+  "axeslevelhistplotscatterplotboxplot": {
+    "explicacion": "Son funciones de seaborn que dibujan un único gráfico sobre un eje de matplotlib y lo devuelven. Podés indicarles dónde dibujar con el parámetro ax, lo que permite integrarlas en composiciones propias junto a otros gráficos. Usalas cuando necesitás controlar la disposición. Para facetas automáticas, las de nivel figura son más cómodas. Aceptan además hue para separar categorías por color y devuelven un eje sobre el que podés seguir ajustando.",
+    "ejemplo": "Colocar un histograma y un diagrama de cajas en dos paneles creados con subplots.",
+    "cuidado": "Si no pasás ax, dibujan en el eje actual, que puede no ser el que querías.",
+    "relacionados": [
+      "axeslevel",
+      "figureleveldisplotrelplotcatplot",
+      "pltsubplotsnm",
+      "seaborn"
+    ]
+  }
+}

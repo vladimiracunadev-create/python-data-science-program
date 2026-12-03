@@ -1,0 +1,1732 @@
+{
+ "prefill": {
+  "explicacion": "Es la primera fase de la inferencia de un LLM: el modelo procesa todos los tokens del prompt de una vez y construye la KV cache que después va a reutilizar. Resuelve el arranque de la generación sin repetir cuentas en cada paso. Como los tokens se calculan en paralelo, suele estar limitada por cómputo, y su duración pesa mucho en el tiempo hasta el primer token. Pensá en ella cuando diagnosticás demoras iniciales, sobre todo con prompts largos o contextos recuperados por RAG.",
+  "cuidado": "Un prompt muy largo puede frenar a otros pedidos que están generando si el servidor no reparte bien los turnos.",
+  "relacionados": [
+   "decode",
+   "ttft",
+   "batching"
+  ]
+ },
+ "decode": {
+  "explicacion": "Es la fase en que el LLM genera la respuesta, un token por paso: cada token nuevo depende del anterior, así que dentro de un mismo pedido no se puede paralelizar. Usa la KV cache para no recalcular el contexto y por eso suele estar limitada por la lectura de memoria más que por el cómputo. Entenderla sirve para explicar por qué la respuesta sale de a poco y por qué agrupar varios usuarios aprovecha mejor la GPU en esta etapa.",
+  "cuidado": "Una respuesta larga ocupa memoria de cache durante más tiempo y reduce la concurrencia posible.",
+  "relacionados": [
+   "prefill",
+   "batching",
+   "throughput"
+  ]
+ },
+ "batching": {
+  "explicacion": "Consiste en procesar varios pedidos juntos en la GPU para que el hardware no quede ocioso atendiendo uno solo. En el batching estático se espera a completar un grupo y a que todos terminen; en el batching continuo, que usan vLLM y TGI, apenas un pedido termina otro ocupa su lugar en el siguiente paso. Usalo cuando servís a varios usuarios a la vez. En TF Serving, además, se pueden juntar pedidos esperando una ventana corta de tiempo.",
+  "cuidado": "Agrupar más puede subir el rendimiento total y a la vez empeorar la latencia de cada usuario: medí ambos.",
+  "relacionados": [
+   "throughput",
+   "ttft",
+   "latenciap99",
+   "servir"
+  ]
+ },
+ "throughput": {
+  "explicacion": "Mide cuánto trabajo completa el sistema por unidad de tiempo; en serving de LLMs, los tokens por segundo sumando a todos los usuarios, y en entrenamiento, los ejemplos o pasos por segundo. Sirve para dimensionar hardware y comparar configuraciones. Mejora con batching y con una GPU bien alimentada. Reportalo junto con la latencia y el tiempo hasta el primer token, porque describen experiencias distintas: el total del servidor y la espera de cada persona.",
+  "cuidado": "Con un solo pedido por vez un servidor optimizado puede parecer lento: probalo con la concurrencia real.",
+  "relacionados": [
+   "batching",
+   "ttft",
+   "latenciap99",
+   "gpu"
+  ]
+ },
+ "ttft": {
+  "explicacion": "Sigla de time to first token: el tiempo que pasa desde que el usuario envía el pedido hasta que ve el primer token de la respuesta. Captura la sensación de que el sistema reaccionó. Incluye la espera en la cola, el procesamiento completo del prompt y la red. Miralo en chats y asistentes con respuesta en streaming, donde importa más empezar rápido que terminar rápido. Para bajarlo se acortan prompts, se agregan réplicas o se ajusta el planificador.",
+  "cuidado": "Un buen throughput global puede convivir con un TTFT malo si los pedidos hacen fila.",
+  "relacionados": [
+   "prefill",
+   "decode",
+   "throughput",
+   "latenciap99"
+  ]
+ },
+ "similitudcoseno": {
+  "explicacion": "Mide cuánto apuntan dos vectores en la misma dirección: es el producto punto dividido por el producto de sus normas. Va de -1 a 1 y no depende del largo de los vectores, solo del ángulo. En RAG se usa para comparar el embedding de una consulta con los de los fragmentos y traer los más parecidos. Si los vectores ya están normalizados, equivale al producto punto y se calcula más rápido.",
+  "cuidado": "Un valor alto indica cercanía según ese modelo de embeddings, no que el texto responda la pregunta; los umbrales no se trasladan entre modelos.",
+  "relacionados": [
+   "bm25",
+   "reranking",
+   "recallk"
+  ]
+ },
+ "bm25": {
+  "explicacion": "Es una función de ranking léxico: puntúa un documento según las palabras de la consulta que contiene. Premia los términos raros en la colección, hace que repetir una palabra sume cada vez menos y corrige por el largo del documento. No necesita entrenar redes ni calcular embeddings. Usalo como línea de base y para consultas con nombres propios, códigos o siglas, donde la búsqueda densa suele fallar. Combinado con embeddings forma la búsqueda híbrida.",
+  "ejemplo": "Buscar el código exacto de un error suele resolverse bien por coincidencia de palabras.",
+  "cuidado": "No reconoce sinónimos ni paráfrasis si no comparten términos.",
+  "relacionados": [
+   "similitudcoseno",
+   "reranking",
+   "recallk"
+  ]
+ },
+ "reranking": {
+  "explicacion": "Es una segunda etapa de recuperación: primero un método rápido trae un conjunto de candidatos y después un modelo más preciso, a menudo un cross-encoder que lee consulta y documento juntos, los vuelve a ordenar. Resuelve el compromiso entre velocidad y calidad, porque aplicar el modelo caro a toda la colección sería inviable. Usalo en RAG cuando los fragmentos correctos aparecen entre los candidatos pero no en los primeros puestos.",
+  "cuidado": "No puede rescatar un documento que la primera etapa no trajo: revisá antes el recall.",
+  "relacionados": [
+   "bm25",
+   "similitudcoseno",
+   "recallk"
+  ]
+ },
+ "recallk": {
+  "explicacion": "Mide qué proporción de todos los documentos relevantes de una consulta aparece entre los primeros k resultados. Permite evaluar la recuperación de un RAG por separado de la redacción del LLM. Se calcula con un conjunto de preguntas cuyos documentos correctos marcaste de antemano, y se promedia. Usalo para elegir tamaño de fragmento, modelo de embeddings o búsqueda híbrida, siempre sobre las mismas preguntas.",
+  "ejemplo": "Si una pregunta tiene dos fragmentos relevantes y entre los k primeros aparece uno, su recall es la mitad.",
+  "cuidado": "Subir k nunca baja el recall, pero mete más ruido y costo en el contexto; además no dice en qué orden llegaron.",
+  "relacionados": [
+   "reranking",
+   "bm25",
+   "similitudcoseno"
+  ]
+ },
+ "host": {
+  "explicacion": "En MCP es la aplicación que la persona usa y que incorpora el LLM, como un chat de escritorio o un editor de código. Resuelve la coordinación: crea los clientes que se conectan a cada server, decide qué capacidades se le muestran al modelo, pide confirmación al usuario y maneja la conversación. Pensá en él cuando definís dónde viven los permisos y los controles, porque el modelo propone acciones pero es el software el que decide si se ejecutan.",
+  "cuidado": "No lo confundas con el server: el host consume capacidades, no las publica.",
+  "relacionados": [
+   "client",
+   "server",
+   "tool",
+   "jsonrpc"
+  ]
+ },
+ "client": {
+  "explicacion": "En MCP es el componente interno del host que mantiene la conexión con un server en particular. Negocia las capacidades al iniciar, pregunta qué herramientas y recursos existen, envía los pedidos y devuelve las respuestas. Así cada integración queda aislada y el host puede hablar con muchos servers de la misma manera. Lo implementás o lo configurás cuando querés que tu aplicación use herramientas publicadas por terceros sin escribir un adaptador distinto para cada una.",
+  "cuidado": "Cada cliente se conecta con un solo server; para varios servers el host crea varios clientes.",
+  "relacionados": [
+   "host",
+   "server",
+   "jsonrpc",
+   "tool"
+  ]
+ },
+ "server": {
+  "explicacion": "En MCP es el programa que ofrece capacidades a las aplicaciones con LLM: herramientas, recursos y prompts. Resuelve el problema de reescribir la misma integración para cada aplicación: la publicás una vez y cualquier host compatible la descubre e invoca. Puede correr en tu máquina, comunicándose por entrada y salida estándar, o remoto por HTTP. Armá uno cuando quieras exponer una base, una API o archivos a un asistente de forma estándar.",
+  "cuidado": "Cada server amplía lo que puede salir mal: dale los permisos mínimos y validá las entradas.",
+  "relacionados": [
+   "host",
+   "client",
+   "tool",
+   "resource"
+  ]
+ },
+ "tool": {
+  "explicacion": "Es una función que el modelo puede pedir que se ejecute, descrita con nombre, explicación y un esquema de parámetros. Resuelve una limitación: un LLM solo produce texto, y con herramientas puede consultar datos o actuar. El modelo devuelve el pedido con sus argumentos, tu programa lo valida, lo ejecuta y le devuelve el resultado. Usalas para información actual, cálculos exactos o acciones en otros sistemas, y escribí descripciones claras para que elija bien.",
+  "cuidado": "Los argumentos vienen del modelo: validalos y pedí confirmación para acciones irreversibles.",
+  "relacionados": [
+   "resource",
+   "server",
+   "agente",
+   "observacion"
+  ]
+ },
+ "resource": {
+  "explicacion": "En MCP es un dato de solo lectura que el server expone identificado por una URI, como un archivo, un registro o un documento. Resuelve cómo darle contexto a la aplicación sin que sea una acción: leer un recurso no debería cambiar nada. El host decide cuándo cargarlo en la conversación. Usalo para información que se consulta, y reservá las herramientas para operaciones que el modelo pide ejecutar con argumentos.",
+  "cuidado": "Su contenido puede traer instrucciones maliciosas: tratalo como datos, no como órdenes.",
+  "relacionados": [
+   "tool",
+   "server",
+   "client",
+   "host"
+  ]
+ },
+ "jsonrpc": {
+  "explicacion": "Es el formato de mensajes que usa MCP para pedir y responder: objetos JSON con el nombre de un método, sus parámetros y un identificador que permite emparejar cada respuesta con su pedido. También admite notificaciones, que no esperan respuesta. Es independiente del transporte, así que el mismo contenido viaja por entrada y salida estándar o por HTTP. Lo vas a mirar cuando depures por qué un cliente y un server no se entienden.",
+  "cuidado": "Es solo la envoltura: qué métodos existen y qué significan lo define MCP.",
+  "relacionados": [
+   "client",
+   "server",
+   "host",
+   "restgrpc"
+  ]
+ },
+ "agente": {
+  "explicacion": "Es un LLM que, dentro de un loop, decide qué herramienta usar, mira el resultado y define cuándo terminar. Sirve para tareas cuyos pasos no se conocen de antemano. El programa controla el ciclo, ejecuta las herramientas y fija límites. En aprendizaje por refuerzo la misma palabra nombra a quien observa un estado, elige acciones y recibe recompensas. Usá un agente solo si un flujo fijo no alcanza, porque más autonomía suele costar más y fallar en más puntos.",
+  "cuidado": "Sin tope de iteraciones, registro y permisos acotados, puede repetir llamadas o actuar donde no debía.",
+  "relacionados": [
+   "workflow",
+   "react",
+   "maxiterations",
+   "entorno"
+  ]
+ },
+ "workflow": {
+  "explicacion": "Es una secuencia de pasos que definís vos en el código: qué se ejecuta, en qué orden y bajo qué condiciones. En aplicaciones con LLM, el modelo cumple tareas dentro de pasos ya trazados, a diferencia de un agente, que elige el camino. En integración continua, es el archivo que describe qué correr ante cada cambio. Usalo cuando el proceso es conocido, porque es más predecible, barato y fácil de probar y depurar.",
+  "cuidado": "No agregues autonomía si una cadena fija de pasos resuelve el problema.",
+  "relacionados": [
+   "agente",
+   "react",
+   "maxiterations"
+  ]
+ },
+ "observacion": {
+  "explicacion": "Es el resultado que devuelve una herramienta y que se le vuelve a entregar al modelo para que decida el paso siguiente; también los errores van como observación, porque son información para corregir. En aprendizaje por refuerzo, es lo que el entorno le muestra al agente después de cada acción. Cuidar su formato importa: una salida corta y clara ayuda a decidir mejor y gasta menos contexto.",
+  "ejemplo": "Si una búsqueda no encuentra nada, devolver ese mensaje permite que el modelo reformule.",
+  "cuidado": "El contenido que llega de herramientas puede incluir texto hostil; no lo trates como instrucción.",
+  "relacionados": [
+   "agente",
+   "react",
+   "tool",
+   "estados"
+  ]
+ },
+ "react": {
+  "explicacion": "Es un patrón para agentes que alterna razonamiento, acción y observación: el modelo explica qué necesita, pide una herramienta, lee el resultado y vuelve a razonar hasta responder. Resuelve tareas donde cada paso depende de lo que se descubrió antes. Hoy suele implementarse con las llamadas a herramientas nativas de cada API. Usalo para búsquedas encadenadas o diagnósticos; no hace falta si los pasos son siempre los mismos.",
+  "cuidado": "El razonamiento escrito no garantiza corrección: verificá acciones y resultados.",
+  "relacionados": [
+   "agente",
+   "observacion",
+   "tool",
+   "maxiterations"
+  ]
+ },
+ "maxiterations": {
+  "explicacion": "Es el tope de vueltas que puede dar el loop de un agente. Evita que el modelo repita llamadas sin avanzar y acumule costo y demora. Tu programa cuenta las iteraciones y, al llegar al límite, corta y devuelve un resultado parcial o un aviso. Definilo siempre, junto con límites de tiempo y gasto. Elegilo mirando cuántos pasos necesitan las tareas que sí terminan bien en tus registros.",
+  "cuidado": "Muy bajo corta tareas legítimas; llegar al tope debe informarse como falla, no como éxito.",
+  "relacionados": [
+   "agente",
+   "react",
+   "workflow"
+  ]
+ },
+ "benchmark": {
+  "explicacion": "Es un conjunto fijo de preguntas o tareas con una regla de corrección definida, para comparar modelos en igualdad de condiciones. Funciona porque todos responden lo mismo bajo el mismo protocolo y el resultado se resume en una métrica. MMLU o MT-Bench son ejemplos. Usalo para preseleccionar candidatos y detectar retrocesos; la decisión final tomala con una evaluación propia, hecha con casos de tu aplicación.",
+  "cuidado": "Un puntaje sin tamaño de muestra, versión y formato de prompt es incompleto, y puede estar inflado por contaminación.",
+  "relacionados": [
+   "mcq",
+   "juez",
+   "contaminacion",
+   "passk"
+  ]
+ },
+ "mcq": {
+  "explicacion": "Sigla de multiple choice question: pregunta de opción múltiple donde el modelo elige una alternativa. Permite corregir de forma automática y exacta, sin juicios subjetivos, así que es barata y reproducible. Es el formato de MMLU. Usala para medir conocimiento o clasificación. No muestra si el modelo sabe redactar una buena respuesta abierta, sostener una conversación o escribir código que funcione.",
+  "cuidado": "Considerá el acierto al azar y el efecto del orden de las opciones al interpretar el puntaje.",
+  "relacionados": [
+   "benchmark",
+   "juez",
+   "contaminacion"
+  ]
+ },
+ "juez": {
+  "explicacion": "Es quien compara o puntúa respuestas abiertas cuando no hay una única correcta: una persona o un LLM con una rúbrica. El juez LLM permite evaluar muchos casos rápido, pero tiene sesgos, como preferir respuestas largas o la que aparece primero. Por eso se le pregunta en los dos órdenes y se audita su acuerdo con etiquetas humanas. Usalo para calidad de redacción o utilidad; si algo se verifica exactamente, no hace falta.",
+  "cuidado": "No tomes sus veredictos como verdad sin haber medido cuánto coinciden con los de personas.",
+  "relacionados": [
+   "benchmark",
+   "elo",
+   "mcq"
+  ]
+ },
+ "passk": {
+  "explicacion": "Mide la fracción de problemas en los que al menos una de k soluciones generadas es correcta. Se usa sobre todo en código, donde la corrección se decide ejecutando pruebas. Refleja el escenario en que podés generar varios intentos y filtrar con un verificador. Usá k igual a uno si el usuario recibe una sola respuesta, y valores mayores si tu sistema puede probar y elegir.",
+  "ejemplo": "Un problema con varios intentos fallidos y uno que pasa las pruebas cuenta como resuelto.",
+  "cuidado": "Comparar valores con k distintos no tiene sentido, y pruebas débiles dejan pasar soluciones erradas.",
+  "relacionados": [
+   "benchmark",
+   "mcq",
+   "contaminacion"
+  ]
+ },
+ "contaminacion": {
+  "explicacion": "Ocurre cuando las preguntas de un test, o textos muy parecidos, estaban en los datos con que se entrenó el modelo. El puntaje entonces refleja memoria y no capacidad de generalizar. Se sospecha ante resultados llamativamente altos y se investiga revisando solapamientos, fechas de corte o probando variantes nuevas de las preguntas. Prevenila con un conjunto de evaluación propio, privado y renovado.",
+  "cuidado": "En modelos con datos de entrenamiento no publicados es difícil descartarla.",
+  "relacionados": [
+   "benchmark",
+   "mcq",
+   "juez"
+  ]
+ },
+ "elo": {
+  "explicacion": "Es un sistema de puntaje basado en duelos: cada comparación hace subir al ganador y bajar al perdedor, y el cambio es mayor cuando el resultado sorprende según los puntajes previos. Permite ordenar muchos modelos sin comparar todos contra todos la misma cantidad de veces. Se usa en arenas donde personas o jueces eligen la mejor entre dos respuestas. Sirve para rankings relativos de preferencia.",
+  "cuidado": "Es relativo al conjunto de rivales y preguntas; en la versión incremental el orden de los duelos influye.",
+  "relacionados": [
+   "juez",
+   "benchmark"
+  ]
+ },
+ "codigoolatente": {
+  "explicacion": "Es la representación intermedia de un autoencoder: lo que produce el encoder y a partir de lo cual el decoder reconstruye. Al limitar su tamaño o penalizar sus activaciones, la red se ve obligada a conservar lo esencial en vez de copiar la entrada. Usalo como representación comprimida para visualizar, buscar similitudes o alimentar otro modelo. Un autoencoder lineal con error cuadrático recupera el mismo subespacio que PCA.",
+  "cuidado": "Si es demasiado grande y no hay otra restricción, la red puede aprender a copiar sin descubrir estructura.",
+  "relacionados": [
+   "errordereconstruccion",
+   "corrupcion",
+   "latentez",
+   "vae"
+  ]
+ },
+ "errordereconstruccion": {
+  "explicacion": "Es cuánto difiere la salida de un autoencoder de lo que debía reconstruir, medido por ejemplo con error cuadrático o entropía cruzada. Es la pérdida que guía el entrenamiento y también sirve como puntaje de rareza: lo que se parece poco a los datos aprendidos suele reconstruirse peor. Usalo para detectar anomalías, eligiendo el umbral con datos de validación según el costo de cada tipo de error.",
+  "cuidado": "Una anomalía puede reconstruirse bien si la red es muy capaz; y reconstruir bien no implica saber generar.",
+  "relacionados": [
+   "codigoolatente",
+   "corrupcion",
+   "vae"
+  ]
+ },
+ "corrupcion": {
+  "explicacion": "Es el daño que se agrega a propósito a la entrada, como ruido o píxeles borrados, mientras se le pide a la red recuperar el original limpio. Así se impide que aprenda la copia trivial y se la fuerza a captar relaciones entre las variables. Es la base del denoising autoencoder. Usala cuando querés representaciones robustas o limpiar señales; el tipo de daño conviene que se parezca al que esperás encontrar.",
+  "cuidado": "El objetivo de la pérdida es la entrada limpia, no la dañada.",
+  "relacionados": [
+   "codigoolatente",
+   "errordereconstruccion",
+   "procesoforward"
+  ]
+ },
+ "latentez": {
+  "explicacion": "En un VAE es el vector de código que resume un ejemplo. A diferencia de un autoencoder común, el encoder no entrega un punto fijo sino la media y la dispersión de una distribución de la que se muestrea z, y el decoder reconstruye a partir de esa muestra. Gracias a eso el espacio queda más continuo: podés interpolar entre ejemplos o muestrear códigos nuevos para generar. También se llama z al ruido de entrada de una GAN.",
+  "cuidado": "Las dimensiones no tienen por qué corresponder a conceptos interpretables por separado.",
+  "relacionados": [
+   "priorpz",
+   "reparametrizacion",
+   "elbo",
+   "codigoolatente"
+  ]
+ },
+ "priorpz": {
+  "explicacion": "Es la distribución que un VAE toma como referencia para repartir los códigos, habitualmente una normal estándar. Durante el entrenamiento, el término KL empuja la distribución que produce el encoder hacia ella, lo que ordena el espacio latente. Después, para generar datos nuevos, muestreás z del prior y lo pasás por el decoder. Sin esa regularización podrían quedar zonas vacías donde el decoder produce salidas sin sentido.",
+  "cuidado": "Si la KL domina demasiado, el encoder ignora la entrada: es el colapso del posterior.",
+  "relacionados": [
+   "latentez",
+   "elbo",
+   "reparametrizacion"
+  ]
+ },
+ "reparametrizacion": {
+  "explicacion": "Es el truco que permite entrenar un VAE con backpropagation. Muestrear directamente de la distribución del encoder cortaría el camino del gradiente; en cambio se escribe z como la media más la desviación multiplicada por un ruido normal estándar. El azar queda como una entrada externa y los gradientes pasan por la media y la desviación. Usala cuando necesitás derivar a través de un muestreo continuo.",
+  "cuidado": "No sirve tal cual para variables discretas, que requieren otras técnicas.",
+  "relacionados": [
+   "latentez",
+   "priorpz",
+   "elbo"
+  ]
+ },
+ "elbo": {
+  "explicacion": "Sigla de evidence lower bound: una cota inferior de la log-verosimilitud de los datos, que no se puede calcular de forma directa en un VAE. Se maximiza en su lugar y tiene dos partes: qué tan bien se reconstruye y cuánto se aleja el posterior aproximado del prior, medido con la divergencia KL. En la práctica se minimiza su negativo como pérdida. Mirá ambos términos por separado para diagnosticar.",
+  "cuidado": "Una loss total que baja puede esconder una KL casi nula y un latente sin información.",
+  "relacionados": [
+   "priorpz",
+   "latentez",
+   "reparametrizacion",
+   "errordereconstruccion"
+  ]
+ },
+ "generadorg": {
+  "explicacion": "Es la red de una GAN que transforma ruido aleatorio en una muestra, por ejemplo una imagen. No ve los datos reales directamente: aprende a partir de los gradientes que le llegan a través del discriminador, que le indican cómo parecer más real. Una vez entrenado, generar cuesta una sola pasada por la red. Interesa cuando querés muestreo rápido, a cambio de un entrenamiento delicado.",
+  "cuidado": "Su pérdida no mide por sí sola la calidad: mirá muestras y diversidad.",
+  "relacionados": [
+   "discriminadord",
+   "entrenamientoalternado",
+   "modecollapse",
+   "perdidanosaturante"
+  ]
+ },
+ "discriminadord": {
+  "explicacion": "Es la red de una GAN que estima la probabilidad de que una muestra sea real y no fabricada por el generador. Funciona como una función de pérdida aprendida que cambia durante el entrenamiento: aprende a distinguir y, con sus gradientes, guía al generador. Se entrena como un clasificador binario con ejemplos reales y generados. Al terminar, normalmente se descarta y se usa solo el generador.",
+  "cuidado": "Si se vuelve mucho más fuerte que el generador, los gradientes útiles pueden desaparecer o el entrenamiento desestabilizarse.",
+  "relacionados": [
+   "generadorg",
+   "entrenamientoalternado",
+   "perdidanosaturante"
+  ]
+ },
+ "entrenamientoalternado": {
+  "explicacion": "Es la forma habitual de entrenar una GAN: un paso actualiza el discriminador con muestras reales y generadas, y el siguiente actualiza el generador dejando fijo al discriminador. Así ambas redes mejoran enfrentadas sin modificar los pesos de la otra por error. La proporción de pasos y las tasas de aprendizaje controlan el equilibrio. Hace falta porque los objetivos son opuestos y no se resuelven como una única minimización.",
+  "cuidado": "Las curvas pueden oscilar sin indicar progreso: guardá muestras con ruido fijo para comparar.",
+  "relacionados": [
+   "generadorg",
+   "discriminadord",
+   "modecollapse"
+  ]
+ },
+ "perdidanosaturante": {
+  "explicacion": "Es la pérdida alternativa para el generador de una GAN: en lugar de minimizar el logaritmo de uno menos D(G(z)), minimiza menos el logaritmo de D(G(z)). Busca lo mismo, engañar al discriminador, pero entrega gradientes fuertes justo cuando el generador todavía es malo y el discriminador lo rechaza con seguridad. Es la opción habitual. Se implementa usando entropía cruzada con etiqueta de real para las muestras falsas.",
+  "cuidado": "Evita un tipo de estancamiento, no elimina la inestabilidad ni el mode collapse.",
+  "relacionados": [
+   "generadorg",
+   "discriminadord",
+   "entrenamientoalternado"
+  ]
+ },
+ "modecollapse": {
+  "explicacion": "Es la falla en la que el generador de una GAN produce poca variedad: descubre unas pocas salidas que engañan al discriminador y las repite, ignorando otras zonas de los datos. Se detecta mirando muchas muestras juntas o midiendo qué clases aparecen. Se combate con pérdidas como WGAN-GP, ajustando el equilibrio entre redes o cambiando la arquitectura. Revisalo siempre, porque imágenes individuales muy buenas pueden esconderlo.",
+  "ejemplo": "Un generador de dígitos que casi solo dibuja un mismo número.",
+  "cuidado": "La pérdida puede verse estable mientras la diversidad se derrumba.",
+  "relacionados": [
+   "generadorg",
+   "discriminadord",
+   "fid"
+  ]
+ },
+ "fid": {
+  "explicacion": "Sigla de Fréchet Inception Distance: compara imágenes generadas y reales a través de las estadísticas, media y covarianza, de las características que extrae una red Inception. Un valor menor indica distribuciones más parecidas y refleja tanto calidad como variedad. Usalo para comparar modelos o checkpoints bajo el mismo protocolo, con igual cantidad de muestras, igual preprocesamiento y la misma implementación.",
+  "cuidado": "Valores de protocolos distintos no son comparables, y con pocas muestras el estimado queda sesgado.",
+  "relacionados": [
+   "modecollapse",
+   "generadorg",
+   "procesoreverse"
+  ]
+ },
+ "procesoforward": {
+  "explicacion": "Es la parte fija de un modelo de difusión: se agrega ruido gaussiano de a poco a una imagen limpia hasta volverla prácticamente ruido puro. No tiene parámetros que aprender; lo define un calendario de varianzas. Tiene una fórmula cerrada para saltar directo a cualquier paso, y eso permite entrenar eligiendo pasos al azar. Con esos ejemplos ruidosos la red aprende a predecir el ruido agregado.",
+  "cuidado": "Cambiar el calendario cambia cuánta señal queda en cada paso y afecta el entrenamiento.",
+  "relacionados": [
+   "procesoreverse",
+   "t",
+   "corrupcion",
+   "unet"
+  ]
+ },
+ "procesoreverse": {
+  "explicacion": "Es el camino de generación de un modelo de difusión: se parte de ruido y se lo quita de a poco, usando en cada paso una red que predice el ruido presente. El sampler decide cómo usar esa predicción para avanzar. Generar es iterativo, así que cuesta más que una sola pasada. Ajustá el número de pasos y el sampler para equilibrar calidad y tiempo, sin necesidad de reentrenar.",
+  "cuidado": "Pocos pasos pueden dar imágenes borrosas, salvo con modelos preparados para eso.",
+  "relacionados": [
+   "procesoforward",
+   "t",
+   "unet",
+   "cfg"
+  ]
+ },
+ "t": {
+  "explicacion": "Es la varianza del ruido que se agrega en el paso t del proceso forward de difusión. La sucesión de valores se llama calendario o schedule y controla a qué velocidad se destruye la imagen. De ella se derivan los coeficientes que indican cuánta señal y cuánto ruido hay en cada paso. La elegís al diseñar o cargar un modelo; los calendarios lineal y coseno son opciones habituales.",
+  "cuidado": "El muestreo debe ser coherente con el calendario usado al entrenar.",
+  "relacionados": [
+   "procesoforward",
+   "procesoreverse"
+  ]
+ },
+ "cfg": {
+  "explicacion": "Sigla de classifier-free guidance: en cada paso de difusión se calculan una predicción con el prompt y otra sin condición, y se extrapola desde la segunda hacia la primera. Así se refuerza la obediencia al texto sin entrenar un clasificador aparte. Una escala mayor sigue más el prompt, pero reduce variedad y puede saturar o deformar la imagen. Ajustala probando con la misma semilla.",
+  "cuidado": "Duplica en la práctica las predicciones por paso, y el rango razonable depende del modelo.",
+  "relacionados": [
+   "guidancescale",
+   "textencoder",
+   "unet",
+   "procesoreverse"
+  ]
+ },
+ "vae": {
+  "explicacion": "En Stable Diffusion, el VAE comprime la imagen a un latente mucho más chico y después lo reconstruye. La difusión ocurre en ese espacio, lo que reduce mucho memoria y cómputo frente a trabajar sobre píxeles. Al generar a partir de texto, solo se usa el decoder al final; al editar una imagen, primero interviene el encoder. En general, un VAE es un autoencoder probabilístico que permite generar muestreando su latente.",
+  "cuidado": "La compresión pierde detalle fino, como texto pequeño; además el decoder puede agotar la memoria en resoluciones altas.",
+  "relacionados": [
+   "unet",
+   "textencoder",
+   "latentez",
+   "elbo"
+  ]
+ },
+ "unet": {
+  "explicacion": "Es la red que en los modelos de difusión latente predice el ruido presente en cada paso. Reduce la resolución para captar el contexto y la vuelve a aumentar, con conexiones que llevan el detalle de un lado al otro. Recibe el latente ruidoso, el número de paso y la representación del texto, a la que atiende mediante cross-attention. Se ejecuta repetidas veces, así que concentra buena parte del costo.",
+  "cuidado": "Algunos modelos recientes reemplazan la U-Net por transformers.",
+  "relacionados": [
+   "vae",
+   "textencoder",
+   "procesoreverse",
+   "controlnet"
+  ]
+ },
+ "textencoder": {
+  "explicacion": "Es el componente que convierte el prompt en una secuencia de vectores que el modelo de difusión puede usar como condición. En Stable Diffusion se usan encoders de tipo CLIP, y SDXL combina dos. La U-Net consulta esos vectores mediante cross-attention en cada paso. Importa al escribir prompts, porque lo que el encoder no representa bien, el resto del sistema difícilmente pueda recuperarlo.",
+  "cuidado": "Tiene un límite de tokens: el texto que sobra puede truncarse sin que lo notes.",
+  "relacionados": [
+   "unet",
+   "cfg",
+   "guidancescale",
+   "vae"
+  ]
+ },
+ "guidancescale": {
+  "explicacion": "Es el parámetro de las pipelines de difusión que fija la fuerza de la classifier-free guidance: cuánto se exagera la diferencia entre la predicción con prompt y sin él. Valores mayores siguen más literalmente el texto, pero pueden quemar colores, deformar figuras y reducir la variedad. Ajustalo con la semilla fija para aislar su efecto, partiendo del valor recomendado por el modelo.",
+  "cuidado": "Los modelos acelerados o destilados suelen requerir valores muy bajos.",
+  "relacionados": [
+   "cfg",
+   "textencoder",
+   "controlnet"
+  ]
+ },
+ "controlnet": {
+  "explicacion": "Es una rama adicional que se acopla a un modelo de difusión para guiarlo con una imagen de referencia espacial: bordes, pose, profundidad o segmentación. El texto describe qué querés y ControlNet fija dónde va cada cosa. Conserva el modelo base congelado y entrena una copia que le inyecta correcciones. Usalo cuando la composición importa; para ajustar el estilo suele alcanzar un LoRA.",
+  "cuidado": "El tipo de control y el modelo base tienen que ser compatibles, y una escala baja hace que casi no se note.",
+  "relacionados": [
+   "unet",
+   "textencoder",
+   "guidancescale",
+   "cfg"
+  ]
+ },
+ "entorno": {
+  "explicacion": "En aprendizaje por refuerzo es todo lo que responde a las decisiones del agente: recibe una acción, cambia de situación y devuelve una observación y una recompensa. En Gymnasium se maneja con reset para empezar y step para avanzar. Separarlo del agente permite probar distintos algoritmos sobre el mismo problema. Diseñalo con cuidado, porque el agente optimiza exactamente lo que el entorno premia.",
+  "cuidado": "Un simulador poco fiel puede producir una conducta que fracasa en el mundo real.",
+  "relacionados": [
+   "recompensa",
+   "episodio",
+   "estados",
+   "agente"
+  ]
+ },
+ "recompensa": {
+  "explicacion": "Es el número que el entorno entrega después de una acción y que indica cuán bueno fue ese paso. Es la señal que define el objetivo: el agente intenta maximizar su suma a futuro, no cada valor aislado. Pensala con cuidado cuando formulás un problema de refuerzo. Una recompensa escasa dificulta el aprendizaje, y agregar premios intermedios ayuda pero puede desviar lo que se optimiza.",
+  "cuidado": "El agente puede explotar atajos que suman puntos sin cumplir lo que vos querías.",
+  "relacionados": [
+   "retorno",
+   "entorno",
+   "episodio"
+  ]
+ },
+ "episodio": {
+  "explicacion": "Es una partida completa de interacción, desde reset hasta que termina. En Gymnasium puede terminar porque se alcanzó un estado final, marcado como terminated, o porque se cortó por un límite externo como el tiempo, marcado como truncated. La distinción importa al calcular objetivos: tras un corte todavía había valor futuro. Los episodios sirven para medir el retorno y comparar policies.",
+  "cuidado": "Un solo episodio es muy ruidoso: promediá varios y usá distintas semillas.",
+  "relacionados": [
+   "entorno",
+   "retorno",
+   "recompensa"
+  ]
+ },
+ "retorno": {
+  "explicacion": "Es la suma de las recompensas futuras, con un descuento que hace pesar menos las más lejanas. Es lo que el agente busca maximizar, porque una acción que no rinde ahora puede habilitar mucho después. Se calcula fácilmente recorriendo el episodio desde el final hacia atrás. Usalo para evaluar una policy; al comparar resultados aclará si informás el retorno descontado o la suma simple.",
+  "cuidado": "Maximizar la recompensa inmediata puede dar un retorno peor.",
+  "relacionados": [
+   "recompensa",
+   "retornogt",
+   "vs",
+   "`γ`"
+  ]
+ },
+ "estados": {
+  "explicacion": "Es la información que el agente observa antes de decidir. En un MDP se supone que el estado es suficiente: conocido el presente, la historia no agrega nada para predecir lo que sigue. Si falta algo, como la velocidad cuando solo ves la posición, la suposición se rompe y conviene incorporarlo o apilar observaciones. Definirlo bien es una de las decisiones principales del modelado.",
+  "cuidado": "La observación disponible no siempre equivale al estado completo del entorno.",
+  "relacionados": [
+   "policy",
+   "mdp",
+   "vs",
+   "observacion"
+  ]
+ },
+ "policy": {
+  "explicacion": "Es la regla de decisión del agente: para cada estado, indica la probabilidad de cada acción. Puede ser una tabla o una red con parámetros. En los métodos de gradiente de policy se ajusta directamente para que las acciones que llevaron a mayor retorno se vuelvan más probables. Una policy estocástica explora sola; al desplegarla podés muestrear o elegir la acción más probable, según el problema.",
+  "cuidado": "Puede colapsar a una sola acción antes de tiempo; la entropía ayuda a detectarlo y frenarlo.",
+  "relacionados": [
+   "parametros",
+   "estados",
+   "entropia",
+   "actor"
+  ]
+ },
+ "parametros": {
+  "explicacion": "En métodos de gradiente de policy, son los pesos que definen la policy y que se aprenden. Cambiarlos modifica las probabilidades de las acciones, también en estados parecidos a los visitados, porque la red generaliza. Se actualizan por ascenso de gradiente sobre el retorno esperado, usando la derivada del logaritmo de la probabilidad de cada acción tomada, ponderada por lo bien que resultó.",
+  "cuidado": "La tasa de aprendizaje importa mucho: un salto grande empeora la policy y por lo tanto los datos que se recolectan después.",
+  "relacionados": [
+   "policy",
+   "retornogt",
+   "baselineb",
+   "ratio"
+  ]
+ },
+ "retornogt": {
+  "explicacion": "Es la suma descontada de recompensas desde el paso t hasta el final del episodio. En REINFORCE pondera cada acción con lo que ocurrió después de ella, no con lo anterior, que esa acción no pudo causar. Se obtiene recorriendo las recompensas hacia atrás: cada retorno es la recompensa del paso más el siguiente retorno descontado. Usalo cuando entrenás con episodios completos.",
+  "ejemplo": "Para el último paso, el retorno es solo la última recompensa.",
+  "cuidado": "Es insesgado pero muy variable; restar un baseline o usar un critic reduce el ruido.",
+  "relacionados": [
+   "retorno",
+   "baselineb",
+   "policy",
+   "`γ`"
+  ]
+ },
+ "baselineb": {
+  "explicacion": "Es una referencia que se resta al retorno para medir si algo salió mejor o peor de lo habitual. Si todas las recompensas son positivas, sin referencia casi cualquier acción se refuerza; con ella, solo las que superan lo esperado. Mientras no dependa de la acción elegida, no cambia el gradiente esperado y puede reducir su varianza. Un promedio o una estimación del valor del estado son opciones comunes.",
+  "cuidado": "Un baseline mal estimado puede no reducir el ruido, o incluso aumentarlo.",
+  "relacionados": [
+   "retornogt",
+   "advantagea",
+   "critic",
+   "vs"
+  ]
+ },
+ "mdp": {
+  "explicacion": "Sigla de Markov Decision Process: la descripción formal de un problema de decisiones secuenciales mediante estados, acciones, probabilidades de transición, recompensas y un factor de descuento. Supone que el futuro depende solo del estado y la acción actuales. Si conocés sus reglas, podés resolverlo con iteración de valor o de policy; si no, aprendés de la experiencia con métodos como Q-learning.",
+  "cuidado": "Si el estado omite información relevante, la propiedad de Markov no se cumple y las soluciones pueden ser malas.",
+  "relacionados": [
+   "estados",
+   "pssa",
+   "vs",
+   "qsa",
+   "`γ`"
+  ]
+ },
+ "pssa": {
+  "explicacion": "Es la probabilidad de transición: la chance de terminar en el estado s prima si en el estado s hacés la acción a. Describe la incertidumbre del entorno, que puede no obedecer siempre lo que pediste. Con estas probabilidades y las recompensas podés planificar sin interactuar, aplicando las ecuaciones de Bellman. En entornos tabulares de Gymnasium suele consultarse a través del modelo interno del entorno.",
+  "ejemplo": "En un piso resbaladizo, pedir ir a la derecha puede terminar moviéndote en otra dirección.",
+  "cuidado": "En la mayoría de los problemas reales no la conocés y hay que aprender de muestras.",
+  "relacionados": [
+   "mdp",
+   "vs",
+   "qsa",
+   "errortd"
+  ]
+ },
+ "vs": {
+  "explicacion": "Es la función de valor de estado: el retorno esperado si arrancás en s y seguís una determinada policy. Resume en un número las consecuencias futuras de estar ahí. La ecuación de Bellman la define a partir de la recompensa inmediata y el valor de los estados siguientes, lo que permite calcularla iterando. Usala para evaluar policies, como baseline o como lo que estima el critic.",
+  "cuidado": "El valor siempre depende de una policy y del descuento; el valor óptimo es un caso particular.",
+  "relacionados": [
+   "qsa",
+   "mdp",
+   "critic",
+   "advantagea"
+  ]
+ },
+ "qsa": {
+  "explicacion": "Es el valor de hacer la acción a en el estado s y después seguir una policy. Permite comparar acciones directamente: si conocés el Q óptimo, elegís la acción de mayor valor sin necesitar el modelo del entorno. Q-learning lo estima a partir de transiciones observadas, guardándolo en una tabla o aproximándolo con una red como en DQN. Usalo sobre todo con acciones discretas.",
+  "cuidado": "Tomar el máximo sobre estimaciones ruidosas tiende a sobreestimar.",
+  "relacionados": [
+   "vs",
+   "errortd",
+   "greedy",
+   "advantagea"
+  ]
+ },
+ "`γ`": {
+  "explicacion": "Es el factor de descuento, entre cero y uno: determina cuánto pesa una recompensa futura frente a una inmediata. Cerca de cero el agente es miope; cerca de uno planifica a largo plazo. También ayuda a que las sumas largas queden acotadas. Elegilo según el horizonte de tu tarea. Forma parte de la definición del problema: cambiarlo puede cambiar cuál es la policy óptima.",
+  "cuidado": "Con valor uno en tareas sin final garantizado, los métodos iterativos pueden no converger.",
+  "relacionados": [
+   "retorno",
+   "retornogt",
+   "mdp",
+   "vs"
+  ]
+ },
+ "errortd": {
+  "explicacion": "Es la diferencia entre el objetivo nuevo, formado por la recompensa observada más el valor descontado del siguiente estado, y lo que estimabas antes. Indica en qué dirección y cuánto corregir. Permite aprender paso a paso sin esperar el final del episodio, usando unas estimaciones para mejorar otras. Es el núcleo de TD, Q-learning y muchos métodos actor-critic. Es la señal que mueve las estimaciones.",
+  "ejemplo": "Si el resultado fue mejor de lo previsto, el error es positivo y la estimación sube.",
+  "cuidado": "En un estado terminal no se suma valor futuro; un corte por tiempo no es lo mismo.",
+  "relacionados": [
+   "qsa",
+   "vs",
+   "critic",
+   "replaybuffer"
+  ]
+ },
+ "greedy": {
+  "explicacion": "Es una estrategia de exploración: con probabilidad épsilon se elige una acción al azar y, en el resto de los casos, la de mayor valor conocido. Resuelve el dilema entre probar cosas nuevas y aprovechar lo aprendido. Suele empezarse con un épsilon alto e ir bajándolo a medida que las estimaciones mejoran. Es simple y funciona con acciones discretas, como en Q-learning y DQN.",
+  "cuidado": "Explora a ciegas, sin distinguir acciones prometedoras de claramente malas; al evaluar se reduce o apaga la exploración.",
+  "relacionados": [
+   "qsa",
+   "errortd",
+   "entropia"
+  ]
+ },
+ "replaybuffer": {
+  "explicacion": "Es una memoria donde se guardan transiciones pasadas, con estado, acción, recompensa y estado siguiente, de la que se sacan lotes al azar para entrenar. Rompe la correlación entre pasos consecutivos y permite reutilizar cada experiencia varias veces. Es clave en DQN y en métodos off-policy como SAC. Su tamaño equilibra diversidad, memoria disponible y antigüedad de los datos. Revisalo si el aprendizaje se vuelve inestable.",
+  "cuidado": "No es adecuado sin más para métodos on-policy, que necesitan datos de la policy actual.",
+  "relacionados": [
+   "errortd",
+   "qsa",
+   "greedy"
+  ]
+ },
+ "actor": {
+  "explicacion": "En los métodos actor-critic es la red que elige las acciones, o sea la policy. Aprende moviendo sus probabilidades hacia las acciones que el critic señala como mejores de lo esperado. Separar quién decide de quién evalúa reduce el ruido frente a esperar el retorno completo. Aparece en A3C, PPO y SAC. Al desplegar el agente, normalmente solo necesitás el actor.",
+  "cuidado": "Si el critic estima mal, el actor aprende en la dirección equivocada.",
+  "relacionados": [
+   "critic",
+   "advantagea",
+   "policy",
+   "entropia"
+  ]
+ },
+ "critic": {
+  "explicacion": "Es la red que estima cuánto vale un estado, o una acción en un estado. No decide: aporta la referencia para juzgar las decisiones del actor y calcular la ventaja. Se entrena como una regresión contra objetivos construidos con recompensas observadas y estimaciones futuras. Usarlo reduce la varianza respecto de REINFORCE, a cambio de introducir algo de sesgo en la señal de aprendizaje.",
+  "cuidado": "Las escalas de recompensa muy variables dificultan su aprendizaje.",
+  "relacionados": [
+   "actor",
+   "advantagea",
+   "vs",
+   "errortd"
+  ]
+ },
+ "advantagea": {
+  "explicacion": "Mide cuánto mejor resultó una acción respecto de lo esperado en ese estado; formalmente, Q menos V. Una ventaja positiva aumenta la probabilidad de la acción y una negativa la reduce. En la práctica se estima con errores TD, por ejemplo mediante GAE, cuyo parámetro lambda regula el balance entre ruido y sesgo. Es la señal que usan muchos métodos actor-critic.",
+  "cuidado": "Es una estimación: su calidad depende del critic y de los datos recolectados.",
+  "relacionados": [
+   "actor",
+   "critic",
+   "baselineb",
+   "ratio"
+  ]
+ },
+ "ratio": {
+  "explicacion": "En PPO es el cociente entre las probabilidades que la policy nueva y la vieja asignan a una acción tomada. Vale uno si no cambió, más de uno si la acción ahora es más probable y menos de uno si lo es menos. Permite reutilizar datos de la policy anterior. PPO recorta este cociente dentro de un margen para quitar el incentivo a alejarse demasiado en una sola actualización.",
+  "cuidado": "El recorte no garantiza que la policy se mantenga cerca: conviene monitorear la divergencia.",
+  "relacionados": [
+   "advantagea",
+   "actor",
+   "policy",
+   "entropia"
+  ]
+ },
+ "entropia": {
+  "explicacion": "Mide cuán repartida está la policy entre las acciones: es alta si duda entre varias y baja si casi siempre elige la misma. Sumarla como bonificación al objetivo estimula la exploración y evita que la policy se cierre demasiado pronto. PPO suele usar un coeficiente chico para ella, y SAC la hace parte central de lo que maximiza. Monitoreala durante el entrenamiento.",
+  "cuidado": "Demasiado peso en la entropía mantiene al agente actuando casi al azar.",
+  "relacionados": [
+   "policy",
+   "actor",
+   "greedy"
+  ]
+ },
+ "servir": {
+  "explicacion": "Es dejar un modelo cargado y respondiendo pedidos por la red. Resuelve cómo pasar de un archivo en un notebook a un servicio que otras aplicaciones consumen con un contrato estable. Un servidor como TF Serving carga versiones del modelo, expone endpoints y puede agrupar pedidos. Conviene cuando varios clientes necesitan predicciones en línea; si solo puntuás datos periódicamente, quizá alcance un proceso por lotes.",
+  "cuidado": "Antes de optimizar verificá que las predicciones servidas coincidan con las originales, incluido el preprocesamiento.",
+  "relacionados": [
+   "savedmodel",
+   "restgrpc",
+   "latenciap99",
+   "replica"
+  ]
+ },
+ "savedmodel": {
+  "explicacion": "Es el formato de TensorFlow que guarda en una carpeta el grafo de cómputo, los pesos y las firmas que describen entradas y salidas. No necesita el código Python original para ejecutarse, por eso es lo que consumen TF Serving y varias herramientas de conversión. En TF Serving se organiza con una subcarpeta numerada por versión, lo que permite actualizar y volver atrás.",
+  "cuidado": "Revisá la firma exportada: nombres o formas distintos de los esperados rompen a los clientes.",
+  "relacionados": [
+   "servir",
+   "restgrpc",
+   "onnx",
+   "modelregistry"
+  ]
+ },
+ "restgrpc": {
+  "explicacion": "Son dos formas de pedirle predicciones a un servidor. REST envía JSON sobre HTTP: es fácil de leer y probar con herramientas comunes. gRPC envía mensajes binarios definidos con Protocol Buffers sobre HTTP/2: son más compactos y tienen tipos estrictos. Usá REST para integrar y depurar con simplicidad, y gRPC cuando el volumen de datos o la latencia lo justifiquen entre servicios propios.",
+  "cuidado": "La ventaja depende del tamaño de los datos y de la red: medila en tu caso.",
+  "relacionados": [
+   "servir",
+   "latenciap99",
+   "savedmodel",
+   "jsonrpc"
+  ]
+ },
+ "latenciap99": {
+  "explicacion": "Es el tiempo de respuesta que el 99 % de los pedidos no supera. Muestra la cola lenta, que un promedio oculta y que afecta a usuarios reales, sobre todo cuando una pantalla depende de muchas llamadas. Se calcula sobre los tiempos medidos en una ventana. Usala en objetivos de servicio junto con la mediana y el throughput, y bajo una carga parecida a la de producción.",
+  "cuidado": "Con pocos pedidos el percentil es inestable, y los percentiles de varios servidores no se promedian.",
+  "relacionados": [
+   "throughput",
+   "ttft",
+   "batching",
+   "servir"
+  ]
+ },
+ "onnx": {
+  "explicacion": "Sigla de Open Neural Network Exchange: un formato abierto que describe un modelo como un grafo de operaciones con sus pesos. Permite entrenar en un framework y ejecutar en otro entorno sin arrastrar el código de entrenamiento. Se exporta el modelo y se carga con un runtime compatible. Usalo para ganar portabilidad o para acelerar la inferencia en distintos hardwares.",
+  "cuidado": "La exportación puede fallar con operaciones propias o cambiar resultados: compará salidas con las del modelo original.",
+  "relacionados": [
+   "opset",
+   "onnxruntime",
+   "executionprovider",
+   "cuantizacion"
+  ]
+ },
+ "opset": {
+  "explicacion": "Es la versión del catálogo de operaciones ONNX que usa un archivo. Define qué operaciones existen y cómo se comportan exactamente. La elegís al exportar el modelo, y el runtime que lo carga tiene que soportarla. Una versión nueva permite usar operaciones recientes, mientras que una anterior puede ser necesaria para entornos que no se actualizaron. Anotala junto con las versiones de las librerías.",
+  "cuidado": "No es la versión de tu modelo ni la de ONNX Runtime.",
+  "relacionados": [
+   "onnx",
+   "onnxruntime",
+   "executionprovider"
+  ]
+ },
+ "onnxruntime": {
+  "explicacion": "Es el motor que carga un archivo ONNX y lo ejecuta. Optimiza el grafo, por ejemplo fusionando operaciones, y delega el cálculo a distintos proveedores según el hardware. Tiene interfaces para varios lenguajes, así que podés servir un modelo sin el framework de entrenamiento. Usalo para inferencia en CPU, GPU o dispositivos, y medí la mejora frente a tu implementación original.",
+  "cuidado": "Verificá qué provider quedó activo: puede estar usando CPU aunque esperes GPU.",
+  "relacionados": [
+   "onnx",
+   "executionprovider",
+   "opset",
+   "cuantizacion"
+  ]
+ },
+ "executionprovider": {
+  "explicacion": "Es el componente de ONNX Runtime que ejecuta operaciones en un hardware o librería concretos, como CPU, CUDA o TensorRT. Indicás una lista por prioridad y el runtime asigna cada parte del grafo al primero que pueda ejecutarla, dejando el resto para los siguientes. Esto permite usar el mismo modelo en máquinas distintas. Elegilo según el equipo de destino. Después confirmá cuál quedó activo.",
+  "cuidado": "Las operaciones no soportadas caen a otro provider y las copias entre dispositivos pueden anular la ganancia.",
+  "relacionados": [
+   "onnxruntime",
+   "onnx",
+   "gpu"
+  ]
+ },
+ "cuantizacion": {
+  "explicacion": "Representa los números de un modelo con menos bits, por ejemplo enteros de 8 en lugar de flotantes de 32. Reduce tamaño y memoria y puede acelerar la inferencia si el hardware lo aprovecha. Se aplica solo a los pesos o también a las activaciones, en cuyo caso se suele calibrar con datos representativos. Usala en dispositivos limitados o para abaratar el serving.",
+  "cuidado": "Introduce error de redondeo: medí la métrica del modelo convertido, no supongas que se mantiene.",
+  "relacionados": [
+   "escalas",
+   "zeropointz",
+   "edge",
+   "onnx"
+  ]
+ },
+ "servicioadministrado": {
+  "explicacion": "Es un servicio donde el proveedor opera las máquinas y la infraestructura, y vos configurás qué correr: modelo, tipo de máquina y escalado. Vertex AI es un ejemplo. Ahorra instalar, actualizar y vigilar servidores, a cambio de costo, límites y dependencia del proveedor. Usalo cuando el equipo no quiere o no puede mantener su propia plataforma. Compará ese costo con el de operar la plataforma vos.",
+  "cuidado": "Sigue siendo tu responsabilidad controlar permisos, calidad del modelo y gasto: las réplicas desplegadas facturan aunque no reciban pedidos.",
+  "relacionados": [
+   "modelregistry",
+   "replica",
+   "trafficsplit",
+   "customjob"
+  ]
+ },
+ "modelregistry": {
+  "explicacion": "Es un catálogo central de modelos con sus versiones y metadatos. Resuelve saber qué modelo está en producción, de dónde salió y cuál era el anterior. Se registra cada versión y después se despliega desde allí; registrar no implica estar sirviendo, son pasos distintos. Usalo cuando hay más de un modelo, varias personas trabajando o necesidad de auditar y volver atrás.",
+  "cuidado": "Sin guardar datos, código y métricas asociados, el registro es solo una lista de archivos.",
+  "relacionados": [
+   "servicioadministrado",
+   "savedmodel",
+   "trafficsplit",
+   "replica"
+  ]
+ },
+ "replica": {
+  "explicacion": "Es una copia del modelo corriendo en una máquina. Tener varias reparte la carga y evita que la caída de una detenga el servicio; el autoescalado agrega o quita según la demanda dentro de un mínimo y un máximo. En entrenamiento distribuido, el término nombra cada copia que procesa su porción del lote. Calculá cuántas necesitás a partir de la carga y la capacidad medida de una.",
+  "cuidado": "Más réplicas implican más costo, y arrancar una nueva tarda: contemplalo ante picos.",
+  "relacionados": [
+   "trafficsplit",
+   "batchporreplica",
+   "throughput",
+   "servicioadministrado"
+  ]
+ },
+ "trafficsplit": {
+  "explicacion": "Es el porcentaje de pedidos que recibe cada versión desplegada en un mismo endpoint. Permite probar una versión nueva con una fracción chica del tráfico y aumentarla si se comporta bien, o volver atrás sin cambiar los clientes. Usalo para despliegues graduales y de bajo riesgo. Antes de empezar definí qué métricas vigilar y qué valor obliga a revertir. Subilo por etapas, no de golpe.",
+  "ejemplo": "Mandar una porción pequeña a la versión nueva y el resto a la estable.",
+  "cuidado": "Con poco tráfico los problemas raros tardan en aparecer, y sin una asignación diseñada no equivale a un experimento A/B riguroso.",
+  "relacionados": [
+   "replica",
+   "modelregistry",
+   "controlayvarianteb"
+  ]
+ },
+ "edge": {
+  "explicacion": "Se refiere al dispositivo donde nace el dato: teléfono, cámara, placa o microcontrolador. Ejecutar el modelo ahí evita enviar datos a un servidor, permite funcionar sin conexión y elimina la demora de red. A cambio hay límites de memoria, energía y cómputo, así que conviene un modelo chico y cuantizado. Usalo cuando importan la privacidad, la conectividad o la respuesta inmediata.",
+  "cuidado": "Medí en el dispositivo real, y pensá cómo vas a actualizar modelos ya distribuidos.",
+  "relacionados": [
+   "cuantizacion",
+   "clientside",
+   "escalas",
+   "onnx"
+  ]
+ },
+ "escalas": {
+  "explicacion": "En cuantización, es el número que indica cuánto vale en unidades reales un salto de uno entre enteros. Junto con el zero point permite recuperar el valor aproximado: la escala multiplicada por la diferencia entre el entero y el zero point. Se calcula a partir del rango de los datos que querés representar, observado en los pesos o en datos de calibración.",
+  "cuidado": "Un valor atípico amplía el rango, agranda la escala y quita precisión al resto.",
+  "relacionados": [
+   "zeropointz",
+   "cuantizacion",
+   "edge"
+  ]
+ },
+ "zeropointz": {
+  "explicacion": "Es el entero que representa exactamente el cero real en la cuantización. Permite mapear rangos asimétricos, como activaciones que solo son positivas, sin desperdiciar valores enteros. Que el cero sea exacto importa porque aparece mucho en rellenos y activaciones. Se usa junto con la escala para convertir en ambos sentidos; en la cuantización simétrica, habitual para pesos, suele ser cero.",
+  "cuidado": "No confundas el zero point con el valor real cero: es su código entero.",
+  "relacionados": [
+   "escalas",
+   "cuantizacion",
+   "edge"
+  ]
+ },
+ "clientside": {
+  "explicacion": "Significa que el cálculo ocurre en la máquina del usuario, dentro del navegador, y no en tu servidor. Con TensorFlow.js el modelo se descarga y la inferencia corre localmente, así los datos no necesitan salir del equipo y no pagás cómputo por predicción. Usalo para modelos livianos e interacción inmediata. El usuario paga la descarga, y el rendimiento depende de su dispositivo.",
+  "cuidado": "Todo lo que mandás al navegador es público: no incluyas secretos ni modelos que no puedas compartir.",
+  "relacionados": [
+   "backenddetfjs",
+   "modeljson",
+   "edge"
+  ]
+ },
+ "backenddetfjs": {
+  "explicacion": "Es el motor que hace las cuentas en TensorFlow.js: WebGL, WebGPU, WASM o JavaScript puro, llamado cpu. Cada uno tiene distinta velocidad, compatibilidad y costo de inicio. La librería permite consultar y elegir cuál usar, y conviene prever una alternativa si el preferido no está disponible. Probalos en los dispositivos de tu público y hacé una predicción de calentamiento antes de medir.",
+  "cuidado": "En los backends de GPU hay que liberar tensores, o la memoria se acumula.",
+  "relacionados": [
+   "clientside",
+   "modeljson",
+   "gpu"
+  ]
+ },
+ "modeljson": {
+  "explicacion": "Es el archivo principal de un modelo de TensorFlow.js: describe la arquitectura y lista los archivos binarios donde están los pesos. El navegador lo descarga primero y después busca esos fragmentos. Se genera con el conversor o al guardar desde la librería. Tenés que servirlo por HTTP junto con sus pesos, y conviene cachearlos para no descargarlos en cada visita.",
+  "cuidado": "Mover o renombrar los archivos de pesos sin actualizar las rutas rompe la carga.",
+  "relacionados": [
+   "clientside",
+   "backenddetfjs",
+   "savedmodel"
+  ]
+ },
+ "gpu": {
+  "explicacion": "Es un procesador con muchas unidades que ejecutan la misma operación sobre muchos datos a la vez. Encaja con las multiplicaciones de matrices del deep learning y por eso acelera el entrenamiento y la inferencia. Usala cuando hay suficiente cómputo en paralelo para aprovecharla. Antes de comprar más, medí dónde está el cuello de botella: si la carga de datos no la alimenta, queda esperando.",
+  "cuidado": "Su memoria es limitada, y en operaciones chicas el costo de transferir datos puede superar la ganancia.",
+  "relacionados": [
+   "throughput",
+   "underflowoverflow",
+   "lossscaling",
+   "allreduce"
+  ]
+ },
+ "underflowoverflow": {
+  "explicacion": "Son los dos límites de representar números con pocos bits: en underflow un valor demasiado chico se vuelve cero, y en overflow uno demasiado grande se vuelve infinito. Aparecen sobre todo al entrenar en float16, cuyo rango es reducido, y pueden producir gradientes perdidos o valores NaN. Se mitigan con precisión mixta, loss scaling, pesos maestros en float32 y operaciones numéricamente estables.",
+  "cuidado": "Un NaN en la pérdida también puede venir de datos malos o de una tasa de aprendizaje alta.",
+  "relacionados": [
+   "lossscaling",
+   "gpu",
+   "cuantizacion"
+  ]
+ },
+ "lossscaling": {
+  "explicacion": "Consiste en multiplicar la pérdida por un factor antes de calcular los gradientes, para que los muy chicos no se vuelvan cero en float16; después se dividen por el mismo factor antes de actualizar los pesos. La versión dinámica ajusta el factor cuando detecta desbordes. Usalo al entrenar con precisión mixta en float16; los frameworks ya lo ofrecen incorporado. Así se conserva la señal.",
+  "cuidado": "En un loop de entrenamiento propio hay que aplicar el escalado y el desescalado correctamente.",
+  "relacionados": [
+   "underflowoverflow",
+   "gpu"
+  ]
+ },
+ "batchglobal": {
+  "explicacion": "Es el total de ejemplos usados en un paso de entrenamiento distribuido, sumando todas las réplicas. Es el que determina el ruido del gradiente y la cantidad de pasos por época. Con paralelismo de datos y partes iguales, promediar los gradientes de las réplicas reproduce el gradiente del lote completo. Aclaralo siempre al configurar o comparar experimentos con distinta cantidad de dispositivos.",
+  "cuidado": "Al agrandarlo suele hacer falta revisar la tasa de aprendizaje; escalarla linealmente es una heurística, no una garantía.",
+  "relacionados": [
+   "batchporreplica",
+   "allreduce",
+   "speedup",
+   "replica"
+  ]
+ },
+ "batchporreplica": {
+  "explicacion": "Es la porción del lote global que procesa cada dispositivo: con reparto equitativo, el batch global dividido por la cantidad de réplicas. Es el que limita la memoria de cada GPU y el que ven las operaciones locales, como batch normalization sin sincronizar. Ajustalo para aprovechar el hardware sin quedarte sin memoria, y anotá siempre cuál de los dos tamaños estás informando.",
+  "cuidado": "Mantenerlo fijo al sumar dispositivos agranda el batch global y cambia el entrenamiento.",
+  "relacionados": [
+   "batchglobal",
+   "replica",
+   "allreduce"
+  ]
+ },
+ "allreduce": {
+  "explicacion": "Es la operación que combina valores de todos los dispositivos, por ejemplo sumando o promediando gradientes, y devuelve el resultado a todos. Así las réplicas aplican la misma actualización y se mantienen idénticas. La ejecutan librerías de comunicación como NCCL. Importa en entrenamiento multi-GPU porque su costo crece con el tamaño del modelo y depende de la velocidad de la interconexión.",
+  "cuidado": "Una red lenta entre máquinas puede comerse la ganancia de agregar hardware.",
+  "relacionados": [
+   "batchglobal",
+   "batchporreplica",
+   "speedup",
+   "sharding"
+  ]
+ },
+ "speedup": {
+  "explicacion": "Es el tiempo con un dispositivo dividido por el tiempo con N para el mismo trabajo. Indica cuánto se aceleró realmente al paralelizar. Lo ideal sería N, pero la comunicación, las partes secuenciales y la carga de datos suelen reducirlo. Medilo antes de escalar y calculá la eficiencia, que es el speedup dividido por N, para decidir si el costo extra conviene.",
+  "cuidado": "Compará con igual objetivo y calidad: más ejemplos por segundo no garantiza llegar antes a la misma métrica.",
+  "relacionados": [
+   "allreduce",
+   "batchglobal",
+   "throughput"
+  ]
+ },
+ "sharding": {
+  "explicacion": "Es repartir un objeto grande, como pesos o estados del optimizador, de modo que ningún dispositivo guarde todo. Resuelve que un modelo no entre en una sola GPU o TPU, algo que replicarlo con paralelismo de datos no soluciona. Cada dispositivo conserva una parte y se comunica cuando necesita las demás. Usalo en modelos grandes, con APIs como FSDP o la de sharding de JAX.",
+  "cuidado": "Cambia memoria por comunicación y complica guardar y cargar checkpoints.",
+  "relacionados": [
+   "allreduce",
+   "batchporreplica",
+   "jit"
+  ]
+ },
+ "funcionpura": {
+  "explicacion": "Es una función que devuelve lo mismo ante las mismas entradas y no modifica nada externo. JAX la necesita porque transforma funciones rastreando sus operaciones: variables globales cambiantes, mutaciones o azar oculto pueden quedar congelados o ignorados. Pasá todo lo necesario como argumento y devolvé todo como resultado, incluidas las claves aleatorias. Además facilita probar y razonar sobre el código.",
+  "cuidado": "Un print dentro de una función compilada puede ejecutarse solo al trazarla.",
+  "relacionados": [
+   "transformacion",
+   "jit",
+   "grad",
+   "vmap"
+  ]
+ },
+ "transformacion": {
+  "explicacion": "Es una función que recibe una función y devuelve otra con nuevas propiedades. En JAX, grad deriva, vmap vectoriza y jit compila, y las tres se pueden componer. Así escribís la lógica simple una sola vez y agregás capacidades sin reescribirla. En otros contextos, como el procesamiento distribuido de datos, la palabra nombra una operación que define un conjunto de datos nuevo a partir de otro.",
+  "cuidado": "En JAX las transformaciones suponen funciones puras.",
+  "relacionados": [
+   "funcionpura",
+   "grad",
+   "vmap",
+   "jit"
+  ]
+ },
+ "grad": {
+  "explicacion": "Es la transformación de JAX que toma una función de salida escalar y devuelve otra que calcula su gradiente, por defecto respecto del primer argumento. Usa diferenciación automática, así que no escribís derivadas a mano ni las aproximás numéricamente. Usala para entrenar con descenso por gradiente. Si además necesitás el valor de la pérdida en la misma llamada, existe value_and_grad.",
+  "ejemplo": "Aplicada a elevar al cuadrado, entrega una función que devuelve el doble de la entrada.",
+  "cuidado": "No sirve directamente con salidas vectoriales; para eso están las funciones de jacobiano.",
+  "relacionados": [
+   "vmap",
+   "jit",
+   "funcionpura",
+   "transformacion"
+  ]
+ },
+ "vmap": {
+  "explicacion": "Es la transformación de JAX que convierte una función pensada para un ejemplo en una que procesa un lote. Indicás sobre qué eje de cada argumento iterar y se encarga de vectorizar, sin que reescribas dimensiones ni uses un loop de Python. Es útil para predicciones por lote y para obtener gradientes por ejemplo. Se compone con grad y jit.",
+  "cuidado": "Es vectorización, no reparto automático entre dispositivos, y puede aumentar el uso de memoria.",
+  "relacionados": [
+   "grad",
+   "jit",
+   "transformacion",
+   "funcionpura"
+  ]
+ },
+ "jit": {
+  "explicacion": "Es la transformación de JAX que compila una función con XLA para el hardware disponible. La primera llamada traza y compila, por eso tarda más; las siguientes reutilizan el código compilado si coinciden formas y tipos. Usala en funciones numéricas que se llaman muchas veces. Al medir tiempos, separá la compilación y esperá a que termine el cálculo asíncrono. Compará siempre contra la versión sin compilar.",
+  "cuidado": "El control de flujo de Python que depende de valores trazados falla, y las formas cambiantes provocan recompilaciones.",
+  "relacionados": [
+   "grad",
+   "vmap",
+   "funcionpura",
+   "transformacion"
+  ]
+ },
+ "customjob": {
+  "explicacion": "Es un pedido a la nube para que ejecute tu código en las máquinas que describas, normalmente empaquetado en un contenedor o script, y libere los recursos al terminar. Resuelve entrenar fuera de tu equipo, con más hardware y sin administrar servidores. Definís tipo y cantidad de máquinas, imagen y argumentos. Probá primero en chico y estimá el costo antes de lanzar.",
+  "cuidado": "Los archivos locales de la máquina se pierden: guardá checkpoints y resultados en almacenamiento persistente.",
+  "relacionados": [
+   "contenedor",
+   "workerpool",
+   "spot",
+   "servicioadministrado"
+  ]
+ },
+ "contenedor": {
+  "explicacion": "Es un paquete que reúne tu código y sus dependencias para ejecutarlo igual en distintas máquinas. Comparte el núcleo del sistema anfitrión, por eso es más liviano que una máquina virtual. Se arranca a partir de una imagen, definida por ejemplo con un Dockerfile. Usalo para entrenar en la nube, desplegar servicios o reproducir un entorno sin instalar todo a mano.",
+  "cuidado": "Los cambios dentro del contenedor no persisten solos; fijá versiones y no metas credenciales en la imagen.",
+  "relacionados": [
+   "customjob",
+   "workerpool",
+   "servir"
+  ]
+ },
+ "workerpool": {
+  "explicacion": "Es un grupo de máquinas iguales que cumplen un rol dentro de un trabajo de entrenamiento. En Vertex AI describís cada pool con su tipo de máquina, aceleradores, cantidad de réplicas y contenedor. Separar pools permite distinguir, por ejemplo, la máquina coordinadora del resto de los trabajadores. Usá más de una máquina solo si tu código implementa entrenamiento distribuido. Probá primero con una sola máquina.",
+  "cuidado": "Pedir varias máquinas no paraleliza por sí solo y multiplica el costo.",
+  "relacionados": [
+   "customjob",
+   "contenedor",
+   "spot",
+   "allreduce"
+  ]
+ },
+ "spot": {
+  "explicacion": "Es una máquina ofrecida con descuento que el proveedor puede quitarte cuando necesita la capacidad. Sirve para abaratar trabajos tolerantes a interrupciones, como entrenamientos que guardan checkpoints y pueden retomarse desde el último. Antes de usarla, verificá que la recarga realmente funcione y que todo lo importante quede en almacenamiento persistente, fuera de la máquina. Estimá además cuánto trabajo repetirías ante cada interrupción.",
+  "cuidado": "Sin checkpoints recuperables podés perder todo el avance; no es adecuada para servicios que no toleran cortes.",
+  "relacionados": [
+   "customjob",
+   "workerpool",
+   "contenedor"
+  ]
+ },
+ "variablealeatoria": {
+  "explicacion": "Es una cantidad numérica cuyo valor depende del azar, como las llamadas que van a llegar en la próxima hora. Permite razonar sobre incertidumbre: en vez de predecir un único valor, describís cuáles son posibles y con qué probabilidad. Puede ser discreta, como un conteo, o continua, como un tiempo de espera. Elegí su distribución según el mecanismo que genera el dato.",
+  "cuidado": "La variable describe lo que puede pasar antes de observar; el número que ya mediste es una realización.",
+  "relacionados": [
+   "pmfpdf",
+   "cdf",
+   "mediamuestral"
+  ]
+ },
+ "pmfpdf": {
+  "explicacion": "Describen cómo se reparte la probabilidad de una variable aleatoria. La PMF, para variables discretas, da la probabilidad de cada valor. La PDF, para continuas, da una densidad: la probabilidad se obtiene como área bajo la curva en un intervalo, y un punto exacto tiene probabilidad cero. Usalas para comparar un modelo teórico con tus datos, con histogramas normalizados en el caso continuo.",
+  "cuidado": "Una densidad puede ser mayor que uno; no es una probabilidad.",
+  "relacionados": [
+   "cdf",
+   "variablealeatoria",
+   "mediamuestral"
+  ]
+ },
+ "cdf": {
+  "explicacion": "Sigla en inglés de función de distribución acumulada: da la probabilidad de obtener un valor menor o igual que x. Existe para variables discretas y continuas, nunca decrece y va de cero a uno. Con ella calculás probabilidades de intervalos restando dos valores, y su inversa entrega cuantiles. Usala para preguntas como la chance de no superar cierto tiempo de espera.",
+  "cuidado": "En variables discretas, distinguir menor de menor o igual cambia el resultado.",
+  "relacionados": [
+   "pmfpdf",
+   "variablealeatoria",
+   "percentile"
+  ]
+ },
+ "mediamuestral": {
+  "explicacion": "Es el promedio de las observaciones que juntaste y estima la media de la población. Como depende de qué datos salieron, también es una variable aleatoria, y su variabilidad se resume con el error estándar. El teorema central del límite explica por qué, bajo ciertas condiciones como varianza finita, su distribución se acerca a una normal al crecer la muestra.",
+  "cuidado": "Es sensible a valores extremos y no corrige un muestreo sesgado.",
+  "relacionados": [
+   "errorestandar",
+   "estimador",
+   "variablealeatoria"
+  ]
+ },
+ "h": {
+  "explicacion": "Es la hipótesis nula, habitualmente la de que no hay diferencia o efecto, que ponés a prueba. Sirve como mundo de referencia: calculás cuán raros serían tus datos si fuera cierta. Si resultan muy incompatibles con ella, la rechazás; si no, no tenés evidencia suficiente. Definila, junto con la alternativa y el nivel de significancia, antes de mirar los resultados.",
+  "cuidado": "No rechazarla no prueba que sea verdadera: puede faltar poder.",
+  "relacionados": [
+   "pvalue",
+   "falsopositivo",
+   "α",
+   "estadisticot"
+  ]
+ },
+ "errorestandar": {
+  "explicacion": "Es cuánto variaría la media muestral si repitieras el muestreo muchas veces; se estima como el desvío de la muestra dividido por la raíz de n. Resume la precisión del promedio y es la unidad en que se mide la diferencia en un test t. También permite construir intervalos de confianza. Disminuye al juntar más datos, pero lentamente, al ritmo de esa raíz.",
+  "cuidado": "No es el desvío estándar: este describe la dispersión de los datos, no la incertidumbre de la media.",
+  "relacionados": [
+   "estadisticot",
+   "mediamuestral",
+   "errorestandarse",
+   "margendeerror"
+  ]
+ },
+ "estadisticot": {
+  "explicacion": "Es la diferencia observada, respecto del valor que propone la hipótesis nula, medida en errores estándar. Un valor grande en módulo indica que la diferencia es grande comparada con el ruido de muestreo. Se contrasta con la distribución t según los grados de libertad para obtener el p-value. Usalo para comparar medias de una muestra, de dos grupos o de datos pareados.",
+  "cuidado": "Tiende a crecer con el tamaño de muestra: no mide la importancia práctica del efecto.",
+  "relacionados": [
+   "errorestandar",
+   "pvalue",
+   "gradosdelibertadgl",
+   "h"
+  ]
+ },
+ "pvalue": {
+  "explicacion": "Es la probabilidad, calculada suponiendo cierta la hipótesis nula, de obtener un estadístico tan extremo como el observado o más. Un valor chico indica que los datos encajan mal con ese supuesto. Se compara con el nivel de significancia fijado de antemano. Acompañalo con el tamaño del efecto y un intervalo, porque no dice cuán grande ni cuán importante es la diferencia.",
+  "cuidado": "No es la probabilidad de que la hipótesis nula sea cierta, y elegir tests mirando resultados lo invalida.",
+  "relacionados": [
+   "h",
+   "α",
+   "tamanodelefecto",
+   "pajustado"
+  ]
+ },
+ "gradosdelibertadgl": {
+  "explicacion": "Indican cuánta información independiente queda para estimar la variabilidad después de calcular otras cantidades con los mismos datos. En una sola muestra, para el test de la media, son n menos uno. Determinan la forma de las distribuciones t, chi-cuadrado y F: con pocos grados, la t tiene colas más pesadas y exige diferencias mayores. Cada test los calcula a su manera.",
+  "cuidado": "En Welch pueden no ser enteros, y no siempre equivalen a la cantidad de filas.",
+  "relacionados": [
+   "estadisticot",
+   "errorestandar",
+   "f",
+   "χ²"
+  ]
+ },
+ "tamanodelefecto": {
+  "explicacion": "Expresa cuán grande es una diferencia o asociación, separada de la evidencia que aporta la cantidad de datos. Puede darse en unidades originales o estandarizado, como d de Cohen, delta de Cliff o V de Cramér. Sirve para decidir si un resultado importa en la práctica. Reportalo siempre con su intervalo y con la dirección de la comparación. Eso complementa al p-value.",
+  "cuidado": "Las etiquetas de chico, mediano o grande son orientativas: interpretá según el contexto.",
+  "relacionados": [
+   "ddecohen",
+   "gdehedges",
+   "decliff",
+   "pvalue",
+   "vdecramer"
+  ]
+ },
+ "desviocombinado": {
+  "explicacion": "Es un desvío estándar común a dos grupos, obtenido promediando sus varianzas ponderadas por los grados de libertad y sacando la raíz. Se usa como unidad para estandarizar la diferencia de medias en la d de Cohen. Tiene sentido cuando es razonable pensar que ambos grupos tienen una dispersión parecida, porque combina las dos en una sola estimación. Informá cuál usaste.",
+  "cuidado": "Si las varianzas son muy distintas, la unidad pierde significado: considerá otra estandarización e informala.",
+  "relacionados": [
+   "ddecohen",
+   "gdehedges",
+   "tamanodelefecto"
+  ]
+ },
+ "ddecohen": {
+  "explicacion": "Es la diferencia entre las medias de dos grupos dividida por el desvío combinado. Dice a cuántos desvíos de distancia están, sin depender de las unidades originales, lo que permite comparar variables o estudios. Usala con datos numéricos razonablemente simétricos y dispersiones parecidas. Aclará qué grupo restaste a cuál e incluí un intervalo. Los umbrales habituales para llamarla chica o grande son apenas orientativos y dependen del dominio.",
+  "ejemplo": "Un valor de 0,5 indica que las medias están separadas por medio desvío.",
+  "cuidado": "Es sensible a atípicos y asimetría; con muestras chicas tiende a sobreestimar en magnitud.",
+  "relacionados": [
+   "gdehedges",
+   "desviocombinado",
+   "decliff",
+   "tamanodelefecto"
+  ]
+ },
+ "gdehedges": {
+  "explicacion": "Es la d de Cohen multiplicada por un factor que corrige su sesgo en muestras chicas. La corrección reduce un poco la magnitud y se vuelve casi imperceptible cuando hay muchos datos. Usala con grupos pequeños o cuando combinás estudios, como en un metaanálisis. Se interpreta igual que la d: como una diferencia de medias medida en desvíos. Aclará cuál informás.",
+  "cuidado": "Corrige el sesgo por tamaño de muestra, no problemas de asimetría, atípicos o varianzas muy distintas.",
+  "relacionados": [
+   "ddecohen",
+   "desviocombinado",
+   "tamanodelefecto"
+  ]
+ },
+ "decliff": {
+  "explicacion": "La delta de Cliff compara todos los pares formados por un dato de cada grupo y resta la proporción en que gana uno a la proporción en que gana el otro. Va de -1 a 1; cero indica que ninguno tiende a superar al otro. Solo usa el orden, así que sirve con datos ordinales, asimétricos o con atípicos, junto al test de Mann-Whitney.",
+  "cuidado": "No dice en cuántas unidades difieren, y un cero no implica distribuciones iguales.",
+  "relacionados": [
+   "u",
+   "rankbiserial",
+   "ddecohen",
+   "tamanodelefecto"
+  ]
+ },
+ "tabladecontingencia": {
+  "explicacion": "Es una tabla con los conteos de cada combinación de dos variables categóricas: una en las filas y otra en las columnas. Permite ver si la distribución de una cambia según la otra y es la entrada de los tests chi-cuadrado y exacto de Fisher. Se arma en pandas con crosstab. Mirá también los porcentajes por fila o columna para interpretarla.",
+  "cuidado": "Para el test tiene que contener conteos de observaciones independientes, no porcentajes ni promedios.",
+  "relacionados": [
+   "observadoo",
+   "esperadoe",
+   "χ²",
+   "vdecramer"
+  ]
+ },
+ "observadoo": {
+  "explicacion": "Es lo que efectivamente contaste en cada categoría o celda. En un test chi-cuadrado se compara con el conteo que esperarías si la hipótesis nula fuera cierta; las diferencias entre ambos son la materia prima del estadístico. Revisarlas celda por celda ayuda a entender dónde está la discrepancia, y no solo si existe una en el conjunto de la tabla.",
+  "cuidado": "Cada observación debe contarse una sola vez; mediciones repetidas de la misma unidad rompen la independencia.",
+  "relacionados": [
+   "esperadoe",
+   "χ²",
+   "tabladecontingencia"
+  ]
+ },
+ "esperadoe": {
+  "explicacion": "Es el conteo que verías en promedio en una celda si la hipótesis nula fuera cierta. En un test de independencia se calcula como el total de la fila por el total de la columna, dividido por el total general; en bondad de ajuste, como la proporción teórica por n. La validez de la aproximación chi-cuadrado depende de que estos valores no sean demasiado chicos.",
+  "cuidado": "Puede tener decimales; con esperados bajos usá Fisher o simulación.",
+  "relacionados": [
+   "observadoo",
+   "χ²",
+   "tabladecontingencia"
+  ]
+ },
+ "χ²": {
+  "explicacion": "Es el estadístico que suma, sobre todas las celdas, la diferencia al cuadrado entre observado y esperado dividida por el esperado. Cuanto más grande, peor coinciden los datos con la hipótesis nula. Se compara con la distribución chi-cuadrado según los grados de libertad para obtener el p-value. Usalo para independencia entre categóricas o ajuste a proporciones teóricas. Revisá antes los conteos esperados.",
+  "cuidado": "Crece con n y no mide la fuerza de la relación; tampoco demuestra causalidad.",
+  "relacionados": [
+   "observadoo",
+   "esperadoe",
+   "vdecramer",
+   "gradosdelibertadgl"
+  ]
+ },
+ "vdecramer": {
+  "explicacion": "Mide la fuerza de la asociación entre dos variables categóricas, de cero a uno. Se obtiene a partir del chi-cuadrado, corrigiendo por el tamaño de muestra y las dimensiones de la tabla. Complementa al p-value: con muchos datos, una asociación mínima puede ser significativa. Usala para comparar intensidades, y mirá después las celdas para entender el patrón. Informala siempre junto al test.",
+  "cuidado": "No tiene signo ni dirección, y su interpretación depende del tamaño de la tabla y del dominio.",
+  "relacionados": [
+   "χ²",
+   "tabladecontingencia",
+   "tamanodelefecto"
+  ]
+ },
+ "factor": {
+  "explicacion": "Es la variable categórica que define los grupos que se comparan en un ANOVA o en un experimento, como el tipo de tratamiento. Sus categorías se llaman niveles. Con un factor se estudia si cambian las medias entre niveles; con dos o más, también si interactúan. Elegilos al diseñar y asigná los niveles al azar cuando quieras sacar conclusiones causales.",
+  "cuidado": "Un número que codifica categorías debe declararse categórico para que el modelo no lo trate como cantidad.",
+  "relacionados": [
+   "interaccion",
+   "sumadecuadradosentre",
+   "f"
+  ]
+ },
+ "sumadecuadradosentre": {
+  "explicacion": "Mide cuánto se separan las medias de los grupos respecto de la media general, ponderando cada una por el tamaño de su grupo. En un ANOVA representa la variación asociada al factor. Dividida por sus grados de libertad forma el cuadrado medio que va en el numerador de F. También interviene en eta cuadrado, como proporción de la variación total.",
+  "cuidado": "Un valor grande no significa nada por sí solo: depende de las unidades, de n y del ruido interno.",
+  "relacionados": [
+   "sumadecuadradosdentro",
+   "f",
+   "factor"
+  ]
+ },
+ "sumadecuadradosdentro": {
+  "explicacion": "Suma los desvíos al cuadrado de cada dato respecto de la media de su propio grupo. Representa la variación que el factor no explica, o sea el ruido. Dividida por sus grados de libertad estima la varianza residual, que es el denominador de F. Si es grande, cuesta más detectar diferencias entre medias; bloquear o medir covariables puede reducirla. Es el piso de comparación.",
+  "cuidado": "El ANOVA clásico supone varianzas parecidas entre grupos; si no, usá Welch.",
+  "relacionados": [
+   "sumadecuadradosentre",
+   "f",
+   "factor",
+   "covariableprevia"
+  ]
+ },
+ "f": {
+  "explicacion": "Es el cociente entre la variación entre grupos y la variación dentro de ellos, cada una dividida por sus grados de libertad. Si no hubiera diferencias reales, ambas estimarían algo similar. Un valor grande sugiere que al menos una media difiere. Es el estadístico del ANOVA, que permite contrastar varios grupos a la vez sin empezar con muchas comparaciones de a dos.",
+  "cuidado": "No indica qué grupos difieren: para eso hacé comparaciones posteriores corregidas.",
+  "relacionados": [
+   "sumadecuadradosentre",
+   "sumadecuadradosdentro",
+   "factor",
+   "gradosdelibertadgl"
+  ]
+ },
+ "interaccion": {
+  "explicacion": "Hay interacción cuando el efecto de un factor cambia según el nivel de otro. Se estudia con diseños factoriales, que cruzan los niveles, y se visualiza como líneas de medias que no son paralelas. Importa porque un efecto promedio puede ocultar que algo ayuda en un grupo y perjudica en otro. Si es relevante, interpretá los efectos nivel por nivel.",
+  "ejemplo": "Una promoción que funciona en la aplicación móvil pero no en la web.",
+  "cuidado": "Detectarla suele requerir más datos que un efecto principal, y su presencia puede depender de la escala de medición.",
+  "relacionados": [
+   "factor",
+   "f",
+   "aliasing",
+   "cate"
+  ]
+ },
+ "rango": {
+  "explicacion": "Es la posición de un dato al ordenar de menor a mayor; los empates reciben habitualmente el promedio de las posiciones que ocupan. Los tests no paramétricos trabajan con rangos para depender del orden y no de las distancias, lo que reduce la influencia de valores extremos. Usalos con datos ordinales o distribuciones muy asimétricas, sabiendo que en ese paso se descartan las magnitudes.",
+  "ejemplo": "Un máximo enorme queda simplemente como el último puesto.",
+  "cuidado": "No lo confundas con el rango en el sentido de amplitud entre mínimo y máximo.",
+  "relacionados": [
+   "u",
+   "w",
+   "rankbiserial",
+   "decliff"
+  ]
+ },
+ "u": {
+  "explicacion": "Es el estadístico de Mann-Whitney: cuenta los pares, uno de cada grupo, en que un grupo supera al otro, sumando medio por cada empate. Dividido por la cantidad total de pares estima la probabilidad de superioridad. Usalo para comparar dos grupos independientes con datos ordinales o asimétricos, acompañado de un tamaño del efecto que indique la dirección. Reportá ambas cosas juntas.",
+  "cuidado": "No es en general un test de medianas, y el orden de los grupos cambia qué U se informa.",
+  "relacionados": [
+   "rango",
+   "rankbiserial",
+   "decliff",
+   "w"
+  ]
+ },
+ "w": {
+  "explicacion": "Es el estadístico del test de Wilcoxon de rangos con signo para datos pareados. Se calcula la diferencia de cada par, se ordenan las diferencias por valor absoluto y se suman los rangos de las que tienen un mismo signo. Si no hubiera desplazamiento, las sumas de ambos signos serían parecidas. Usalo como alternativa al test t pareado. Mirá las diferencias antes.",
+  "cuidado": "Supone diferencias simétricas; los ceros y empates se tratan según la opción elegida y las librerías pueden informar sumas distintas.",
+  "relacionados": [
+   "rango",
+   "u",
+   "rankbiserial",
+   "estadisticot"
+  ]
+ },
+ "rankbiserial": {
+  "explicacion": "Es un tamaño del efecto para tests de rangos, entre -1 y 1: resta a la proporción de evidencia en un sentido la proporción en el contrario. En dos grupos independientes coincide con la delta de Cliff; en datos pareados usa las sumas de rangos con signo. El signo indica la dirección. Reportalo junto al p-value de Mann-Whitney o de Wilcoxon.",
+  "cuidado": "Aclará el orden de la resta: invertir los grupos cambia el signo.",
+  "relacionados": [
+   "decliff",
+   "u",
+   "w",
+   "tamanodelefecto"
+  ]
+ },
+ "familia": {
+  "explicacion": "Es el conjunto de tests que sostienen una misma conclusión o decisión, por ejemplo todas las métricas o segmentos que revisás para declarar un hallazgo. Importa porque cuantas más pruebas hacés, más fácil es obtener un falso positivo por puro azar. La corrección por comparaciones múltiples se aplica sobre la familia completa. Definila antes de ver los datos. Documentá esa decisión junto con el análisis.",
+  "cuidado": "Achicar la familia después de mirar resultados es una forma de p-hacking.",
+  "relacionados": [
+   "fwer",
+   "fdr",
+   "pajustado",
+   "falsopositivo"
+  ]
+ },
+ "falsopositivo": {
+  "explicacion": "Es rechazar una hipótesis nula que era cierta: anunciar un efecto o asociación que no existe. Su probabilidad en un test bien aplicado se controla con el nivel alfa. Las oportunidades de cometerlo se acumulan al hacer muchas pruebas o al mirar repetidamente y frenar cuando conviene. Pensá en su costo al elegir alfa y confirmá los hallazgos importantes con datos nuevos.",
+  "cuidado": "Reducir mucho su riesgo, sin sumar datos, aumenta el de pasar por alto efectos reales.",
+  "relacionados": [
+   "α",
+   "h",
+   "fwer",
+   "fdr"
+  ]
+ },
+ "fwer": {
+  "explicacion": "Sigla de family-wise error rate: la probabilidad de cometer al menos un falso positivo en toda la familia de tests. Se controla con métodos como Bonferroni o Holm; este último rechaza al menos lo mismo que el primero sin pedir supuestos adicionales. Usalo cuando un solo hallazgo falso tiene un costo alto, como en una decisión confirmatoria. Definí antes qué tests abarca.",
+  "cuidado": "Con muchísimas pruebas resulta muy exigente y puede dejar pasar efectos reales.",
+  "relacionados": [
+   "fdr",
+   "familia",
+   "pajustado",
+   "falsopositivo"
+  ]
+ },
+ "fdr": {
+  "explicacion": "Sigla de false discovery rate: la proporción esperada de falsos entre los resultados que declarás como hallazgos. El procedimiento de Benjamini-Hochberg la controla ordenando los p-values y usando umbrales crecientes, bajo independencia o cierta dependencia positiva. Usalo en exploraciones con muchas pruebas, donde aceptás algunos falsos a cambio de detectar más efectos. Los hallazgos conviene confirmarlos después con datos nuevos o con un experimento dirigido.",
+  "cuidado": "Es una garantía en promedio sobre el procedimiento, no la proporción exacta de errores en tu lista.",
+  "relacionados": [
+   "fwer",
+   "familia",
+   "pajustado",
+   "falsopositivo"
+  ]
+ },
+ "pajustado": {
+  "explicacion": "Es un p-value transformado por una corrección de comparaciones múltiples para que puedas compararlo directamente con alfa o con el nivel q. Incorpora cuántas pruebas hiciste y el método elegido. Es práctico para informar una tabla de resultados sin cambiar el umbral en cada fila. Aclará siempre si controla FWER o FDR, porque la conclusión significa cosas distintas. Informá también la familia.",
+  "cuidado": "No es la probabilidad de que la hipótesis nula sea cierta ni de que ese hallazgo sea falso.",
+  "relacionados": [
+   "pvalue",
+   "fwer",
+   "fdr",
+   "familia"
+  ]
+ },
+ "estimador": {
+  "explicacion": "Es la regla de cálculo que aplicás a la muestra para aproximar una cantidad desconocida de la población, como la media muestral para la media poblacional. El número que obtenés es la estimación. Al cambiar la muestra cambia el resultado, así que importan su sesgo y su varianza. Acompañalo con un error estándar o un intervalo. Compará alternativas por cuánto se equivocan en promedio, por ejemplo con simulaciones.",
+  "cuidado": "Un estimador preciso sobre datos mal muestreados puede estar firmemente equivocado.",
+  "relacionados": [
+   "mediamuestral",
+   "errorestandarse",
+   "estadistico",
+   "cobertura"
+  ]
+ },
+ "errorestandarse": {
+  "explicacion": "Es el desvío de un estimador a través de repeticiones hipotéticas del muestreo: cuánto cambiaría el resultado solo por azar. Tiene fórmulas para casos como la media o una proporción, y puede aproximarse con bootstrap cuando no las hay. Usalo para expresar precisión y construir intervalos. En los casos habituales disminuye con la raíz del tamaño de muestra. Informalo junto a la estimación.",
+  "cuidado": "No incluye sesgos de medición o selección, y se subestima si ignorás la dependencia entre datos.",
+  "relacionados": [
+   "errorestandar",
+   "margendeerror",
+   "estimador",
+   "jackknife"
+  ]
+ },
+ "cobertura": {
+  "explicacion": "Es la fracción de las repeticiones del muestreo en que un método de intervalo contiene el parámetro verdadero. Un intervalo de confianza del 95 % promete esa proporción a largo plazo si se cumplen sus supuestos. Podés comprobarla por simulación, generando datos con un valor conocido y contando aciertos. Usala para comparar métodos, como Wald frente a Wilson. Es la garantía que importa.",
+  "cuidado": "No es la probabilidad de que un intervalo ya calculado contenga el parámetro.",
+  "relacionados": [
+   "margendeerror",
+   "estimador",
+   "percentile",
+   "errorestandarse"
+  ]
+ },
+ "margendeerror": {
+  "explicacion": "Es la mitad del ancho de un intervalo simétrico: lo que sumás y restás a la estimación. Suele ser un valor crítico multiplicado por el error estándar. Crece si pedís más confianza y disminuye con más datos, aproximadamente con la raíz de n. Usalo para comunicar precisión o para planificar cuántas observaciones necesitás antes de recolectarlas. Informá siempre el nivel de confianza usado.",
+  "cuidado": "Solo refleja error de muestreo, no sesgos; y los intervalos asimétricos no se resumen bien con un único margen.",
+  "relacionados": [
+   "errorestandarse",
+   "cobertura",
+   "mde"
+  ]
+ },
+ "estadistico": {
+  "explicacion": "Es cualquier número calculado a partir de la muestra: media, mediana, correlación o AUC. Como depende de los datos observados, tiene su propia distribución muestral. Cuando no existe una fórmula cómoda para su incertidumbre, el bootstrap lo recalcula en muchas remuestras; en un test de permutación se compara con los valores que toma al simular la hipótesis nula. Anotá cómo se calculó.",
+  "cuidado": "No confundas el estadístico calculado con el parámetro de la población que querés conocer.",
+  "relacionados": [
+   "estimador",
+   "remuestra",
+   "jackknife",
+   "estadisticot"
+  ]
+ },
+ "remuestra": {
+  "explicacion": "Es una muestra nueva sacada de tus propios datos, usada para imitar la variación del muestreo sin recolectar más. En bootstrap tiene el mismo tamaño que la original y se saca con reemplazo; sobre cada una recalculás el estadístico. La colección de resultados permite estimar el error estándar e intervalos. Respetá la unidad y la dependencia con que se generaron los datos.",
+  "cuidado": "Más remuestras reducen el ruido de la simulación, pero no agregan información.",
+  "relacionados": [
+   "conreemplazo",
+   "estadistico",
+   "percentile",
+   "jackknife"
+  ]
+ },
+ "conreemplazo": {
+  "explicacion": "Significa que cada dato extraído vuelve al conjunto antes del siguiente sorteo, así que puede salir repetido mientras otros quedan afuera. Es lo que hace que las remuestras bootstrap difieran entre sí aunque tengan el tamaño de la original. Si sacaras todos los datos sin reemplazo, solo cambiarías el orden y estadísticos como la media darían siempre igual. Es la base del remuestreo bootstrap.",
+  "cuidado": "En los tests de permutación, en cambio, se reordenan las etiquetas sin reemplazo.",
+  "relacionados": [
+   "remuestra",
+   "estadistico",
+   "percentile"
+  ]
+ },
+ "percentile": {
+  "explicacion": "Es el método bootstrap más directo: el intervalo se forma con los cuantiles de la distribución de estadísticos remuestreados, dejando habitualmente igual probabilidad en cada cola. Es fácil de entender y respeta los límites naturales del estadístico. Usalo como primera aproximación cuando la distribución bootstrap no muestra mucho sesgo ni asimetría. En ese caso, otros métodos como BCa suelen acercarse más a la cobertura prometida, aunque sin garantizarla.",
+  "cuidado": "Puede tener mala cobertura con muestras chicas o distribuciones muy sesgadas; compará con BCa.",
+  "relacionados": [
+   "basic",
+   "z",
+   "a",
+   "remuestra",
+   "cobertura"
+  ]
+ },
+ "basic": {
+  "explicacion": "Es un intervalo bootstrap que refleja el de tipo percentile alrededor del estimador: cada límite se obtiene como dos veces la estimación menos el cuantil del extremo opuesto. La idea es usar la distribución del error bootstrap para imitar la del error real. Es una alternativa disponible en SciPy y sirve para contrastar cuánto dependen tus conclusiones del método. Mirá la distribución antes.",
+  "cuidado": "Puede producir límites imposibles, como proporciones negativas, y en datos asimétricos moverse en dirección opuesta a BCa.",
+  "relacionados": [
+   "percentile",
+   "z",
+   "cobertura",
+   "remuestra"
+  ]
+ },
+ "z": {
+  "explicacion": "En el intervalo BCa, es la corrección de sesgo: mide cuánto está descentrada la nube bootstrap respecto de la estimación original. Se calcula transformando, con la inversa de la normal, la proporción de réplicas menores que la estimación. Si exactamente la mitad queda por debajo, vale cero. Junto con la aceleración decide qué cuantiles de la distribución bootstrap leer. La librería la calcula.",
+  "cuidado": "No es el estadístico z de un test, y no repara una muestra que no representa a la población.",
+  "relacionados": [
+   "a",
+   "percentile",
+   "jackknife",
+   "basic"
+  ]
+ },
+ "a": {
+  "explicacion": "En el intervalo BCa es la aceleración: describe cómo cambia el error estándar del estimador según el valor del parámetro, algo ligado a la asimetría. Habitualmente se estima con jackknife, mirando cuánto influye cada observación. Junto con la corrección de sesgo desplaza los cuantiles que definen el intervalo. La librería la calcula; entenderla explica por qué el intervalo queda asimétrico.",
+  "cuidado": "Estimadores no suaves o muestras muy chicas pueden dar valores inestables.",
+  "relacionados": [
+   "z",
+   "jackknife",
+   "percentile",
+   "errorestandarse"
+  ]
+ },
+ "jackknife": {
+  "explicacion": "Recalcula el estadístico dejando afuera un dato por vez. La variación entre esos resultados permite estimar el error estándar y el sesgo, y detectar observaciones muy influyentes. El intervalo BCa lo usa para calcular la aceleración. Es determinista, simple y no necesita sorteos. Usalo con estadísticos suaves, como promedios o funciones de ellos. Cuando el estadístico no cumple eso, preferí el bootstrap, que tolera más formas de cálculo.",
+  "cuidado": "Funciona mal con estadísticos no suaves, como la mediana, y con datos dependientes requiere dejar afuera bloques.",
+  "relacionados": [
+   "a",
+   "remuestra",
+   "errorestandarse",
+   "estadistico"
+  ]
+ },
+ "controlayvarianteb": {
+  "explicacion": "Son los dos grupos de un experimento asignados al azar: el control recibe lo actual y la variante, el cambio que querés evaluar. La aleatorización equilibra en promedio las características, observadas o no, de modo que una diferencia puede atribuirse al cambio. Definí de antemano la unidad de asignación, la métrica principal y la duración del experimento. Sin eso, el análisis posterior no lo arregla.",
+  "cuidado": "Si un grupo influye en el otro o el reparto falla, la comparación deja de ser confiable.",
+  "relacionados": [
+   "α",
+   "mde",
+   "srm",
+   "poder1"
+  ]
+ },
+ "α": {
+  "explicacion": "Es el nivel de significancia: la probabilidad que aceptás de declarar un efecto cuando no existe. Se fija antes del experimento y funciona como umbral para el p-value. Un valor menor da menos falsos positivos, pero exige más datos para conservar el mismo poder. Elegilo según cuánto cuesta equivocarte, por ejemplo al lanzar algo que en realidad no mejora nada.",
+  "cuidado": "Mirar resultados repetidamente o probar muchas métricas infla el riesgo real por encima del nominal.",
+  "relacionados": [
+   "falsopositivo",
+   "poder1",
+   "pvalue",
+   "frontera"
+  ]
+ },
+ "poder1": {
+  "explicacion": "Es la probabilidad de detectar un efecto que sí existe, de un tamaño determinado; beta es el riesgo de no detectarlo. Depende del efecto, la variabilidad, el tamaño de muestra y alfa. Calculalo antes de experimentar para saber cuántos datos necesitás. Un estudio con poco poder puede perder mejoras valiosas y exagerar las que resultan significativas. Fijalo junto con el efecto mínimo.",
+  "cuidado": "Calcular el poder con el efecto observado, después del experimento, no agrega información útil.",
+  "relacionados": [
+   "mde",
+   "α",
+   "tamanodelefecto",
+   "margendeerror"
+  ]
+ },
+ "mde": {
+  "explicacion": "Sigla de minimum detectable effect: el efecto más chico que te interesa detectar con el poder y el alfa elegidos. Une la decisión de negocio con el tamaño de muestra: pedir detectar un efecto de la mitad de tamaño requiere aproximadamente cuatro veces más datos. Fijalo antes, pensando qué mejora justificaría actuar, y aclará si es absoluto o relativo. Registralo en el plan.",
+  "cuidado": "No es el efecto que esperás obtener ni un límite por debajo del cual nunca saldrá significativo.",
+  "relacionados": [
+   "poder1",
+   "α",
+   "cuped",
+   "margendeerror"
+  ]
+ },
+ "srm": {
+  "explicacion": "Sigla de sample ratio mismatch: el reparto de usuarios observado se aparta del planificado más de lo que explica el azar. Señala fallas de asignación, registro o filtrado que pueden sesgar todo el experimento. Se revisa con un test chi-cuadrado de bondad de ajuste antes de mirar cualquier resultado. Si aparece, investigá la causa antes de concluir nada. Es un control de calidad obligatorio.",
+  "cuidado": "Corregir los pesos sin entender el origen no recupera necesariamente la comparabilidad.",
+  "relacionados": [
+   "controlayvarianteb",
+   "χ²",
+   "observadoo",
+   "esperadoe"
+  ]
+ },
+ "covariableprevia": {
+  "explicacion": "Es una variable medida antes del experimento, como el gasto del mes anterior. Como el tratamiento no pudo modificarla, puede usarse para explicar parte de la variación entre usuarios y así estimar el efecto con más precisión. Elegí una muy correlacionada con la métrica, disponible para la mayoría de las unidades, y definila de antemano. Es el insumo principal de la técnica CUPED.",
+  "cuidado": "Usar algo medido después de la asignación puede sesgar el efecto; contemplá además a los usuarios sin historial.",
+  "relacionados": [
+   "cuped",
+   "mde",
+   "sumadecuadradosdentro"
+  ]
+ },
+ "cuped": {
+  "explicacion": "Es una técnica de reducción de varianza para experimentos: resta de la métrica la parte que una covariable previa ya explicaba, usando un coeficiente estimado y la covariable centrada en su media. Después se comparan los grupos sobre la métrica ajustada. Con menos ruido, alcanzás igual poder con menos datos. La ganancia depende del cuadrado de la correlación entre covariable y métrica.",
+  "cuidado": "Sin correlación no ayuda, y la covariable no debe estar afectada por el tratamiento.",
+  "relacionados": [
+   "covariableprevia",
+   "mde",
+   "poder1",
+   "controlayvarianteb"
+  ]
+ },
+ "miradalook": {
+  "explicacion": "Es cada análisis de datos parciales en el que podrías decidir frenar el experimento. Si en cada mirada usás el umbral habitual, las oportunidades de equivocarte se acumulan y suben los falsos positivos. Los diseños secuenciales planifican las miradas, o cómo ir gastando alfa en ellas, con umbrales ajustados. Usalos cuando terminar antes tiene valor real. Fijá el plan antes.",
+  "cuidado": "Cortar temprano también tiende a sobreestimar el efecto observado.",
+  "relacionados": [
+   "frontera",
+   "pvaluesiemprevalido",
+   "α",
+   "falsopositivo"
+  ]
+ },
+ "frontera": {
+  "explicacion": "Es el valor que el estadístico z debe superar para declarar un efecto en una mirada determinada de un diseño secuencial. Se calcula con reglas fijadas de antemano para que el riesgo total de falso positivo no pase de alfa. Algunas, como O'Brien-Fleming, son muy exigentes al principio; la de Pocock reparte la exigencia de forma más pareja. Usá una librería probada.",
+  "cuidado": "Cambiar la regla o decidir las miradas según lo observado puede invalidar la garantía.",
+  "relacionados": [
+   "miradalook",
+   "α",
+   "pvaluesiemprevalido"
+  ]
+ },
+ "pvaluesiemprevalido": {
+  "explicacion": "Es un p-value construido para seguir siendo válido aunque mires continuamente y frenes cuando quieras. Métodos como mSPRT lo logran acumulando evidencia con una garantía que cubre todos los momentos a la vez. Usalo en paneles que se consultan a cada rato o en experimentos sin una duración fija. El precio suele ser menos potencia que con un diseño de muestra fija.",
+  "cuidado": "Sigue dependiendo de supuestos como una asignación correcta, y no corrige el uso de muchas métricas.",
+  "relacionados": [
+   "miradalook",
+   "frontera",
+   "pvalue",
+   "α"
+  ]
+ },
+ "aliasing": {
+  "explicacion": "Es la confusión entre dos efectos que un diseño no puede separar porque sus columnas varían exactamente juntas. Ocurre en los factoriales fraccionales, que ahorran corridas probando solo una parte de las combinaciones. La resolución del diseño indica qué efectos quedan mezclados. Revisalo antes de ejecutar y procurá que lo importante solo se confunda con términos que puedas suponer despreciables.",
+  "cuidado": "El análisis posterior no puede deshacer la mezcla sin corridas adicionales o supuestos.",
+  "relacionados": [
+   "interaccion",
+   "factor"
+  ]
+ },
+ "tratamientot": {
+  "explicacion": "Es la variable que podrías cambiar y cuyo efecto querés conocer: una campaña, un remedio o un precio. Definirla con precisión implica decir qué versiones se comparan, para quién y cuándo. En un experimento se asigna al azar; en datos observacionales suele depender de otras variables y hay que ajustar. Sin esa definición, la pregunta causal queda ambigua. Escribilo antes de modelar.",
+  "cuidado": "Atributos que no se pueden intervenir de forma clara hacen difícil interpretar un efecto.",
+  "relacionados": [
+   "resultadoy",
+   "confounder",
+   "ate",
+   "instrumento"
+  ]
+ },
+ "resultadoy": {
+  "explicacion": "Es la variable que querés saber si cambia por el tratamiento, como las compras o la recuperación de un paciente. Definí cómo y en qué plazo se mide antes de analizar, siempre después del tratamiento. Para cada unidad solo observás el resultado bajo lo que realmente recibió; el que habría tenido con la otra opción queda como contrafactual. Anotalo en el plan.",
+  "cuidado": "Elegir la métrica o el plazo después de ver los datos favorece conclusiones falsas.",
+  "relacionados": [
+   "tratamientot",
+   "contrafactual",
+   "ate"
+  ]
+ },
+ "dag": {
+  "explicacion": "Sigla de directed acyclic graph: un grafo de flechas dirigidas sin ciclos. En causalidad, cada flecha dice que algo causa otra cosa y permite decidir qué variables conviene controlar y cuáles no. En ingeniería de datos y MLOps representa tareas y sus dependencias, para ejecutarlas en un orden válido. Dibujalo antes de modelar o de programar el pipeline. Hacelo con alguien que conozca el dominio.",
+  "cuidado": "En causalidad, las flechas ausentes son supuestos fuertes y el grafo no se demuestra solo con los datos.",
+  "relacionados": [
+   "confounder",
+   "collider",
+   "mediador",
+   "workflow"
+  ]
+ },
+ "confounder": {
+  "explicacion": "Es una variable que causa a la vez el tratamiento y el resultado, y por eso crea una asociación que puede confundirse con un efecto. Se controla ajustando por ella o estratificando, y la aleatorización del tratamiento corta su influencia sobre la asignación. Identificalos con conocimiento del dominio y un DAG antes de elegir variables de control. Hacelo antes de mirar coeficientes.",
+  "ejemplo": "La temporada puede influir tanto en la publicidad como en las ventas.",
+  "cuidado": "Solo podés ajustar por los que medís; los ocultos siguen sesgando aunque el modelo prediga muy bien.",
+  "relacionados": [
+   "collider",
+   "mediador",
+   "dag",
+   "instrumento"
+  ]
+ },
+ "collider": {
+  "explicacion": "Es una variable en la que chocan dos flechas, es decir, causada por otras dos. Por sí solo ese camino no transmite asociación, pero si controlás el collider o filtrás por él, abrís una relación espuria entre sus causas. Reconocerlo evita agregar controles dañinos o trabajar con muestras seleccionadas que fabrican correlaciones donde no había ninguna. El DAG ayuda a detectarlo.",
+  "ejemplo": "Mirando solo a quienes fueron admitidos, dos méritos que influyen en la admisión pueden parecer relacionados negativamente.",
+  "cuidado": "Más variables de control no siempre es mejor.",
+  "relacionados": [
+   "confounder",
+   "mediador",
+   "dag"
+  ]
+ },
+ "mediador": {
+  "explicacion": "Es una variable que está en el camino causal entre tratamiento y resultado: el tratamiento la cambia y ella cambia el resultado. Si querés el efecto total, no la controles, porque bloquearías parte de lo que buscás medir. Estudiarla sirve para entender el mecanismo, mediante un análisis de mediación que requiere supuestos adicionales a los del efecto total. Decidí primero qué efecto querés.",
+  "ejemplo": "Un anuncio aumenta las visitas al sitio y esas visitas aumentan las compras.",
+  "cuidado": "Controlarlo puede además introducir sesgo si hay causas ocultas del mediador y del resultado.",
+  "relacionados": [
+   "confounder",
+   "collider",
+   "dag"
+  ]
+ },
+ "instrumento": {
+  "explicacion": "Es una variable que empuja al tratamiento, que solo afecta al resultado a través de él y que además es independiente de los confounders no observados. Permite estimar un efecto causal cuando no podés controlar todo, por ejemplo con mínimos cuadrados en dos etapas. Buscalo en sorteos, incentivos asignados al azar o cambios de reglas. Justificá cada supuesto con conocimiento del contexto.",
+  "cuidado": "La exclusión y la independencia no se prueban solo con datos, y un instrumento débil da estimaciones inestables.",
+  "relacionados": [
+   "confounder",
+   "tratamientot",
+   "dag"
+  ]
+ },
+ "nuisance": {
+  "explicacion": "Es un modelo o cantidad auxiliar que necesitás para estimar el efecto, aunque no sea lo que querés informar. En DoubleML son, por ejemplo, la predicción del resultado y la del tratamiento a partir de las covariables. Se aprenden con modelos flexibles y se usan para descontar lo que X explica, con cross-fitting para evitar que el sobreajuste contamine la estimación.",
+  "cuidado": "Predecir bien los nuisances no elimina los confounders que no mediste.",
+  "relacionados": [
+   "plr",
+   "ate",
+   "confounder",
+   "cate"
+  ]
+ },
+ "plr": {
+  "explicacion": "Sigla de partially linear regression: modela el resultado como un efecto theta multiplicado por el tratamiento, más una función cualquiera de las covariables y un error. La parte del efecto queda interpretable y el resto puede aprenderse con machine learning. DoubleML la estima restando al resultado y al tratamiento lo que X predice, y relacionando los residuos. Es un punto de partida interpretable.",
+  "cuidado": "Supone esa forma lineal para el efecto y, para leerlo como causal, que no haya confounders ocultos.",
+  "relacionados": [
+   "nuisance",
+   "ate",
+   "cate",
+   "confounder"
+  ]
+ },
+ "ate": {
+  "explicacion": "Sigla de average treatment effect: el efecto promedio del tratamiento en la población, o sea la diferencia esperada entre que todos lo reciban y que nadie lo reciba. Un experimento aleatorizado permite estimarlo comparando medias; con datos observacionales requiere supuestos de identificación explícitos. Usalo para decidir sobre medidas que se aplican a todos por igual. Es una de las preguntas causales más comunes en la práctica.",
+  "cuidado": "Puede esconder efectos opuestos entre subgrupos: un promedio cercano a cero no implica que no afecte a nadie.",
+  "relacionados": [
+   "cate",
+   "uplift",
+   "tratamientot",
+   "contrafactual"
+  ]
+ },
+ "cate": {
+  "explicacion": "Sigla de conditional average treatment effect: el efecto promedio para quienes tienen determinadas características. Sirve para saber para quién funciona mejor una intervención y para personalizar decisiones. Se estima con meta-learners, DoubleML o causal forests, bajo los mismos supuestos causales que el efecto promedio. Informalo con intervalos y validalo fuera de la muestra de entrenamiento. Sirve para priorizar a quién tratar.",
+  "cuidado": "Es un promedio de un grupo, no el efecto individual observado; en subgrupos chicos puede ser muy ruidoso.",
+  "relacionados": [
+   "ate",
+   "uplift",
+   "nuisance",
+   "interaccion"
+  ]
+ },
+ "did": {
+  "explicacion": "Difference-in-differences estima un efecto comparando dos cambios: cuánto varió el grupo tratado entre antes y después, menos cuánto varió el control. Así descuenta las diferencias fijas entre grupos y las tendencias comunes a ambos. Usalo cuando una política o un cambio alcanza a unos y no a otros, y tenés datos previos y posteriores de los dos. Mirá las series antes de estimar.",
+  "ejemplo": "Una función lanzada solo en una región, comparada con otra donde no se lanzó.",
+  "cuidado": "Depende de tendencias paralelas; las adopciones en momentos distintos requieren estimadores adecuados.",
+  "relacionados": [
+   "paralleltrends",
+   "eventstudy",
+   "contrafactual",
+   "ate"
+  ]
+ },
+ "paralleltrends": {
+  "explicacion": "Es el supuesto de que, sin tratamiento, el grupo tratado y el control habrían cambiado lo mismo. Permite usar la evolución del control como referencia en difference-in-differences. No exige que los niveles sean iguales, solo que los cambios lo fueran. Argumentalo con conocimiento del contexto y revisando las trayectorias previas, por ejemplo con un event study. Explicitalo al informar el resultado.",
+  "cuidado": "No se puede probar: tendencias previas parecidas ayudan, pero no garantizan lo que habría pasado después.",
+  "relacionados": [
+   "did",
+   "eventstudy",
+   "contrafactual"
+  ]
+ },
+ "contrafactual": {
+  "explicacion": "Es lo que habría pasado si la misma unidad hubiera recibido otra opción, algo que no se puede observar. Es el problema central de la inferencia causal: el efecto compara lo ocurrido con ese mundo alternativo. Experimentos, grupos de control, difference-in-differences o controles sintéticos son formas de aproximarlo, generalmente en promedio y bajo ciertos supuestos. Preguntate siempre contra qué estás comparando.",
+  "cuidado": "El antes de una unidad no es automáticamente su contrafactual, porque otras cosas también cambian.",
+  "relacionados": [
+   "did",
+   "ate",
+   "paralleltrends",
+   "resultadoy"
+  ]
+ },
+ "eventstudy": {
+  "explicacion": "Es un análisis que estima el efecto período por período alrededor del momento del tratamiento, respecto de un período de referencia. Muestra si el efecto aparece de inmediato, crece o se apaga, y si ya había diferencias antes. Usalo junto con difference-in-differences. Coeficientes previos cercanos a cero hacen más creíble el supuesto de tendencias paralelas. Acompañá el gráfico con los intervalos de cada período.",
+  "cuidado": "No ver pre-tendencias puede deberse a poco poder, y la adopción escalonada exige métodos apropiados.",
+  "relacionados": [
+   "did",
+   "paralleltrends",
+   "contrafactual"
+  ]
+ },
+ "uplift": {
+  "explicacion": "Es cuánto cambia la probabilidad de un resultado a causa de tratar, no cuán probable es el resultado. Sirve para elegir a quién enviar una campaña: conviene quien cambia su conducta gracias a ella, no quien compraría igual. Se aprende idealmente con datos de tratamiento aleatorizado, comparando predicciones con y sin tratar. Se evalúa con curvas Qini o por tramos.",
+  "cuidado": "No se observa por persona y el AUC de compra no mide su calidad; además puede ser negativo.",
+  "relacionados": [
+   "cate",
+   "ate",
+   "tratamientot",
+   "controlayvarianteb"
+  ]
+ }
+}

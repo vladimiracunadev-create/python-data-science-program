@@ -1,0 +1,1833 @@
+{
+  "entropiainformationgain": {
+    "explicacion": "La entropía resuelve la pregunta de cómo medir cuán mezcladas están las clases dentro de un nodo. Vale cero cuando todas las muestras son de una sola clase y crece a medida que las proporciones se emparejan. El árbol prueba cortes y elige el que más baja la entropía ponderada de los hijos respecto del padre: esa baja es la ganancia de información. Usala con criterion igual a entropy cuando quieras comparar contra Gini; en general vas a obtener árboles muy parecidos, así que no suele ser lo primero que conviene tunear.",
+    "cuidado": "Una ganancia alta en entrenamiento no garantiza que el corte generalice; en nodos con pocas muestras puede estar capturando ruido.",
+    "relacionados": [
+      "gini",
+      "impureza",
+      "criterion",
+      "cart"
+    ]
+  },
+  "nodo": {
+    "explicacion": "Un nodo es cada punto de decisión de un árbol y resuelve la tarea de dividir las filas en grupos más homogéneos. Evalúa una sola condición del tipo columna menor o igual que un umbral: las filas que la cumplen bajan a la izquierda y las demás a la derecha. El primer nodo es la raíz y los que ya no preguntan son hojas. Conviene mirar los nodos al visualizar un árbol, porque ahí ves qué columnas usa, con qué umbrales y cuántas muestras sostienen cada decisión.",
+    "ejemplo": "Un nodo podría preguntar si la edad es menor o igual a cierto umbral y mandar cada fila a una de dos ramas.",
+    "cuidado": "Los nodos profundos suelen tener muy pocas muestras y sus reglas son poco confiables.",
+    "relacionados": [
+      "hoja",
+      "cart",
+      "impureza",
+      "profundidadmaxdepth"
+    ]
+  },
+  "hojaleaf": {
+    "explicacion": "La hoja es el lugar donde el árbol deja de preguntar y entrega una respuesta. En clasificación predice la clase más frecuente entre las muestras de entrenamiento que llegaron hasta ella, y usa la proporción de cada clase como probabilidad estimada. En regresión responde con el promedio. Mirá las hojas cuando quieras entender qué tan respaldada está una predicción: una hoja con muchas muestras ofrece una estimación más estable que una con apenas unas pocas.",
+    "cuidado": "Una hoja pura con muy pocas muestras devuelve probabilidad uno, pero esa certeza es engañosa.",
+    "relacionados": [
+      "nodo",
+      "hojaderegresion",
+      "minsamplesleaf",
+      "impureza"
+    ]
+  },
+  "profundidadmaxdepth": {
+    "explicacion": "La profundidad mide cuántas preguntas encadenadas hay desde la raíz hasta la hoja más lejana, y es la forma más directa de controlar cuán complejo es un árbol. Cada nivel permite partir los grupos anteriores y capturar interacciones más finas. Si no ponés un tope, CART sigue cortando hasta que las hojas quedan puras o no se puede dividir más, y memoriza el entrenamiento. Limitala con max_depth cuando notes mucha distancia entre el error de entrenamiento y el de validación, y elegí el valor con validación cruzada.",
+    "cuidado": "Un tope demasiado bajo produce subajuste: el árbol no llega a capturar patrones reales.",
+    "relacionados": [
+      "maxdepth",
+      "sobreajuste",
+      "prepruning",
+      "hojaleaf"
+    ]
+  },
+  "criterion": {
+    "explicacion": "Es el hiperparámetro de los árboles de scikit-learn que define con qué función se juzga la calidad de cada corte. En clasificación podés elegir gini, que es el valor por defecto, o entropy. En cada nodo el algoritmo prueba columnas y umbrales y se queda con el que más reduce la impureza medida con esa función. Usalo como ajuste secundario: antes conviene regular la profundidad y el mínimo de muestras por hoja, que suelen cambiar mucho más el resultado que el criterio elegido.",
+    "cuidado": "Los árboles de regresión usan otros criterios, como el error cuadrático; gini y entropy no aplican ahí.",
+    "relacionados": [
+      "gini",
+      "entropiainformationgain",
+      "cart",
+      "impureza"
+    ]
+  },
+  "decisionboundaryaxisaligned": {
+    "explicacion": "Describe la forma de las fronteras que puede dibujar un árbol. Como cada corte compara una sola columna contra un umbral, la línea que separa es siempre perpendicular a ese eje, y al encadenar cortes el espacio queda dividido en rectángulos. Entenderlo te explica cuándo un árbol va a sufrir: si la separación real es diagonal, la aproxima con una escalera de muchos cortes. En esos casos podés crear una columna que combine las originales, rotar los datos o probar un modelo lineal.",
+    "ejemplo": "Para separar puntos según si x1 es mayor que x2, agregar la columna x1 menos x2 permite resolverlo con un solo corte.",
+    "cuidado": "Los árboles son sensibles a rotaciones: girar un poco los datos puede cambiar mucho la estructura aprendida.",
+    "relacionados": [
+      "cart",
+      "nodo",
+      "funcionescalonada",
+      "componenteprincipal"
+    ]
+  },
+  "hoja": {
+    "explicacion": "Es el final de un camino dentro del árbol: cuando una fila llega ahí, no hay más preguntas y el modelo responde. Resuelve cómo convertir una partición del espacio en una predicción. La respuesta se calcula con las filas de entrenamiento que cayeron en esa hoja: la clase más repetida si clasificás, el promedio si hacés regresión. La cantidad de hojas indica cuántas respuestas distintas puede dar el árbol, por eso limitarla es una manera práctica de frenar la complejidad.",
+    "cuidado": "Todas las filas que caen en la misma hoja reciben la misma predicción, aunque sean bastante distintas entre sí.",
+    "relacionados": [
+      "hojaleaf",
+      "nodo",
+      "hojaderegresion",
+      "maxleafnodes"
+    ]
+  },
+  "impureza": {
+    "explicacion": "La impureza responde a la pregunta de cuánto se mezclan las clases dentro de un grupo de filas, y le da al árbol un número para comparar cortes. Un nodo con una sola clase tiene impureza cero; uno repartido en partes iguales tiene la máxima. Para cada corte posible se promedia la impureza de los dos hijos según su tamaño, y se elige el que más la reduce respecto del padre. Se mide con Gini o entropía en clasificación y es la base de la importancia MDI.",
+    "cuidado": "Reducir impureza en entrenamiento no significa mejorar en datos nuevos.",
+    "relacionados": [
+      "gini",
+      "entropiainformationgain",
+      "mdi",
+      "cart"
+    ]
+  },
+  "gini": {
+    "explicacion": "El índice de Gini es la medida de impureza que usa CART por defecto. Se calcula como uno menos la suma de las proporciones de cada clase elevadas al cuadrado, y se puede leer como la probabilidad de equivocarte si etiquetaras una fila del nodo al azar según esas proporciones. Vale cero si hay una sola clase. El árbol elige el corte que deja hijos con menor Gini ponderado. Es barato de calcular porque no necesita logaritmos.",
+    "ejemplo": "Con dos clases repartidas mitad y mitad, Gini vale 0,5; con una sola clase vale 0.",
+    "cuidado": "No lo confundas con el coeficiente Gini de desigualdad o de ranking: es otra métrica.",
+    "relacionados": [
+      "entropiainformationgain",
+      "impureza",
+      "criterion",
+      "cart"
+    ]
+  },
+  "cart": {
+    "explicacion": "CART es el algoritmo con el que scikit-learn construye árboles de clasificación y regresión. Resuelve cómo armar reglas a partir de datos: en cada nodo prueba columnas y umbrales, elige el corte binario que más reduce la impureza o el error, y repite el proceso en cada hijo hasta cumplir un criterio de parada. Usalo cuando necesites un modelo interpretable, que no exige escalar las columnas y capta relaciones no lineales, o como pieza de bosques y boosting.",
+    "cuidado": "Un árbol solo es inestable: cambios chicos en los datos pueden producir reglas muy distintas.",
+    "relacionados": [
+      "vorazgreedy",
+      "gini",
+      "nodo",
+      "randomforest"
+    ]
+  },
+  "vorazgreedy": {
+    "explicacion": "Una estrategia voraz toma en cada paso la mejor decisión disponible sin evaluar lo que vendrá después. En los árboles se usa porque encontrar el árbol óptimo completo es computacionalmente inviable: se elige el corte que más reduce la impureza ahora, se fija y se sigue con los hijos. Es rápido y suele funcionar bien, pero puede perder combinaciones en las que un primer corte parece inútil y recién habilita una gran mejora más abajo. Los ensambles atenúan parte de esa limitación.",
+    "ejemplo": "En un patrón tipo XOR, ningún corte inicial mejora mucho por sí solo, aunque dos cortes seguidos separen las clases.",
+    "cuidado": "Voraz no garantiza el mejor árbol posible.",
+    "relacionados": [
+      "cart",
+      "impureza",
+      "randomforest",
+      "prepruning"
+    ]
+  },
+  "maxdepth": {
+    "explicacion": "Es el hiperparámetro que fija cuántos niveles puede tener un árbol. Resuelve el crecimiento sin control: con el valor por defecto None, el árbol sigue hasta lograr hojas puras o hasta que lo frene otra restricción, y tiende a memorizar. Al fijar un tope, solo sobreviven las preguntas más cercanas a la raíz, que son las que organizan los grupos más grandes. Es barato y muy influyente, así que conviene ajustarlo primero, comparando varios valores con validación cruzada.",
+    "ejemplo": "Podés probar con GridSearchCV valores entre 3 y 10 y mirar dónde deja de mejorar la validación.",
+    "cuidado": "En bosques aleatorios los árboles profundos son normales; no copies sin probar los topes de un árbol individual.",
+    "relacionados": [
+      "profundidadmaxdepth",
+      "minsamplesleaf",
+      "maxleafnodes",
+      "prepruning"
+    ]
+  },
+  "minsamplessplit": {
+    "explicacion": "Define cuántas muestras necesita un nodo para que el árbol intente dividirlo. Sirve para evitar reglas construidas sobre grupos diminutos, donde cualquier diferencia puede ser casualidad. Si el nodo tiene menos muestras que el mínimo, queda como hoja. Con el valor por defecto, dos, casi cualquier nodo se puede partir. Subilo cuando veas ramas muy específicas o sobreajuste, y buscá el valor con validación cruzada junto con los otros límites del árbol.",
+    "cuidado": "No controla el tamaño de los hijos: un nodo grande puede partirse dejando una hoja con una sola muestra. Para eso está min_samples_leaf.",
+    "relacionados": [
+      "minsamplesleaf",
+      "maxdepth",
+      "prepruning",
+      "sobreajuste"
+    ]
+  },
+  "minsamplesleaf": {
+    "explicacion": "Establece cuántas muestras, como mínimo, tienen que quedar en cada hoja después de un corte. Evita que el árbol aísle casos individuales para acertarlos de memoria. Cualquier corte que dejaría un hijo por debajo del mínimo se descarta. El efecto es una frontera más suave en clasificación y predicciones menos extremas en regresión. Es especialmente útil cuando querés probabilidades más estables, porque cada una se calcula sobre un grupo con cierto tamaño. Ajustalo con validación cruzada.",
+    "cuidado": "Con clases muy desbalanceadas, un mínimo alto puede impedir que el árbol aísle la clase minoritaria.",
+    "relacionados": [
+      "minsamplessplit",
+      "maxdepth",
+      "hojaleaf",
+      "sobreajuste"
+    ]
+  },
+  "maxleafnodes": {
+    "explicacion": "Pone un tope a la cantidad total de hojas del árbol y así controla su complejidad de manera más flexible que la profundidad. Cuando lo fijás, el árbol crece primero por donde hay mayor reducción de impureza, no nivel por nivel, hasta alcanzar el límite. El resultado puede ser desbalanceado: una rama muy desarrollada y otra corta. Usalo cuando quieras un modelo con una cantidad acotada de reglas, fácil de explicar, o como alternativa a max_depth en la búsqueda de hiperparámetros.",
+    "cuidado": "Si combinás tope de hojas y de profundidad, puede que uno de los dos nunca llegue a actuar.",
+    "relacionados": [
+      "maxdepth",
+      "leafwise",
+      "prepruning",
+      "hoja"
+    ]
+  },
+  "maxfeatures": {
+    "explicacion": "Indica cuántas columnas se consideran al buscar cada corte. Por defecto un árbol individual mira todas. Si lo bajás, en cada nodo se sortea un subconjunto y el mejor corte se elige solo entre esas candidatas. Eso hace que los árboles de un ensamble sean distintos entre sí, porque una columna muy fuerte ya no domina todos los primeros cortes, y además acelera el entrenamiento. Es la idea central de Random Forest; ajustalo cuando busques reducir la correlación entre árboles.",
+    "ejemplo": "Valores habituales a probar son sqrt y log2.",
+    "cuidado": "En un árbol solo, restringir columnas puede empeorar el resultado; su beneficio aparece al promediar muchos.",
+    "relacionados": [
+      "randomforest",
+      "correlacion",
+      "diversidad",
+      "extratrees"
+    ]
+  },
+  "ccpalphacostcomplexitypruning": {
+    "explicacion": "Permite podar un árbol después de hacerlo crecer, cobrando un costo por su tamaño. Se busca el subárbol que minimiza el error medido por las impurezas de las hojas más alfa por la cantidad de hojas. Una rama se conserva solo si la mejora que aporta compensa las hojas que agrega. Con alfa cero no se poda y al aumentarlo el árbol se achica. Usalo cuando quieras una poda con fundamento: obtené los alfas candidatos con cost_complexity_pruning_path y elegí uno con validación cruzada.",
+    "cuidado": "No elijas alfa mirando el conjunto de test, porque esa evaluación dejaría de ser imparcial.",
+    "relacionados": [
+      "postpruning",
+      "ccpalpha",
+      "validacioncruzadacv",
+      "sobreajuste"
+    ]
+  },
+  "prepruning": {
+    "explicacion": "La pre-poda evita el sobreajuste frenando el árbol mientras se construye. Antes de aceptar un corte se revisan restricciones como la profundidad máxima, las muestras mínimas por nodo o por hoja y la cantidad máxima de hojas; si alguna no se cumple, esa rama se detiene. Es rápida, porque nunca llega a construir lo que no vas a usar, y es la opción práctica más común. Usala como primer recurso y ajustá los límites con validación cruzada.",
+    "cuidado": "Al ser voraz, puede cortar antes de llegar a una división muy útil que estaba un nivel más abajo.",
+    "relacionados": [
+      "prepoda",
+      "postpruning",
+      "maxdepth",
+      "minsamplesleaf"
+    ]
+  },
+  "postpruning": {
+    "explicacion": "La post-poda deja que el árbol crezca completo y recién después elimina las ramas que no justifican su complejidad. En scikit-learn se hace con ccp_alpha: se calcula la secuencia de alfas posibles y se evalúa cada uno con validación cruzada. Tiene la ventaja de ver la estructura entera antes de decidir, por lo que no descarta de entrada divisiones que habilitan mejoras posteriores. Conviene cuando podés pagar el cómputo extra y querés una selección más fundamentada que fijar límites a mano.",
+    "cuidado": "Requiere varios ajustes, así que en datasets grandes puede resultar costosa.",
+    "relacionados": [
+      "prepruning",
+      "ccpalphacostcomplexitypruning",
+      "postpoda",
+      "validacioncruzadacv"
+    ]
+  },
+  "sobreajuste": {
+    "explicacion": "Ocurre cuando un modelo aprende detalles accidentales del entrenamiento como si fueran patrones reales. Se reconoce porque el error en entrenamiento es muy bajo mientras el de validación es bastante mayor. Aparece con modelos demasiado flexibles, pocos datos o demasiadas columnas ruidosas. Para combatirlo podés conseguir más datos, limitar la complejidad, regularizar o promediar varios modelos. Conviene vigilarlo siempre comparando contra datos que el modelo no usó para ajustarse.",
+    "ejemplo": "Un árbol sin límites puede acertar todo el entrenamiento y fallar bastante en filas nuevas.",
+    "cuidado": "Mirar solo la métrica de entrenamiento no permite detectarlo.",
+    "relacionados": [
+      "overfitting",
+      "regularizacion",
+      "prepoda",
+      "validacion"
+    ]
+  },
+  "prepoda": {
+    "explicacion": "Es la manera de limitar un árbol durante su crecimiento para que no llegue a memorizar. Se fijan de antemano condiciones de parada, como cuántos niveles puede tener o cuántas filas debe conservar cada hoja, y cuando un corte las viola no se realiza. Es simple y ahorra tiempo de entrenamiento. Usala como punto de partida con cualquier árbol y compará algunos valores en validación, porque límites demasiado estrictos dejan al modelo sin capacidad para captar el patrón.",
+    "cuidado": "Una pre-poda excesiva produce subajuste.",
+    "relacionados": [
+      "prepruning",
+      "postpoda",
+      "maxdepth",
+      "sobreajuste"
+    ]
+  },
+  "postpoda": {
+    "explicacion": "Consiste en construir primero un árbol grande y después recortar las ramas que aportan poco. Resuelve el problema de decidir a ciegas cuándo parar: se puede juzgar cada rama una vez que se ve todo lo que cuelga de ella. En scikit-learn se controla con ccp_alpha, un precio por hoja que determina cuánto se recorta. Usala cuando la pre-poda no te convenza y puedas elegir ese precio con validación cruzada.",
+    "cuidado": "Podar mucho puede dejar un árbol demasiado simple, incluso reducido a la raíz.",
+    "relacionados": [
+      "postpruning",
+      "prepoda",
+      "ccpalpha",
+      "ccpalphacostcomplexitypruning"
+    ]
+  },
+  "ccpalpha": {
+    "explicacion": "Es el precio que le cobrás al árbol por cada hoja cuando lo podás. Si una rama mejora el ajuste menos de lo que cuesta mantener sus hojas, se elimina. Con valor cero no hay poda; a medida que sube, el árbol queda más chico y simple. Sirve para regular complejidad con un solo número en lugar de combinar varios límites. Elegilo probando los candidatos que devuelve cost_complexity_pruning_path y quedándote con el que mejor valida.",
+    "cuidado": "El valor adecuado depende de cada dataset; no conviene reutilizar uno de otro problema.",
+    "relacionados": [
+      "ccpalphacostcomplexitypruning",
+      "postpoda",
+      "hoja",
+      "validacioncruzadacv"
+    ]
+  },
+  "validacioncruzadacv": {
+    "explicacion": "La validación cruzada estima cómo va a rendir un modelo sin depender de una única partición afortunada o desafortunada. Divide el entrenamiento en varios pliegues, ajusta con todos menos uno, evalúa en el que quedó afuera y rota hasta usar cada pliegue. El promedio sirve para comparar modelos o hiperparámetros, y la dispersión muestra cuánto varía el resultado. Usala sobre todo con datos limitados, y reservá un test aparte para la evaluación final.",
+    "cuidado": "Con series temporales o filas agrupadas necesitás particiones que respeten el orden o los grupos, o vas a filtrar información.",
+    "relacionados": [
+      "crossvalidationcv",
+      "stratifiedkfold",
+      "fold",
+      "leakage"
+    ]
+  },
+  "regresion": {
+    "explicacion": "Es el tipo de tarea supervisada en la que querés predecir una cantidad numérica y no una categoría. El modelo aprende la relación entre las columnas de entrada y un valor conocido, y luego estima ese valor para filas nuevas. Se evalúa midiendo cuánto se aleja la predicción de la realidad, por ejemplo con MAE o RMSE. Usala cuando las distancias entre respuestas tienen sentido: equivocarse por poco es mejor que equivocarse por mucho.",
+    "ejemplo": "Estimar el precio de una vivienda a partir de su superficie y ubicación es un problema de regresión.",
+    "cuidado": "La regresión logística, pese a su nombre, se usa para clasificar.",
+    "relacionados": [
+      "hojaderegresion",
+      "msedeunnodo",
+      "rmse",
+      "extrapolar"
+    ]
+  },
+  "hojaderegresion": {
+    "explicacion": "Es la forma en que un árbol produce números. Cuando una fila llega a una hoja, el modelo responde con el promedio del valor objetivo de las filas de entrenamiento que terminaron allí. El árbol elige sus cortes para que esos grupos tengan valores parecidos, de modo que el promedio los represente bien. Es útil para captar relaciones no lineales sin transformar columnas, aunque la predicción cambia a saltos y no de forma continua.",
+    "ejemplo": "Si en una hoja quedaron los valores 10, 12 y 14, predice 12.",
+    "cuidado": "Con hojas muy chicas el promedio sigue al ruido; subí min_samples_leaf para estabilizarlo.",
+    "relacionados": [
+      "msedeunnodo",
+      "funcionescalonada",
+      "extrapolar",
+      "minsamplesleaf"
+    ]
+  },
+  "msedeunnodo": {
+    "explicacion": "Mide cuán dispersos están los valores objetivo dentro de un nodo de regresión. Se calcula como el promedio de las diferencias al cuadrado entre cada valor y la media del nodo, que es justamente lo que la hoja predeciría. El árbol evalúa cada corte posible y elige el que deja hijos con menor MSE ponderado por su tamaño. Cumple el mismo papel que Gini en clasificación. Al elevar al cuadrado, los errores grandes pesan mucho.",
+    "cuidado": "Los valores atípicos pueden arrastrar los cortes; si molestan, considerá un criterio basado en error absoluto.",
+    "relacionados": [
+      "hojaderegresion",
+      "regresion",
+      "impureza",
+      "msemeansquarederror"
+    ]
+  },
+  "funcionescalonada": {
+    "explicacion": "Describe la forma de las predicciones de un árbol de regresión: el resultado se mantiene constante dentro de cada región y cambia de golpe al cruzar un umbral. Esto pasa porque todas las filas de una misma hoja reciben el mismo promedio. Entenderlo ayuda a decidir cuándo usar árboles: son buenos para cambios bruscos, pero aproximan con escalones las relaciones suaves. Promediar muchos árboles, como en un bosque, produce escalones más finos y una curva más pareja.",
+    "cuidado": "No esperes que un árbol continúe una tendencia entre escalones ni más allá de los datos.",
+    "relacionados": [
+      "hojaderegresion",
+      "extrapolar",
+      "decisionboundaryaxisaligned",
+      "randomforest"
+    ]
+  },
+  "extrapolar": {
+    "explicacion": "Extrapolar es predecir para entradas que quedan fuera del rango observado al entrenar. Es riesgoso porque no hay evidencia de cómo se comporta la relación allí. Los árboles y bosques repiten valores aprendidos en el borde, así que no pueden continuar una tendencia creciente. Un modelo lineal sí la prolonga, aunque nada asegura que sea correcta. Antes de confiar en una predicción, compará la entrada con los rangos de entrenamiento.",
+    "ejemplo": "Un árbol entrenado con ventas de ciertos años no proyectará por sí solo un crecimiento para años posteriores.",
+    "cuidado": "Una buena métrica en validación aleatoria no dice nada sobre el desempeño fuera de rango.",
+    "relacionados": [
+      "funcionescalonada",
+      "regresion",
+      "hojaderegresion",
+      "drift"
+    ]
+  },
+  "ensemble": {
+    "explicacion": "Un ensamble combina varios modelos para que respondan juntos y reduzcan errores que uno solo cometería. Funciona porque, si los integrantes aciertan razonablemente y se equivocan en lugares distintos, al votar o promediar parte de los errores se compensa. Hay varias familias: voting, bagging, boosting y stacking, que difieren en cómo se entrenan y combinan. Usalo cuando necesites mejorar el rendimiento y puedas aceptar más cómputo, memoria y menor interpretabilidad.",
+    "cuidado": "Combinar modelos casi idénticos aporta muy poco.",
+    "relacionados": [
+      "modelobase",
+      "diversidad",
+      "bagging",
+      "stackingstackedgeneralization"
+    ]
+  },
+  "modelobase": {
+    "explicacion": "Es cada uno de los modelos que integran un ensamble. Puede ser del mismo tipo, como los árboles de un bosque, o de familias distintas, como en voting y stacking. Cada uno produce su predicción y el ensamble decide cómo combinarlas. Lo que conviene que aporte depende del método: en bagging, modelos flexibles cuya variabilidad se promedia; en boosting, modelos simples que corrigen de a poco. Elegilos pensando en la calidad individual y en que se equivoquen distinto.",
+    "cuidado": "Un modelo base muy malo puede perjudicar la combinación, sobre todo cuando todos pesan igual.",
+    "relacionados": [
+      "ensemble",
+      "modelodebil",
+      "diversidad",
+      "baselearnersnivel0"
+    ]
+  },
+  "votohard": {
+    "explicacion": "Es la forma más simple de combinar clasificadores: cada uno elige una clase y gana la que junta más votos. Sirve cuando los modelos no entregan probabilidades o cuando no confiás en ellas. En scikit-learn se usa con VotingClassifier y voting igual a hard. Conviene combinar modelos de familias distintas, porque así es más probable que sus errores no coincidan. La desventaja es que ignora la seguridad de cada voto: una decisión dudosa pesa igual que una muy firme.",
+    "ejemplo": "Si dos modelos dicen spam y uno dice no spam, el resultado es spam.",
+    "cuidado": "Con cantidad par de votantes pueden darse empates.",
+    "relacionados": [
+      "votosoft",
+      "ensemble",
+      "diversidad",
+      "stackingvsvoting"
+    ]
+  },
+  "votosoft": {
+    "explicacion": "Combina clasificadores promediando las probabilidades que asigna cada uno a cada clase y eligiendo la de mayor promedio. A diferencia del voto hard, tiene en cuenta cuán seguro está cada modelo, y por eso suele rendir mejor. Requiere que todos implementen predict_proba; por ejemplo, en SVC tenés que habilitar la opción de probabilidades. Usalo cuando las probabilidades de los integrantes sean razonablemente confiables, y evaluá pesos distintos si algunos modelos son claramente mejores.",
+    "cuidado": "Un modelo mal calibrado y demasiado seguro puede dominar el promedio.",
+    "relacionados": [
+      "votohard",
+      "calibracion",
+      "ensemble",
+      "stackingvsvoting"
+    ]
+  },
+  "diversidad": {
+    "explicacion": "En un ensamble, diversidad significa que los modelos no fallan en las mismas filas. Es lo que hace útil combinarlos: si todos cometen el mismo error, el promedio lo repite. Podés generarla usando algoritmos distintos, muestras distintas de filas, subconjuntos de columnas o aleatoriedad en los cortes. Al diseñar un ensamble, no mires solo la precisión individual; revisá también cuán parecidas son sus predicciones o sus errores en validación.",
+    "cuidado": "Más diversidad no ayuda si se logra empeorando mucho a cada modelo.",
+    "relacionados": [
+      "correlacion",
+      "ensemble",
+      "maxfeatures",
+      "bagging"
+    ]
+  },
+  "baggingbootstrapaggregating": {
+    "explicacion": "Bagging reduce la inestabilidad de modelos que cambian mucho con los datos. Genera varias muestras del entrenamiento sorteando filas con reemplazo, ajusta el mismo algoritmo en cada una y combina las respuestas por promedio o voto. Como cada modelo ve una versión algo distinta, sus fluctuaciones se compensan parcialmente y baja la varianza, con poco efecto sobre el sesgo. Usalo con modelos de alta varianza, como árboles profundos; además se puede entrenar en paralelo.",
+    "cuidado": "Con modelos muy estables o con mucho sesgo, la mejora suele ser escasa.",
+    "relacionados": [
+      "pasting",
+      "outofbagoobscore",
+      "randomforest",
+      "bootstrap"
+    ]
+  },
+  "pasting": {
+    "explicacion": "Pasting es la variante de bagging en la que cada muestra de entrenamiento se extrae sin reemplazo, así que una fila aparece a lo sumo una vez dentro de cada modelo. Los modelos se ajustan sobre subconjuntos distintos y sus respuestas se combinan por voto o promedio. Usalo cuando tengas muchos datos y puedas entrenar cada modelo con una fracción. En scikit-learn se activa con bootstrap igual a False y max_samples menor que el total; compará contra bagging en validación.",
+    "cuidado": "Sin reemplazo y con max_samples igual a todo el conjunto, todos los modelos ven las mismas filas.",
+    "relacionados": [
+      "baggingbootstrapaggregating",
+      "baggingclassifier",
+      "diversidad",
+      "conreemplazo"
+    ]
+  },
+  "outofbagoobscore": {
+    "explicacion": "Permite estimar el error de un ensamble con bagging sin apartar un conjunto de validación. Como el muestreo con reemplazo, del mismo tamaño que el entrenamiento, deja afuera cerca del 37 por ciento de las filas en cada modelo, cada fila puede predecirse usando solo los modelos que no la vieron. Al puntuar esas predicciones se obtiene una medida de generalización. Activalo con oob_score igual a True para comparar configuraciones rápido, especialmente cuando los datos son escasos.",
+    "cuidado": "Requiere bootstrap, y con filas dependientes o series temporales puede ser demasiado optimista. No reemplaza un test final.",
+    "relacionados": [
+      "ooboutofbag",
+      "oob",
+      "baggingclassifier",
+      "validacioncruzadacv"
+    ]
+  },
+  "baggingclassifier": {
+    "explicacion": "Es el meta-estimador de scikit-learn para aplicar bagging o pasting a casi cualquier clasificador. Le pasás el modelo base y la cantidad de copias, y él sortea los datos, entrena cada una y combina las respuestas. Con max_samples definís el tamaño de cada muestra, con bootstrap si hay reemplazo y con oob_score la evaluación out-of-bag. Usalo cuando quieras estabilizar un modelo variable que no tiene un ensamble propio; con n_jobs podés paralelizar.",
+    "ejemplo": "BaggingClassifier con un árbol como estimator y n_jobs igual a menos uno entrena las copias usando todos los núcleos.",
+    "cuidado": "Para árboles, RandomForestClassifier agrega sorteo de columnas por nodo y suele ser la opción más directa.",
+    "relacionados": [
+      "baggingbootstrapaggregating",
+      "pasting",
+      "outofbagoobscore",
+      "nestimators"
+    ]
+  },
+  "randompatches": {
+    "explicacion": "Es una variante de ensamble que sortea a la vez filas y columnas para cada modelo base. Así cada integrante aprende de un recorte distinto del dataset, lo que aumenta la diversidad y reduce el costo de cada ajuste. En BaggingClassifier se controla con max_samples, max_features y las opciones bootstrap y bootstrap_features. Resulta útil cuando hay muchas columnas, como en imágenes u otros datos de alta dimensión, y entrenar cada modelo con todo sería caro.",
+    "cuidado": "Si recortás demasiado, cada modelo queda con muy poca información y sube el sesgo.",
+    "relacionados": [
+      "randomsubspaces",
+      "baggingclassifier",
+      "maxfeatures",
+      "diversidad"
+    ]
+  },
+  "randomsubspaces": {
+    "explicacion": "Consiste en entrenar cada modelo del ensamble con todas las filas pero solo una parte de las columnas. Sirve para que los modelos se apoyen en señales distintas y no dependan siempre de las mismas variables dominantes. En BaggingClassifier se configura sin muestreo de instancias y con max_features menor que el total. Usalo cuando tengas muchas columnas con información redundante. A diferencia de Random Forest, el sorteo se hace una vez por modelo y no en cada nodo.",
+    "cuidado": "Si pocas columnas concentran toda la señal, varios modelos quedarán sin ellas y rendirán mal.",
+    "relacionados": [
+      "randompatches",
+      "maxfeatures",
+      "randomforest",
+      "baggingclassifier"
+    ]
+  },
+  "nestimators": {
+    "explicacion": "Es la cantidad de modelos que componen un ensamble. En bagging y bosques, agregar más reduce la variación del promedio hasta que la mejora se aplana; a partir de ahí solo pagás más tiempo y memoria. En boosting actúa distinto: cada modelo corrige a los anteriores, así que demasiados pueden sobreajustar. Elegilo mirando la curva de validación u OOB, y en boosting combinalo con learning_rate y early stopping.",
+    "cuidado": "No asumas que más siempre es mejor: depende del tipo de ensamble.",
+    "relacionados": [
+      "earlystopping",
+      "learningrate",
+      "randomforest",
+      "outofbagoobscore"
+    ]
+  },
+  "bagging": {
+    "explicacion": "Bagging es entrenar varios modelos sobre muestras bootstrap, sorteadas con reemplazo, y combinar lo que responden. Resuelve la inestabilidad: un modelo muy sensible a los datos cambia bastante de una muestra a otra, y al promediar esas variaciones se suavizan. Cada modelo se entrena por separado, por lo que se puede paralelizar. Usalo cuando un modelo sobreajuste por alta varianza. Es la base de Random Forest, que agrega además un sorteo de columnas.",
+    "cuidado": "No corrige un modelo que subajusta.",
+    "relacionados": [
+      "baggingbootstrapaggregating",
+      "bootstrap",
+      "randomforest",
+      "ooboutofbag"
+    ]
+  },
+  "ooboutofbag": {
+    "explicacion": "Se llama out-of-bag a las filas que, por azar del muestreo con reemplazo, un modelo del ensamble no recibió al entrenar. Para ese modelo funcionan como datos nuevos. Juntando para cada fila las predicciones de los modelos que no la usaron, se obtiene una estimación del error sin separar validación. Es práctico para evaluar bagging y bosques mientras los entrenás, sobre todo si no querés sacrificar datos.",
+    "cuidado": "Solo existe cuando el muestreo deja filas afuera; no la confundas con las predicciones out-of-fold de la validación cruzada.",
+    "relacionados": [
+      "outofbagoobscore",
+      "oob",
+      "bagging",
+      "outoffoldoof"
+    ]
+  },
+  "correlacion": {
+    "explicacion": "En ensambles, la correlación rho indica cuánto se parecen las respuestas o errores de dos modelos. Importa porque determina cuánto puede ayudar promediar: si están muy correlacionados, fallan juntos y la varianza del promedio baja poco aunque agregues muchos. Random Forest la reduce sorteando filas y columnas. Revisala cuando sumar modelos ya no mejore, y buscá más variedad en datos, columnas o algoritmos sin deteriorar demasiado a cada integrante.",
+    "cuidado": "La correlación entre modelos no es lo mismo que la correlación entre columnas del dataset.",
+    "relacionados": [
+      "diversidad",
+      "maxfeatures",
+      "randomforest",
+      "ensemble"
+    ]
+  },
+  "randomforest": {
+    "explicacion": "Random Forest corrige la inestabilidad de los árboles individuales. Entrena muchos árboles, cada uno sobre una muestra bootstrap, y en cada nodo permite elegir el corte solo entre un subconjunto aleatorio de columnas. Luego promedia las respuestas. Ese doble azar hace que los árboles se parezcan menos y baja la varianza. Es una muy buena opción inicial para datos tabulares: necesita poca preparación, no exige escalado y ofrece estimación OOB e importancias.",
+    "cuidado": "No extrapola en regresión y su importancia por impureza puede favorecer columnas con muchos valores distintos.",
+    "relacionados": [
+      "extratrees",
+      "bagging",
+      "maxfeatures",
+      "mdi"
+    ]
+  },
+  "extratrees": {
+    "explicacion": "Extra Trees es un ensamble de árboles que lleva la aleatoriedad un paso más allá que Random Forest. En cada nodo sortea columnas candidatas y además sortea un umbral para cada una, en lugar de buscar el mejor; después se queda con el corte más conveniente entre esos. Así entrena más rápido y diversifica los árboles, a cambio de algo más de sesgo. Probalo como alternativa al bosque aleatorio y compará en validación.",
+    "cuidado": "En scikit-learn, por defecto no usa bootstrap, por lo que no hay OOB salvo que lo actives.",
+    "relacionados": [
+      "randomforest",
+      "maxfeatures",
+      "diversidad",
+      "ensemble"
+    ]
+  },
+  "oob": {
+    "explicacion": "OOB es la evaluación de un bosque usando, para cada fila, únicamente los árboles que no la tuvieron en su muestra de entrenamiento. Resuelve cómo medir generalización sin apartar datos: como el bootstrap deja filas afuera de cada árbol, casi todas quedan sin ver por una parte del bosque. En scikit-learn se activa con oob_score. Usalo para comparar configuraciones o decidir cuántos árboles alcanzan, y conservá un test para el resultado final.",
+    "cuidado": "Con muy pocos árboles, algunas filas casi no reciben votos OOB y la estimación es ruidosa.",
+    "relacionados": [
+      "ooboutofbag",
+      "outofbagoobscore",
+      "randomforest",
+      "nestimators"
+    ]
+  },
+  "feature": {
+    "explicacion": "Una feature es una columna de entrada que describe algún aspecto de cada observación y que el modelo usa para predecir. Puede ser numérica, categórica o derivada de otras. Su calidad condiciona mucho lo que el modelo puede aprender, por eso conviene revisarlas, transformarlas y crear nuevas con conocimiento del problema. Asegurate de que cada una esté disponible en el momento de predecir, tal como estará en producción.",
+    "ejemplo": "En un modelo de precios de viviendas, la superficie y el barrio son features.",
+    "cuidado": "Una columna que contiene información del resultado futuro produce fuga de datos.",
+    "relacionados": [
+      "featurex",
+      "featureengineering",
+      "targetleakage",
+      "importancia"
+    ]
+  },
+  "importancia": {
+    "explicacion": "La importancia resume en un número cuánto usa o necesita un modelo cada columna. Sirve para explorar, depurar, detectar fugas y comunicar de qué dependen las predicciones. Hay varios métodos y miden cosas distintas: MDI mira las reducciones de impureza en entrenamiento, la permutación mide cuánto empeora el modelo al desordenar una columna y SHAP reparte cada predicción. Compará más de uno antes de sacar conclusiones o eliminar variables.",
+    "cuidado": "Importancia no implica causalidad, y columnas correlacionadas pueden repartirse u ocultarse el mérito.",
+    "relacionados": [
+      "mdi",
+      "permutacion",
+      "valordeshapley",
+      "feature"
+    ]
+  },
+  "mdi": {
+    "explicacion": "MDI, disminución media de impureza, es la importancia que traen los árboles y bosques en feature_importances_. Suma, para cada columna, cuánto bajó la impureza en los cortes que la usaron, ponderando por las muestras afectadas, y promedia entre árboles. Sale casi gratis al terminar de entrenar, así que sirve como primera mirada. Para decisiones importantes contrastala con importancia por permutación calculada sobre datos de validación.",
+    "cuidado": "Favorece columnas con muchos valores posibles y, al calcularse con entrenamiento, puede premiar ruido memorizado.",
+    "relacionados": [
+      "importancia",
+      "permutacion",
+      "impureza",
+      "randomforest"
+    ]
+  },
+  "permutacion": {
+    "explicacion": "La importancia por permutación pregunta cuánto depende el modelo ya entrenado de una columna. Mezcla al azar los valores de esa columna, rompiendo su relación con el resultado, y mide cuánto cae la métrica; se repite varias veces y se promedia. Funciona con cualquier modelo y conviene aplicarla sobre validación, para reflejar utilidad en datos no vistos. En scikit-learn está en permutation_importance.",
+    "ejemplo": "Si al mezclar una columna la métrica casi no cambia, el modelo no la necesita demasiado en esas condiciones.",
+    "cuidado": "Con columnas correlacionadas puede dar importancias bajas a ambas, porque una sustituye a la otra.",
+    "relacionados": [
+      "importancia",
+      "mdi",
+      "correlacion",
+      "explicacionglobal"
+    ]
+  },
+  "prediccionbase": {
+    "explicacion": "Es el punto de partida contra el que se explica una predicción en SHAP: lo que el modelo diría en promedio sin conocer las columnas de esa fila, calculado sobre datos de referencia. A partir de ahí cada columna suma o resta una contribución, y la base más todas ellas reconstruye la salida del modelo para el caso. Revisala siempre al leer una explicación, porque define respecto de qué se está comparando.",
+    "ejemplo": "Si la base es 50 y las contribuciones son más 8 y menos 3, la salida explicada es 55.",
+    "cuidado": "Cambiar los datos de referencia cambia la base y las contribuciones.",
+    "relacionados": [
+      "valordeshapley",
+      "explicacionlocal",
+      "logodds",
+      "coalicion"
+    ]
+  },
+  "valordeshapley": {
+    "explicacion": "El valor de Shapley reparte de manera justa, entre las columnas, la diferencia entre una predicción y la predicción base. La idea viene de la teoría de juegos: se mide cuánto aporta una columna al sumarse a distintos subconjuntos de las demás y se promedian esos aportes con ponderaciones específicas. Un valor positivo empuja la salida hacia arriba y uno negativo hacia abajo. Usalo para explicar casos concretos; TreeExplainer lo calcula eficientemente en modelos de árboles.",
+    "cuidado": "Explica el comportamiento del modelo, no las causas del fenómeno real.",
+    "relacionados": [
+      "prediccionbase",
+      "coalicion",
+      "explicacionlocal",
+      "logodds"
+    ]
+  },
+  "coalicion": {
+    "explicacion": "En SHAP, una coalición es un subconjunto de columnas que se consideran conocidas mientras las demás se tratan como desconocidas. Permite medir el aporte de una columna: se compara la salida esperada con la coalición con y sin ella. Como ese aporte depende de qué otras ya estaban, se promedia sobre muchas coaliciones. La cantidad posible crece exponencialmente con las columnas, por eso en la práctica se usan algoritmos específicos para árboles o aproximaciones.",
+    "cuidado": "La forma de simular las columnas desconocidas influye en el resultado, sobre todo si están correlacionadas.",
+    "relacionados": [
+      "valordeshapley",
+      "prediccionbase",
+      "explicacionlocal"
+    ]
+  },
+  "explicacionlocal": {
+    "explicacion": "Una explicación local responde por qué el modelo produjo una salida determinada para un caso concreto. Con SHAP muestra cuánto empujó cada columna desde la predicción base hasta el valor final, y se puede ver en un gráfico de cascada. Usala para revisar errores puntuales, justificar una decisión ante quien la recibe o detectar que el modelo se apoya en algo indebido. Para entender el comportamiento general necesitás juntar muchas.",
+    "cuidado": "No extrapoles lo que explica un caso al resto de la población.",
+    "relacionados": [
+      "explicacionglobal",
+      "valordeshapley",
+      "prediccionbase"
+    ]
+  },
+  "explicacionglobal": {
+    "explicacion": "Una explicación global describe cómo se comporta el modelo en conjunto: qué columnas pesan más y en qué dirección suelen empujar. Con SHAP se arma resumiendo muchas explicaciones locales, por ejemplo promediando el valor absoluto de las contribuciones o graficándolas todas juntas. Usala para auditar, comunicar y detectar dependencias sospechosas antes de desplegar. Complementala mirando casos individuales, porque el resumen puede ocultar comportamientos distintos entre grupos.",
+    "cuidado": "Promediar contribuciones con signo puede cancelar efectos opuestos y hacer parecer irrelevante una columna.",
+    "relacionados": [
+      "explicacionlocal",
+      "importancia",
+      "valordeshapley",
+      "permutacion"
+    ]
+  },
+  "logodds": {
+    "explicacion": "Los log-odds son el logaritmo del cociente entre la probabilidad de un evento y la de que no ocurra. Muchos clasificadores, como la regresión logística o el boosting, suman contribuciones en esa escala, que no tiene límites, y al final la convierten en probabilidad con la sigmoide. Es clave al leer SHAP: las contribuciones pueden estar expresadas en log-odds, no en puntos de probabilidad. Convertí la suma completa, no cada aporte por separado.",
+    "ejemplo": "Un log-odds de cero equivale a una probabilidad de 0,5.",
+    "cuidado": "El mismo aporte en log-odds cambia la probabilidad de forma distinta según el punto de partida.",
+    "relacionados": [
+      "odds",
+      "sigmoide",
+      "logit",
+      "valordeshapley"
+    ]
+  },
+  "modelodebil": {
+    "explicacion": "Un modelo débil es uno muy simple que acierta apenas mejor que adivinar. El boosting se basa en que muchos de ellos, entrenados en cadena y bien combinados, pueden formar un modelo muy preciso. El ejemplo típico es un árbol de una sola pregunta. Cada nuevo integrante se concentra en lo que todavía falla. Usar modelos débiles permite avanzar de a pasos pequeños y controlar la complejidad con la cantidad de iteraciones.",
+    "ejemplo": "Un tocón de decisión, un árbol de profundidad uno, es el modelo base clásico de AdaBoost.",
+    "cuidado": "Con modelos base demasiado complejos, el boosting puede sobreajustar muy rápido.",
+    "relacionados": [
+      "secuencial",
+      "pesodeunafila",
+      "learningrate",
+      "modelobase"
+    ]
+  },
+  "secuencial": {
+    "explicacion": "Describe cómo trabaja el boosting: los modelos se entrenan uno detrás de otro y cada uno considera los errores acumulados hasta ese momento. AdaBoost da más peso a las filas mal clasificadas; el gradient boosting ajusta cada modelo para reducir la pérdida que queda. Esto permite corregir sesgo progresivamente, a diferencia del bagging, cuyos modelos son independientes. La contracara es que la secuencia de modelos no se puede entrenar en paralelo del mismo modo.",
+    "cuidado": "Al insistir en los errores, puede terminar persiguiendo etiquetas mal puestas o valores atípicos.",
+    "relacionados": [
+      "modelodebil",
+      "pesodeunafila",
+      "bagging",
+      "earlystopping"
+    ]
+  },
+  "pesodeunafila": {
+    "explicacion": "Es un número que indica cuánta atención debe prestar el siguiente modelo a cada observación. En AdaBoost todas empiezan igual; después de cada ronda, las mal clasificadas ganan peso y las acertadas pierden importancia relativa, de modo que el próximo modelo se esfuerce en los casos difíciles. En scikit-learn muchos estimadores aceptan sample_weight para recibir esos pesos. Entenderlo ayuda a explicar por qué AdaBoost es sensible a datos ruidosos.",
+    "cuidado": "Una fila mal etiquetada puede acumular mucho peso y distorsionar las rondas siguientes.",
+    "relacionados": [
+      "secuencial",
+      "modelodebil",
+      "pesodeclase"
+    ]
+  },
+  "learningrate": {
+    "explicacion": "En boosting, el learning rate define qué fracción de la corrección propuesta por cada nuevo árbol se incorpora al modelo. Valores chicos hacen que se avance con cautela: suelen generalizar mejor, pero requieren más árboles. Valores grandes aprenden rápido y pueden sobreajustar o volverse inestables. Ajustalo siempre junto con la cantidad de árboles; una práctica útil es fijar un valor moderado y dejar que early stopping determine cuántas iteraciones hacen falta.",
+    "cuidado": "Bajar la tasa sin aumentar las iteraciones suele dejar el modelo subajustado.",
+    "relacionados": [
+      "earlystopping",
+      "nestimators",
+      "secuencial",
+      "learningrateeta"
+    ]
+  },
+  "earlystopping": {
+    "explicacion": "El early stopping evita seguir entrenando cuando ya no mejora lo que importa. En boosting se observa el error de validación a medida que se agregan árboles y se conserva la cantidad en la que fue mínimo; con una paciencia se detiene tras varias rondas sin progreso. Ahorra cómputo y limita el sobreajuste. Usalo en cualquier entrenamiento iterativo que permita evaluar sobre datos separados.",
+    "cuidado": "El conjunto usado para frenar ya influyó en el modelo: no lo reutilices como test final.",
+    "relacionados": [
+      "patience",
+      "learningrate",
+      "nestimators",
+      "mejorepoca"
+    ]
+  },
+  "histograma": {
+    "explicacion": "En las librerías de boosting, el histograma agrupa los valores de cada columna numérica en una cantidad limitada de cajones. En lugar de evaluar un corte entre cada par de valores distintos, el algoritmo acumula gradientes por cajón y prueba solo los límites entre ellos. Eso reduce mucho el tiempo y la memoria con una pérdida de precisión generalmente pequeña. Es especialmente útil con datasets grandes; lo usan LightGBM, XGBoost en modo hist y HistGradientBoosting.",
+    "cuidado": "Muy pocos cajones pueden ocultar umbrales importantes. No lo confundas con el gráfico de histograma.",
+    "relacionados": [
+      "leafwise",
+      "levelwise",
+      "arbolsimetrico",
+      "histogram"
+    ]
+  },
+  "levelwise": {
+    "explicacion": "Crecimiento level-wise significa construir el árbol piso por piso: se dividen los nodos de un mismo nivel antes de pasar al siguiente. Produce árboles equilibrados, cuya complejidad se controla bien con la profundidad máxima. Es la estrategia tradicional de XGBoost por defecto. Conviene cuando preferís un comportamiento más conservador. Como gasta divisiones también en ramas que aportan poco, puede necesitar más hojas que el crecimiento leaf-wise para lograr la misma reducción de pérdida.",
+    "cuidado": "Equilibrado no significa que no pueda sobreajustar: limitá la profundidad.",
+    "relacionados": [
+      "leafwise",
+      "arbolsimetrico",
+      "maxdepth",
+      "histograma"
+    ]
+  },
+  "leafwise": {
+    "explicacion": "El crecimiento leaf-wise elige, en cada paso, la hoja cuya división más reduce la pérdida, sin importar en qué nivel esté. Así concentra la capacidad donde hay más error y suele aprender rápido; es característico de LightGBM. El resultado son árboles asimétricos que pueden volverse muy profundos en una rama. Controlalo con la cantidad máxima de hojas y el mínimo de datos por hoja, particularmente cuando el dataset es chico.",
+    "cuidado": "En pocos datos sobreajusta con facilidad si dejás muchas hojas.",
+    "relacionados": [
+      "levelwise",
+      "maxleafnodes",
+      "histograma",
+      "vorazgreedy"
+    ]
+  },
+  "arbolsimetrico": {
+    "explicacion": "En un árbol simétrico, u oblivious, todos los nodos de un mismo nivel usan la misma columna y el mismo umbral. Es la estructura característica de CatBoost. Esa restricción hace cada árbol menos flexible, lo que actúa como regularización, y permite predecir muy rápido porque el camino se resume en una secuencia fija de respuestas. Es atractivo cuando necesitás inferencia veloz y resultados robustos sin demasiado ajuste.",
+    "cuidado": "Cada árbol por sí solo expresa menos que uno asimétrico de igual profundidad.",
+    "relacionados": [
+      "levelwise",
+      "leafwise",
+      "targetstatistics",
+      "regularizacion"
+    ]
+  },
+  "hessianoh": {
+    "explicacion": "El hessiano es la segunda derivada de la pérdida respecto de la predicción: indica cuánto se curva en cada fila. XGBoost y librerías similares lo usan junto al gradiente para decidir cuánto corregir y evaluar cortes. El gradiente señala la dirección y el hessiano pondera el tamaño del paso según la curvatura. Además, restricciones como min_child_weight se basan en la suma de hessianos de una hoja. Importa especialmente si escribís una pérdida propia.",
+    "ejemplo": "Para la pérdida cuadrática con factor un medio, el hessiano vale uno en todas las filas.",
+    "cuidado": "Si definís una pérdida personalizada, un hessiano mal calculado puede volver inestable el entrenamiento.",
+    "relacionados": [
+      "gradienteg",
+      "learningrate",
+      "secuencial",
+      "hessianodiagonal"
+    ]
+  },
+  "targetstatistics": {
+    "explicacion": "Las target statistics convierten una categoría en un número que resume el valor objetivo observado para ella, algo útil cuando hay muchas categorías y one-hot generaría demasiadas columnas. Para evitar que una fila use su propia respuesta, CatBoost calcula el resumen de forma ordenada, mirando solo filas anteriores en una permutación, y lo suaviza con un valor previo. Si lo implementás vos, calculalo dentro de cada pliegue de entrenamiento.",
+    "ejemplo": "Reemplazar cada ciudad por la tasa de compra vista en entrenamiento, suavizada hacia la tasa global.",
+    "cuidado": "Calcularlo con todo el dataset filtra la respuesta y vuelve engañosa la validación.",
+    "relacionados": [
+      "targetencoding",
+      "smoothing",
+      "targetleakage",
+      "crossfitting"
+    ]
+  },
+  "stackingstackedgeneralization": {
+    "explicacion": "El stacking combina modelos aprendiendo cuánto y cuándo confiar en cada uno. Primero entrena varios modelos base y genera predicciones out-of-fold; esas predicciones son las columnas de entrada de un meta-modelo, que aprende a combinarlas. Resulta útil cuando tenés modelos buenos y distintos entre sí y querés exprimir una mejora adicional. A cambio aumentan el tiempo de entrenamiento, la complejidad de despliegue y la dificultad para explicar el resultado.",
+    "cuidado": "Usar predicciones de modelos sobre filas con las que se entrenaron produce fuga y sobreajuste del meta-modelo.",
+    "relacionados": [
+      "metamodelo",
+      "outoffoldoof",
+      "baselearnersnivel0",
+      "stackingvsvoting"
+    ]
+  },
+  "baselearnersnivel0": {
+    "explicacion": "Son los modelos del primer nivel de un stacking, los que miran las columnas originales y producen predicciones. El meta-modelo solo puede aprovechar la información que ellos aportan, así que conviene elegir familias diferentes, como un bosque, una SVM y vecinos cercanos, que fallen de formas distintas. Cada uno debe tener su propio preprocesamiento cuando lo necesite. Evaluá si cada integrante agrega mejora en validación, y quitá los redundantes para ahorrar cómputo.",
+    "cuidado": "Muchas variantes casi iguales del mismo algoritmo aportan poca información nueva.",
+    "relacionados": [
+      "modelobase",
+      "diversidad",
+      "metamodeloblendernivel1",
+      "stackingstackedgeneralization"
+    ]
+  },
+  "metamodeloblendernivel1": {
+    "explicacion": "El meta-modelo o blender es el segundo nivel del stacking: recibe las predicciones de los modelos base y produce la respuesta final. Aprende qué modelo es más confiable y cómo compensar sus errores. Como sus entradas ya contienen mucha señal y suelen estar correlacionadas, normalmente alcanza con algo simple y regularizado, como regresión logística o Ridge. Entrenalo siempre con predicciones out-of-fold, para que aprenda cómo se comportan los modelos sobre datos no vistos.",
+    "cuidado": "Un blender muy flexible puede sobreajustar esas pocas meta-features.",
+    "relacionados": [
+      "metamodelo",
+      "metafeature",
+      "outoffoldpredictionsoof",
+      "regularizacion"
+    ]
+  },
+  "stackingclassifierstackingregressor": {
+    "explicacion": "Son las clases de scikit-learn que automatizan el stacking para clasificación y regresión. Les pasás una lista de modelos con nombre y un estimador final. Internamente generan predicciones con validación cruzada para entrenar al estimador final y ajustan cada modelo base con todo el entrenamiento para usarlo al predecir. Conviene usarlas en vez de armarlo a mano, porque reducen el riesgo de fuga y se integran con pipelines y búsqueda de hiperparámetros.",
+    "ejemplo": "StackingClassifier con un bosque y una SVM como estimators y una regresión logística como final_estimator.",
+    "cuidado": "El preprocesamiento que se aprende de los datos debe ir dentro de un pipeline para no filtrar información entre pliegues.",
+    "relacionados": [
+      "cvenstacking",
+      "passthroughtrue",
+      "outoffoldpredictionsoof",
+      "pipelinesklearn"
+    ]
+  },
+  "outoffoldpredictionsoof": {
+    "explicacion": "Las predicciones out-of-fold permiten obtener, para cada fila del entrenamiento, una predicción hecha por un modelo que no la usó. Se divide el entrenamiento en pliegues, se ajusta con todos menos uno y se predice el excluido, repitiendo hasta cubrirlos. Son indispensables en stacking, porque muestran al meta-modelo un comportamiento parecido al que verá con datos nuevos. También sirven para analizar errores sin tocar el test. En scikit-learn podés usar cross_val_predict.",
+    "cuidado": "Con datos temporales o agrupados, los pliegues deben respetar esa estructura.",
+    "relacionados": [
+      "outoffoldoof",
+      "cvenstacking",
+      "metafeature",
+      "leakage"
+    ]
+  },
+  "cvenstacking": {
+    "explicacion": "Es el argumento que define cómo se parten los datos para producir las predicciones out-of-fold que alimentan al meta-modelo. Con más pliegues, cada modelo auxiliar entrena con más datos y esas predicciones se parecen más a las del modelo final, pero hay que ajustar más veces. Cinco es el valor por defecto y un punto de partida razonable. Podés pasar un divisor estratificado, agrupado o propio cuando los datos lo exijan.",
+    "cuidado": "Este cv no evalúa el stacking completo: para eso necesitás un test o una validación externa.",
+    "relacionados": [
+      "outoffoldpredictionsoof",
+      "stackingclassifierstackingregressor",
+      "stratifiedkfold",
+      "validacioncruzadacv"
+    ]
+  },
+  "passthroughtrue": {
+    "explicacion": "Con esta opción, el estimador final del stacking recibe las predicciones de los modelos base y además las columnas originales. Sirve cuando queda señal que los modelos base no capturan o cuando la confianza en cada uno depende de ciertas variables. Probalo comparando en validación contra la versión sin passthrough. Si el estimador final es lineal o sensible a la escala, asegurate de que las columnas agregadas estén bien preparadas.",
+    "cuidado": "Aumenta la dimensión de entrada del blender y con ella el riesgo de sobreajuste, sobre todo con pocos datos.",
+    "relacionados": [
+      "stackingclassifierstackingregressor",
+      "metamodeloblendernivel1",
+      "metafeature",
+      "featurescaling"
+    ]
+  },
+  "stackingvsvoting": {
+    "explicacion": "La diferencia está en cómo se combinan los modelos. Voting usa una regla fijada de antemano, mayoría o promedio, eventualmente con pesos que elegís. Stacking entrena un modelo adicional que aprende la combinación a partir de predicciones out-of-fold, y puede captar que un integrante es mejor en ciertas situaciones. Empezá por voting porque es simple y barato; pasá a stacking si la validación muestra una ganancia que justifique la complejidad.",
+    "cuidado": "Stacking no garantiza superar a voting ni al mejor modelo individual.",
+    "relacionados": [
+      "votosoft",
+      "votohard",
+      "stackingstackedgeneralization",
+      "metamodelo"
+    ]
+  },
+  "metamodelo": {
+    "explicacion": "Es un modelo que aprende a partir de las salidas de otros modelos. En stacking toma sus opiniones como columnas y descubre cómo combinarlas: cuánto pesar cada una y cómo corregir errores sistemáticos. Evita tener que fijar esos pesos a mano. Conviene que sea sencillo, como una regresión logística o lineal regularizada, y que se entrene con predicciones sobre filas que los modelos base no habían visto.",
+    "cuidado": "Si recibe predicciones calculadas sobre el entrenamiento de cada base, premiará al que más memorizó.",
+    "relacionados": [
+      "metamodeloblendernivel1",
+      "metafeature",
+      "outoffoldoof",
+      "stackingstackedgeneralization"
+    ]
+  },
+  "metafeature": {
+    "explicacion": "Una meta-feature es una columna construida con la predicción de un modelo base y que se entrega a otro modelo. Puede ser una clase, un número o una probabilidad por clase. Así el meta-modelo trabaja con las opiniones de los integrantes en lugar de, o además de, los datos crudos. Usá probabilidades o puntajes cuando estén disponibles, porque conservan más información que la etiqueta, y generalas siempre de forma out-of-fold.",
+    "ejemplo": "Con tres modelos en un problema binario podés tener tres columnas, cada una con la probabilidad de la clase positiva según un modelo.",
+    "relacionados": [
+      "metamodelo",
+      "outoffoldoof",
+      "stackingstackedgeneralization",
+      "passthroughtrue"
+    ]
+  },
+  "outoffoldoof": {
+    "explicacion": "Out-of-fold describe una predicción hecha por un modelo para una fila que no formó parte de su entrenamiento, porque estaba en el pliegue apartado. Rotando los pliegues se obtiene una predicción de este tipo para cada fila. Resuelve la necesidad de tener predicciones honestas sobre todo el conjunto, útiles para stacking, análisis de errores o elección de umbrales. Es distinta de predecir con el modelo final sobre sus propios datos de ajuste.",
+    "cuidado": "Cada predicción proviene de un modelo distinto según el pliegue; no representa exactamente al modelo final.",
+    "relacionados": [
+      "outoffoldpredictionsoof",
+      "metafeature",
+      "prediccionoutoffold",
+      "fold"
+    ]
+  },
+  "maldiciondeladimensionalidad": {
+    "explicacion": "Reúne los problemas que aparecen cuando crece la cantidad de columnas: el espacio se vuelve enorme y casi vacío, las distancias tienden a parecerse y hacen falta muchísimos más datos para cubrirlo. Afecta especialmente a métodos basados en vecindad o densidad, como kNN o DBSCAN. Para mitigarla podés eliminar columnas irrelevantes, reducir dimensionalidad, regularizar o conseguir más datos. Tenela presente cuando agregar variables empeore el desempeño en validación.",
+    "cuidado": "Muchas columnas no son un problema automático: importa cuánta estructura tienen los datos y qué modelo usás.",
+    "relacionados": [
+      "sparsityexponencial",
+      "concentraciondelamedida",
+      "manifoldhypothesis",
+      "dimensionintrinseca"
+    ]
+  },
+  "sparsityexponencial": {
+    "explicacion": "Explica por qué en alta dimensión casi cualquier dataset resulta escaso. Si querés conservar la misma densidad de puntos al agregar ejes, la cantidad de muestras necesaria se multiplica con cada dimensión, es decir, crece exponencialmente. En consecuencia, los vecinos de un punto quedan lejos y muchas zonas nunca se observan. Esto justifica usar modelos con supuestos que ayuden a generalizar, seleccionar columnas o reducir dimensiones antes de aplicar métodos locales.",
+    "ejemplo": "Con 10 posiciones por eje, dos dimensiones requieren 100 celdas y tres requieren 1000.",
+    "cuidado": "Los datos reales pueden ocupar una estructura de menor dimensión y ser menos hostiles que el caso uniforme.",
+    "relacionados": [
+      "maldiciondeladimensionalidad",
+      "manifoldhypothesis",
+      "dimensionintrinseca",
+      "vecinomascercano"
+    ]
+  },
+  "concentraciondelamedida": {
+    "explicacion": "Es el fenómeno por el cual, en muchas distribuciones de alta dimensión, las distancias entre puntos aleatorios se agrupan alrededor de un valor típico. La diferencia relativa entre el vecino más cercano y el más lejano se achica, y elegir al más próximo aporta menos información. Afecta a kNN, clustering y búsquedas por similitud. Revisalo midiendo el contraste de distancias en tus datos antes de confiar en un método basado en cercanía.",
+    "cuidado": "El resultado depende de supuestos, como dimensiones poco dependientes; datos con fuerte estructura pueden conservar contraste.",
+    "relacionados": [
+      "contraste",
+      "distanciaeuclidianaenaltadimension",
+      "hubness",
+      "maldiciondeladimensionalidad"
+    ]
+  },
+  "distanciaeuclidianaenaltadimension": {
+    "explicacion": "La distancia euclidiana suma diferencias de todas las columnas, así que cuando hay muchas irrelevantes su ruido puede tapar a las que importan. Además las distancias se parecen cada vez más. Antes de usar métodos de vecinos, estandarizá, quitá columnas sin señal y considerá reducir dimensiones con PCA. Según el tipo de dato, la similitud coseno o la distancia de Mahalanobis pueden representar mejor la cercanía. Elegí comparando el desempeño en la tarea.",
+    "cuidado": "Cambiar de métrica no elimina por sí solo la maldición de la dimensionalidad.",
+    "relacionados": [
+      "concentraciondelamedida",
+      "distanciaeuclidiana",
+      "componenteprincipal",
+      "similitudcoseno"
+    ]
+  },
+  "hubness": {
+    "explicacion": "El hubness aparece cuando, en espacios de alta dimensión, unos pocos puntos resultan vecinos cercanos de muchísimos otros y otros casi nunca de ninguno. Esos puntos centrales influyen desproporcionadamente en kNN, sistemas de recomendación o búsquedas por similitud. Podés detectarlo contando cuántas veces cada punto aparece entre los k vecinos de los demás. Si la distribución está muy sesgada, probá reducir dimensiones, otra métrica o correcciones basadas en vecindad mutua.",
+    "cuidado": "Un hub no es necesariamente un representante útil ni un dato correcto.",
+    "relacionados": [
+      "hub",
+      "vecinomascercano",
+      "concentraciondelamedida",
+      "maldiciondeladimensionalidad"
+    ]
+  },
+  "manifoldhypothesis": {
+    "explicacion": "Es el supuesto de que los datos de muchas columnas no se reparten por todo el espacio, sino cerca de una superficie de muchas menos dimensiones. Eso explica por qué se puede aprender de imágenes, texto o audio y por qué reducir dimensionalidad puede conservar lo esencial. Métodos como autoencoders, Isomap o UMAP buscan esa estructura, que puede ser curva; PCA solo la capta bien si es aproximadamente plana.",
+    "ejemplo": "Las fotos de un objeto al girarlo cambian muchos píxeles, pero dependen de pocos factores como el ángulo.",
+    "cuidado": "Es una hipótesis: comprobá cuánta información perdés al reducir en tu propio caso.",
+    "relacionados": [
+      "variedadmanifold",
+      "dimensionintrinseca",
+      "embedding",
+      "componenteprincipal"
+    ]
+  },
+  "dimensionintrinseca": {
+    "explicacion": "Es la cantidad mínima aproximada de variables necesarias para describir la variación real de los datos, que puede ser mucho menor que el número de columnas. Sirve para orientar cuántas dimensiones conservar al comprimir y para estimar cuán difícil es el problema. Se puede explorar mirando la varianza explicada de PCA, el error de reconstrucción o estimadores basados en vecinos. Cada método da una aproximación distinta, así que interpretala como orientación.",
+    "ejemplo": "Puntos sobre una curva dibujada en tres dimensiones tienen una dimensión intrínseca igual a uno.",
+    "cuidado": "Con estructuras curvas, PCA suele sugerir más dimensiones de las realmente necesarias.",
+    "relacionados": [
+      "manifoldhypothesis",
+      "varianzaexplicada",
+      "dimensiond",
+      "variedadmanifold"
+    ]
+  },
+  "dimensiond": {
+    "explicacion": "La dimensión es la cantidad de columnas o coordenadas que describen cada fila, y suele escribirse d. Cada columna agrega un eje al espacio donde viven los datos. Importa porque condiciona el costo de cómputo, la cantidad de muestras necesaria y el comportamiento de las distancias. Revisala después del preprocesamiento: codificar categorías o vectorizar texto puede multiplicarla. Si es muy grande en relación con las filas, considerá regularizar o reducir.",
+    "ejemplo": "Un dataset con edad, ingreso y antigüedad como columnas tiene d igual a 3.",
+    "cuidado": "No la confundas con la cantidad de filas ni con la dimensión intrínseca.",
+    "relacionados": [
+      "dimensionintrinseca",
+      "maldiciondeladimensionalidad",
+      "feature",
+      "shape"
+    ]
+  },
+  "distanciaeuclidiana": {
+    "explicacion": "Es la distancia en línea recta entre dos filas vistas como puntos. Se calcula restando columna por columna, elevando al cuadrado, sumando y tomando la raíz. La usan kNN, K-Means y muchos otros métodos para decidir qué se parece a qué. Funciona bien cuando las columnas son numéricas, comparables y relevantes. Antes de usarla estandarizá, porque una columna en una escala grande puede dominar todo el resultado.",
+    "ejemplo": "Entre los puntos (0, 0) y (3, 4) la distancia es 5.",
+    "cuidado": "Pierde utilidad con muchas columnas irrelevantes y no tiene sentido natural con categorías codificadas como números arbitrarios.",
+    "relacionados": [
+      "vecinomascercano",
+      "featurescaling",
+      "distanciaeuclidianaenaltadimension",
+      "distanciaeuclidea"
+    ]
+  },
+  "vecinomascercano": {
+    "explicacion": "El vecino más cercano de una fila es la que está a menor distancia según la métrica elegida. Permite predecir o agrupar por analogía: casos parecidos probablemente tengan respuestas parecidas. En kNN se miran varios vecinos y se vota o promedia, lo que reduce el efecto del ruido. Usalo cuando exista una noción de similitud significativa, prepará las escalas y evaluá distintos valores de k.",
+    "cuidado": "En alta dimensión, el más cercano puede estar casi tan lejos como cualquier otro.",
+    "relacionados": [
+      "vecinos",
+      "distanciaeuclidiana",
+      "contraste",
+      "hubness"
+    ]
+  },
+  "contraste": {
+    "explicacion": "El contraste de distancias mide cuánto más lejos está el punto más lejano que el más cercano, en relación con este último. Sirve para diagnosticar si la noción de vecindad todavía distingue algo. Si es alto, hay vecinos claramente próximos; si se acerca a cero, todos quedan casi a la misma distancia y los métodos de cercanía se vuelven poco informativos. Calculalo en tus datos al probar distintas cantidades de columnas o métricas.",
+    "ejemplo": "Si el más cercano está a 2 y el más lejano a 10, el contraste es 4.",
+    "cuidado": "Un contraste alto no garantiza que los vecinos compartan la etiqueta que te interesa.",
+    "relacionados": [
+      "concentraciondelamedida",
+      "vecinomascercano",
+      "distanciaeuclidiana",
+      "maldiciondeladimensionalidad"
+    ]
+  },
+  "hub": {
+    "explicacion": "Un hub es un punto que figura entre los vecinos más cercanos de una gran cantidad de otros puntos. Suele aparecer en alta dimensión, a menudo entre los puntos próximos al centro de la distribución. Importa porque en kNN o en búsqueda por similitud ese único punto puede influir en muchísimas respuestas, incluso si es poco representativo o está mal etiquetado. Detectalo contando las apariciones de cada punto en las listas de vecinos y revisá los más repetidos.",
+    "ejemplo": "En un buscador por similitud, un mismo documento que aparece para consultas muy distintas podría ser un hub.",
+    "cuidado": "No lo confundas con un centroide, que es un promedio calculado y no necesariamente una fila real.",
+    "relacionados": [
+      "hubness",
+      "vecinomascercano",
+      "centroide",
+      "maldiciondeladimensionalidad"
+    ]
+  },
+  "componenteprincipal": {
+    "explicacion": "Un componente principal es una dirección nueva, formada como combinación de las columnas originales, que PCA elige para conservar la mayor variación posible. El primero capta la dirección de mayor dispersión; cada siguiente es perpendicular a los anteriores y capta lo máximo de lo que queda. Sirven para comprimir, visualizar o eliminar redundancia. Estandarizá antes si las columnas tienen unidades distintas, y mirá los pesos para interpretar qué mezcla cada componente.",
+    "cuidado": "Mayor varianza no significa mayor utilidad para predecir la etiqueta.",
+    "relacionados": [
+      "proyectar",
+      "varianzaexplicada",
+      "reconstruccion",
+      "estandarizar"
+    ]
+  },
+  "proyectar": {
+    "explicacion": "Proyectar es representar cada punto por su sombra sobre unas direcciones elegidas, quedándote con menos coordenadas. En PCA se centran los datos y se multiplican por los componentes principales; el resultado son las nuevas columnas. Sirve para comprimir, acelerar modelos o dibujar datos en dos dimensiones. Ajustá la proyección solo con el entrenamiento y aplicá la misma transformación a validación y producción.",
+    "ejemplo": "Aplanar una nube de puntos con forma de disco sobre el plano del disco conserva casi toda su disposición.",
+    "cuidado": "Puntos distintos pueden quedar superpuestos al proyectar: lo que estaba en las direcciones descartadas se pierde.",
+    "relacionados": [
+      "componenteprincipal",
+      "reconstruccion",
+      "varianzaexplicada",
+      "embedding"
+    ]
+  },
+  "varianzaexplicada": {
+    "explicacion": "Indica qué fracción de la dispersión total de los datos conserva cada componente principal. Al acumularla ves cuánto retenés con los primeros k componentes, y podés decidir cuántos usar. En scikit-learn está en explained_variance_ratio_, y también podés pedir a PCA una fracción objetivo con n_components. Graficá la acumulada para encontrar dónde agregar dimensiones deja de aportar mucho, y validá esa elección con la tarea final.",
+    "ejemplo": "Si los dos primeros componentes explican 0,60 y 0,25, juntos conservan 0,85 de la varianza.",
+    "cuidado": "Una fracción alta puede dejar afuera una señal pequeña pero decisiva para clasificar.",
+    "relacionados": [
+      "componenteprincipal",
+      "reconstruccion",
+      "proyectar",
+      "dimensionintrinseca"
+    ]
+  },
+  "reconstruccion": {
+    "explicacion": "Reconstruir es volver desde la representación comprimida a las columnas originales para ver cuánto se perdió. En PCA se hace con inverse_transform, que combina los componentes conservados y devuelve una aproximación. La diferencia entre original y reconstruido es el error de reconstrucción: útil para elegir cuántos componentes mantener, comprimir o detectar filas que no siguen el patrón habitual. Cuantos más componentes conservás, menor tiende a ser ese error.",
+    "cuidado": "La información descartada no se recupera; medí el error también en datos que no usaste para ajustar.",
+    "relacionados": [
+      "varianzaexplicada",
+      "proyectar",
+      "componenteprincipal",
+      "errordereconstruccion"
+    ]
+  },
+  "variedadmanifold": {
+    "explicacion": "Una variedad es una superficie de pocas dimensiones que puede estar doblada dentro de un espacio de muchas más. De cerca se comporta como un plano o una línea, aunque en conjunto sea curva. El aprendizaje de variedades intenta desplegarla para describir los datos con pocas coordenadas. Métodos como LLE o Isomap son útiles cuando la proyección lineal de PCA mezcla zonas que sobre la superficie están lejos.",
+    "ejemplo": "Una hoja de papel enrollada ocupa tres dimensiones, pero sobre ella bastan dos coordenadas para ubicar un punto.",
+    "cuidado": "Con ruido alto o muestreo escaso, estos métodos pueden unir partes que no están conectadas.",
+    "relacionados": [
+      "manifoldhypothesis",
+      "embedding",
+      "distanciageodesica",
+      "dimensionintrinseca"
+    ]
+  },
+  "vecinos": {
+    "explicacion": "Son los k puntos más cercanos a un punto dado, y definen su entorno local. Métodos como LLE, Isomap o LOF construyen su análisis a partir de ellos, y se controlan con n_neighbors. Pocos vecinos captan detalles finos pero son sensibles al ruido y pueden fragmentar la estructura; muchos suavizan y pueden mezclar regiones distintas. Probá varios valores y comprobá si el resultado se mantiene estable.",
+    "cuidado": "Estandarizá las columnas antes cuando tengan unidades distintas, porque la escala determina quién resulta vecino.",
+    "relacionados": [
+      "vecinomascercano",
+      "perplexity",
+      "pesodereconstruccion",
+      "localoutlierfactorlof"
+    ]
+  },
+  "pesodereconstruccion": {
+    "explicacion": "En LLE, cada punto se describe como una combinación de sus vecinos, y los pesos de reconstrucción dicen cuánto aporta cada uno. Se eligen para que la combinación se parezca lo más posible al punto original, con la condición de que sumen uno. Después LLE busca coordenadas en menos dimensiones donde esos mismos pesos sigan reconstruyendo bien cada punto. Así preserva las relaciones locales aunque la superficie esté curvada.",
+    "cuidado": "Los pesos pueden ser negativos, y con muchos vecinos conviene regularizar para que sean estables.",
+    "relacionados": [
+      "vecinos",
+      "embedding",
+      "variedadmanifold",
+      "reconstruccion"
+    ]
+  },
+  "embedding": {
+    "explicacion": "Un embedding es la representación de cada elemento mediante coordenadas en un espacio, habitualmente de menor dimensión que el original, construida para que la cercanía conserve alguna relación útil. En reducción de dimensionalidad son las nuevas coordenadas de cada punto; en texto o recomendación son vectores aprendidos que permiten comparar significados o gustos. Usalo para visualizar, buscar por similitud o alimentar otros modelos.",
+    "ejemplo": "En LLE, cada punto de un rollo tridimensional puede recibir dos coordenadas que lo despliegan.",
+    "cuidado": "Qué significa la cercanía depende de cómo se entrenó; no compares vectores de modelos distintos sin una alineación.",
+    "relacionados": [
+      "proyectar",
+      "variedadmanifold",
+      "similitudcoseno",
+      "factorlatente"
+    ]
+  },
+  "spearman": {
+    "explicacion": "La correlación de Spearman compara dos ordenamientos: calcula la correlación sobre las posiciones o rangos en lugar de los valores. Vale uno si el orden se conserva exactamente, menos uno si se invierte y cerca de cero si no hay relación monótona. Es útil para relaciones no lineales pero crecientes, y para revisar si una reducción de dimensionalidad respeta el orden de una variable conocida o de las distancias. Es menos sensible a valores extremos que Pearson.",
+    "ejemplo": "Para valores positivos de x, la correlación de Spearman entre x y su cuadrado vale uno.",
+    "cuidado": "Una relación en forma de U puede dar cerca de cero aunque sea muy fuerte.",
+    "relacionados": [
+      "correlacion",
+      "embedding",
+      "distanciageodesica"
+    ]
+  },
+  "distanciaeuclidea": {
+    "explicacion": "Es la longitud del segmento recto que une dos puntos del espacio original. Es la referencia habitual para decidir cercanía y la usan PCA, MDS clásico y muchos algoritmos. Su limitación aparece cuando los datos viven sobre una superficie curva: dos puntos pueden estar cerca en línea recta y muy lejos si hay que recorrer la superficie. En esos casos conviene considerar la distancia geodésica que aproxima Isomap.",
+    "ejemplo": "Dos puntos en vueltas consecutivas de un rollo suizo están cerca en línea recta, pero lejos siguiendo la hoja.",
+    "cuidado": "Depende de la escala de cada columna.",
+    "relacionados": [
+      "distanciageodesica",
+      "distanciaeuclidiana",
+      "variedadmanifold"
+    ]
+  },
+  "distanciageodesica": {
+    "explicacion": "Es la longitud del camino más corto entre dos puntos sin salirse de la superficie que forman los datos. Como esa superficie no se conoce, Isomap la aproxima conectando cada punto con sus vecinos y sumando las distancias a lo largo del camino más corto en ese grafo. Luego busca coordenadas que respeten esas distancias. Usala cuando la estructura sea curva y la línea recta confunda zonas lejanas.",
+    "cuidado": "Un solo enlace que salte entre dos partes de la superficie, por ruido o demasiados vecinos, distorsiona muchas distancias.",
+    "relacionados": [
+      "distanciaeuclidea",
+      "vecinos",
+      "variedadmanifold",
+      "embedding"
+    ]
+  },
+  "perplexity": {
+    "explicacion": "Es el hiperparámetro de t-SNE que indica, de forma aproximada, cuántos vecinos considera relevantes cada punto. Con valores bajos el mapa destaca estructura muy local y puede fragmentar grupos; con valores altos incorpora un contexto más amplio. Debe ser menor que la cantidad de muestras. Probá varios valores y varias semillas, y confiá solo en los patrones que se repiten.",
+    "cuidado": "En un mapa t-SNE, el tamaño de los grupos y la distancia entre ellos no se deben interpretar literalmente.",
+    "relacionados": [
+      "vecinos",
+      "embedding",
+      "metodosupervisado",
+      "variedadmanifold"
+    ]
+  },
+  "metodosupervisado": {
+    "explicacion": "Un método supervisado usa las etiquetas para aprender. En reducción de dimensionalidad, LDA busca direcciones que separen bien las clases, mientras PCA, MDS, Isomap o t-SNE se usan aquí sin mirarlas. Aprovechar la etiqueta puede dar representaciones más útiles para clasificar, pero requiere datos etiquetados y un ajuste cuidadoso. Entrená la transformación solo con el conjunto de entrenamiento, dentro del pipeline.",
+    "ejemplo": "LDA proyecta flores etiquetadas por especie buscando que las especies queden lo más separadas posible.",
+    "cuidado": "Ajustar LDA con todos los datos antes de partirlos filtra las etiquetas de test. LDA genera como máximo una dimensión menos que la cantidad de clases.",
+    "relacionados": [
+      "aprendizajesupervisado",
+      "aprendizajenosupervisado",
+      "etiquetay",
+      "leakage"
+    ]
+  },
+  "cluster": {
+    "explicacion": "Un cluster es un grupo de filas que se parecen entre sí más que a las demás, encontrado sin usar etiquetas. Agrupar sirve para explorar datos, segmentar clientes, resumir o detectar casos aislados. Qué significa parecerse depende del algoritmo, de la métrica y de la escala de las columnas, por eso distintos métodos pueden entregar grupos diferentes. Después de obtenerlos, describí cada uno y verificá que tenga sentido y utilidad.",
+    "cuidado": "Un algoritmo puede devolver grupos incluso en datos sin estructura real.",
+    "relacionados": [
+      "centroide",
+      "inercia",
+      "silhouette",
+      "dbscan"
+    ]
+  },
+  "centroide": {
+    "explicacion": "El centroide es el punto promedio de las filas de un grupo, calculado columna por columna. En K-Means representa al cluster: cada fila se asigna al centroide más cercano, luego los centroides se recalculan y se repite hasta estabilizarse. Es útil para describir cómo es el miembro típico de cada grupo y asignar casos nuevos. Si escalaste los datos, revertí la transformación para interpretarlo en sus unidades originales.",
+    "ejemplo": "El centroide de los puntos (1, 2) y (3, 6) es (2, 4).",
+    "cuidado": "No tiene por qué ser una fila real y los valores atípicos pueden desplazarlo.",
+    "relacionados": [
+      "cluster",
+      "inercia",
+      "exemplar",
+      "ninit"
+    ]
+  },
+  "inercia": {
+    "explicacion": "La inercia es la suma de las distancias al cuadrado entre cada fila y el centroide de su grupo. Es la cantidad que K-Means intenta minimizar y mide cuán compactos quedaron los clusters. Sirve para comparar corridas con el mismo número de grupos y para el método del codo: graficás la inercia para varios k y buscás dónde la mejora se vuelve pequeña. Complementala con silhouette y con el criterio del problema.",
+    "cuidado": "Disminuye casi siempre al aumentar k, así que no elijas simplemente el valor con menor inercia.",
+    "relacionados": [
+      "centroide",
+      "silhouette",
+      "ninit",
+      "cluster"
+    ]
+  },
+  "silhouette": {
+    "explicacion": "El coeficiente silhouette evalúa un agrupamiento sin etiquetas. Para cada fila compara la distancia media a las de su grupo con la distancia media al grupo vecino más cercano. Va de menos uno a uno: valores altos indican buena asignación, cercanos a cero zonas de frontera y negativos posibles errores. El promedio ayuda a comparar distintos valores de k, y el detalle por cluster revela grupos débiles.",
+    "cuidado": "Favorece grupos compactos y bien separados; puede puntuar mal formas alargadas que DBSCAN identifica correctamente.",
+    "relacionados": [
+      "inercia",
+      "cluster",
+      "centroide",
+      "dbscan"
+    ]
+  },
+  "ninit": {
+    "explicacion": "Indica cuántas veces K-Means se ejecuta con distintas posiciones iniciales para quedarse con la de menor inercia. Hace falta porque el algoritmo puede estancarse en una solución mediocre según dónde empiece. Más inicializaciones mejoran la estabilidad a cambio de tiempo. Subilo si observás resultados distintos entre semillas, y fijá random_state para reproducirlos. La inicialización k-means++ también ayuda a partir de mejores posiciones.",
+    "cuidado": "El valor por defecto cambió entre versiones de scikit-learn; conviene declararlo explícitamente.",
+    "relacionados": [
+      "inercia",
+      "centroide",
+      "seedsemilla",
+      "cluster"
+    ]
+  },
+  "dbscan": {
+    "explicacion": "DBSCAN agrupa zonas densas de puntos y separa como ruido los que quedan aislados. Parte de puntos con suficientes vecinos dentro de un radio y expande el grupo a través de ellos. No necesita que indiques la cantidad de grupos y encuentra formas irregulares. Usalo con datos de pocas dimensiones donde la densidad tenga sentido. Estandarizá y ajustá eps y min_samples observando la estabilidad del resultado.",
+    "ejemplo": "Puede separar dos formas de media luna entrelazadas, algo que K-Means no logra.",
+    "cuidado": "Sufre cuando los grupos tienen densidades muy distintas, porque usa un único radio.",
+    "relacionados": [
+      "epsepsilon",
+      "minsamples",
+      "corepoint",
+      "noisepointoutlier"
+    ]
+  },
+  "epsepsilon": {
+    "explicacion": "Es el radio que DBSCAN usa para decidir qué puntos son vecinos. Si es muy chico, casi todo queda como ruido o en fragmentos; si es muy grande, grupos distintos se unen. Para orientarte, calculá la distancia de cada punto a su vecino número k, ordená esos valores y buscá el codo de la curva. Después probá valores alrededor. Estandarizá antes, porque el radio se mide en las unidades de los datos.",
+    "cuidado": "Un valor que sirvió en un dataset no se puede trasladar a otro con distinta escala.",
+    "relacionados": [
+      "eps",
+      "minsamples",
+      "dbscan",
+      "bandwidth"
+    ]
+  },
+  "minsamples": {
+    "explicacion": "Es la cantidad de puntos, incluido el propio, que debe haber dentro del radio para que un punto sea central en DBSCAN. Regula cuán densa tiene que ser una zona para iniciar o extender un grupo. Valores mayores exigen más evidencia, descartan más puntos como ruido y evitan que cadenas finas unan clusters. Aumentalo con datos ruidosos o de más dimensiones, y ajustalo junto con eps.",
+    "cuidado": "Si superás el tamaño típico de los grupos pequeños, estos pueden desaparecer como ruido.",
+    "relacionados": [
+      "epsepsilon",
+      "corepoint",
+      "dbscan",
+      "noisepointoutlier"
+    ]
+  },
+  "corepoint": {
+    "explicacion": "Un core point es un punto en una zona densa: tiene al menos min_samples puntos, contándose a sí mismo, dentro de su radio eps. Es desde donde DBSCAN hace crecer los grupos: todo lo que cae en su vecindad se incorpora, y si alguno de esos también es central, la expansión continúa. Identificarlos ayuda a distinguir el interior sólido de un cluster de su borde. En scikit-learn sus índices están en core_sample_indices_.",
+    "cuidado": "Ser core depende por completo de eps y min_samples; no es una propiedad fija del dato.",
+    "relacionados": [
+      "borderpoint",
+      "noisepointoutlier",
+      "densityreachable",
+      "minsamples"
+    ]
+  },
+  "borderpoint": {
+    "explicacion": "Un border point está dentro del radio de algún punto central, pero no tiene suficientes vecinos para ser central él mismo. Pertenece al grupo, aunque desde él no se sigue expandiendo. Representa la periferia del cluster y evita que zonas poco densas conecten grupos grandes. Al revisar resultados, muchos puntos de borde pueden indicar límites difusos o parámetros ajustados muy justo.",
+    "cuidado": "Si queda al alcance de cores de dos grupos distintos, su asignación puede depender del orden de procesamiento.",
+    "relacionados": [
+      "corepoint",
+      "noisepointoutlier",
+      "densityreachable",
+      "border"
+    ]
+  },
+  "noisepointoutlier": {
+    "explicacion": "Es un punto que no tiene suficientes vecinos para ser central ni está al alcance de uno que lo sea. DBSCAN lo deja fuera de todos los grupos y le asigna la etiqueta menos uno. Eso permite detectar casos aislados como subproducto del agrupamiento y evita forzarlos dentro de un cluster. Revisá esos puntos: pueden ser errores, casos raros legítimos o una señal de que los parámetros son demasiado estrictos.",
+    "cuidado": "No trates menos uno como si fuera un cluster más al calcular métricas o perfiles.",
+    "relacionados": [
+      "corepoint",
+      "borderpoint",
+      "anomalyoutlierdetection",
+      "dbscan"
+    ]
+  },
+  "densityreachable": {
+    "explicacion": "La alcanzabilidad por densidad formaliza cómo DBSCAN conecta puntos. Un punto es alcanzable desde un core si hay una cadena de pasos, cada uno dentro del radio eps, que avanza a través de puntos centrales; solo el final puede no serlo. Esto permite grupos con formas curvas o alargadas, porque no se exige que todos estén cerca de un centro. La relación no siempre es simétrica cuando interviene un punto de borde.",
+    "cuidado": "Para definir pertenencia al mismo grupo se usa la conexión por densidad: dos puntos alcanzables desde un mismo core.",
+    "relacionados": [
+      "corepoint",
+      "borderpoint",
+      "dbscan",
+      "epsepsilon"
+    ]
+  },
+  "eps": {
+    "explicacion": "El parámetro eps fija el tamaño de la vecindad alrededor de cada punto en DBSCAN. Dos puntos se consideran vecinos si su distancia no supera ese valor. A partir de esos vecindarios se decide qué zonas son densas y cómo se conectan. Elegilo mirando las distancias reales de tus datos, por ejemplo con un gráfico de distancia al k-ésimo vecino, y ajustalo junto con min_samples.",
+    "cuidado": "Cambios pequeños pueden unir o partir grupos; revisá varios valores antes de confiar en uno.",
+    "relacionados": [
+      "epsepsilon",
+      "core",
+      "dbscan",
+      "minsamples"
+    ]
+  },
+  "core": {
+    "explicacion": "Un punto core es el que está en una zona suficientemente poblada: reúne la cantidad mínima de puntos dentro de su radio. Es capaz de extender el grupo, porque sus vecinos se suman y, si también son core, aportan los suyos. Gracias a esto DBSCAN sigue la forma de las zonas densas sin suponer círculos. Si casi ningún punto resulta core, probablemente el radio sea chico o el mínimo muy exigente.",
+    "cuidado": "La condición depende de la métrica y de la escala usadas.",
+    "relacionados": [
+      "corepoint",
+      "border",
+      "eps",
+      "dbscan"
+    ]
+  },
+  "border": {
+    "explicacion": "Un punto de borde está al alcance de un core, pero no tiene vecinos suficientes para serlo. DBSCAN lo incluye en el grupo sin usarlo para seguir creciendo. Sirve para delimitar la periferia: forma parte del cluster por proximidad a su zona densa, no por densidad propia. Si te interesa un núcleo muy confiable, podés analizar por separado los puntos centrales y tratar los de borde con más cautela.",
+    "cuidado": "No equivale a ruido, que ni siquiera está al alcance de un core.",
+    "relacionados": [
+      "borderpoint",
+      "core",
+      "eps",
+      "noisepointoutlier"
+    ]
+  },
+  "clusteringaglomerativojerarquico": {
+    "explicacion": "Construye grupos de abajo hacia arriba: cada punto empieza solo y en cada paso se fusionan los dos grupos más cercanos según el criterio de linkage. El historial completo forma una jerarquía que podés ver en un dendrograma y cortar a distintos niveles. Usalo cuando no sepas de antemano cuántos grupos hay o te interesen relaciones entre subgrupos, en datasets de tamaño moderado.",
+    "cuidado": "Una fusión nunca se deshace, y el costo en memoria y tiempo limita su uso con muchas filas.",
+    "relacionados": [
+      "linkage",
+      "dendrograma",
+      "cluster",
+      "birchbalancediterativereducingandclusteringusinghierarchies"
+    ]
+  },
+  "linkage": {
+    "explicacion": "El linkage define qué significa que dos grupos estén cerca en el clustering jerárquico. Ward fusiona buscando el menor aumento de varianza interna; complete mira los puntos más lejanos; average, el promedio de distancias; single, los más próximos. La elección cambia la forma de los grupos resultantes. Empezá con ward para grupos compactos numéricos y probá otros si la estructura es alargada o necesitás una métrica no euclidiana.",
+    "cuidado": "Single puede encadenar grupos distintos a través de unos pocos puntos intermedios.",
+    "relacionados": [
+      "clusteringaglomerativojerarquico",
+      "dendrograma",
+      "distanciaeuclidiana",
+      "cluster"
+    ]
+  },
+  "dendrograma": {
+    "explicacion": "Es un diagrama en forma de árbol que muestra en qué orden y a qué distancia se fusionaron los grupos del clustering jerárquico. La altura de cada unión indica cuán distintos eran. Al trazar un corte horizontal, cada rama atravesada corresponde a un cluster. Sirve para explorar cuántos grupos tienen sentido: los saltos grandes de altura sugieren separaciones naturales. En Python podés usar linkage y dendrogram de SciPy.",
+    "cuidado": "El orden horizontal de las hojas no indica cercanía; con muchas filas conviene truncarlo.",
+    "relacionados": [
+      "clusteringaglomerativojerarquico",
+      "linkage",
+      "cluster"
+    ]
+  },
+  "birchbalancediterativereducingandclusteringusinghierarchies": {
+    "explicacion": "BIRCH está pensado para agrupar muchos datos sin compararlos todos entre sí. Recorre las filas y las resume en un árbol de subgrupos compactos, guardando estadísticas de cada uno; después puede agrupar esos resúmenes con otro método. Permite aprender por partes con partial_fit. Usalo con datasets grandes de dimensión moderada. El umbral controla cuán ancho puede ser cada subgrupo y branching_factor cuántos hijos admite un nodo.",
+    "cuidado": "Funciona peor con muchas dimensiones o grupos de formas irregulares, y el orden de llegada puede influir.",
+    "relacionados": [
+      "clusteringaglomerativojerarquico",
+      "cluster",
+      "onlinelearningincremental",
+      "centroide"
+    ]
+  },
+  "meanshift": {
+    "explicacion": "Mean Shift busca las zonas de mayor densidad sin que indiques cuántos grupos hay. Desde cada posición inicial calcula el promedio de los puntos dentro de una ventana y se desplaza hacia él, repitiendo hasta llegar a un máximo local. Los puntos que convergen al mismo máximo forman un cluster. Usalo en datasets chicos y de pocas dimensiones cuando esperes varios focos de densidad; el parámetro decisivo es bandwidth.",
+    "cuidado": "Es costoso con muchas filas y muy sensible al tamaño de la ventana.",
+    "relacionados": [
+      "bandwidth",
+      "dbscan",
+      "cluster",
+      "centroide"
+    ]
+  },
+  "bandwidth": {
+    "explicacion": "Es el radio de la ventana con la que Mean Shift observa la densidad alrededor de una posición. Determina el nivel de detalle: una ventana chica encuentra muchos máximos y grupos pequeños; una grande suaviza las diferencias y los fusiona. scikit-learn ofrece estimate_bandwidth para obtener un valor inicial, que conviene variar y comparar. Como se mide en unidades de distancia, estandarizá las columnas antes.",
+    "cuidado": "La estimación automática no garantiza grupos útiles y su cálculo escala mal con muchas muestras.",
+    "relacionados": [
+      "meanshift",
+      "epsepsilon",
+      "kde",
+      "cluster"
+    ]
+  },
+  "affinitypropagation": {
+    "explicacion": "Affinity Propagation elige como representantes filas reales del dataset sin fijar la cantidad de grupos. Los puntos intercambian mensajes de responsabilidad y disponibilidad, que expresan cuán apropiado es que uno represente a otro, hasta estabilizarse. La preferencia influye en cuántos representantes surgen y damping ayuda a evitar oscilaciones. Usalo en conjuntos chicos cuando quieras ejemplos representativos y tengas una medida de similitud significativa.",
+    "cuidado": "Su memoria crece con el cuadrado de las muestras y puede no converger; revisá las advertencias.",
+    "relacionados": [
+      "exemplar",
+      "similaritymatrix",
+      "grafodesimilitud",
+      "cluster"
+    ]
+  },
+  "spectralclustering": {
+    "explicacion": "El clustering espectral agrupa según cómo están conectados los puntos, no según su cercanía a un centro. Construye un grafo de similitud, calcula autovectores de su laplaciano y aplica un agrupamiento, como K-Means, en esa nueva representación. Así separa formas no convexas, como anillos o lunas. Usalo en datos de tamaño moderado cuando conozcas la cantidad de grupos y K-Means falle por la geometría.",
+    "ejemplo": "Puede separar dos círculos concéntricos usando un grafo de vecinos.",
+    "cuidado": "El resultado depende mucho de cómo definas la similitud y el cálculo de autovectores es caro.",
+    "relacionados": [
+      "grafodesimilitud",
+      "similaritymatrix",
+      "eigeneigenvalueseigenvectors",
+      "cluster"
+    ]
+  },
+  "similaritymatrix": {
+    "explicacion": "Es una tabla cuadrada que indica cuánto se parece cada punto a cada otro. Permite que algoritmos como el clustering espectral o Affinity Propagation trabajen con relaciones en vez de coordenadas. Se puede construir con un kernel RBF, vecinos cercanos o una medida específica del dominio. Usala cuando puedas definir parecido mejor que con distancia euclidiana. Revisá que mayor valor signifique mayor similitud y no al revés.",
+    "ejemplo": "Con kernel RBF, dos puntos idénticos tienen similitud uno y los lejanos se acercan a cero.",
+    "cuidado": "Su tamaño crece con el cuadrado de la cantidad de filas.",
+    "relacionados": [
+      "grafodesimilitud",
+      "spectralclustering",
+      "affinitypropagation",
+      "kernelrbfgaussian"
+    ]
+  },
+  "exemplar": {
+    "explicacion": "Un exemplar es una observación real elegida para representar a su grupo. A diferencia de un centroide, que es un promedio y puede no existir, el exemplar se puede mostrar y examinar tal cual. Affinity Propagation los descubre mediante el intercambio de mensajes y asigna los demás puntos a ellos. Es útil para resumir colecciones, por ejemplo eligiendo documentos o imágenes típicas, y para explicar cada grupo con un caso concreto.",
+    "ejemplo": "En un conjunto de reseñas, el exemplar de un grupo es una reseña concreta que lo representa.",
+    "cuidado": "Un representante no muestra toda la variedad interna de su grupo.",
+    "relacionados": [
+      "affinitypropagation",
+      "centroide",
+      "cluster"
+    ]
+  },
+  "grafodesimilitud": {
+    "explicacion": "Es una red donde cada nodo es un punto y las conexiones unen a los que se parecen, a veces con un peso según la intensidad. Resume la estructura local de los datos: grupos muy conectados por dentro y poco entre sí sugieren clusters. El clustering espectral lo usa para encontrar esas separaciones aunque las formas sean curvas. Podés construirlo con vecinos cercanos o un kernel, y conviene revisar que no quede demasiado fragmentado.",
+    "cuidado": "Demasiadas conexiones borran la separación entre grupos; muy pocas dejan partes aisladas.",
+    "relacionados": [
+      "similaritymatrix",
+      "spectralclustering",
+      "vecinos"
+    ]
+  },
+  "componente": {
+    "explicacion": "En un modelo de mezcla gaussiana, un componente es una de las distribuciones con forma de campana que juntas describen los datos. Tiene su media, que ubica el centro, su covarianza, que define la forma, y un peso, que indica qué proporción explica. El modelo estima todos con el algoritmo EM. Elegí la cantidad comparando criterios como BIC o AIC y verificando que los grupos resultantes tengan sentido.",
+    "cuidado": "Un componente no siempre equivale a un grupo real: una población asimétrica puede requerir varios.",
+    "relacionados": [
+      "peso",
+      "covarianza",
+      "responsabilidad",
+      "bicaic"
+    ]
+  },
+  "peso": {
+    "explicacion": "En una mezcla gaussiana, el peso pi indica qué proporción de los datos atribuye el modelo a cada componente. Los pesos no son negativos y suman uno. Intervienen al calcular las responsabilidades: ante una misma verosimilitud, un componente más frecuente resulta más probable. Revisalos en weights_ después de ajustar; un peso muy pequeño puede señalar un grupo raro, valores atípicos o que sobran componentes.",
+    "ejemplo": "Pesos de 0,7 y 0,3 indican que el primer componente explica la mayor parte de los datos.",
+    "cuidado": "No lo confundas con los pesos de una red neuronal.",
+    "relacionados": [
+      "componente",
+      "responsabilidad",
+      "covarianza",
+      "bicaic"
+    ]
+  },
+  "covarianza": {
+    "explicacion": "La covarianza de un componente describe su tamaño, cuánto se estira en cada dirección y cómo se inclina. Gracias a ella una mezcla gaussiana puede representar grupos elípticos y no solo redondos. En scikit-learn, covariance_type permite elegir entre full, tied, diag y spherical, desde formas libres hasta muy restringidas. Usá opciones más simples cuando haya pocos datos o muchas columnas, y compará con BIC.",
+    "cuidado": "Una covarianza libre en alta dimensión requiere muchos parámetros y puede volverse singular; reg_covar ayuda.",
+    "relacionados": [
+      "componente",
+      "peso",
+      "bicaic",
+      "desvioestandar"
+    ]
+  },
+  "responsabilidad": {
+    "explicacion": "Es la probabilidad, según el modelo ajustado, de que un punto haya sido generado por cada componente de la mezcla. Para cada punto suman uno. Permite una asignación suave: un caso en el límite puede pertenecer en parte a dos grupos, algo que K-Means no expresa. En scikit-learn se obtiene con predict_proba. Usala para identificar asignaciones dudosas antes de tomar decisiones basadas en el grupo asignado.",
+    "ejemplo": "Un punto con responsabilidades 0,55 y 0,45 está en una zona ambigua.",
+    "cuidado": "Son probabilidades condicionadas a que el modelo sea adecuado; no miden si el punto es anómalo.",
+    "relacionados": [
+      "componente",
+      "peso",
+      "covarianza",
+      "posterior"
+    ]
+  },
+  "bicaic": {
+    "explicacion": "BIC y AIC son criterios para comparar modelos probabilísticos equilibrando ajuste y complejidad. Parten de la verosimilitud y agregan una penalización por cantidad de parámetros; menor es mejor. BIC penaliza más cuando hay muchas muestras y tiende a elegir modelos más simples. En mezclas gaussianas ayudan a escoger la cantidad de componentes y el tipo de covarianza: ajustá varias combinaciones y compará sus valores.",
+    "cuidado": "Solo tiene sentido comparar valores calculados sobre los mismos datos; el valor aislado no dice si el modelo es bueno.",
+    "relacionados": [
+      "componente",
+      "covarianza",
+      "logloss",
+      "regularizacion"
+    ]
+  },
+  "anomalyoutlierdetection": {
+    "explicacion": "Busca observaciones que se apartan marcadamente de la mayoría cuando casi nunca tenés etiquetas. El conjunto de ajuste puede contener los mismos casos raros que querés encontrar. Los métodos asignan un puntaje o una marca según aislamiento, densidad o distancia a la región habitual. Usala para revisar fraudes, fallas o errores de datos, y validá los resultados con alguien que conozca el dominio.",
+    "ejemplo": "En scikit-learn, la predicción devuelve más uno para casos normales y menos uno para atípicos.",
+    "cuidado": "Raro no significa necesariamente erróneo o fraudulento.",
+    "relacionados": [
+      "noveltydetection",
+      "isolationforest",
+      "localoutlierfactorlof",
+      "contamination"
+    ]
+  },
+  "noveltydetection": {
+    "explicacion": "La detección de novedades aprende cómo son los datos normales a partir de un conjunto limpio y después decide si observaciones nuevas se parecen a ellos. Sirve para monitorear equipos o procesos donde contás con ejemplos normales pero no con todas las fallas posibles. OneClassSVM y LocalOutlierFactor con novelty igual a True permiten este uso. Separá ejemplos para fijar y comprobar el umbral.",
+    "cuidado": "Si el entrenamiento contiene anomalías, el modelo puede aprenderlas como normales; los cambios legítimos también aparecerán como novedad.",
+    "relacionados": [
+      "anomalyoutlierdetection",
+      "oneclasssvm",
+      "localoutlierfactorlof",
+      "datadriftcovariateshift"
+    ]
+  },
+  "isolationforest": {
+    "explicacion": "Isolation Forest detecta anomalías aprovechando que son más fáciles de separar del resto. Construye muchos árboles eligiendo columnas y umbrales al azar, y mide cuántos cortes hacen falta para dejar sola cada observación: los caminos cortos indican rareza. No necesita calcular distancias entre todos los puntos y escala bien. Es una buena primera opción en datos tabulares grandes; usá su puntaje para priorizar revisiones.",
+    "cuidado": "Los cortes por un solo eje pueden pasar por alto anomalías que dependen de combinaciones, y contamination fija el umbral, no descubre la proporción real.",
+    "relacionados": [
+      "contamination",
+      "scoresamplesx",
+      "anomalyoutlierdetection",
+      "extratrees"
+    ]
+  },
+  "contamination": {
+    "explicacion": "Le dice al detector qué fracción de casos esperás que sea anómala, y con eso se fija el umbral que separa normales de atípicos. No cambia la idea de qué es raro, sino cuántos casos se marcan. Usalo cuando tengas una estimación razonable o una capacidad limitada de revisión. Si no la tenés, trabajá con los puntajes continuos y elegí el corte según costos y revisión de ejemplos.",
+    "ejemplo": "Con contamination igual a 0,01 se marca alrededor del uno por ciento de los datos de ajuste.",
+    "cuidado": "Si lo ponés mal, vas a generar muchas falsas alarmas o perder casos.",
+    "relacionados": [
+      "scoresamplesx",
+      "anomalyoutlierdetection",
+      "isolationforest",
+      "umbral"
+    ]
+  },
+  "localoutlierfactorlof": {
+    "explicacion": "LOF compara la densidad alrededor de un punto con la que hay alrededor de sus vecinos. Un punto es sospechoso si está en un lugar mucho menos denso que ellos, aunque en términos globales no esté lejos. Eso permite hallar anomalías locales cuando existen grupos de densidades distintas. Usalo en datos de tamaño moderado y baja dimensión, escalá las columnas y probá distintos valores de n_neighbors.",
+    "cuidado": "Por defecto se usa con fit_predict sobre los mismos datos; para puntuar casos nuevos necesitás novelty igual a True.",
+    "relacionados": [
+      "vecinos",
+      "noveltydetection",
+      "isolationforest",
+      "anomalyoutlierdetection"
+    ]
+  },
+  "oneclasssvm": {
+    "explicacion": "One-Class SVM aprende una frontera que envuelve la región donde se concentran los datos normales, y marca lo que cae afuera. Con kernel RBF puede adoptar formas curvas. El parámetro nu acota la fracción de errores de entrenamiento y gamma controla cuán detallada es la frontera. Resulta apropiado para detección de novedades con datos limpios y no demasiado grandes. Estandarizá siempre antes de ajustar.",
+    "cuidado": "Es sensible a nu y gamma, escala mal con muchas filas y sin etiquetas cuesta validar la elección.",
+    "relacionados": [
+      "noveltydetection",
+      "kernelrbfgaussian",
+      "gamma",
+      "anomalyoutlierdetection"
+    ]
+  },
+  "ellipticenvelope": {
+    "explicacion": "Elliptic Envelope supone que los datos normales forman aproximadamente una nube gaussiana. Estima su centro y covarianza de manera robusta, para que los atípicos influyan poco, y marca los puntos alejados según la distancia de Mahalanobis. Usalo cuando la distribución tenga un solo foco con forma elíptica y haya bastantes más filas que columnas. Es simple de interpretar y considera la correlación entre variables.",
+    "cuidado": "Con varios grupos, asimetrías fuertes o alta dimensión puede fallar bastante.",
+    "relacionados": [
+      "covarianza",
+      "anomalyoutlierdetection",
+      "contamination",
+      "outlier"
+    ]
+  },
+  "scoresamplesx": {
+    "explicacion": "Este método devuelve un puntaje continuo por observación en lugar de una etiqueta cerrada. En los detectores de scikit-learn que lo ofrecen, valores más altos indican mayor normalidad y más bajos mayor sospecha. Sirve para ordenar casos, revisar los primeros según tu capacidad y fijar un umbral propio con ejemplos validados. Para obtener un puntaje donde mayor signifique más anómalo, cambiale el signo.",
+    "ejemplo": "Ordenar de menor a mayor score_samples deja arriba las filas más sospechosas.",
+    "cuidado": "No son probabilidades y no se comparan entre algoritmos; LOF solo expone este método con novelty activado.",
+    "relacionados": [
+      "puntajedeanomalia",
+      "precisionk",
+      "contamination",
+      "isolationforest"
+    ]
+  },
+  "outlierdetection": {
+    "explicacion": "Consiste en encontrar valores raros dentro del mismo conjunto de datos que usás para ajustar el detector. Es útil para depurar datos o investigar casos inusuales sin etiquetas. Como las anomalías participan del ajuste, conviene usar métodos que toleren esa contaminación, como Isolation Forest o LOF. Antes de eliminar algo, inspeccionalo y documentá el criterio, porque puede tratarse de un caso legítimo e importante para el problema.",
+    "cuidado": "Quitar atípicos usando también el conjunto de test vuelve optimista la evaluación.",
+    "relacionados": [
+      "anomalyoutlierdetection",
+      "noveltydetection",
+      "outlier",
+      "puntajedeanomalia"
+    ]
+  },
+  "puntajedeanomalia": {
+    "explicacion": "Es un número que ordena las observaciones según cuán sospechosas le resultan al detector. Permite priorizar: revisás primero las más extremas y ajustás el umbral según cuánto cuesta una falsa alarma o dejar pasar un problema. Cada algoritmo usa su propia escala y dirección, así que confirmá si un valor alto significa normal o anómalo. Validá el ranking con casos revisados cuando existan.",
+    "cuidado": "No lo interpretes como probabilidad de fraude o falla.",
+    "relacionados": [
+      "scoresamplesx",
+      "precisionk",
+      "umbral",
+      "anomalyoutlierdetection"
+    ]
+  },
+  "precisionk": {
+    "explicacion": "Precision@k mide qué fracción de los primeros k elementos de un ranking eran realmente relevantes, en este caso anomalías. Es útil cuando solo podés revisar una cantidad limitada y te importa la calidad del comienzo de la lista. Elegí k según esa capacidad. En detección de anomalías necesitás una muestra etiquetada o revisada para calcularlo, aunque el detector haya aprendido sin etiquetas.",
+    "ejemplo": "Si revisás 20 casos y 5 son anomalías, precision@20 es 0,25.",
+    "cuidado": "No dice cuántas anomalías quedaron fuera; complementalo con recall cuando conozcas el total.",
+    "relacionados": [
+      "puntajedeanomalia",
+      "precision",
+      "recallk",
+      "passk"
+    ]
+  },
+  "neurona": {
+    "explicacion": "Una neurona artificial es la unidad básica de cálculo de una red. Multiplica cada entrada por un peso, suma los resultados con un sesgo y pasa ese número por una función de activación. Una sola neurona permite poca complejidad, pero organizadas en capas pueden representar relaciones muy variadas. Entenderla ayuda a interpretar qué aprende la red: ajusta pesos y sesgos para reducir la pérdida.",
+    "ejemplo": "Con entradas 2 y 3, pesos 1 y 1 y sesgo menos 1, la suma antes de activar es 4.",
+    "cuidado": "La analogía con el cerebro es limitada: es una operación matemática simple.",
+    "relacionados": [
+      "pesowysesgob",
+      "activacion",
+      "capaoculta",
+      "capadensa"
+    ]
+  },
+  "pesowysesgob": {
+    "explicacion": "Los pesos y sesgos son los parámetros que la red aprende. El peso determina cuánto y en qué sentido influye cada entrada; el sesgo desplaza el resultado antes de la activación, así la neurona puede responder aunque las entradas sean cero. Se inicializan y luego se ajustan con gradientes obtenidos por backpropagation. Su cantidad da una idea de la capacidad y del costo del modelo.",
+    "cuidado": "Pesos grandes o pequeños no equivalen directamente a importancia, sobre todo si las entradas tienen escalas diferentes.",
+    "relacionados": [
+      "neurona",
+      "backpropagation",
+      "inicializacion",
+      "learningrateeta"
+    ]
+  },
+  "activacion": {
+    "explicacion": "La función de activación transforma la suma ponderada de una neurona e introduce no linealidad. Sin ella, apilar capas equivaldría a una sola transformación lineal. En capas ocultas son habituales ReLU y variantes como GELU o ELU; en la salida se elige según la tarea. La elección afecta cómo fluyen los gradientes y la velocidad de aprendizaje. Empezá con ReLU y cambiá si tenés una razón medida.",
+    "ejemplo": "ReLU deja pasar los valores positivos y convierte los negativos en cero.",
+    "cuidado": "Sigmoide y tangente hiperbólica se saturan y pueden causar gradientes muy chicos en redes profundas.",
+    "relacionados": [
+      "neurona",
+      "activaciondesalida",
+      "saturar",
+      "neuronamuerta"
+    ]
+  },
+  "capaoculta": {
+    "explicacion": "Es una capa situada entre las entradas y la salida, cuyos valores no se observan como datos ni como respuesta final. Cada una construye representaciones a partir de la anterior, lo que permite a la red aprender combinaciones no lineales. Más neuronas o capas aumentan la capacidad y también el costo y el riesgo de sobreajuste o dificultades de entrenamiento. Empezá con una arquitectura modesta y agrandala según la validación.",
+    "cuidado": "Sin activación no lineal, agregar capas ocultas no aumenta la expresividad.",
+    "relacionados": [
+      "neurona",
+      "activacion",
+      "capadensa",
+      "capacidad"
+    ]
+  },
+  "logit": {
+    "explicacion": "El logit es el número que entrega la última capa antes de aplicar la activación de salida. No tiene límites y todavía no es una probabilidad. La sigmoide lo convierte en probabilidad en problemas binarios y softmax lo hace entre varias clases. Muchas funciones de pérdida reciben logits directamente porque así calculan de forma numéricamente más estable; en Keras se indica con from_logits.",
+    "ejemplo": "Un logit cero pasado por la sigmoide da 0,5.",
+    "cuidado": "Aplicar la activación y además declarar from_logits, o al revés, produce un entrenamiento incorrecto sin dar necesariamente error.",
+    "relacionados": [
+      "activaciondesalida",
+      "logodds",
+      "softmax",
+      "sigmoide"
+    ]
+  },
+  "activaciondesalida": {
+    "explicacion": "Es la función que da a la salida de la red el formato que exige el problema. Para regresión sin restricciones no se usa ninguna; para clasificación binaria o etiquetas independientes, sigmoide; para elegir una entre varias clases excluyentes, softmax. Debe ser coherente con la pérdida. Elegila a partir del significado de la respuesta, no de lo que funciona en las capas ocultas.",
+    "ejemplo": "Un clasificador de diez dígitos excluyentes usa softmax sobre diez salidas.",
+    "cuidado": "Usar softmax en un problema multietiqueta obliga a las clases a competir cuando pueden coexistir.",
+    "relacionados": [
+      "logit",
+      "softmax",
+      "sigmoide",
+      "perdida"
+    ]
+  },
+  "perdida": {
+    "explicacion": "La pérdida es el número que resume cuánto se equivoca el modelo de una manera que permite optimizar. El entrenamiento calcula su gradiente respecto de los parámetros y los ajusta para reducirla. Se elige según la tarea: error cuadrático o absoluto en regresión, entropía cruzada en clasificación. Seguila en entrenamiento y validación para detectar problemas, y revisá además las métricas que importan al negocio.",
+    "cuidado": "Bajar la pérdida no garantiza mejorar la métrica final en la misma proporción.",
+    "relacionados": [
+      "metrica",
+      "metricavsfunciondecosto",
+      "crossentropycategorica",
+      "loss"
+    ]
+  },
+  "metrica": {
+    "explicacion": "Una métrica es el número que usás para juzgar el desempeño en términos comprensibles, como accuracy o error absoluto medio. A diferencia de la pérdida, normalmente no guía los gradientes. Elegila según qué errores importan y comparala contra un modelo base simple. En Keras la declarás al compilar para verla durante el entrenamiento, y los callbacks pueden usarla para decidir cuándo guardar o detenerse.",
+    "cuidado": "Con clases desbalanceadas, una accuracy alta puede ocultar que casi nunca detectás la clase rara.",
+    "relacionados": [
+      "perdida",
+      "accuracy",
+      "mae",
+      "metricavsfunciondecosto"
+    ]
+  },
+  "capadensa": {
+    "explicacion": "En una capa densa cada neurona recibe todas las entradas de la capa anterior. Calcula combinaciones ponderadas más un sesgo y suele aplicar una activación. Es el bloque general para datos tabulares y para las partes finales de muchas redes. En Keras es Dense y definís cuántas unidades tiene. Su cantidad de parámetros crece con entradas por neuronas, así que en imágenes grandes conviene usar antes capas que aprovechen la estructura.",
+    "ejemplo": "Una capa densa de 10 neuronas con 4 entradas tiene 50 parámetros: 40 pesos y 10 sesgos.",
+    "cuidado": "No aprovecha por sí sola el orden o la posición de las entradas.",
+    "relacionados": [
+      "neurona",
+      "capaoculta",
+      "pesowysesgob",
+      "capa"
+    ]
+  },
+  "compilar": {
+    "explicacion": "En Keras, compilar es declarar cómo se va a entrenar el modelo antes de llamar a fit: el optimizador que actualiza los parámetros, la pérdida que se minimiza y las métricas que querés observar. Separa la definición de la arquitectura de la forma de aprender. Verificá que la pérdida coincida con la salida y el formato de las etiquetas. Volvé a compilar si cambiás qué capas están congeladas.",
+    "ejemplo": "Para clases enteras excluyentes se usa sparse_categorical_crossentropy; para etiquetas one-hot, categorical_crossentropy.",
+    "cuidado": "No convierte el código en un ejecutable ni entrena el modelo.",
+    "relacionados": [
+      "optimizador",
+      "perdida",
+      "metrica",
+      "capadensa"
+    ]
+  },
+  "batch": {
+    "explicacion": "Un batch es el grupo de filas que el modelo procesa antes de actualizar sus parámetros una vez. Permite entrenar sin cargar todo a la vez y aprovechar el cálculo paralelo. Lotes chicos usan menos memoria y dan gradientes más ruidosos; lotes grandes dan estimaciones más estables pero pueden requerir ajustar la tasa de aprendizaje. Elegí un tamaño que entre en tu hardware y compará en validación.",
+    "ejemplo": "Con 1000 filas y batch de 100, una época tiene 10 actualizaciones.",
+    "cuidado": "No confundas batch con época, que es una pasada completa por los datos.",
+    "relacionados": [
+      "minibatchgradientdescent",
+      "epoch",
+      "lotebatch"
+    ]
+  },
+  "grafo": {
+    "explicacion": "En la API funcional de Keras, un modelo es un grafo de capas unidas por flechas y sin ciclos. Cada capa recibe tensores y entrega otros, y la información puede bifurcarse y volver a juntarse. Esto permite construir arquitecturas con varias entradas, varias salidas o atajos que una pila secuencial no expresa. Usalo cuando la estructura sea fija pero no lineal; además podés inspeccionarla y guardarla con facilidad.",
+    "ejemplo": "Dos entradas procesadas por ramas separadas que luego se concatenan forman un grafo.",
+    "cuidado": "No lo confundas con el grafo de cómputo que genera tf.function, ni con un grafo de similitud.",
+    "relacionados": [
+      "tensorsimbolico",
+      "skipconnection",
+      "cabezahead",
+      "subclassing"
+    ]
+  },
+  "tensorsimbolico": {
+    "explicacion": "Es un marcador que describe la forma y el tipo de un dato sin contener valores todavía. En la API funcional de Keras se crea con Input y, al pasarlo por las capas, queda registrada la conexión entre ellas. Así Keras puede inferir dimensiones y detectar incompatibilidades antes de entrenar. Lo usás al definir la arquitectura; los datos reales llegan después, en fit o predict.",
+    "ejemplo": "Input con shape de 8 declara que cada muestra tendrá ocho valores, sin incluir el tamaño del lote.",
+    "cuidado": "No podés tratarlo como un arreglo con números, por ejemplo para decidir un if de Python según su contenido.",
+    "relacionados": [
+      "grafo",
+      "tensor",
+      "shape",
+      "subclassing"
+    ]
+  },
+  "skipconnection": {
+    "explicacion": "Es un atajo que lleva la entrada de un bloque directamente a su salida y la suma con lo que el bloque calculó. Así el bloque solo necesita aprender una corrección, y los gradientes tienen un camino más directo hacia capas tempranas. Esto facilita entrenar redes profundas y es central en ResNet y Transformers. En Keras se arma con la API funcional y una capa de suma.",
+    "cuidado": "Para sumar, las formas deben coincidir; si no, necesitás una proyección en el atajo.",
+    "relacionados": [
+      "bloqueresidual",
+      "conexionresidual",
+      "grafo",
+      "backpropagation"
+    ]
+  },
+  "cabezahead": {
+    "explicacion": "Una cabeza es la parte final de una red dedicada a una salida específica, que parte de un tronco compartido. Permite resolver varias tareas con una misma representación o reemplazar la salida de un modelo preentrenado por una adecuada a tu problema. Cada una tiene su activación y su pérdida, que se pueden ponderar. Usalas cuando las tareas compartan información útil.",
+    "ejemplo": "Un modelo de imágenes puede tener una cabeza que clasifique el objeto y otra que estime su posición.",
+    "cuidado": "Si las tareas compiten o sus pérdidas tienen escalas muy distintas, una puede dominar el entrenamiento.",
+    "relacionados": [
+      "cabeza",
+      "grafo",
+      "finetuning",
+      "congelar"
+    ]
+  },
+  "subclassing": {
+    "explicacion": "Es definir un modelo como una clase de Python que hereda de la clase base: declarás las capas en el constructor y escribís el paso hacia adelante en call o forward. Da libertad para usar condiciones, bucles y lógica dinámica. Usalo cuando la arquitectura no se exprese cómodamente como secuencia o grafo fijo. Para casos simples, las API Sequential o funcional son más fáciles de inspeccionar y guardar.",
+    "cuidado": "En Keras, el modelo puede no conocer sus formas hasta ejecutarse y guardarlo requiere cuidar la serialización de la configuración.",
+    "relacionados": [
+      "grafo",
+      "tensorsimbolico",
+      "herencia",
+      "nnmodule"
+    ]
+  },
+  "hook": {
+    "explicacion": "Un hook es un punto previsto del entrenamiento donde podés ejecutar tu propio código, por ejemplo al terminar una época o un lote. Resuelve la necesidad de agregar registro, guardado o reglas de parada sin reescribir el bucle. En Keras se implementa con callbacks y sus métodos, como on_epoch_end. Usá los existentes cuando alcancen y escribí uno propio para comportamientos específicos.",
+    "ejemplo": "Un callback que al final de cada época registra la tasa de aprendizaje usa un hook.",
+    "cuidado": "Una operación lenta dentro de un hook por lote puede frenar mucho el entrenamiento.",
+    "relacionados": [
+      "patience",
+      "checkpoint",
+      "callback",
+      "trainstep"
+    ]
+  },
+  "patience": {
+    "explicacion": "La patience es la cantidad de épocas sin mejora que se toleran antes de actuar, como detener el entrenamiento o reducir la tasa de aprendizaje. Sirve porque las métricas oscilan y una época mala no significa que el modelo haya dejado de aprender. Elegí un valor acorde al ruido de la validación y al costo de cada época, y monitoreá una métrica de datos separados.",
+    "ejemplo": "Con EarlyStopping y restore_best_weights podés frenar tras varias épocas sin mejora y volver a los mejores pesos.",
+    "cuidado": "Muy poca paciencia corta antes de tiempo; demasiada desperdicia cómputo.",
+    "relacionados": [
+      "earlystopping",
+      "paciencia",
+      "hook",
+      "checkpoint"
+    ]
+  },
+  "checkpoint": {
+    "explicacion": "Un checkpoint es una copia guardada del estado del entrenamiento en un momento dado. Permite recuperar el mejor modelo o continuar después de una interrupción. Puede incluir solo los pesos o también el optimizador, la época y otra información necesaria. En Keras se automatiza con ModelCheckpoint. Guardalos periódicamente en entrenamientos largos y decidí según una métrica de validación cuál conservar como mejor.",
+    "cuidado": "Guardar solo los pesos no basta para reanudar exactamente igual un entrenamiento.",
+    "relacionados": [
+      "estadodeloptimizador",
+      "hook",
+      "snapshot",
+      "earlystopping"
+    ]
+  },
+  "estadodeloptimizador": {
+    "explicacion": "Es la memoria que el optimizador acumula mientras entrena, como el momento o los promedios de gradientes cuadrados de Adam, junto con el número de paso. Determina cómo serán las próximas actualizaciones. Importa al reanudar: si cargás solo los pesos, esa memoria empieza de cero y la trayectoria puede cambiar bruscamente. Guardalo en tus checkpoints cuando pienses continuar el entrenamiento; para solo predecir no hace falta.",
+    "cuidado": "Ocupa espacio adicional y puede ser incompatible si cambiás de optimizador o de parámetros.",
+    "relacionados": [
+      "checkpoint",
+      "optimizador",
+      "momento",
+      "pasoadaptativo"
+    ]
+  },
+  "espaciodebusqueda": {
+    "explicacion": "Es el conjunto de valores que la búsqueda de hiperparámetros tiene permitido probar: rangos, opciones y dependencias. Define dónde se puede encontrar una buena configuración y cuánto cuesta explorarla. En Keras Tuner se declara con el objeto hp. Empezá con rangos razonables, centrados en lo que más influye, como la tasa de aprendizaje, y revisalos si los mejores resultados caen en los bordes.",
+    "ejemplo": "Podés permitir entre una y tres capas ocultas y elegir la tasa de aprendizaje en escala logarítmica.",
+    "cuidado": "Un espacio enorme con pocas pruebas queda muy mal explorado.",
+    "relacionados": [
+      "loguniforme",
+      "successivehalving",
+      "hyperparameter",
+      "trial"
+    ]
+  },
+  "loguniforme": {
+    "explicacion": "El muestreo log-uniforme reparte las pruebas de manera pareja entre órdenes de magnitud, en lugar de entre intervalos de igual tamaño. Es lo adecuado para valores como la tasa de aprendizaje o la fuerza de regularización, donde importa la diferencia proporcional. Usalo cuando el rango abarque varias potencias de diez. Los límites tienen que ser positivos. En Keras Tuner se indica con sampling igual a log.",
+    "ejemplo": "Entre 0,0001 y 0,1, cada década recibe aproximadamente la misma cantidad de pruebas.",
+    "cuidado": "Un muestreo uniforme común en ese rango casi nunca probaría los valores más chicos.",
+    "relacionados": [
+      "espaciodebusqueda",
+      "learningrateeta",
+      "randomizedsearchcvestimatorparamdistributionsnitercvscoring"
+    ]
+  },
+  "successivehalving": {
+    "explicacion": "Reparte mejor el presupuesto de búsqueda. Empieza probando muchas configuraciones con pocos recursos, como pocas épocas, descarta las peores y asigna más a las que quedan, repitiendo en rondas. Así no gasta entrenamiento completo en opciones claramente malas. Hyperband se apoya en esta idea. Usalo cuando el rendimiento temprano sea un indicio razonable del final y cada entrenamiento completo resulte caro.",
+    "cuidado": "Puede eliminar configuraciones que arrancan lento pero terminarían siendo las mejores.",
+    "relacionados": [
+      "asha",
+      "scheduler",
+      "pruner",
+      "espaciodebusqueda"
+    ]
+  },
+  "trainable": {
+    "explicacion": "En Ray Tune, el trainable es tu código de entrenamiento envuelto de forma que el sistema pueda ejecutarlo muchas veces. Recibe una configuración de hiperparámetros, entrena y reporta métricas intermedias o finales. Tune lanza distintas copias como trials y usa esos reportes para compararlas o detenerlas. Puede ser una función o una clase. Informá resultados periódicamente si querés que un scheduler recorte las malas.",
+    "cuidado": "Si solo reporta al final, no hay oportunidad de detener antes una configuración mala.",
+    "relacionados": [
+      "trial",
+      "scheduler",
+      "recurso",
+      "espaciodebusqueda"
+    ]
+  },
+  "recurso": {
+    "explicacion": "En una búsqueda distribuida, recurso es la capacidad reservada para ejecutar cada trial, como núcleos de CPU o GPU. Con esa declaración, Ray Tune sabe cuántas pruebas puede correr a la vez sin sobrecargar la máquina o el cluster. Pedí lo que realmente usa tu entrenamiento: reservar de más deja hardware ocioso y reservar de menos provoca competencia o falta de memoria.",
+    "ejemplo": "Si cada trial reserva media GPU, dos pueden compartir una, siempre que ambos quepan en su memoria.",
+    "cuidado": "La fracción de GPU organiza la planificación; no limita automáticamente la memoria que usa tu código.",
+    "relacionados": [
+      "trainable",
+      "scheduler",
+      "trial"
+    ]
+  },
+  "scheduler": {
+    "explicacion": "En Ray Tune, el scheduler decide durante la búsqueda qué trials continúan, cuáles se detienen o cómo se modifican, según las métricas que reportan. Sirve para no gastar el presupuesto en configuraciones sin futuro. ASHA recorta temprano y PBT modifica una población en marcha. Elegilo según tu entrenamiento y definí con claridad la métrica, el sentido de mejora y la unidad de avance.",
+    "cuidado": "No confundas este scheduler con el de la tasa de aprendizaje.",
+    "relacionados": [
+      "asha",
+      "pbt",
+      "successivehalving",
+      "trainable"
+    ]
+  },
+  "asha": {
+    "explicacion": "ASHA es la versión asincrónica de successive halving. En lugar de esperar que todos los trials de una ronda terminen, evalúa cada uno al llegar a un punto de control y decide si promoverlo o detenerlo con la información disponible. Así los trabajadores no quedan ociosos y escala bien en paralelo. Usalo cuando tengas muchas configuraciones y reportes intermedios informativos.",
+    "cuidado": "Un período de gracia demasiado corto puede descartar modelos lentos para arrancar.",
+    "relacionados": [
+      "successivehalving",
+      "scheduler",
+      "pbt",
+      "pruner"
+    ]
+  },
+  "pbt": {
+    "explicacion": "Population Based Training entrena una población de modelos en paralelo y ajusta sus hiperparámetros durante el camino. Periódicamente, los de peor rendimiento copian los pesos de otros mejores y alteran sus hiperparámetros para explorar. Así puede descubrir un calendario de valores, no solo una configuración fija. Usalo en entrenamientos largos cuando dispongas de recursos paralelos y checkpoints confiables para copiar estados.",
+    "cuidado": "Requiere guardar y restaurar estados, y no conviene mutar hiperparámetros que cambien la forma de los pesos.",
+    "relacionados": [
+      "scheduler",
+      "asha",
+      "checkpoint",
+      "espaciodebusqueda"
+    ]
+  },
+  "capa": {
+    "explicacion": "Una capa es un bloque de cálculo de la red que transforma lo que recibe. En el caso denso multiplica por una matriz de pesos, suma sesgos y aplica una activación. Encadenar capas permite construir representaciones cada vez más elaboradas. También afecta cómo se propagan las señales y los gradientes: al multiplicarse efectos a través de muchas capas, pueden reducirse o crecer demasiado, por eso importan inicialización, activación y normalización.",
+    "cuidado": "No toda capa tiene pesos: algunas solo transforman o regularizan.",
+    "relacionados": [
+      "capadensa",
+      "activacion",
+      "backpropagation",
+      "inicializacion"
+    ]
+  },
+  "backpropagation": {
+    "explicacion": "Backpropagation calcula cuánto contribuye cada parámetro a la pérdida. Primero se ejecuta la red hacia adelante y luego se aplica la regla de la cadena desde la salida hacia la entrada, reutilizando resultados intermedios para hacerlo de forma eficiente. El optimizador usa esos gradientes para actualizar los pesos. Los frameworks lo automatizan, pero entenderlo ayuda a diagnosticar gradientes que se desvanecen o explotan.",
+    "cuidado": "Backpropagation calcula gradientes; no actualiza por sí solo los parámetros.",
+    "relacionados": [
+      "backward",
+      "gradiente",
+      "autograd",
+      "optimizador"
+    ]
+  },
+  "inicializacion": {
+    "explicacion": "Son los valores con los que empiezan los pesos antes de entrenar. Importan porque si son iguales las neuronas aprenden lo mismo, y si su escala es inadecuada las señales y gradientes pueden apagarse o crecer a través de las capas. Glorot suele acompañar activaciones como tanh o sigmoide y He a ReLU y variantes. En general elegí según la activación; los frameworks permiten indicarlo por capa.",
+    "ejemplo": "En Keras podés usar kernel_initializer igual a he_normal en capas con ReLU.",
+    "cuidado": "Una buena inicialización ayuda pero no elimina todos los problemas de gradientes.",
+    "relacionados": [
+      "desvioestandar",
+      "fanin",
+      "fanout",
+      "activacion"
+    ]
+  },
+  "desvioestandar": {
+    "explicacion": "El desvío estándar mide cuánto se dispersan los valores alrededor de su media, en las mismas unidades que los datos. Es la raíz cuadrada de la varianza. Se usa para estandarizar columnas, describir variabilidad y, en redes, fijar la escala de los pesos iniciales para que las señales no crezcan ni se apaguen. Un valor pequeño indica datos concentrados; uno grande, más extendidos.",
+    "ejemplo": "Los valores 4, 4 y 4 tienen desvío estándar cero.",
+    "cuidado": "Es sensible a valores extremos, y NumPy y pandas usan por defecto divisores distintos al calcularlo.",
+    "relacionados": [
+      "desviacionestandar",
+      "inicializacion",
+      "estandarizar",
+      "varianza"
+    ]
+  }
+}

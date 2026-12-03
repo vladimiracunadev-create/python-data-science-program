@@ -1,0 +1,1604 @@
+{
+ "datadriftcovariateshift": {
+  "explicacion": "Resuelve el problema de enterarte de que el modelo está operando sobre datos distintos a los que conoció, incluso antes de tener etiquetas reales. Comparás, variable por variable, la distribución actual de las entradas contra una de referencia usando medidas como PSI o la prueba KS. Usalo como monitoreo continuo en producción, sobre todo cuando las etiquetas tardan semanas en llegar. Un cambio detectado no prueba que el modelo rinda peor: te indica dónde investigar.",
+  "cuidado": "Con muestras muy grandes la prueba KS marca como significativas diferencias sin importancia práctica.",
+  "relacionados": [
+   "referencia",
+   "psi",
+   "conceptdrift",
+   "retrainingtrigger"
+  ]
+ },
+ "retrainingtrigger": {
+  "explicacion": "Un modelo envejece, y sin una regla explícita se reentrena tarde o por costumbre. El disparador define de antemano qué condición pone en marcha un nuevo entrenamiento: una fecha, un cambio de distribución en las entradas o una caída del indicador de negocio. El calendario es simple y predecible; el drift anticipa problemas sin etiquetas; el indicador de negocio mide lo que importa, pero llega más tarde. Podés combinarlos según el costo de reentrenar.",
+  "cuidado": "Reentrenar no garantiza mejorar: validá el modelo nuevo antes de reemplazar al actual.",
+  "relacionados": [
+   "datadrift",
+   "conceptdrift",
+   "governance",
+   "champion"
+  ]
+ },
+ "abtest": {
+  "explicacion": "Sirve para saber si un modelo nuevo mejora el resultado de negocio y no solo la métrica offline. Se reparte el tráfico al azar entre la versión actual y la candidata, se mide el mismo indicador en ambos grupos y se evalúa si la diferencia supera lo esperable por azar. Usalo cuando tengas volumen suficiente y puedas tolerar que una parte de los usuarios reciba predicciones todavía no probadas en producción.",
+  "cuidado": "Mirar los resultados a cada rato y cortar apenas aparece significancia infla los falsos positivos.",
+  "relacionados": [
+   "shadowdeploy",
+   "canary",
+   "mde",
+   "poderestadistico",
+   "rollback"
+  ]
+ },
+ "shadowdeploy": {
+  "explicacion": "Permite probar un modelo con tráfico real sin que sus errores lleguen a nadie. Cada pedido llega al modelo vigente, que responde al usuario, y también al candidato, cuya salida solo se registra. Después comparás predicciones, latencia y fallos entre ambos. Conviene antes de un cambio importante o cuando un error es caro. Duplica cómputo y no muestra cómo reaccionaría el usuario ante las predicciones nuevas, algo que requiere un canary o un test A/B.",
+  "cuidado": "El riesgo para el usuario es bajo, no nulo, si el modelo en sombra comparte recursos o dispara efectos secundarios.",
+  "relacionados": [
+   "canary",
+   "abtest",
+   "rollback",
+   "produccion"
+  ]
+ },
+ "governance": {
+  "explicacion": "Responde quién puede cambiar un modelo en producción y cómo se reconstruye lo que pasó. Se concreta en reglas de aprobación, versionado de modelos y datos, procedimiento de vuelta atrás y registro de predicciones y cambios para auditoría. Usala desde el primer despliegue, con un peso proporcional al riesgo: un modelo que decide créditos exige mucho más control que uno que ordena contenido. Sin responsables claros, ante un incidente nadie sabe qué versión respondió.",
+  "relacionados": [
+   "rollback",
+   "modelregistry",
+   "modelcard",
+   "produccion"
+  ]
+ },
+ "produccion": {
+  "explicacion": "Es el entorno donde las predicciones tienen consecuencias: usuarios o sistemas reales las consumen. A diferencia del cuaderno de experimentos, acá importan la disponibilidad, la latencia, las entradas mal formadas y los cambios en los datos con el tiempo. Por eso necesitás empaquetar el modelo con su preprocesamiento, monitorearlo y tener forma de volver atrás. Llevá algo a producción cuando alguien vaya a depender de su respuesta, y asumí que ahí empieza el mantenimiento.",
+  "relacionados": [
+   "deployment",
+   "rollback",
+   "datadrift",
+   "governance"
+  ]
+ },
+ "referencia": {
+  "explicacion": "Para decir que algo cambió necesitás contra qué comparar. La referencia es el conjunto de datos que representa el comportamiento esperado, habitualmente el de entrenamiento, y las métricas de drift miden cuánto se aleja de él lo que llega ahora. Elegila a conciencia y guardala versionada junto al modelo. En dominios con estacionalidad puede convenir comparar contra un período equivalente, porque de lo contrario cada temporada parecería una anomalía.",
+  "cuidado": "Si la referencia se actualiza sola, un deterioro lento puede pasar inadvertido.",
+  "relacionados": [
+   "datadrift",
+   "actual",
+   "psi",
+   "datadriftcovariateshift"
+  ]
+ },
+ "datadrift": {
+  "explicacion": "Describe que los datos que recibe el modelo ya no se parecen a los de antes, por ejemplo porque llegó un público nuevo o cambió un sensor. Se detecta comparando las distribuciones de cada entrada contra la referencia, sin esperar las etiquetas. Revisalo como alerta temprana en cualquier modelo desplegado. Antes de reentrenar, descartá que el origen sea un error en el flujo de datos, como una unidad cambiada o una columna vacía.",
+  "relacionados": [
+   "datadriftcovariateshift",
+   "conceptdrift",
+   "referencia",
+   "retrainingtrigger"
+  ]
+ },
+ "rollback": {
+  "explicacion": "Cuando un despliegue sale mal, lo urgente es dejar de hacer daño, no entender la causa. El rollback devuelve el tráfico a la versión anterior que funcionaba. Para que sea posible tenés que conservar el artefacto previo, su preprocesamiento y su configuración, y haber ensayado el cambio. Usalo ante errores, caídas de métricas o latencia inaceptable, y diagnosticá después con calma. Definí de antemano quién puede ordenarlo y con qué señales.",
+  "cuidado": "Si cambió el esquema de las entradas, volver atrás solo el modelo puede no alcanzar.",
+  "relacionados": [
+   "governance",
+   "canary",
+   "modelregistry",
+   "produccion"
+  ]
+ },
+ "subgrupo": {
+  "explicacion": "Un promedio global puede esconder que el modelo falla mucho con cierta gente. Al separar la evaluación por grupos, por ejemplo por rango de edad o región, calculás las mismas métricas en cada parte y comparás. Hacelo antes de publicar el modelo y durante el monitoreo, en especial cuando las decisiones afectan personas. Los grupos con pocos casos dan estimaciones inestables, así que informá siempre cuántos ejemplos hay en cada uno.",
+  "relacionados": [
+   "slice",
+   "sliceanalysis",
+   "soporte",
+   "modelcard"
+  ]
+ },
+ "tpr": {
+  "explicacion": "Contesta qué proporción de los casos que querías detectar realmente detectaste. Se calcula como verdaderos positivos sobre todos los positivos reales, es decir TP dividido TP más FN. Es lo mismo que recall o sensibilidad. Miralo cuando dejar pasar un positivo es costoso, como una enfermedad o un fraude, y comparalo entre subgrupos para ver si el modelo protege a todos por igual. Solo no basta: marcar todo como positivo lo lleva al máximo.",
+  "relacionados": [
+   "tprrecall",
+   "recall",
+   "fpr",
+   "curvaroc"
+  ]
+ },
+ "fpr": {
+  "explicacion": "Mide cuántas falsas alarmas genera el modelo entre los casos que eran negativos. Se calcula como falsos positivos dividido falsos positivos más verdaderos negativos. Usalo cuando molestar o bloquear a alguien sin motivo tiene costo, y como eje horizontal de la curva ROC. Depende del umbral elegido: al bajarlo, sube o se mantiene. No lo confundas con la fracción de alarmas que son falsas, que se calcula sobre lo predicho como positivo.",
+  "cuidado": "Con muchísimos negativos, un FPR pequeño puede significar una enorme cantidad de falsas alarmas.",
+  "relacionados": [
+   "tpr",
+   "fprfalsepositiverate",
+   "curvaroc",
+   "precision"
+  ]
+ },
+ "fueradealcance": {
+  "explicacion": "Previene que un modelo se use para algo que nunca se evaluó. Es la sección de la documentación que enumera, de forma explícita, usos, poblaciones o contextos donde no corresponde aplicarlo. Escribila al preparar la model card y revisala cuando alguien proponga reutilizar el modelo en otro producto. Ayuda a compliance y a negocio a decidir sin leer código. No bloquea nada por sí sola: si el riesgo es serio, sumá controles técnicos.",
+  "relacionados": [
+   "modelcard",
+   "governance",
+   "subgrupo"
+  ]
+ },
+ "businessunderstanding": {
+  "explicacion": "Evita construir un modelo excelente para el problema equivocado. En esta fase conversás con quienes toman decisiones, definís el objetivo del negocio, cómo se medirá el éxito, qué recursos y restricciones existen y cómo se traduce todo en una tarea de datos. Hacela antes de tocar datos y volvé a ella cuando lo aprendido después muestre que el alcance no es viable. A veces la conclusión correcta es que no hace falta machine learning.",
+  "relacionados": [
+   "crispdm",
+   "businesssuccesscriteria",
+   "dataunderstanding",
+   "entregable"
+  ]
+ },
+ "dataunderstanding": {
+  "explicacion": "Antes de modelar tenés que saber si los datos disponibles permiten responder la pregunta. Los recolectás, describís columnas y volúmenes, explorás distribuciones y relaciones, y revisás faltantes, duplicados, errores y sesgos de recolección. El resultado es un informe de calidad con hipótesis iniciales. Usá esta fase para descubrir temprano que falta una variable clave o que la etiqueta no mide lo que creías, y renegociar el alcance antes de invertir más.",
+  "relacionados": [
+   "businessunderstanding",
+   "datapreparation",
+   "eda",
+   "crispdm"
+  ]
+ },
+ "datapreparation": {
+  "explicacion": "Transforma datos crudos en la tabla que un algoritmo puede aprender. Incluye limpiar errores, unir fuentes, tratar faltantes, codificar categorías, crear variables y separar entrenamiento, validación y prueba. Dejalo como código reproducible, no como ediciones manuales, porque vas a repetirlo muchas veces y también en producción. Suele llevarse gran parte del esfuerzo del proyecto. Volvés a esta fase cuando el modelado muestra que hace falta otra representación.",
+  "cuidado": "Separá los conjuntos antes de ajustar transformaciones que aprenden de los datos, para evitar leakage.",
+  "relacionados": [
+   "dataunderstanding",
+   "modeling",
+   "featureengineering",
+   "leakage"
+  ]
+ },
+ "modeling": {
+  "explicacion": "Es la fase donde buscás un algoritmo que capture la relación presente en los datos preparados. Elegís técnicas candidatas, definís cómo vas a probarlas, entrenás, ajustás hiperparámetros y comparás con una métrica técnica contra un modelo base. Empezá por opciones simples y sumá complejidad solo si aporta. El resultado son candidatos documentados, todavía no una decisión: eso se resuelve al evaluarlos contra los criterios del negocio.",
+  "relacionados": [
+   "datapreparation",
+   "evaluation",
+   "baseline",
+   "metricatecnica"
+  ]
+ },
+ "evaluation": {
+  "explicacion": "Responde si el modelo sirve para lo que se pidió, más allá de su puntaje técnico. Revisás los criterios de éxito del negocio, el costo de cada tipo de error, la latencia, el trato a distintos grupos, la interpretabilidad y si quedó algo sin revisar en el proceso. Termina en una decisión de avanzar, iterar o abandonar. Hacela con quienes asumirán las consecuencias, antes de desplegar.",
+  "relacionados": [
+   "businesssuccesscriteria",
+   "modeling",
+   "iteracion",
+   "criteriodeexitodenegocio"
+  ]
+ },
+ "iteracion": {
+  "explicacion": "Los proyectos de datos casi nunca salen derechos al primer intento: al explorar o modelar aparecen cosas que cambian decisiones anteriores. Iterar es volver a una fase previa con lo aprendido, por ejemplo conseguir otra variable o redefinir el objetivo. Planificá ciclos cortos con un primer resultado simple y revisiones frecuentes. Registrá qué cambió y por qué, para no dar vueltas sobre lo mismo ni perder la capacidad de comparar.",
+  "relacionados": [
+   "crispdm",
+   "erroranalysisloop",
+   "businessunderstanding",
+   "modeling"
+  ]
+ },
+ "businesssuccesscriteria": {
+  "explicacion": "Sin una meta acordada, cualquier resultado puede presentarse como éxito o como fracaso. Estos criterios fijan, antes de modelar y junto a los interesados, qué efecto medible en dinero, conversión, tiempo u otro indicador justificará la solución, y en qué plazo. Después, en la evaluación, se contrasta contra ellos. Usalos para conectar la métrica técnica con una decisión real y para saber cuándo dejar de optimizar.",
+  "cuidado": "Mejorar una métrica técnica no implica que se cumpla el criterio de negocio.",
+  "relacionados": [
+   "criteriodeexitodenegocio",
+   "metricatecnica",
+   "evaluation",
+   "businessunderstanding"
+  ]
+ },
+ "crispdm": {
+  "explicacion": "Da un orden compartido a proyectos de datos que, sin guía, saltan directo al algoritmo. Propone seis fases: comprensión del negocio, comprensión de los datos, preparación, modelado, evaluación y despliegue, con idas y vueltas entre ellas. Usalo como mapa para planificar, definir entregables y comunicar avance a gente no técnica. No prescribe herramientas ni detalla la operación continua de modelos, que conviene complementar con prácticas de MLOps.",
+  "relacionados": [
+   "businessunderstanding",
+   "iteracion",
+   "entregable",
+   "deployment"
+  ]
+ },
+ "entregable": {
+  "explicacion": "Hace verificable el avance: en lugar de decir que una fase está casi lista, mostrás algo concreto que otra persona puede revisar, como un informe de calidad de datos, un conjunto modelable con su script o una decisión documentada. Acordá qué entregable cierra cada fase y quién lo aprueba. Así detectás malentendidos temprano y el proyecto puede retomarse aunque cambie el equipo. Que sea útil importa más que su extensión.",
+  "relacionados": [
+   "crispdm",
+   "businessunderstanding",
+   "evaluation"
+  ]
+ },
+ "criteriodeexitodenegocio": {
+  "explicacion": "Expresa en el idioma de la organización qué debe lograrse para que el proyecto valga la pena, por ejemplo reducir bajas de clientes o ahorrar horas de revisión. Acordalo al inicio, con un indicador, un valor objetivo y una forma de medirlo. Sirve para priorizar, elegir métricas técnicas coherentes y decidir si se despliega. Si nadie puede definirlo, conviene aclarar el problema antes de seguir.",
+  "relacionados": [
+   "businesssuccesscriteria",
+   "metricatecnica",
+   "businessunderstanding"
+  ]
+ },
+ "metricatecnica": {
+  "explicacion": "Permite comparar modelos de forma rápida y repetible, midiendo la calidad de sus predicciones: accuracy, F1, RMSE u otras según la tarea. La calculás en datos que el modelo no usó para aprender. Elegila de modo que refleje el costo de los errores que le importan al negocio, y acompañala con un modelo base para interpretar el número. Es un medio: no demuestra por sí sola que haya beneficio real.",
+  "relacionados": [
+   "criteriodeexitodenegocio",
+   "accuracy",
+   "rmse",
+   "baseline"
+  ]
+ },
+ "mnist": {
+  "explicacion": "Ofrece un problema de clasificación de imágenes ya limpio, para que puedas concentrarte en aprender métodos y no en conseguir datos. Son dígitos manuscritos pequeños en escala de grises, cada uno aplanado como un vector de píxeles con su etiqueta, con una partición convencional de entrenamiento y prueba. Usalo para aprender, probar que un pipeline funciona o comparar ideas básicas. Un buen resultado acá no anticipa desempeño en imágenes reales más difíciles.",
+  "relacionados": [
+   "clasificacionbinaria",
+   "clasificacionmulticlase",
+   "sgdclassifier",
+   "confusionmatrix"
+  ]
+ },
+ "sgdclassifier": {
+  "explicacion": "Entrena clasificadores lineales cuando los datos son muchos o llegan de a poco. Actualiza los pesos recorriendo las muestras una por una, y según la función de pérdida se comporta como un SVM lineal o una regresión logística, entre otros. Admite aprendizaje incremental con partial_fit. Usalo con conjuntos grandes o dispersos. Escalá las variables, porque es muy sensible a su magnitud, y fijá la semilla para reproducir resultados.",
+  "relacionados": [
+   "stochasticgradientdescentsgd",
+   "featurescaling",
+   "decisionfunctionx",
+   "hingeloss"
+  ]
+ },
+ "decisionfunctionx": {
+  "explicacion": "Te da la información que se pierde cuando solo pedís la clase: cuánto se inclina el modelo por la positiva. En modelos lineales es la suma ponderada de las entradas más el sesgo, proporcional a la distancia al hiperplano. Aplicando tu propio corte sobre ese número cambiás el equilibrio entre precision y recall, y podés construir curvas PR y ROC. No es una probabilidad ni tiene un rango fijo.",
+  "cuidado": "El corte en cero es solo el predeterminado; no suele ser el mejor para tus costos.",
+  "relacionados": [
+   "score",
+   "umbral",
+   "thresholddedecision",
+   "crossvalpredictmethoddecisionfunction"
+  ]
+ },
+ "accuracy": {
+  "explicacion": "Resume en un número qué fracción de todas las predicciones fue correcta. Es fácil de explicar y razonable cuando las clases están parejas y los dos tipos de error cuestan parecido. Con desbalance engaña, porque acertar siempre la clase abundante ya da un valor alto. Compará siempre contra un clasificador trivial y mirá además la matriz de confusión, precision y recall para saber en qué se equivoca.",
+  "relacionados": [
+   "baselinetrivialdummyclassifier",
+   "confusionmatrix",
+   "precision",
+   "recall"
+  ]
+ },
+ "baselinetrivialdummyclassifier": {
+  "explicacion": "Sirve para saber si tu modelo aprendió algo o si el número alto viene solo de la distribución de clases. Predice sin mirar las entradas, por ejemplo siempre la clase mayoritaria, y se evalúa con las mismas particiones y métricas que el resto. En scikit-learn es DummyClassifier. Calculalo al comienzo de todo proyecto. Si tu modelo apenas lo supera, revisá los datos, las variables y la métrica elegida.",
+  "relacionados": [
+   "accuracy",
+   "baseline",
+   "claseminoritaria",
+   "prevalencia"
+  ]
+ },
+ "stratifiedkfold": {
+  "explicacion": "Evita que la validación cruzada dé resultados erráticos porque un fold quedó casi sin casos de una clase. Reparte las muestras en k partes manteniendo aproximadamente la proporción original de clases en cada una, y rota cuál se usa para evaluar. Usalo en clasificación, especialmente con desbalance. No resuelve dependencias entre filas: si hay grupos repetidos o un orden temporal, necesitás particiones que respeten eso.",
+  "relacionados": [
+   "crossvalidationcv",
+   "fold",
+   "stratifiedsplit",
+   "crossvalscoreclfxycv3scoringaccuracy"
+  ]
+ },
+ "crossvalscoreclfxycv3scoringaccuracy": {
+  "explicacion": "Estima el desempeño sin depender de una sola partición afortunada. La función clona el estimador, lo entrena con una parte de los datos, lo evalúa en la restante y repite según cv, devolviendo un puntaje por vuelta. Mirá tanto el promedio como la dispersión. Usala para comparar modelos antes de tocar el conjunto de prueba. Pasale un Pipeline completo, para que el preprocesamiento se ajuste solo con los datos de entrenamiento de cada vuelta.",
+  "relacionados": [
+   "stratifiedkfold",
+   "crossvalidationcv",
+   "pipelinesklearn",
+   "scoring"
+  ]
+ },
+ "clasificacionbinaria": {
+  "explicacion": "Es la forma de plantear decisiones de dos respuestas, como fraude o no fraude. El modelo aprende de ejemplos etiquetados, produce normalmente un puntaje o una probabilidad y un umbral lo convierte en una de las dos clases. Usala cuando la acción depende de una pregunta de sí o no. Definí cuál es la clase positiva y cuánto cuesta cada error, porque de eso dependen las métricas y el corte.",
+  "relacionados": [
+   "clasepositiva",
+   "score",
+   "umbral",
+   "confusionmatrix"
+  ]
+ },
+ "clasepositiva": {
+  "explicacion": "Fijar cuál clase es la positiva ordena todo el vocabulario de evaluación: qué cuenta como acierto, falsa alarma o caso perdido, y a qué se refieren precision y recall. Normalmente es lo que querés detectar, no lo deseable en sentido cotidiano: una enfermedad puede ser la positiva. Declarala explícitamente al comenzar y verificá cómo la codifica tu librería, ya que invertirla cambia el significado de las métricas.",
+  "relacionados": [
+   "clasificacionbinaria",
+   "tpfptnfn",
+   "precision",
+   "recall"
+  ]
+ },
+ "score": {
+  "explicacion": "Es la salida graduada del modelo antes de decidir: permite ordenar casos del más al menos sospechoso. Con un umbral lo convertís en respuesta, o podés usar el orden para priorizar revisiones cuando la capacidad es limitada. Según el algoritmo puede ser una distancia sin límites o un valor entre cero y uno. Usalo en lugar de la clase cuando quieras ajustar el balance de errores o evaluar curvas.",
+  "cuidado": "Un puntaje entre 0 y 1 no es necesariamente una probabilidad calibrada.",
+  "relacionados": [
+   "decisionfunctionx",
+   "umbral",
+   "calibracion",
+   "scorez"
+  ]
+ },
+ "umbral": {
+  "explicacion": "Separa la estimación del modelo de la decisión que tomás con ella. Todo puntaje igual o mayor al corte se trata como positivo y el resto como negativo. Subirlo hace al sistema más exigente; bajarlo lo hace detectar más a costa de más falsas alarmas. Elegilo con datos de validación según los costos y la capacidad de actuar, no por costumbre, y revisalo si cambia la proporción de casos.",
+  "cuidado": "Elegir el umbral mirando el conjunto de prueba hace optimista la evaluación.",
+  "relacionados": [
+   "thresholddedecision",
+   "score",
+   "precision",
+   "recall"
+  ]
+ },
+ "tpfptnfn": {
+  "explicacion": "Descompone los resultados de una clasificación binaria en cuatro casos, según lo que pasó realmente y lo que dijo el modelo: aciertos positivos, falsas alarmas, aciertos negativos y positivos perdidos. A partir de esos conteos se construyen accuracy, precision, recall, F1 y las tasas de la curva ROC. Usalos para traducir una métrica a consecuencias concretas y asignar un costo distinto a cada tipo de error.",
+  "relacionados": [
+   "confusionmatrix",
+   "tp",
+   "fp",
+   "fn",
+   "tn"
+  ]
+ },
+ "confusionmatrix": {
+  "explicacion": "Muestra en qué se equivoca un clasificador, algo que un único porcentaje oculta. Es una tabla de conteos que cruza la clase real con la predicha: la diagonal son los aciertos y el resto indica qué se confunde con qué. Usala siempre al evaluar, tanto en problemas binarios como multiclase. Con clases de tamaños muy distintos, normalizá por fila para comparar proporciones. Confirmá la orientación y el orden de las etiquetas.",
+  "relacionados": [
+   "tpfptnfn",
+   "matrizdeconfusion",
+   "confusionmatrixnormalizadaporfila",
+   "accuracy"
+  ]
+ },
+ "classweight": {
+  "explicacion": "Ayuda a que el entrenamiento no ignore la clase poco frecuente. Multiplica la penalización de los errores según la clase, de modo que equivocarse en una cueste más al ajustar el modelo, sin agregar ni quitar filas. Con balanced los pesos son inversos a la frecuencia; con un diccionario los definís según costos. Probalo ante desbalance y evaluá con validación: suele subir el recall y bajar la precision.",
+  "cuidado": "Las probabilidades pueden quedar distorsionadas; si las vas a usar como tales, verificá la calibración.",
+  "relacionados": [
+   "pesodeclase",
+   "claseminoritaria",
+   "oversampling",
+   "umbral"
+  ]
+ },
+ "tp": {
+  "explicacion": "Cuenta los casos que eran positivos y el modelo identificó como tales: por ejemplo, un fraude real marcado como fraude. Es el numerador tanto de precision como de recall, que difieren en contra qué lo comparan. Miralo en números absolutos cuando importa cuánto valor se capturó. Un conteo alto no basta para juzgar el modelo, porque marcar todo como positivo también lo maximiza, a costa de muchas falsas alarmas.",
+  "relacionados": [
+   "tpfptnfn",
+   "precision",
+   "recall",
+   "fp"
+  ]
+ },
+ "fp": {
+  "explicacion": "Son las falsas alarmas: casos negativos que el modelo marcó como positivos, como un correo legítimo enviado a spam. Reducen la precision y aumentan el FPR. Prestales atención cuando actuar sin motivo cuesta dinero, tiempo de revisión o confianza del usuario. Para bajarlos podés subir el umbral o mejorar el modelo; lo primero suele hacer que se escapen más positivos, así que decidí según el costo relativo.",
+  "relacionados": [
+   "tpfptnfn",
+   "precision",
+   "fpr",
+   "umbral"
+  ]
+ },
+ "fn": {
+  "explicacion": "Son los positivos que el modelo dejó pasar, por ejemplo un fraude aprobado como operación normal. Reducen el recall. Importan especialmente cuando no detectar tiene consecuencias graves, como en diagnóstico o seguridad. Podés reducirlos bajando el umbral, dando más peso a la clase positiva o mejorando las variables, aceptando normalmente más falsas alarmas. En producción a veces cuesta descubrirlos, porque nadie revisa lo que fue clasificado como negativo.",
+  "relacionados": [
+   "tpfptnfn",
+   "recall",
+   "umbral",
+   "tpr"
+  ]
+ },
+ "tn": {
+  "explicacion": "Son los casos negativos que el modelo trató correctamente como negativos. Intervienen en accuracy, especificidad y FPR, pero no en precision ni en recall. Cuando la clase negativa domina, su cantidad enorme puede hacer que algunas métricas parezcan excelentes aunque se detecten mal los positivos. Tenelos en cuenta cuando importa no molestar a quien no corresponde, y mirá otras métricas cuando el interés está en la clase rara.",
+  "relacionados": [
+   "tpfptnfn",
+   "accuracy",
+   "fpr",
+   "curvaprecisionrecallpr"
+  ]
+ },
+ "soporte": {
+  "explicacion": "Indica sobre cuántos ejemplos reales se calculó la métrica de cada clase, y por lo tanto cuánta confianza merece. En scikit-learn aparece como support en el informe de clasificación. Miralo junto a precision, recall y F1: un valor perfecto basado en un puñado de casos puede cambiar por completo con una muestra nueva. También explica por qué el promedio ponderado puede diferir tanto del promedio simple entre clases.",
+  "relacionados": [
+   "claseminoritaria",
+   "macrovsmicroaveraging",
+   "prevalencia",
+   "subgrupo"
+  ]
+ },
+ "claseminoritaria": {
+  "explicacion": "Nombrarla ayuda a recordar que lo escaso suele ser lo que querés detectar y lo que menos pesa al entrenar y al promediar. Un modelo puede ignorarla y aun así mostrar un accuracy alto. Ante este escenario usá particiones estratificadas, métricas como precision, recall o average precision y, si hace falta, pesos de clase, remuestreo o ajuste del umbral. Más que la proporción, suele limitar la poca cantidad absoluta de ejemplos.",
+  "relacionados": [
+   "prevalencia",
+   "oversampling",
+   "pesodeclase",
+   "stratifiedkfold"
+  ]
+ },
+ "prevalencia": {
+  "explicacion": "Dice qué tan frecuente es lo que buscás, dato necesario para interpretar cualquier métrica. Se calcula dividiendo los positivos por el total. Fija el piso de la curva precision-recall y condiciona la precision: con el mismo comportamiento del modelo por clase, si los positivos son más raros, una alarma tiene menos chances de ser cierta. Medila en la población donde vas a operar, no en una muestra balanceada artificialmente.",
+  "relacionados": [
+   "claseminoritaria",
+   "precision",
+   "curvaprecisionrecallpr",
+   "calibracion"
+  ]
+ },
+ "pesodeclase": {
+  "explicacion": "Permite decirle al algoritmo que no todos los errores valen igual. Cada muestra aporta a la pérdida multiplicada por el peso de su clase, así que subir el de la clase rara empuja la frontera para detectarla más. Usalo cuando hay desbalance o costos asimétricos y no querés duplicar datos. Elegí el valor mediante validación con la métrica que te importa; no existe uno correcto de antemano.",
+  "relacionados": [
+   "classweight",
+   "claseminoritaria",
+   "oversampling",
+   "umbral"
+  ]
+ },
+ "oversampling": {
+  "explicacion": "Busca que la clase rara tenga más presencia durante el aprendizaje. Podés repetir filas existentes o generar ejemplos sintéticos, como hace SMOTE interpolando entre vecinos. Probalo cuando el algoritmo no admite pesos o ignora la minoría, y compará contra alternativas más simples como pesos o ajuste de umbral. No crea información nueva y la repetición puede favorecer el sobreajuste. Además altera las probabilidades que estima el modelo.",
+  "cuidado": "Aplicalo solo dentro del entrenamiento de cada fold; antes de separar, copias del mismo caso contaminan la evaluación.",
+  "relacionados": [
+   "claseminoritaria",
+   "pesodeclase",
+   "leakage",
+   "overfitting"
+  ]
+ },
+ "mcc": {
+  "explicacion": "Resume la matriz de confusión en un número que solo es alto si el modelo funciona bien en ambas clases, por lo que resulta útil con desbalance. Es una correlación entre realidad y predicción: uno es acierto perfecto, cero equivale a no tener relación y menos uno a desacuerdo total. Usalo para comparar clasificadores con un umbral fijo. No refleja costos distintos por error, y conviene acompañarlo con precision y recall.",
+  "relacionados": [
+   "confusionmatrix",
+   "tpfptnfn",
+   "accuracy",
+   "claseminoritaria"
+  ]
+ },
+ "thresholddedecision": {
+  "explicacion": "Es la palanca para adaptar un mismo modelo a distintas necesidades sin reentrenarlo. Recorrés los posibles cortes sobre datos de validación, calculás precision, recall o costo esperado en cada uno y elegís el que cumple el requisito, por ejemplo un recall mínimo. Usalo cuando los errores no cuestan lo mismo o las clases están desbalanceadas. Luego fijalo, evalualo en prueba y monitorealo, porque su efecto cambia si cambian los datos.",
+  "relacionados": [
+   "umbral",
+   "precisionrecallcurveytruescores",
+   "decisionfunctionx",
+   "recall"
+  ]
+ },
+ "precisionrecallcurveytruescores": {
+  "explicacion": "Calcula de una vez cómo cambian precision y recall al mover el corte, para que no tengas que probar valores a mano. Recibe las etiquetas reales y puntajes continuos, no clases ya decididas, y devuelve arrays que podés graficar o filtrar para encontrar un umbral que cumpla tu objetivo. Usala en problemas binarios. Al indexar, recordá que los dos primeros arrays tienen un elemento más que el de umbrales.",
+  "relacionados": [
+   "curvaprecisionrecallpr",
+   "thresholddedecision",
+   "crossvalpredictmethoddecisionfunction",
+   "averageprecisionscoreytruescoresap"
+  ]
+ },
+ "precisionscoreytrueypred": {
+  "explicacion": "Calcula en scikit-learn qué proporción de las alarmas del modelo fue correcta. Recibe etiquetas reales y clases predichas. Usala cuando actuar sobre un falso positivo es caro, y reportala junto al recall, porque se puede lograr una precision alta marcando muy pocos casos. En multiclase tenés que indicar cómo promediar. Si no hay ninguna predicción positiva, la división no está definida y la librería avisa según el parámetro zero_division.",
+  "relacionados": [
+   "precision",
+   "recallscoreytrueypred",
+   "fp",
+   "macrovsmicroaveraging"
+  ]
+ },
+ "recallscoreytrueypred": {
+  "explicacion": "Calcula en scikit-learn qué proporción de los positivos reales encontró el modelo. Le pasás las etiquetas reales y las clases ya predichas. Usala cuando perder un caso es lo más grave y comparala con la precision, ya que predecir todo como positivo da recall máximo sin utilidad. En multiclase elegí el tipo de promedio según si querés que cada clase o cada muestra pese igual.",
+  "relacionados": [
+   "recall",
+   "precisionscoreytrueypred",
+   "fn",
+   "tpr"
+  ]
+ },
+ "averageprecisionscoreytruescoresap": {
+  "explicacion": "Resume toda la curva precision-recall para comparar modelos sin fijar todavía un umbral. Promedia la precision alcanzada en cada punto, ponderada por cuánto aumenta el recall respecto del anterior. Pasale puntajes o probabilidades, no clases. Es especialmente informativa cuando interesa una clase positiva rara. Su referencia de azar ronda la prevalencia, así que tenelo presente antes de comparar conjuntos con distinta proporción de positivos.",
+  "relacionados": [
+   "averageprecisionap",
+   "curvaprecisionrecallpr",
+   "prevalencia",
+   "precisionrecallcurveytruescores"
+  ]
+ },
+ "crossvalpredictmethoddecisionfunction": {
+  "explicacion": "Obtiene para cada fila de entrenamiento un puntaje producido por un modelo que no la usó al ajustar. Divide los datos en folds, entrena con el resto y predice el excluido. Con esos puntajes podés construir curvas y elegir umbrales sin la ventaja engañosa de evaluar sobre lo memorizado. Usala con estimadores que tengan decision_function; en otros pedí predict_proba. El resultado mezcla varios modelos, no describe uno solo.",
+  "relacionados": [
+   "prediccionoutoffold",
+   "decisionfunctionx",
+   "precisionrecallcurveytruescores",
+   "leakage"
+  ]
+ },
+ "precision": {
+  "explicacion": "Responde cuánto podés confiar en una alarma del modelo. Se calcula como verdaderos positivos sobre todo lo marcado como positivo. Priorizala cuando cada intervención es costosa, como bloquear una cuenta o derivar a revisión manual. Se equilibra contra el recall mediante el umbral. Depende además de la prevalencia: un mismo modelo puede ser menos preciso donde los positivos son más raros. Nunca la informes sola.",
+  "relacionados": [
+   "recall",
+   "fp",
+   "prevalencia",
+   "umbral"
+  ]
+ },
+ "recall": {
+  "explicacion": "Responde cuántos de los casos importantes logró capturar el modelo. Es verdaderos positivos dividido todos los positivos reales. Priorizalo cuando un caso perdido es mucho peor que una falsa alarma, como en un tamizaje de salud. Subís el recall bajando el umbral, normalmente a costa de precision. Fijá junto al negocio el mínimo aceptable y la cantidad de alarmas que el equipo puede atender.",
+  "relacionados": [
+   "precision",
+   "tpr",
+   "fn",
+   "umbral"
+  ]
+ },
+ "averageprecisionap": {
+  "explicacion": "Condensa en un número cómo ordena el modelo los positivos por encima del resto, a lo largo de todos los niveles de recall. Un valor mayor indica que mantiene mejor la precision mientras encuentra más casos. Usalo para comparar modelos en problemas desbalanceados o de recuperación de resultados. No indica qué umbral usar ni si las probabilidades están calibradas; para operar tenés que mirar el punto concreto de la curva.",
+  "relacionados": [
+   "averageprecisionscoreytruescoresap",
+   "curvaprecisionrecallpr",
+   "precision",
+   "recall"
+  ]
+ },
+ "tprtruepositiveraterecallsensibilidad": {
+  "explicacion": "Distintas disciplinas llaman de formas diferentes a la misma pregunta: de los positivos reales, cuántos se detectaron. Se calcula como TP sobre TP más FN y forma el eje vertical de la curva ROC. Usalo para evaluar la capacidad de detección en medicina, fraude o alertas, y para comparar grupos. Interpretalo siempre junto al FPR o la precision, porque se puede elevar simplemente marcando más casos.",
+  "relacionados": [
+   "tpr",
+   "tprrecall",
+   "fprfalsepositiverate",
+   "curvarocreceiveroperatingcharacteristic"
+  ]
+ },
+ "fprfalsepositiverate": {
+  "explicacion": "Mide qué parte de los negativos reales recibe una alarma injusta o innecesaria. Es FP dividido FP más TN, el complemento de la especificidad, y ocupa el eje horizontal de la curva ROC. Usalo cuando querés limitar las molestias a casos normales, fijando un máximo tolerable y eligiendo el umbral que lo respete. Como no depende de cuántos positivos haya, puede verse bajo aunque las alarmas falsas sean mayoría.",
+  "relacionados": [
+   "fpr",
+   "tprtruepositiveraterecallsensibilidad",
+   "curvarocreceiveroperatingcharacteristic",
+   "precision"
+  ]
+ },
+ "curvarocreceiveroperatingcharacteristic": {
+  "explicacion": "Permite evaluar un clasificador sin casarte con un umbral. Al barrer todos los cortes, dibuja la tasa de detección contra la tasa de falsas alarmas, y muestra qué intercambios son posibles. Usala para comparar la capacidad de ordenar casos y para elegir un punto de operación según costos. Con positivos muy raros puede lucir optimista, porque muchas falsas alarmas apenas mueven el FPR: complementala con la curva PR.",
+  "relacionados": [
+   "curvaroc",
+   "aucareaunderthecurve",
+   "diagonaldeazar",
+   "curvaprecisionrecallpr"
+  ]
+ },
+ "aucareaunderthecurve": {
+  "explicacion": "Resume la curva ROC en un número que mide qué tan bien ordena el modelo: la probabilidad de que un positivo tomado al azar reciba más puntaje que un negativo tomado al azar. Usalo para comparar modelos antes de fijar el umbral. No informa calibración, costos ni cuántas alarmas serán ciertas, y dos curvas con igual área pueden diferir justo en la zona donde vas a operar.",
+  "relacionados": [
+   "curvarocreceiveroperatingcharacteristic",
+   "discriminacion",
+   "diagonaldeazar",
+   "averageprecisionap"
+  ]
+ },
+ "diagonaldeazar": {
+  "explicacion": "Es la referencia visual de un clasificador sin información: sea cual sea el umbral, marca la misma proporción de positivos que de negativos, así que ambas tasas coinciden. Compará tu curva ROC contra ella para ver cuánto aporta el modelo. Si queda por debajo, algo está ordenando al revés, y conviene revisar el signo del puntaje, la columna de probabilidad usada y la codificación de las etiquetas.",
+  "relacionados": [
+   "curvaroc",
+   "aucareaunderthecurve",
+   "baselinetrivialdummyclassifier"
+  ]
+ },
+ "curvaprecisionrecallpr": {
+  "explicacion": "Muestra qué precision conservás a medida que exigís encontrar más positivos. Cada punto corresponde a un umbral. Como ignora los verdaderos negativos, refleja claramente el peso de las falsas alarmas cuando la clase positiva es rara. Usala en fraude, enfermedades o búsqueda de documentos para elegir un punto operativo. La línea de azar se ubica en la prevalencia, por lo que las curvas de poblaciones distintas no son directamente comparables.",
+  "relacionados": [
+   "averageprecisionap",
+   "rocvsprreglapractica",
+   "prevalencia",
+   "precisionrecallcurveytruescores"
+  ]
+ },
+ "rocvsprreglapractica": {
+  "explicacion": "Orienta qué curva mirar según lo que querés saber. ROC describe cómo se separan las dos clases mediante tasas por clase; PR se concentra en la calidad y cobertura de las alarmas positivas. Si los positivos son escasos y las falsas alarmas importan, mirá PR; si ambas clases interesan y están parejas, ROC es cómoda. No es excluyente: informar ambas suele aclarar, y la decisión final requiere elegir un umbral.",
+  "relacionados": [
+   "curvarocreceiveroperatingcharacteristic",
+   "curvaprecisionrecallpr",
+   "prevalencia",
+   "claseminoritaria"
+  ]
+ },
+ "tprrecall": {
+  "explicacion": "Es la fracción de positivos verdaderos que el modelo marcó, con el nombre que usa la curva ROC y el que usa la evaluación de clasificadores. Calculalo como TP sobre todos los positivos reales. Usalo para fijar cuánta cobertura necesitás, por ejemplo al elegir el umbral de una alerta. Subirlo suele implicar aceptar más falsas alarmas, así que acordá también un límite de FPR o un mínimo de precision.",
+  "relacionados": [
+   "recall",
+   "tpr",
+   "tprtruepositiveraterecallsensibilidad",
+   "fpr"
+  ]
+ },
+ "curvaroc": {
+  "explicacion": "Reúne en un gráfico todas las combinaciones de detección y falsas alarmas que un puntaje permite. Cada vez que movés el umbral obtenés un par de tasas, y al unirlos se forma la curva. Mientras más se acerque a la esquina superior izquierda, mejor separa. Usala para elegir el punto de operación o comparar modelos. Construila con puntajes o probabilidades; con clases ya decididas perdés casi todos los puntos.",
+  "relacionados": [
+   "curvarocreceiveroperatingcharacteristic",
+   "aucareaunderthecurve",
+   "tprrecall",
+   "fpr"
+  ]
+ },
+ "clasificacionmulticlase": {
+  "explicacion": "Sirve cuando hay que elegir exactamente una categoría entre más de dos, como reconocer qué dígito aparece. El modelo calcula un puntaje o probabilidad por clase y se queda con la mayor. Algunos algoritmos lo hacen de forma nativa y otros combinan varios clasificadores binarios. Usala solo si las categorías son excluyentes; cuando una muestra puede tener varias a la vez, corresponde multilabel. Evaluá con la matriz de confusión y métricas por clase.",
+  "relacionados": [
+   "onevsrestovrova",
+   "onevsoneovo",
+   "softmax",
+   "clasificacionmultilabel"
+  ]
+ },
+ "onevsrestovrova": {
+  "explicacion": "Permite resolver varias clases con un algoritmo que solo sabe separar dos. Entrena un clasificador por clase, donde esa clase es la positiva y todas las demás son negativas, y gana el puntaje más alto. Requiere tantos modelos como clases, cada uno con todos los datos. Es una opción razonable cuando entrenar escala bien con la cantidad de muestras. Cada problema binario puede quedar desbalanceado y los puntajes no siempre son comparables.",
+  "relacionados": [
+   "onevsoneovo",
+   "ovr",
+   "clasificacionmulticlase"
+  ]
+ },
+ "onevsoneovo": {
+  "explicacion": "Divide un problema de varias clases en duelos de a dos. Para cada par entrena un clasificador usando solo las muestras de ambas clases y, al predecir, combina los votos o puntajes. La cantidad de modelos crece con el cuadrado del número de clases, pero cada uno es más chico. Conviene cuando el algoritmo base se vuelve muy costoso al aumentar las muestras, como un SVM con kernel.",
+  "relacionados": [
+   "onevsrestovrova",
+   "ovo",
+   "clasificacionmulticlase",
+   "complejidadonon"
+  ]
+ },
+ "clasificacionmultilabel": {
+  "explicacion": "Cubre los casos donde las categorías no se excluyen: una noticia puede tratar de economía y de salud a la vez. La salida es un vector de indicadores, uno por etiqueta, y cada uno se decide por separado o modelando sus relaciones. Usala para etiquetado de contenido o detección de varios atributos. Evaluá por etiqueta y con métricas como Hamming loss, porque exigir acertar el conjunto completo es muy estricto.",
+  "relacionados": [
+   "clasificacionmultioutput",
+   "hammingloss",
+   "etiquetaosalida",
+   "multioutputclassifier"
+  ]
+ },
+ "clasificacionmultioutput": {
+  "explicacion": "Sirve cuando por cada muestra tenés que predecir varias salidas y cada una puede tomar más de dos valores. Es el caso de limpiar ruido de una imagen, donde cada píxel es una salida con su propia intensidad. Podés usar modelos que lo soportan nativamente o entrenar uno por salida con un envoltorio. Elegila cuando las salidas comparten entradas. Evaluá cada una y también el resultado conjunto, según cómo se vaya a usar.",
+  "relacionados": [
+   "clasificacionmultilabel",
+   "multioutputclassifier",
+   "etiquetaosalida",
+   "clasificacionmulticlase"
+  ]
+ },
+ "hammingloss": {
+  "explicacion": "Mide errores en problemas con varias etiquetas sin castigar toda la muestra por un solo fallo. Compara cada posición predicha con la real y calcula la proporción de posiciones equivocadas; cero es perfecto. Usalo cuando cada etiqueta tiene valor por separado. Si la mayoría de las etiquetas suele estar ausente, un modelo que predice casi todo vacío puede obtener una pérdida baja, así que acompañalo con recall, precision o F1.",
+  "relacionados": [
+   "clasificacionmultilabel",
+   "etiquetaosalida",
+   "macrovsmicroaveraging"
+  ]
+ },
+ "macrovsmicroaveraging": {
+  "explicacion": "Define cómo convertir métricas de varias clases en un único número, y la elección cambia la conclusión. Macro calcula la métrica de cada clase y las promedia por igual, de modo que las raras pesan tanto como las frecuentes. Micro suma primero los aciertos y errores de todas y después calcula, dando más influencia a las clases abundantes. Elegí según qué querés proteger e informá también los valores por clase.",
+  "cuidado": "En multiclase de una sola etiqueta, precision, recall y F1 micro coinciden con accuracy.",
+  "relacionados": [
+   "clasificacionmulticlase",
+   "soporte",
+   "claseminoritaria",
+   "hammingloss"
+  ]
+ },
+ "multioutputclassifier": {
+  "explicacion": "Extiende un clasificador de una salida a varias columnas objetivo sin escribir el bucle vos. Clona el estimador y ajusta una copia independiente para cada columna usando las mismas entradas. Usalo cuando el algoritmo elegido no soporta múltiples salidas de forma nativa. Es simple y paralelizable, pero ignora las relaciones entre etiquetas; si una ayuda a predecir otra, probá ClassifierChain. El costo crece con la cantidad de salidas.",
+  "relacionados": [
+   "clasificacionmultioutput",
+   "clasificacionmultilabel",
+   "etiquetaosalida"
+  ]
+ },
+ "etiquetaosalida": {
+  "explicacion": "Aclara qué es cada cosa que el modelo debe responder. En problemas con varias respuestas, la matriz objetivo tiene una fila por muestra y una columna por pregunta; cada columna es una etiqueta o salida. Distinguilo de las clases, que son los valores posibles dentro de una columna. Identificar bien esa estructura te permite elegir entre clasificación multiclase, multilabel o multioutput y calcular las métricas correctas.",
+  "relacionados": [
+   "clasificacionmultilabel",
+   "clasificacionmultioutput",
+   "etiquetay"
+  ]
+ },
+ "ovr": {
+  "explicacion": "Es la abreviatura de la estrategia que arma un clasificador binario por cada clase, enfrentándola a todas las restantes. Al predecir se comparan los puntajes y gana el mayor. Usala cuando tu algoritmo es binario y querés una cantidad de modelos que crezca linealmente con las clases. En scikit-learn podés forzarla con OneVsRestClassifier. Recordá que cada subproblema queda más desbalanceado a medida que hay más clases.",
+  "relacionados": [
+   "onevsrestovrova",
+   "ovo",
+   "clasificacionmulticlase"
+  ]
+ },
+ "ovo": {
+  "explicacion": "Es la abreviatura de la estrategia que entrena un clasificador por cada pareja de clases y decide por votación entre ellos. Cada modelo ve solo una porción de los datos, lo que ayuda a algoritmos que escalan mal con muchas muestras. La contracara es que la cantidad de modelos crece rápido con las clases. En scikit-learn podés pedirla con OneVsOneClassifier; SVC ya la usa internamente.",
+  "relacionados": [
+   "onevsoneovo",
+   "ovr",
+   "clasificacionmulticlase"
+  ]
+ },
+ "confusionmatrixnormalizadaporfila": {
+  "explicacion": "Permite comparar errores entre clases de distinto tamaño. Cada celda se divide por el total de su fila, así muestra, de los ejemplos de una clase real, qué fracción terminó en cada predicción; la diagonal es el recall. Usala para encontrar confusiones sistemáticas que los conteos brutos esconden bajo las clases grandes. En scikit-learn se obtiene con normalize igual a true. Mirá también los conteos para no sobreinterpretar clases diminutas.",
+  "relacionados": [
+   "normalizarporfila",
+   "matrizdeconfusion",
+   "topkconfusiones",
+   "errorrateporclase"
+  ]
+ },
+ "errorrateporclase": {
+  "explicacion": "Señala qué categorías le cuestan más al modelo aunque el resultado global sea bueno. Para cada clase real calculás la proporción de sus ejemplos que se predijeron mal, es decir uno menos el recall, y las ordenás. Usalo para priorizar recolección de datos o mejoras. No dice con qué se confunden, para eso mirá la matriz, ni considera cuántas alarmas falsas recibe cada clase.",
+  "relacionados": [
+   "recall",
+   "confusionmatrixnormalizadaporfila",
+   "soporte",
+   "topkconfusiones"
+  ]
+ },
+ "hardexamples": {
+  "explicacion": "Son los casos que más enseñan sobre las limitaciones del sistema: errores muy seguros o predicciones al borde. Ordenás las muestras por pérdida, confianza equivocada o cercanía a la frontera y las inspeccionás. Así podés encontrar etiquetas erróneas, entradas ambiguas, variables faltantes o poblaciones poco representadas. Usalo después de una primera línea base. Después de actuar, volvé a medir con un conjunto que no hayas usado para decidir los cambios.",
+  "relacionados": [
+   "hardexample",
+   "erroranalysisloop",
+   "prediccionoutoffold",
+   "datacentricai"
+  ]
+ },
+ "sliceanalysis": {
+  "explicacion": "Descubre fallas que el promedio general tapa. Definís subconjuntos por atributos como región, dispositivo o longitud del texto y calculás las métricas en cada uno. Usalo antes de desplegar, al investigar quejas y al monitorear. Priorizá cortes con sentido para el dominio y revisá su tamaño: si explorás muchísimos, alguno parecerá malo solo por azar. Una diferencia observada abre una investigación; no explica por sí misma la causa.",
+  "relacionados": [
+   "slice",
+   "subgrupo",
+   "soporte",
+   "erroranalysisloop"
+  ]
+ },
+ "datacentricai": {
+  "explicacion": "Propone que, cuando el modelo se estanca, mejorar los datos puede rendir más que cambiar la arquitectura. Se trata de trabajar sistemáticamente sobre etiquetas inconsistentes, definiciones ambiguas, casos poco representados y errores de recolección, manteniendo el modelo relativamente estable para medir el efecto. Usá este enfoque cuando el análisis de errores apunta a problemas en los ejemplos. No descarta mejorar modelos: ordena dónde conviene invertir según la evidencia.",
+  "relacionados": [
+   "erroranalysisloop",
+   "hardexamples",
+   "sliceanalysis",
+   "featureengineering"
+  ]
+ },
+ "erroranalysisloop": {
+  "explicacion": "Reemplaza el probar cosas al azar por mejoras guiadas por evidencia. Entrenás, mirás la matriz de confusión, elegís las confusiones más relevantes, inspeccionás ejemplos, formulás una hipótesis, hacés un cambio y volvés a medir. Usalo una vez que tengas una línea base funcionando. Cambiá pocas cosas por vuelta para saber qué produjo el efecto, y reservá datos de prueba que no intervengan en el ciclo.",
+  "relacionados": [
+   "topkconfusiones",
+   "hardexamples",
+   "confusionmatrix",
+   "iteracion"
+  ]
+ },
+ "topkconfusiones": {
+  "explicacion": "Convierte una matriz grande en una lista corta de prioridades. Tomás las celdas fuera de la diagonal, que representan errores entre una clase real y otra predicha, las ordenás por su proporción normalizada y te quedás con las primeras. Usalo especialmente con muchas clases. Antes de decidir, considerá también la frecuencia y la gravedad: una proporción alta sobre muy pocos casos puede importar menos que otra moderada pero muy costosa.",
+  "relacionados": [
+   "confusionmatrixnormalizadaporfila",
+   "erroranalysisloop",
+   "errorrateporclase"
+  ]
+ },
+ "matrizdeconfusion": {
+  "explicacion": "Es la tabla que muestra cuántas veces cada clase real fue predicha como cada clase posible. Leyendo por filas ves qué pasó con los ejemplos de una categoría; los aciertos están en la diagonal. Usala como primer diagnóstico de cualquier clasificador, para saber qué pares se confunden. Cuando las clases tienen tamaños distintos, complementá los conteos con la versión normalizada, y verificá que filas y columnas tengan el orden que suponés.",
+  "relacionados": [
+   "confusionmatrix",
+   "normalizarporfila",
+   "confusionmatrixnormalizadaporfila",
+   "tpfptnfn"
+  ]
+ },
+ "normalizarporfila": {
+  "explicacion": "Pone todas las clases en la misma escala para comparar cómo se reparten sus predicciones. Sumás los conteos de cada fila y dividís cada celda por esa suma, de modo que la fila total da uno. La pregunta que responde es qué fracción de una clase real fue a cada destino. Si normalizás por columna, en cambio, estudiás la composición de cada predicción, relacionada con la precision.",
+  "relacionados": [
+   "confusionmatrixnormalizadaporfila",
+   "matrizdeconfusion",
+   "recall",
+   "precision"
+  ]
+ },
+ "slice": {
+  "explicacion": "Es una porción de los datos definida por una característica o combinación de ellas, como las compras hechas desde el celular. Sirve para evaluar o monitorear dónde el modelo se comporta distinto del promedio. Elegí cortes relevantes para el negocio, la equidad o los riesgos conocidos. Informá su tamaño y evitá fragmentar tanto que las métricas se vuelvan puro ruido. Una misma fila puede pertenecer a varios cortes.",
+  "relacionados": [
+   "sliceanalysis",
+   "subgrupo",
+   "soporte"
+  ]
+ },
+ "hardexample": {
+  "explicacion": "Es un caso que pone en aprietos al modelo, ya sea porque lo clasifica mal o porque queda indeciso. Revisarlo ayuda a distinguir entre un problema del modelo, una etiqueta equivocada y una entrada realmente ambigua. Buscalos entre predicciones fuera de fold para no confundirte con lo memorizado. Podés usarlos para mejorar datos o instrucciones de etiquetado, sin sacar del conjunto de evaluación los que simplemente resultan incómodos.",
+  "relacionados": [
+   "hardexamples",
+   "prediccionoutoffold",
+   "erroranalysisloop"
+  ]
+ },
+ "prediccionoutoffold": {
+  "explicacion": "Permite diagnosticar sobre los datos de entrenamiento como si fueran nuevos. Se divide el conjunto en folds y cada fila recibe la predicción de un modelo ajustado con los otros. Usala para armar matrices de confusión, elegir umbrales, buscar ejemplos difíciles o alimentar un metamodelo en stacking. El preprocesamiento debe ajustarse dentro de cada fold; si usó la fila excluida, la predicción ya no es honesta.",
+  "relacionados": [
+   "crossvalpredictmethoddecisionfunction",
+   "outoffoldpredictionsoof",
+   "fold",
+   "leakage"
+  ]
+ },
+ "hipotesislineal": {
+  "explicacion": "Es la forma que la regresión lineal supone para la relación: la predicción es una suma de las variables, cada una multiplicada por un peso, más un término independiente. Entrenar consiste en encontrar esos números. Usala como modelo base cuando buscás algo rápido e interpretable. La linealidad es respecto de los parámetros, así que podés capturar curvas agregando transformaciones de las variables. Revisá los residuos para detectar patrones que no captura.",
+  "relacionados": [
+   "coeficiente",
+   "intercepto",
+   "matrizdedisenox",
+   "polynomialfeatures"
+  ]
+ },
+ "msemeansquarederror": {
+  "explicacion": "Da una función concreta que minimizar para ajustar una regresión. Promedia los cuadrados de las diferencias entre predicción y valor real; al elevar al cuadrado, los signos no se cancelan y los errores grandes pesan mucho más. En modelos lineales es convexa y fácil de derivar. Usalo cuando equivocarse mucho es desproporcionadamente grave. Con valores atípicos influyentes, considerá MAE o una pérdida robusta, e informá RMSE para leer en unidades originales.",
+  "relacionados": [
+   "mse",
+   "rmse",
+   "mae",
+   "ecuacionnormal"
+  ]
+ },
+ "ecuacionnormal": {
+  "explicacion": "Encuentra los parámetros que minimizan el error cuadrático con una fórmula, sin elegir tasa de aprendizaje ni iterar. Combina la matriz de datos y el vector objetivo y requiere resolver un sistema del tamaño de la cantidad de parámetros. Es práctica con pocas columnas y datos en memoria. Falla o es inestable si hay colinealidad, y se encarece mucho con muchas variables; las librerías suelen preferir métodos basados en SVD.",
+  "relacionados": [
+   "pseudoinversademoorepenrosex",
+   "matrizdedisenox",
+   "colinealidad",
+   "complejidadon3"
+  ]
+ },
+ "pseudoinversademoorepenrosex": {
+  "explicacion": "Permite resolver mínimos cuadrados aun cuando no existe una inversa común, porque la matriz no es cuadrada o tiene columnas redundantes. Se calcula a partir de la descomposición en valores singulares, invirtiendo los que no son cero y descartando los despreciables. Entre las soluciones posibles entrega la de menor norma. Usala en lugar de invertir a mano. Resuelve el cálculo, pero no vuelve interpretables los coeficientes de variables colineales.",
+  "relacionados": [
+   "svdsingularvaluedecomposition",
+   "ecuacionnormal",
+   "colinealidad",
+   "linearregressionsklearn"
+  ]
+ },
+ "complejidadon3": {
+  "explicacion": "Describe cómo crece el costo al resolver sistemas del tamaño de la cantidad de variables: si la multiplicás por diez, el trabajo de invertir puede aumentar alrededor de mil veces. Sirve para anticipar cuándo la solución cerrada deja de ser práctica. Con muchas columnas, considerá métodos iterativos como gradient descent. La cantidad de filas también cuesta, al armar o descomponer la matriz, aunque su crecimiento es mucho más suave.",
+  "relacionados": [
+   "ecuacionnormal",
+   "gradientdescentintuicion",
+   "svdsingularvaluedecomposition"
+  ]
+ },
+ "gradientdescentintuicion": {
+  "explicacion": "Sirve para minimizar una función de costo cuando no hay fórmula directa o resulta demasiado cara. Partís de valores iniciales, calculás hacia dónde sube el error y das un paso en sentido contrario, repitiendo hasta que casi no mejora. Se usa desde la regresión hasta las redes neuronales. Escalá las variables y elegí bien la tasa de aprendizaje. En funciones no convexas puede terminar en soluciones que no son el mínimo global.",
+  "relacionados": [
+   "gradientemse",
+   "learningrateeta",
+   "batchgradientdescentbgd",
+   "featurescaling"
+  ]
+ },
+ "linearregressionsklearn": {
+  "explicacion": "Es la implementación de mínimos cuadrados ordinarios de scikit-learn. Llamás a fit con las variables y el objetivo, y obtenés los coeficientes y el intercepto para predecir. Resuelve el problema de forma directa, sin tasa de aprendizaje ni iteraciones que ajustar en el caso denso habitual. Usala como línea base en regresión. No regulariza: si hay muchas variables correlacionadas o sobreajuste, probá Ridge o Lasso.",
+  "relacionados": [
+   "hipotesislineal",
+   "pseudoinversademoorepenrosex",
+   "coef",
+   "fitintercepttrue"
+  ]
+ },
+ "fitintercepttrue": {
+  "explicacion": "Permite que el modelo no esté obligado a predecir cero cuando todas las variables valen cero. Con esta opción, scikit-learn estima además un término independiente sin que agregues la columna de unos. Dejala activada en general. Desactivala solo si sabés que la relación pasa por el origen o si los datos ya fueron centrados correctamente, incluido el objetivo: centrar solo las variables no elimina la necesidad del intercepto.",
+  "cuidado": "Si las entradas están centradas pero el objetivo no, desactivarlo sesga las predicciones.",
+  "relacionados": [
+   "intercepto",
+   "linearregressionsklearn",
+   "coef",
+   "matrizdedisenox"
+  ]
+ },
+ "coef": {
+  "explicacion": "Guarda lo que el modelo lineal aprendió sobre cada variable, en el mismo orden de las columnas de entrada. Cada valor indica cuánto cambia la salida lineal al aumentar una unidad esa variable manteniendo las demás. Consultalo para interpretar o depurar. Para comparar magnitudes entre variables necesitás escalas comparables, y con colinealidad los signos pueden ser inestables. Un coeficiente describe una asociación, no demuestra causalidad.",
+  "relacionados": [
+   "coeficiente",
+   "intercepto",
+   "standardscaler",
+   "colinealidad"
+  ]
+ },
+ "intercepto": {
+  "explicacion": "Fija el punto de partida de la recta o hiperplano: la predicción cuando todas las variables son cero. Se aprende junto con los demás parámetros y permite desplazar el ajuste hacia arriba o abajo. Interpretalo solo si ese punto tiene sentido en tus datos; una casa de superficie cero, por ejemplo, queda fuera del rango observado. Si centrás las variables, pasa a representar la predicción en sus valores medios.",
+  "relacionados": [
+   "pendiente",
+   "fitintercepttrue",
+   "hipotesislineal"
+  ]
+ },
+ "pendiente": {
+  "explicacion": "Expresa la fuerza y dirección con que cambia la predicción al mover una variable. Positiva indica que sube, negativa que baja y cero que no cambia en ese modelo lineal. Usala para comunicar el efecto estimado en las unidades originales. Su tamaño depende de esas unidades, y cuando hay más variables se lee manteniendo las otras fijas. No la interpretes como causa sin un diseño que lo justifique.",
+  "relacionados": [
+   "coeficiente",
+   "intercepto",
+   "coef"
+  ]
+ },
+ "residuo": {
+  "explicacion": "Muestra cuánto falló el modelo en cada caso y en qué dirección. Es la diferencia entre el valor predicho y el observado; muchas librerías y textos usan la convención inversa, observado menos predicho, así que aclarala. Graficarlos contra las predicciones o variables revela curvas, varianza cambiante o valores atípicos que una métrica promedio oculta. Si ves un patrón, probablemente falta estructura en el modelo o información en las variables.",
+  "relacionados": [
+   "mse",
+   "msemeansquarederror",
+   "perdidainsensible"
+  ]
+ },
+ "mse": {
+  "explicacion": "Resume en un número el tamaño de los errores de una regresión, promediando sus cuadrados. Es útil como función de entrenamiento y para comparar modelos sobre el mismo objetivo. Penaliza fuertemente los errores grandes, algo deseable o no según tu problema. Como queda en unidades al cuadrado, para comunicarlo suele usarse su raíz, RMSE. No compares valores entre objetivos con escalas distintas.",
+  "relacionados": [
+   "msemeansquarederror",
+   "rmse",
+   "residuo",
+   "mae"
+  ]
+ },
+ "matrizdedisenox": {
+  "explicacion": "Organiza las variables en la forma que usa el álgebra de la regresión: una fila por observación y una columna por variable, más una columna de unos cuando se quiere estimar el intercepto. Así todas las predicciones salen de un solo producto de matriz por vector. Usá este concepto al implementar la ecuación normal o gradient descent. En scikit-learn no agregues la columna de unos si fit_intercept está activo.",
+  "relacionados": [
+   "hipotesislineal",
+   "ecuacionnormal",
+   "fitintercepttrue",
+   "colinealidad"
+  ]
+ },
+ "colinealidad": {
+  "explicacion": "Ocurre cuando unas variables repiten información que otras ya contienen, de forma exacta o aproximada. El modelo no puede decidir cómo repartir el efecto, y los coeficientes se vuelven inestables aunque las predicciones sigan siendo parecidas. Detectala con correlaciones, el rango de la matriz o el factor de inflación de la varianza. Para tratarla podés quitar o combinar columnas, o usar regularización, especialmente si vas a interpretar pesos.",
+  "relacionados": [
+   "pseudoinversademoorepenrosex",
+   "coef",
+   "l2ridge",
+   "ecuacionnormal"
+  ]
+ },
+ "gradientemse": {
+  "explicacion": "Indica cómo corregir los parámetros de una regresión para reducir el error cuadrático. Es un vector con una derivada por parámetro, que se calcula multiplicando los residuos por las variables y promediando, con un factor dos. Apunta hacia donde el costo crece más rápido, por eso el algoritmo avanza en sentido opuesto. Usalo al implementar el entrenamiento a mano, y verificalo con diferencias finitas si dudás del código.",
+  "relacionados": [
+   "gradiente",
+   "derivada",
+   "gradientdescentintuicion",
+   "learningrateeta"
+  ]
+ },
+ "learningrateeta": {
+  "explicacion": "Controla cuánto cambian los parámetros en cada actualización. Un paso demasiado grande salta por encima del mínimo y puede divergir; uno demasiado chico avanza lentamente y consume muchas iteraciones. Probalo en escala logarítmica mirando la curva de pérdida, después de escalar las variables. El valor adecuado depende del problema, del optimizador y del tamaño de lote, de modo que no conviene copiar uno sin verificar.",
+  "relacionados": [
+   "learningschedule",
+   "gradientdescentintuicion",
+   "featurescaling"
+  ]
+ },
+ "batchgradientdescentbgd": {
+  "explicacion": "Calcula cada actualización usando todo el conjunto de entrenamiento, por lo que la dirección del paso es exacta para ese costo y la trayectoria resulta estable. Usalo con datos que entren en memoria y no sean demasiado grandes, o para entender el algoritmo. Cada iteración se vuelve cara al crecer las filas. Con una tasa adecuada y un problema convexo se acerca al mínimo global.",
+  "relacionados": [
+   "stochasticgradientdescentsgd",
+   "minibatchgradientdescent",
+   "gradientdescentintuicion",
+   "epoch"
+  ]
+ },
+ "stochasticgradientdescentsgd": {
+  "explicacion": "Actualiza los parámetros con una sola muestra por vez, así empieza a mejorar sin recorrer todos los datos. Es útil con conjuntos enormes y aprendizaje incremental. La dirección de cada paso es ruidosa: eso puede ayudar a salir de zonas malas, pero impide asentarse en el mínimo si la tasa no disminuye. Mezclá el orden de las muestras en cada época y escalá las variables.",
+  "relacionados": [
+   "sgdclassifier",
+   "minibatchgradientdescent",
+   "batchgradientdescentbgd",
+   "learningschedule"
+  ]
+ },
+ "minibatchgradientdescent": {
+  "explicacion": "Busca un punto medio entre usar todos los datos y usar uno solo. En cada paso toma un lote pequeño, promedia su gradiente y actualiza. Aprovecha el cálculo vectorizado y reduce el ruido respecto de una muestra individual, sin necesitar todo en memoria. Es la opción habitual al entrenar redes neuronales. El tamaño de lote interactúa con la tasa de aprendizaje y la memoria disponible, así que ajustalos juntos.",
+  "relacionados": [
+   "batchgradientdescentbgd",
+   "stochasticgradientdescentsgd",
+   "epoch",
+   "learningrateeta"
+  ]
+ },
+ "epoch": {
+  "explicacion": "Sirve de unidad para contar cuánto entrenaste: una vuelta completa por las muestras de entrenamiento. La cantidad de actualizaciones por vuelta depende del tamaño de lote, y el último puede quedar incompleto. Registrá las métricas de entrenamiento y validación al terminar cada una para decidir cuándo parar. Más vueltas permiten ajustar mejor, pero pueden llevar al sobreajuste. Comparar épocas entre distintos tamaños de lote no equivale a comparar actualizaciones.",
+  "relacionados": [
+   "epoca",
+   "minibatchgradientdescent",
+   "mejorepoca",
+   "paciencia"
+  ]
+ },
+ "learningschedule": {
+  "explicacion": "Resuelve que una sola tasa no sirve para todo el entrenamiento: conviene avanzar rápido al principio y afinar después. Es una regla que modifica la tasa según la iteración o la época, o cuando la validación deja de mejorar. Usalo especialmente con SGD para reducir el ruido final. Si la tasa cae demasiado pronto, el modelo se queda lejos de una buena solución aunque parezca haber convergido.",
+  "relacionados": [
+   "learningrateeta",
+   "stochasticgradientdescentsgd",
+   "schedule",
+   "warmup"
+  ]
+ },
+ "featurescaling": {
+  "explicacion": "Evita que las variables dominen solo por estar expresadas en números más grandes. Transformás sus rangos, por ejemplo estandarizando a media cero y desvío uno o llevándolas a un intervalo. Es importante para gradient descent, SVM, vecinos cercanos y regularización; los árboles casi no lo necesitan. Ajustá la transformación solo con entrenamiento y aplicá la misma a validación, prueba y producción, idealmente dentro de un Pipeline.",
+  "relacionados": [
+   "standardscaler",
+   "pipelinesklearn",
+   "gradientdescentintuicion",
+   "leakage"
+  ]
+ },
+ "costomse": {
+  "explicacion": "Es el número que el entrenamiento de una regresión intenta bajar: el promedio de los errores elevados al cuadrado. Calcularlo en cada iteración te permite ver si el algoritmo avanza, se estanca o diverge. Usalo cuando los errores grandes deben pesar más. Un costo bajo en entrenamiento no garantiza buenas predicciones nuevas, así que seguí también el de validación, en la misma escala del objetivo.",
+  "relacionados": [
+   "mse",
+   "msemeansquarederror",
+   "gradientemse",
+   "errordevalidacion"
+  ]
+ },
+ "derivada": {
+  "explicacion": "Responde hacia dónde conviene mover un parámetro para bajar el costo. Es la tasa de cambio instantánea: positiva significa que al aumentar el parámetro sube el costo, negativa que baja, y su magnitud indica la sensibilidad local. Los algoritmos de optimización la usan para actualizar pesos. Vale solo cerca del punto actual, por eso se avanza de a pasos moderados y se vuelve a calcular.",
+  "relacionados": [
+   "gradiente",
+   "gradientemse",
+   "learningrateeta",
+   "backpropagation"
+  ]
+ },
+ "gradiente": {
+  "explicacion": "Reúne en un vector las derivadas del costo respecto de todos los parámetros, para actualizarlos a la vez. Apunta en la dirección de mayor aumento local, así que para minimizar te movés al revés, escalado por la tasa de aprendizaje. Es la base del entrenamiento de modelos lineales, boosting y redes neuronales. Un gradiente casi nulo puede indicar un mínimo, pero también una meseta o un punto de silla.",
+  "relacionados": [
+   "derivada",
+   "gradientemse",
+   "gradientdescentintuicion",
+   "backpropagation"
+  ]
+ },
+ "polynomialfeatures": {
+  "explicacion": "Permite que un modelo lineal capture curvas e interacciones. El transformador crea potencias y productos de las columnas originales hasta el grado elegido, y después el modelo asigna un peso a cada una. Usalo con pocas variables cuando los residuos muestran curvatura. Combinalo con escalado y regularización dentro de un Pipeline, y elegí el grado con validación. Las columnas generadas aumentan muy rápido y suelen estar muy correlacionadas.",
+  "relacionados": [
+   "degree",
+   "interactiononlytrue",
+   "explosioncombinatoria",
+   "modelolinealsobrefeaturesnolineales"
+  ]
+ },
+ "degree": {
+  "explicacion": "Regula cuánta flexibilidad agregás al expandir las variables. Un valor mayor genera potencias y productos de orden superior, con lo que la curva puede adaptarse a formas más complejas y también al ruido. Elegilo comparando error de entrenamiento y validación, empezando por valores bajos. Fuera del rango observado, los polinomios de grado alto suelen comportarse de manera extrema, así que no confíes en sus extrapolaciones.",
+  "relacionados": [
+   "polynomialfeatures",
+   "grado",
+   "overfitting",
+   "validationcurve"
+  ]
+ },
+ "interactiononlytrue": {
+  "explicacion": "Sirve cuando sospechás que el efecto de una variable depende de otra, pero no querés agregar potencias. Con esta opción el transformador genera productos de variables distintas y omite cuadrados o cubos de una sola. Reduce la cantidad de columnas respecto de la expansión completa y facilita leer las interacciones. No capta la curvatura propia de una variable; si los residuos la muestran, necesitás sus potencias u otra transformación.",
+  "relacionados": [
+   "terminodeinteraccion",
+   "polynomialfeatures",
+   "explosioncombinatoria"
+  ]
+ },
+ "explosioncombinatoria": {
+  "explicacion": "Advierte que combinar variables multiplica las columnas muchísimo más rápido de lo que parece. Al subir el grado o la cantidad de entradas, crecen la memoria, el tiempo y el riesgo de sobreajuste, y puede haber más parámetros que muestras. Calculá la dimensión antes de transformar. Para controlarla, limitá el grado, elegí interacciones con criterio, usá regularización o considerá métodos con kernel y árboles.",
+  "relacionados": [
+   "polynomialfeatures",
+   "degree",
+   "maldiciondeladimensionalidad",
+   "kerneltrick"
+  ]
+ },
+ "modelolinealsobrefeaturesnolineales": {
+  "explicacion": "Aclara por qué un algoritmo lineal puede dibujar curvas: la linealidad se refiere a los parámetros, no necesariamente a la variable original. Transformás la entrada en nuevas columnas, como su cuadrado o su logaritmo, y ajustás una suma ponderada de ellas. Así conservás el cálculo simple de la regresión. Usalo cuando conocés una forma plausible. La elección de transformaciones determina qué patrones puede representar.",
+  "relacionados": [
+   "polynomialfeatures",
+   "featuremap",
+   "hipotesislineal"
+  ]
+ },
+ "grado": {
+  "explicacion": "Limita cuán complejas pueden ser las combinaciones que creás: es la mayor suma de exponentes permitida en un término. Con grado dos aparecen cuadrados y productos de pares. Es un hiperparámetro que elegís por validación. Uno bajo puede dejar sin capturar la forma real; uno alto puede perseguir el ruido, especialmente con pocos datos. Mirá la brecha entre entrenamiento y validación al compararlos.",
+  "relacionados": [
+   "degree",
+   "polynomialfeatures",
+   "terminodeinteraccion",
+   "brechagap"
+  ]
+ },
+ "terminodeinteraccion": {
+  "explicacion": "Representa que el efecto de una variable cambia según el valor de otra, algo que una suma simple no expresa. Se crea multiplicando ambas y el modelo aprende un peso para ese producto. Usalo cuando el dominio sugiera dependencia, como entre superficie y ubicación. Al incluirlo, los coeficientes individuales se interpretan en relación con el valor cero de la otra variable, y centrar puede facilitar la lectura.",
+  "relacionados": [
+   "interactiononlytrue",
+   "polynomialfeatures",
+   "coeficiente"
+  ]
+ },
+ "errordeentrenamiento": {
+  "explicacion": "Indica cuánto logra ajustarse el modelo a los ejemplos que usó para aprender. Si es alto, probablemente el modelo es demasiado simple, falta información o no se entrenó bien. Compararlo con el de validación permite diagnosticar sobreajuste o subajuste. No lo uses para anunciar cuán bien funcionará con datos nuevos, porque un modelo muy flexible puede memorizar y llevarlo casi a cero.",
+  "relacionados": [
+   "errordevalidacion",
+   "brechagap",
+   "underfitting",
+   "overfitting"
+  ]
+ },
+ "errordevalidacion": {
+  "explicacion": "Estima cómo se comportará el modelo con datos que no usó para ajustar sus parámetros. Se calcula sobre una partición apartada o mediante validación cruzada, y guía la elección de modelos e hiperparámetros. Usalo durante el desarrollo. Como tomás decisiones mirándolo muchas veces, termina siendo algo optimista, y por eso conviene reservar un conjunto de prueba para la evaluación final.",
+  "relacionados": [
+   "errordeentrenamiento",
+   "brechagap",
+   "validacion",
+   "holdout"
+  ]
+ },
+ "brechagap": {
+  "explicacion": "Cuantifica cuánto peor le va al modelo fuera de lo que vio. Restás el error de entrenamiento al de validación; una distancia grande suele indicar sobreajuste, y puede reducirse con más datos, regularización o un modelo más simple. Miralo en curvas de aprendizaje junto al nivel absoluto: una brecha chica con ambos errores altos señala subajuste. Una diferencia también puede venir de distribuciones distintas entre particiones.",
+  "relacionados": [
+   "errordeentrenamiento",
+   "errordevalidacion",
+   "generalizationgap",
+   "learningcurve"
+  ]
+ },
+ "sesgo": {
+  "explicacion": "Nombra el error sistemático que aparece cuando el modelo no puede representar la relación real, por ejemplo una recta sobre una curva. Si entrenaras con muchas muestras distintas, el promedio de sus predicciones seguiría lejos de la verdad. Suele manifestarse como errores altos en entrenamiento y validación. Reducilo con un modelo más flexible, mejores variables o menos regularización; juntar más filas por sí solo no lo corrige.",
+  "cuidado": "No lo confundas con el sesgo social o de muestreo, que son otros significados de la palabra.",
+  "relacionados": [
+   "varianza",
+   "biasvariancetradeoff",
+   "underfitting",
+   "ruidoirreducible"
+  ]
+ },
+ "varianza": {
+  "explicacion": "En el diagnóstico de modelos, mide cuánto dependen las predicciones de la muestra particular con que entrenaste. Una varianza alta significa que pequeños cambios en los datos producen modelos muy distintos, típico del sobreajuste: entrenamiento muy bueno y validación peor. Podés reducirla con más datos, regularización, modelos más simples o promediando muchos, como hace bagging. En estadística descriptiva la palabra indica, en cambio, la dispersión de una variable.",
+  "relacionados": [
+   "sesgo",
+   "overfitting",
+   "bagging",
+   "biasvariancetradeoff"
+  ]
+ },
+ "ruidoirreducible": {
+  "explicacion": "Recuerda que existe un límite a lo que cualquier modelo puede acertar con la información disponible. Parte de la variación del objetivo proviene de azar, errores de medición o factores no registrados, y ningún algoritmo la deduce de esas variables. Pensá en él antes de seguir optimizando cuando las mejoras se estancan. Puede reducirse consiguiendo mejores mediciones o variables nuevas, no aumentando la complejidad con las mismas.",
+  "relacionados": [
+   "sesgo",
+   "varianza",
+   "ruido",
+   "biasvariancetradeoff"
+  ]
+ },
+ "coeficiente": {
+  "explicacion": "Es el número que un modelo lineal multiplica por cada variable y que resume su aporte. Indica cuánto cambia la salida lineal al subir una unidad esa variable con las demás fijas. Usalo para interpretar y revisar si el signo tiene sentido. Depende de las unidades, de qué otras variables incluiste y de la regularización. En regresión logística el cambio se da sobre los log-odds, no directamente sobre la probabilidad.",
+  "relacionados": [
+   "coef",
+   "pendiente",
+   "intercepto",
+   "colinealidad"
+  ]
+ },
+ "regularizar": {
+  "explicacion": "Combate el sobreajuste poniendo un precio a la complejidad. En lugar de minimizar solo el error, el entrenamiento suma una penalización, habitualmente sobre el tamaño de los coeficientes, y así prefiere soluciones más moderadas y estables. Usalo con muchas variables, pocos datos o colinealidad. Su intensidad se elige por validación. Escalá antes las variables para que la penalización las trate de forma comparable.",
+  "cuidado": "Demasiada regularización produce subajuste.",
+  "relacionados": [
+   "alpha",
+   "l2ridge",
+   "l1lasso",
+   "overfitting"
+  ]
+ },
+ "alpha": {
+  "explicacion": "Gradúa el equilibrio entre ajustar los datos y mantener el modelo contenido en estimadores como Ridge y Lasso de scikit-learn. En cero no hay penalización; al aumentarlo los coeficientes se achican y el modelo se vuelve más rígido. Elegilo con validación cruzada recorriendo varios órdenes de magnitud. No compares el mismo valor entre estimadores distintos, porque sus funciones de costo pueden estar escaladas de manera diferente.",
+  "cuidado": "En SVM y regresión logística de scikit-learn se usa C, que actúa en sentido inverso.",
+  "relacionados": [
+   "regularizar",
+   "l2ridge",
+   "l1lasso",
+   "cregularizacion"
+  ]
+ },
+ "l2ridge": {
+  "explicacion": "Estabiliza la regresión cuando hay variables correlacionadas o demasiado ajuste. Agrega al costo la suma de los coeficientes al cuadrado, lo que castiga especialmente los grandes y los encoge de forma suave hacia cero, sin anularlos por lo general. Usalo como regularización por defecto cuando creés que muchas variables aportan algo. Escalá las columnas y elegí la intensidad por validación. No sirve como selector de variables.",
+  "relacionados": [
+   "l1lasso",
+   "regularizar",
+   "alpha",
+   "colinealidad"
+  ]
+ },
+ "l1lasso": {
+  "explicacion": "Reduce el sobreajuste y, a la vez, puede descartar variables. Penaliza la suma de los valores absolutos de los coeficientes, y esa forma hace que algunos queden exactamente en cero. Usalo cuando sospechás que pocas variables son relevantes o querés un modelo más compacto. Con columnas muy correlacionadas puede elegir una casi arbitrariamente y cambiar con la muestra; Elastic Net combina penalizaciones para suavizarlo.",
+  "relacionados": [
+   "l2ridge",
+   "sparse",
+   "regularizar",
+   "alpha"
+  ]
+ },
+ "sparse": {
+  "explicacion": "Describe una solución o una matriz donde la mayoría de los valores son cero. En modelos, significa que solo unas pocas variables participan, lo que facilita leerlos y puede ahorrar cómputo. En datos, como textos convertidos a conteos, permite almacenar únicamente los valores no nulos. Aprovechalo con muchas dimensiones. Que un coeficiente sea cero no prueba que la variable sea irrelevante: otra correlacionada puede estar cubriendo su información.",
+  "relacionados": [
+   "l1lasso",
+   "colinealidad",
+   "regularizar"
+  ]
+ },
+ "epoca": {
+  "explicacion": "Es el nombre en español de un epoch: una recorrida completa por los datos de entrenamiento. Permite organizar el entrenamiento iterativo, medir la validación a intervalos regulares y decidir cuándo detenerse. Dentro de una época puede haber muchas actualizaciones, una por lote. No existe una cantidad correcta universal: depende de los datos, el modelo y la tasa de aprendizaje, y conviene guiarse por las curvas.",
+  "relacionados": [
+   "epoch",
+   "mejorepoca",
+   "paciencia",
+   "earlystopping"
+  ]
+ },
+ "mejorepoca": {
+  "explicacion": "Identifica el momento del entrenamiento en que el modelo parecía generalizar mejor: la vuelta con menor error de validación observado. Al usar parada temprana, guardás los pesos de ese punto y no necesariamente los últimos. Registrá su número para entender cuánto entrenar y detectar sobreajuste posterior. Con validación ruidosa puede deberse en parte a la suerte, así que confirmá el resultado final en datos de prueba separados.",
+  "relacionados": [
+   "snapshot",
+   "paciencia",
+   "earlystopping",
+   "epoca"
+  ]
+ },
+ "paciencia": {
+  "explicacion": "Evita cortar el entrenamiento por una oscilación pasajera. Define cuántas épocas consecutivas sin una mejora suficiente esperás antes de detenerte. Un valor bajo ahorra tiempo pero puede parar demasiado pronto; uno alto da más oportunidades y gasta más cómputo. Ajustala según lo ruidosa que sea la curva de validación. Combinala con una mejora mínima y con la restauración del mejor modelo guardado.",
+  "relacionados": [
+   "patience",
+   "tol",
+   "earlystopping",
+   "snapshot"
+  ]
+ },
+ "tol": {
+  "explicacion": "Fija cuándo un avance es tan pequeño que ya no justifica seguir. Si la métrica no mejora al menos ese margen respecto de la mejor registrada, la vuelta cuenta como sin progreso. En scikit-learn el mismo nombre aparece en distintos algoritmos como criterio de convergencia, con detalles propios. Subirlo detiene antes; bajarlo exige más iteraciones. Elegilo según la escala de la métrica o pérdida utilizada.",
+  "relacionados": [
+   "paciencia",
+   "earlystopping",
+   "mejorepoca"
+  ]
+ },
+ "snapshot": {
+  "explicacion": "Conserva el estado del modelo que querés recuperar, ya que seguir entrenando puede empeorarlo. Cada vez que la validación mejora guardás una copia independiente de sus parámetros y al final restaurás la última guardada. Usalo con parada temprana o entrenamientos largos. En Python no basta asignar el objeto a otra variable, porque apunta al mismo: copialo en profundidad o serializá los pesos.",
+  "relacionados": [
+   "mejorepoca",
+   "checkpoint",
+   "earlystopping",
+   "copia"
+  ]
+ },
+ "sigmoidez": {
+  "explicacion": "Convierte cualquier número real en un valor entre cero y uno, que la regresión logística interpreta como probabilidad de la clase positiva. Es una curva en forma de S: vale un medio en cero y se aplana en los extremos. Su inversa son los log-odds. Usala en salidas binarias o multilabel. En capas ocultas profundas su saturación puede frenar el aprendizaje.",
+  "relacionados": [
+   "sigmoide",
+   "odds",
+   "logloss",
+   "softmax"
+  ]
+ },
+ "loglosscrossentropybinaria": {
+  "explicacion": "Es el costo que se minimiza al entrenar una regresión logística. Para cada muestra toma el logaritmo de la probabilidad asignada a la clase que realmente ocurrió, con signo negativo, y promedia. Así castiga muchísimo estar muy seguro y equivocarse. Usalo para entrenar y para evaluar probabilidades, no solo clases. Compará su valor con el de predecir siempre la prevalencia para saber si aporta.",
+  "relacionados": [
+   "logloss",
+   "crossentropycategorica",
+   "sigmoidez",
+   "brierscore"
+  ]
+ },
+ "softmax": {
+  "explicacion": "Convierte los puntajes de varias clases excluyentes en una distribución de probabilidades. Exponencia cada puntaje y lo divide por la suma, de manera que todos quedan positivos y suman uno; las diferencias grandes se acentúan. Usalo en la salida de clasificadores multiclase. No corresponde para multilabel, donde cada etiqueta necesita su propia sigmoide. Una probabilidad alta no garantiza que el modelo esté calibrado ni que reconozca entradas extrañas.",
+  "relacionados": [
+   "sigmoidez",
+   "crossentropycategorica",
+   "clasificacionmulticlase",
+   "logits"
+  ]
+ },
+ "crossentropycategorica": {
+  "explicacion": "Mide qué tan mal asigna probabilidades un clasificador de varias clases. Con la etiqueta en formato one-hot, equivale a tomar menos el logaritmo de la probabilidad dada a la clase correcta, y promediar entre muestras. Usala junto a softmax para entrenar. En algunas librerías existe una variante que recibe la clase como entero y otra que recibe logits; verificá cuál usás para no aplicar softmax dos veces.",
+  "relacionados": [
+   "softmax",
+   "loglosscrossentropybinaria",
+   "logits",
+   "onehot"
+  ]
+ },
+ "calibracion": {
+  "explicacion": "Importa cuando vas a usar la probabilidad, no solo el orden, por ejemplo para calcular un costo esperado. Un modelo está calibrado si entre los casos a los que asigna cierta probabilidad, esa proporción resulta positiva. Se revisa en datos no usados para entrenar, con diagramas de confiabilidad, Brier o ECE, y puede corregirse con Platt o isotónica. Volvé a verificarla si cambia la población.",
+  "relacionados": [
+   "reliabilitydiagram",
+   "brierscore",
+   "calibratedclassifiercv",
+   "discriminacion"
+  ]
+ },
+ "reliabilitydiagram": {
+  "explicacion": "Permite ver si las probabilidades del modelo cumplen lo que prometen. Agrupás las predicciones en intervalos y, para cada uno, graficás la probabilidad media contra la fracción real de positivos. Los puntos sobre la diagonal indican buena calibración; por debajo, el modelo sobrestima la probabilidad positiva, y por encima, la subestima. Usalo antes de tomar decisiones basadas en probabilidades. La forma depende de cuántos intervalos y casos haya.",
+  "relacionados": [
+   "calibracion",
+   "ece",
+   "brierscore",
+   "calibratedclassifiercv"
+  ]
+ },
+ "brierscore": {
+  "explicacion": "Evalúa probabilidades binarias con el promedio de los cuadrados de la diferencia entre lo predicho y lo ocurrido. Cero es perfecto y menor es mejor. Combina calibración y capacidad de separar, y castiga los errores confiados de manera acotada, a diferencia del log-loss. Usalo para comparar modelos probabilísticos sobre los mismos datos. Su valor depende de la prevalencia, así que compará con una predicción constante.",
+  "cuidado": "Un Brier menor no garantiza por sí solo una mejor calibración.",
+  "relacionados": [
+   "brier",
+   "calibracion",
+   "loglosscrossentropybinaria",
+   "reliabilitydiagram"
+  ]
+ },
+ "calibratedclassifiercv": {
+  "explicacion": "Corrige las probabilidades de un clasificador sin que programes la validación. Ajusta el modelo y aprende, sobre datos apartados en cada fold, una función que transforma sus puntajes: sigmoide, con pocos parámetros, o isotónica, más flexible. Usalo cuando el orden es bueno pero las probabilidades no. La isotónica necesita más datos porque puede sobreajustar. Evaluá el resultado con una prueba separada y revisá la curva de confiabilidad.",
+  "relacionados": [
+   "calibrador",
+   "calibracion",
+   "reliabilitydiagram",
+   "sigmoidez"
+  ]
+ },
+ "scorez": {
+  "explicacion": "Es la cantidad que un modelo logístico calcula antes de convertirla en probabilidad: cada variable por su peso, sumadas, más el sesgo. Puede ser negativa o muy grande. Representa los log-odds de la clase positiva, así que cero equivale a probabilidad de un medio. Usalo para entender cómo contribuye cada variable de forma aditiva. No lo confundas con el z-score de estandarización.",
+  "relacionados": [
+   "sigmoide",
+   "odds",
+   "logloss",
+   "score"
+  ]
+ },
+ "sigmoide": {
+  "explicacion": "Resuelve cómo pasar de un puntaje sin límites a un número que pueda leerse como probabilidad. Aplica una curva suave y creciente que acerca los valores muy negativos a cero y los muy positivos a uno, sin tocar los extremos. Usala en clasificación binaria. Como es creciente, no altera el orden de los casos. Que su salida esté en ese intervalo no asegura que esté calibrada.",
+  "relacionados": [
+   "sigmoidez",
+   "scorez",
+   "odds",
+   "calibracion"
+  ]
+ },
+ "odds": {
+  "explicacion": "Expresan una probabilidad como la razón entre que algo ocurra y que no ocurra. Se calculan como p dividido uno menos p, y su logaritmo, el logit, puede tomar cualquier valor real, lo que permite modelarlo linealmente. En regresión logística, la exponencial de un coeficiente indica por cuánto se multiplican los odds al subir la variable una unidad. No es multiplicar la probabilidad por ese mismo factor.",
+  "cuidado": "Odds y probabilidad se parecen solo cuando el evento es muy raro.",
+  "relacionados": [
+   "sigmoidez",
+   "scorez",
+   "coeficiente",
+   "logodds"
+  ]
+ },
+ "logloss": {
+  "explicacion": "Puntúa un clasificador según cuánta probabilidad dio a lo que realmente pasó. Una respuesta correcta y confiada casi no cuesta; una equivocada y muy segura cuesta muchísimo. Se promedia sobre todas las muestras y menor es mejor. Usalo para entrenar o comparar modelos cuando las probabilidades importan. Es sensible a unos pocos errores extremos, que conviene inspeccionar porque pueden ser etiquetas mal puestas.",
+  "relacionados": [
+   "loglosscrossentropybinaria",
+   "brier",
+   "sigmoide",
+   "calibracion"
+  ]
+ },
+ "calibrado": {
+  "explicacion": "Describe un modelo cuyas probabilidades se corresponden con las frecuencias observadas: de todos los casos con una probabilidad dada, aproximadamente esa fracción resulta positiva. Lo necesitás para decidir con costos, comunicar riesgo o comparar casos entre sistemas. Se comprueba con datos separados. La calibración es una propiedad de grupos, no una garantía sobre cada individuo, y un modelo calibrado puede discriminar poco si siempre predice la prevalencia.",
+  "relacionados": [
+   "calibracion",
+   "discriminacion",
+   "ece",
+   "reliabilitydiagram"
+  ]
+ },
+ "discriminacion": {
+  "explicacion": "Es la capacidad del modelo de distinguir positivos de negativos, dándoles puntajes más altos a los primeros. Suele medirse con AUC. Es lo que importa cuando solo necesitás ordenar o priorizar casos. Difiere de la calibración: podés ordenar perfectamente con probabilidades muy desacertadas. Evaluá ambas cuando las usarás para decidir. En este contexto la palabra no se refiere al trato injusto hacia personas.",
+  "relacionados": [
+   "aucareaunderthecurve",
+   "calibrado",
+   "curvaroc",
+   "brier"
+  ]
+ },
+ "brier": {
+  "explicacion": "Mide la distancia entre las probabilidades predichas y lo que ocurrió, codificado como cero o uno, promediando los cuadrados. Cuanto menor, mejor. Es fácil de calcular y permite comparar antes y después de calibrar sobre el mismo conjunto de prueba. Como mezcla calibración y separación en un número, acompañalo con el diagrama de confiabilidad y el AUC para saber qué cambió.",
+  "relacionados": [
+   "brierscore",
+   "ece",
+   "discriminacion",
+   "logloss"
+  ]
+ },
+ "ece": {
+  "explicacion": "Resume en un número cuánto se desvían las probabilidades de la realidad. Se agrupan las predicciones en intervalos, se calcula en cada uno la distancia absoluta entre probabilidad media y frecuencia observada, y se promedia ponderando por la cantidad de casos. Usalo para comparar calibración junto al diagrama. Cambia según el número y tipo de intervalos, así que fijalos igual al comparar, y no mide discriminación.",
+  "relacionados": [
+   "calibrado",
+   "reliabilitydiagram",
+   "brier",
+   "discriminacion"
+  ]
+ },
+ "calibrador": {
+  "explicacion": "Arregla las probabilidades sin volver a entrenar el modelo principal. Es una función pequeña que recibe sus puntajes y aprende, con datos no usados en ese entrenamiento, qué probabilidad corresponde a cada uno. Puede ser una sigmoide o una regresión isotónica. Usalo cuando el diagrama muestra desvíos sistemáticos. Como es monótono, mantiene en general el orden, aunque la isotónica puede crear empates.",
+  "cuidado": "Ajustarlo con los mismos datos de entrenamiento produce correcciones engañosas.",
+  "relacionados": [
+   "calibratedclassifiercv",
+   "calibracion",
+   "sigmoide",
+   "reliabilitydiagram"
+  ]
+ },
+ "hiperplano": {
+  "explicacion": "Es la frontera que usa un clasificador lineal para separar el espacio en dos lados. Se define con un vector de pesos y un sesgo: los puntos donde la suma ponderada da cero. En dos dimensiones es una recta y en tres un plano. Pensá en él para entender SVM y regresión logística. Si las clases no pueden separarse así, necesitás transformar variables, usar un kernel o cambiar de modelo.",
+  "relacionados": [
+   "fxwxb",
+   "margen",
+   "kerneltrick",
+   "decisionboundaryaxisaligned"
+  ]
+ },
+ "fxwxb": {
+  "explicacion": "Es la función de decisión de un SVM lineal. Multiplica cada variable por su peso, suma el sesgo y devuelve un número: el signo indica de qué lado de la frontera cae el punto y, por lo tanto, la clase; la magnitud refleja lo lejos que está, en unidades que dependen de la norma de los pesos. Usalo para ordenar casos o ajustar umbrales. No es una probabilidad.",
+  "relacionados": [
+   "hiperplano",
+   "margen",
+   "decisionfunctionx",
+   "vectorsoporte"
+  ]
+ },
+ "margen": {
+  "explicacion": "Le pide a un SVM no solo separar, sino hacerlo con holgura. Es la franja alrededor de la frontera entre los niveles menos uno y uno, y su ancho es inversamente proporcional a la norma de los pesos. Al maximizarla se busca una separación más robusta. En datos reales se permiten violaciones, controladas por C. Escalá las variables, porque el ancho depende de las distancias.",
+  "relacionados": [
+   "c",
+   "vectorsoporte",
+   "hingeloss",
+   "hiperplano"
+  ]
+ },
+ "vectorsoporte": {
+  "explicacion": "Son los puntos que realmente determinan la frontera de un SVM: los que tocan el margen, lo invaden o quedan mal clasificados. El resto podría moverse sin cruzarlo y la solución no cambiaría. Su cantidad ayuda a diagnosticar el modelo: si casi todas las muestras lo son, la separación es difícil o los hiperparámetros no son adecuados. Con kernel, además, predecir cuesta más cuantos más haya.",
+  "relacionados": [
+   "margen",
+   "hingeloss",
+   "c",
+   "vectordesoporte"
+  ]
+ },
+ "hingeloss": {
+  "explicacion": "Es la penalización con la que entrena un SVM de clasificación. Con etiquetas menos uno y uno, vale el máximo entre cero y uno menos la etiqueta por el puntaje: no cobra nada si el punto está del lado correcto y fuera del margen, y crece linealmente al invadirlo. Usala cuando te interesa la frontera más que las probabilidades. SGDClassifier la emplea por defecto para entrenar un SVM lineal.",
+  "relacionados": [
+   "margen",
+   "c",
+   "sgdclassifier",
+   "logloss"
+  ]
+ },
+ "c": {
+  "explicacion": "Controla en un SVM cuánto importa respetar los datos frente a mantener ancha la franja. Un valor alto castiga fuerte cada violación y tiende a un margen angosto que sigue de cerca el entrenamiento; uno bajo tolera más errores y produce una solución más suave. Buscalo en escala logarítmica con validación cruzada, junto con gamma si usás RBF. Su efecto depende de la escala de las variables.",
+  "relacionados": [
+   "cregularizacion",
+   "margen",
+   "gamma",
+   "hingeloss"
+  ]
+ },
+ "kerneltrick": {
+  "explicacion": "Permite obtener fronteras curvas sin construir las columnas nuevas. Muchos algoritmos solo necesitan productos internos entre pares de muestras; el truco reemplaza cada uno por una función que equivale a calcularlo en un espacio transformado. Así un SVM lineal en ese espacio se ve no lineal en el original. Usalo con conjuntos pequeños o medianos. El costo crece rápido con las muestras porque hay que comparar pares.",
+  "relacionados": [
+   "kernelkxz",
+   "featuremap",
+   "kernelrbfgaussian",
+   "condiciondemercer"
+  ]
+ },
+ "kernelrbfgaussian": {
+  "explicacion": "Mide cuán parecidos son dos puntos según su distancia: vale uno si coinciden y cae hacia cero al alejarse. En un SVM, cada vector soporte influye en su vecindario, lo que permite fronteras muy flexibles. Es una buena primera opción cuando la relación no es lineal y los datos no son enormes. Escalá las variables y ajustá gamma y C juntos mediante validación cruzada.",
+  "relacionados": [
+   "rbf",
+   "gamma",
+   "c",
+   "kerneltrick"
+  ]
+ },
+ "gamma": {
+  "explicacion": "Decide hasta dónde llega la influencia de cada muestra en un kernel RBF. Un valor grande hace que la similitud caiga enseguida, con fronteras muy detalladas que pueden memorizar; uno chico da un alcance amplio y fronteras suaves que pueden quedarse cortas. Buscalo en escala logarítmica junto con C. Como depende de las distancias, escalar las variables cambia qué valores resultan razonables.",
+  "relacionados": [
+   "kernelrbfgaussian",
+   "c",
+   "overfitting",
+   "underfitting"
+  ]
+ },
+ "kernelpolinomial": {
+  "explicacion": "Captura interacciones entre variables sin generar explícitamente las columnas polinómicas. Calcula el producto interno, lo multiplica por gamma, suma coef0 y eleva el resultado al grado elegido. Usalo cuando esperás relaciones de ese tipo y el conjunto no es muy grande. Tiene varios hiperparámetros que conviene ajustar por validación. Con grados altos puede sobreajustar o volverse numéricamente inestable, sobre todo si no escalaste.",
+  "relacionados": [
+   "kerneltrick",
+   "degree",
+   "polynomialfeatures",
+   "kernelrbfgaussian"
+  ]
+ },
+ "kernelsigmoid": {
+  "explicacion": "Es una similitud basada en aplicar tangente hiperbólica al producto interno escalado más una constante. Recuerda a la activación de una neurona, de ahí su interés histórico. Podés probarlo como alternativa en una búsqueda de kernels, aunque en la práctica rara vez es la primera elección. No cumple la condición de Mercer para cualquier valor de sus parámetros, por lo que la optimización puede perder sus garantías habituales.",
+  "relacionados": [
+   "condiciondemercer",
+   "kernelrbfgaussian",
+   "kernelpolinomial",
+   "kerneltrick"
+  ]
+ },
+ "complejidadonon": {
+  "explicacion": "Anticipa que entrenar un SVM con kernel se vuelve rápidamente costoso al sumar filas: duplicar las muestras puede multiplicar el tiempo entre cuatro y ocho veces aproximadamente. Depende además de cuántos vectores soporte resulten, la caché y los hiperparámetros. Tenelo presente antes de lanzar una búsqueda grande. Con muchos datos, usá LinearSVC, SGDClassifier o una aproximación del kernel, y probá primero en submuestras.",
+  "relacionados": [
+   "kerneltrick",
+   "vectorsoporte",
+   "sgdclassifier",
+   "complejidadon3"
+  ]
+ },
+ "condiciondemercer": {
+  "explicacion": "Garantiza que una función de similitud se comporte como un producto interno en algún espacio, que es lo que justifica el truco del kernel. En la práctica se pide que la matriz de similitudes entre cualquier conjunto de puntos sea simétrica y semidefinida positiva. Tenela en cuenta si diseñás un kernel propio: sin ella el problema del SVM puede dejar de ser convexo y los resultados perder fundamento.",
+  "relacionados": [
+   "kerneltrick",
+   "kernelkxz",
+   "kernelsigmoid",
+   "featuremap"
+  ]
+ },
+ "cregularizacion": {
+  "explicacion": "Es el parámetro con que scikit-learn regula en SVM el compromiso entre error y simplicidad, y funciona al revés de alpha: subirlo significa regularizar menos. Con valores altos el modelo intenta acertar más puntos de entrenamiento; con bajos prioriza un margen amplio. Ajustalo en escala logarítmica con validación cruzada. Un valor óptimo no se traslada entre datos, kernels o escalas de variables distintas.",
+  "relacionados": [
+   "c",
+   "alpha",
+   "regularizar",
+   "margen"
+  ]
+ },
+ "featuremap": {
+  "explicacion": "Lleva los datos a una representación donde un patrón complicado puede volverse simple, por ejemplo agregando cuadrados o productos para que una frontera curva sea lineal. Podés calcular las columnas explícitamente o, con kernels, trabajar solo con sus productos internos. Usalo cuando el modelo lineal no alcanza y tenés una idea de la estructura. Más dimensiones dan flexibilidad y también riesgo de sobreajuste y costo.",
+  "relacionados": [
+   "kerneltrick",
+   "polynomialfeatures",
+   "kernelkxz",
+   "modelolinealsobrefeaturesnolineales"
+  ]
+ },
+ "kernelkxz": {
+  "explicacion": "Es una función que recibe dos muestras originales y devuelve un número equivalente al producto interno de sus versiones transformadas. Puede leerse como una medida de similitud. Permite que algoritmos como SVM trabajen en espacios muy grandes sin construirlos. Elegí el kernel según la estructura esperada y validalo. No cualquier medida de parecido sirve: tiene que cumplir la condición que asegura ese espacio.",
+  "relacionados": [
+   "kerneltrick",
+   "featuremap",
+   "condiciondemercer",
+   "kernelrbfgaussian"
+  ]
+ },
+ "rbf": {
+  "explicacion": "Son las siglas de función de base radial: una similitud que depende solo de la distancia entre dos puntos y disminuye al alejarse. La versión gaussiana es el kernel no lineal más usado en SVM. Probala cuando una frontera recta no alcanza. Escalá las variables antes, porque las distancias gobiernan todo, y ajustá gamma para controlar el alcance de cada punto junto con C.",
+  "relacionados": [
+   "kernelrbfgaussian",
+   "gamma",
+   "kerneltrick",
+   "distanciaeuclidea"
+  ]
+ },
+ "tubo": {
+  "explicacion": "Es la idea central de la regresión con vectores de soporte: aceptar errores pequeños sin penalizarlos. Alrededor de la función ajustada se define una franja de semiancho épsilon, y solo los puntos fuera de ella suman costo. Un tubo ancho produce modelos más simples con menos vectores de soporte; uno angosto exige seguir más los datos. Elegí épsilon según el error tolerable, en las unidades del objetivo.",
+  "relacionados": [
+   "perdidainsensible",
+   "vectordesoporte",
+   "c",
+   "residuo"
+  ]
+ },
+ "perdidainsensible": {
+  "explicacion": "Permite que la regresión ignore desvíos que no te importan. Toma el valor absoluto del residuo, le resta épsilon y, si queda negativo, cuenta cero. Más allá de esa tolerancia crece linealmente, por lo que los valores extremos influyen menos que con el error cuadrático. Usala en SVR cuando hay un margen de error aceptable. El hiperparámetro C determina cuánto pesan los excesos frente a la simplicidad.",
+  "relacionados": [
+   "tubo",
+   "residuo",
+   "c",
+   "msemeansquarederror"
+  ]
+ },
+ "vectordesoporte": {
+  "explicacion": "En regresión con SVM, son las observaciones que quedan en el borde del tubo de tolerancia o fuera de él. Ellas determinan la función ajustada; las que están estrictamente dentro no intervienen. Mirar cuántas hay ayuda a entender el efecto de épsilon: al ensanchar el tubo suelen disminuir. Con kernel, un modelo con muchos requiere más memoria y tarda más en predecir.",
+  "relacionados": [
+   "tubo",
+   "perdidainsensible",
+   "vectorsoporte"
+  ]
+ },
+ "cartclassificationandregressiontrees": {
+  "explicacion": "Construye reglas de decisión legibles para clasificar o predecir números. En cada nodo prueba variables y cortes, elige el que mejor reduce la impureza o el error y repite en los dos grupos resultantes. Usalo para capturar no linealidades e interacciones sin escalar variables, y como base de Random Forest y boosting. Un árbol sin límites tiende a memorizar y cambia mucho con los datos, así que controlá su tamaño.",
+  "relacionados": [
+   "impurezagini",
+   "maxdepth",
+   "vorazgreedy",
+   "randomforest"
+  ]
+ },
+ "impurezagini": {
+  "explicacion": "Mide cuán mezcladas están las clases dentro de un nodo, para que el árbol elija qué corte las separa mejor. Es uno menos la suma de los cuadrados de las proporciones: cero significa un nodo puro. Se puede leer como la probabilidad de equivocarte si etiquetás al azar según esas proporciones. Es la opción por defecto en clasificación; la entropía suele producir árboles similares.",
+  "relacionados": [
+   "gini",
+   "entropiainformationgain",
+   "impureza",
+   "cartclassificationandregressiontrees"
+  ]
+ }
+}

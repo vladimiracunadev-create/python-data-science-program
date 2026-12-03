@@ -1,0 +1,1884 @@
+{
+ "huestylesize": {
+  "explicacion": "Sirven para meter más de dos variables en un mismo gráfico sin crear otra figura. En seaborn pasás el nombre de una columna y la librería arma sola la asignación visual y la leyenda: `hue` cambia el color, `style` cambia el marcador o el trazo y `size` cambia el tamaño. Usalos cuando querés ver si una relación se comporta distinto según un grupo o crece con una tercera magnitud. Empezá por `hue`, que es lo que más rápido se lee, y sumá los otros solo si agregan información. Si los grupos son muchos, suele funcionar mejor separar en facetas.",
+  "ejemplo": "`sns.scatterplot(df, x=\"aleta\", y=\"masa\", hue=\"especie\", style=\"sexo\")`",
+  "cuidado": "Combinar las tres codificaciones a la vez suele volver ilegible el gráfico.",
+  "relacionados": [
+   "hue",
+   "faceta",
+   "pairplot",
+   "facetacolrow"
+  ]
+ },
+ "pairplot": {
+  "explicacion": "Resuelve la primera mirada a un conjunto con varias columnas numéricas: en vez de escribir un gráfico por cada pareja, arma una grilla donde cada celda cruza dos variables y la diagonal muestra la distribución de cada una. Con `hue` coloreás por grupo y ves de un vistazo qué combinaciones los separan. Usalo al comienzo del EDA para detectar relaciones, grupos y valores raros. Limitá las columnas con `vars` y usá `corner=True` para no repetir la mitad espejada. Después profundizá con gráficos individuales en las parejas que llamen la atención.",
+  "ejemplo": "`sns.pairplot(df, vars=[\"aleta\", \"masa\"], hue=\"especie\", corner=True)`",
+  "cuidado": "Con muchas columnas la grilla crece de forma cuadrática, tarda y deja de leerse.",
+  "relacionados": [
+   "eda",
+   "kde",
+   "huestylesize",
+   "figurelevel"
+  ]
+ },
+ "facetacolrow": {
+  "explicacion": "Cuando superponer grupos en un mismo panel genera un amontonamiento, las facetas reparten los datos en una grilla de paneles que comparten el tipo de gráfico y, por defecto, los ejes. Pasás `col` para abrir columnas y `row` para abrir filas, y cada panel muestra solo el subconjunto que le corresponde. Están disponibles en las funciones figure-level como `relplot`, `displot` o `catplot`. Usalas para comparar el mismo patrón entre categorías con pocos valores distintos. Los ejes compartidos permiten comparar magnitudes a simple vista.",
+  "ejemplo": "`sns.relplot(df, x=\"aleta\", y=\"masa\", col=\"especie\", row=\"sexo\")`",
+  "cuidado": "Una categórica con muchos valores produce paneles diminutos; agrupá antes o usá `col_wrap`.",
+  "relacionados": [
+   "faceta",
+   "figurelevel",
+   "huestylesize",
+   "tablalargatidy"
+  ]
+ },
+ "tablalargatidy": {
+  "explicacion": "Es la forma de datos que las herramientas de análisis esperan: cada fila es una observación y cada columna una variable con un nombre claro. Así podés decirle a seaborn o a pandas qué columna va al eje, cuál al color y cuál a las facetas sin reescribir nada. Si tenés una columna por mes o por producto, los valores de una variable quedaron escondidos en los encabezados y conviene pasar a formato largo con `melt`. Usá este formato para graficar y agrupar; el formato ancho queda para presentar tablas a personas.",
+  "ejemplo": "`df.melt(id_vars=\"ciudad\", var_name=\"mes\", value_name=\"ventas\")`",
+  "relacionados": [
+   "hue",
+   "faceta",
+   "facetacolrow",
+   "tabla"
+  ]
+ },
+ "hue": {
+  "explicacion": "Es el parámetro de seaborn para distinguir grupos dentro de un mismo gráfico. Le das el nombre de una columna y cada valor recibe un color, con su leyenda automática, sin que tengas que filtrar el DataFrame ni dibujar en un bucle. Usalo cuando querés comparar cómo cambia una distribución o una relación entre categorías, por ejemplo entre especies. Si la columna es numérica, seaborn usa un degradado en vez de colores separados. Funciona mejor con pocos grupos; cuando hay muchos, separalos en paneles.",
+  "ejemplo": "`sns.histplot(df, x=\"masa\", hue=\"especie\", element=\"step\")`",
+  "cuidado": "Demasiados colores se confunden, y algunas paletas no se distinguen para personas con daltonismo.",
+  "relacionados": [
+   "huestylesize",
+   "faceta",
+   "pairplot"
+  ]
+ },
+ "faceta": {
+  "explicacion": "Es la idea de repetir el mismo gráfico en varios paneles pequeños, uno por cada categoría. Resuelve el problema de las curvas o puntos superpuestos que no dejan ver nada, y mantiene la comparación honesta porque los paneles suelen compartir escala. En seaborn la obtenés con `col` o `row` en las funciones que crean su propia figura. Usalas cuando la pregunta es si un patrón se repite en cada grupo. Si en cambio querés comparar valores muy cercanos, a veces conviene superponer con color en un solo panel.",
+  "ejemplo": "`sns.displot(df, x=\"masa\", col=\"especie\")`",
+  "relacionados": [
+   "facetacolrow",
+   "hue",
+   "figurelevel"
+  ]
+ },
+ "axeslevel": {
+  "explicacion": "Describe a las funciones de seaborn que dibujan sobre un único `Axes` de Matplotlib, como `histplot`, `scatterplot` o `boxplot`. Reciben el parámetro `ax`, así que podés ubicar cada gráfico donde quieras dentro de una figura que armaste con `plt.subplots`. Después ajustás títulos, etiquetas y límites con los métodos normales de Matplotlib. Usalas cuando necesitás combinar gráficos de tipos distintos en un mismo tablero o controlar la composición. Si lo que querés es una grilla automática por categorías, te conviene una función figure-level.",
+  "ejemplo": "`fig, axes = plt.subplots(1, 2)` y luego `sns.boxplot(df, x=\"especie\", y=\"masa\", ax=axes[0])`",
+  "relacionados": [
+   "figurelevel",
+   "faceta",
+   "hue"
+  ]
+ },
+ "figurelevel": {
+  "explicacion": "Son las funciones de seaborn que se encargan de la figura completa, como `relplot`, `displot`, `catplot`, `pairplot` o `jointplot`. Crean sus propios paneles y varias devuelven un objeto de grilla desde el que ajustás etiquetas y títulos de todos a la vez. Su gran ventaja es que `col` y `row` generan facetas sin escribir bucles. Usalas para exploración y comparaciones entre categorías. Cuando necesitás insertar el gráfico dentro de una composición propia, pasá a la versión axes-level equivalente.",
+  "ejemplo": "`g = sns.relplot(df, x=\"aleta\", y=\"masa\", col=\"especie\")`",
+  "cuidado": "No aceptan `ax`; para cambiar el tamaño se usan `height` y `aspect` donde la función los admite.",
+  "relacionados": [
+   "axeslevel",
+   "facetacolrow",
+   "pairplot"
+  ]
+ },
+ "kde": {
+  "explicacion": "La estimación de densidad por kernel resuelve una limitación del histograma, cuya forma depende de dónde caen los cortes de las barras. En su lugar coloca una pequeña campana sobre cada dato y las suma, obteniendo una curva continua. El ancho de esas campanas controla el suavizado: angosto muestra detalles y ruido, ancho aplana picos. En seaborn se usa con `kdeplot` o con `kde=True` en `histplot`. Sirve para comparar la forma de distribuciones entre grupos, sobre todo con datos suficientes y de naturaleza continua.",
+  "ejemplo": "`sns.kdeplot(df, x=\"masa\", hue=\"especie\", bw_adjust=1)`",
+  "cuidado": "La curva puede extenderse a valores imposibles, como negativos, y ocultar saltos o repeticiones.",
+  "relacionados": [
+   "pairplot",
+   "hue",
+   "figurelevel"
+  ]
+ },
+ "coordenadasgeograficaslatlng": {
+  "explicacion": "Permiten ubicar cualquier punto de la Tierra con dos números. La latitud mide cuánto al norte o al sur del ecuador está, y la longitud cuánto al este o al oeste de Greenwich. Son el insumo básico de cualquier mapa de puntos. El problema práctico es que las herramientas no coinciden en el orden: folium espera primero latitud y GeoJSON escribe primero longitud. Antes de graficar, revisá los nombres de las columnas y verificá con un lugar conocido que caiga donde corresponde.",
+  "ejemplo": "En folium se escribe `location=[lat, lng]`; en GeoJSON el par va como `[lng, lat]`.",
+  "cuidado": "Si los puntos aparecen en el mar o en otro continente, una causa frecuente es que estén invertidos.",
+  "relacionados": [
+   "latitud",
+   "longitud",
+   "geojson",
+   "folium"
+  ]
+ },
+ "folium": {
+  "explicacion": "Resuelve la necesidad de explorar datos con ubicación sobre un mapa que se pueda mover y acercar, sin escribir JavaScript. Es una capa en Python sobre Leaflet: creás un mapa con un centro y un zoom, agregás marcadores, círculos o capas y el resultado es HTML que se ve en el notebook o se guarda como archivo. Usalo cuando importa el contexto de calles y relieve, o para revisar puntos uno por uno. Para tableros hechos con Plotly o Dash, los mapas de plotly se integran más directo.",
+  "ejemplo": "`mapa = folium.Map(location=[-35, -71.5], zoom_start=6)` y luego `mapa.save(\"mapa.html\")`",
+  "cuidado": "Agregar muchísimos marcadores vuelve pesado el HTML.",
+  "relacionados": [
+   "tileprovider",
+   "tile",
+   "plotlygeo",
+   "coordenadasgeograficaslatlng"
+  ]
+ },
+ "plotlygeo": {
+  "explicacion": "Son las funciones de mapas de Plotly, como `scatter_geo` para puntos y `choropleth` para colorear regiones. Resuelven la visualización geográfica interactiva a partir de un DataFrame: indicás columnas para posición o código de país y para color o tamaño, y obtenés un gráfico con información al pasar el cursor. Usalas cuando trabajás a escala de países o regiones amplias, o cuando el mapa va a vivir en un tablero de Plotly o Dash. Para recorrer calles o usar capas de baldosas, folium suele ser más cómodo.",
+  "ejemplo": "`px.choropleth(df, locations=\"iso3\", color=\"valor\")`",
+  "cuidado": "Si los códigos de país no coinciden con lo esperado, la región queda sin pintar y sin error visible.",
+  "relacionados": [
+   "choropleth",
+   "iso3",
+   "folium",
+   "geojson"
+  ]
+ },
+ "choropleth": {
+  "explicacion": "Sirve para mostrar cómo varía un valor entre territorios, pintando cada región con un color proporcional. Necesitás dos cosas: la geometría de las regiones y una tabla con un identificador que coincida con ella. La herramienta une ambas y aplica una escala de color. Usalo cuando la pregunta es por zonas, no por puntos exactos. Conviene mostrar tasas o proporciones en lugar de conteos, porque los conteos suelen reflejar solo dónde vive más gente. Para ubicaciones individuales usá marcadores.",
+  "ejemplo": "Casos por cada habitante de un país, unidos por su código ISO-3.",
+  "cuidado": "Las regiones grandes dominan la vista aunque pesen poco en los datos.",
+  "relacionados": [
+   "geojson",
+   "iso3",
+   "plotlygeo",
+   "folium"
+  ]
+ },
+ "tileprovider": {
+  "explicacion": "Un mapa interactivo no descarga una imagen gigante del mundo: pide solo los cuadrados que cubren lo que estás mirando, al nivel de zoom actual. El proveedor de baldosas es el servicio que entrega esos cuadrados y define el aspecto del fondo. En folium se elige con el parámetro `tiles`. Un fondo sobrio ayuda a que tus datos resalten, y uno detallado sirve cuando importan calles y referencias. Revisá las condiciones de uso y la atribución que pide cada proveedor antes de publicar.",
+  "ejemplo": "`folium.Map(location=[-35, -71.5], tiles=\"CartoDB positron\")`",
+  "cuidado": "Sin conexión el fondo no carga, y algunos proveedores requieren clave.",
+  "relacionados": [
+   "tile",
+   "folium",
+   "plotlygeo"
+  ]
+ },
+ "geopandas": {
+  "explicacion": "Cubre el caso en que no alcanza con dibujar un mapa y hay que calcular con la geometría. Agrega a pandas una columna de formas, basada en Shapely, y operaciones como intersectar capas, crear áreas de influencia, unir regiones o hacer cruces según posición. Usalo para preguntas del tipo qué puntos caen dentro de qué zona o qué se superpone con qué. Si solo querés mostrar puntos o colorear países, folium o plotly son suficientes. La clase lo menciona como camino a seguir, fuera del alcance de los prerrequisitos.",
+  "cuidado": "Distancias y áreas calculadas en grados no son confiables; primero reproyectá a un sistema en unidades métricas.",
+  "relacionados": [
+   "geojson",
+   "coordenadasgeograficaslatlng",
+   "choropleth",
+   "folium"
+  ]
+ },
+ "latitud": {
+  "explicacion": "Es la coordenada que indica cuán al norte o al sur está un lugar respecto del ecuador, que vale cero. Los valores positivos van hacia el norte y los negativos hacia el sur, con extremos en los polos. Junto con la longitud permite ubicar puntos en un mapa. Es útil como verificación de calidad de datos: un valor fuera del rango posible indica columnas cruzadas, un error de carga o unidades equivocadas. En folium va primero dentro del par de coordenadas.",
+  "ejemplo": "Las ciudades de Chile tienen latitud negativa porque están al sur del ecuador.",
+  "cuidado": "Confundirla con la longitud desplaza los puntos a lugares absurdos.",
+  "relacionados": [
+   "longitud",
+   "coordenadasgeograficaslatlng",
+   "geojson"
+  ]
+ },
+ "longitud": {
+  "explicacion": "Es la coordenada que indica cuán al este o al oeste está un lugar respecto del meridiano de Greenwich, que vale cero. Hacia el este es positiva y hacia el oeste negativa, y entre ambos extremos recorre una vuelta completa al planeta. Se combina con la latitud para fijar una posición. Prestá atención al orden: en GeoJSON se escribe antes que la latitud, mientras que folium la espera después. Revisar el signo ayuda a detectar datos mal cargados antes de interpretar un mapa.",
+  "ejemplo": "Las ciudades de América del Sur tienen longitud negativa porque están al oeste de Greenwich.",
+  "cuidado": "Un signo perdido manda el punto al hemisferio opuesto.",
+  "relacionados": [
+   "latitud",
+   "coordenadasgeograficaslatlng",
+   "geojson"
+  ]
+ },
+ "tile": {
+  "explicacion": "Es cada uno de los cuadrados de imagen que, puestos uno al lado del otro, forman el fondo de un mapa navegable. Resuelven el problema de transmitir un mapa enorme: el navegador solo pide los que se ven y, al acercarte, pide otros con más detalle. Vos no los manejás directamente; elegís el proveedor y la librería hace los pedidos. Tenerlo presente explica por qué un mapa puede verse gris o en blanco cuando falla la red o el proveedor rechaza la solicitud, aunque tus marcadores sí aparezcan.",
+  "relacionados": [
+   "tileprovider",
+   "folium"
+  ]
+ },
+ "geojson": {
+  "explicacion": "Resuelve el intercambio de datos con forma geográfica en un formato de texto que entienden muchas herramientas. Es un JSON con una estructura acordada: cada elemento tiene una geometría, como punto, línea o polígono, y un diccionario de propiedades con sus atributos. Lo usás como fuente de las formas en un choropleth o para superponer capas en folium. Antes de unirlo con tu tabla, mirá qué propiedad identifica cada región para que las claves coincidan exactamente.",
+  "ejemplo": "`folium.GeoJson(\"regiones.geojson\").add_to(mapa)`",
+  "cuidado": "Las coordenadas van en orden longitud y luego latitud, al revés de lo que espera folium en `location`.",
+  "relacionados": [
+   "json",
+   "choropleth",
+   "coordenadasgeograficaslatlng",
+   "geopandas"
+  ]
+ },
+ "iso3": {
+  "explicacion": "Los nombres de países se escriben de muchas maneras, con tildes, abreviaturas o en distintos idiomas, y eso rompe los cruces entre tablas. El código de tres letras de la norma ISO 3166 da un identificador estable y único. Plotly lo usa para saber qué país pintar en un choropleth. Conviene guardarlo como columna desde el principio y usarlo como clave en las uniones. Si tus datos solo traen nombres, armá una tabla de equivalencias y revisá los que no encuentren pareja.",
+  "ejemplo": "`px.choropleth(df, locations=\"codigo\", locationmode=\"ISO-3\", color=\"valor\")`",
+  "cuidado": "No lo confundas con el código de dos letras.",
+  "relacionados": [
+   "choropleth",
+   "plotlygeo",
+   "geojson"
+  ]
+ },
+ "sqlstructuredquerylanguage": {
+  "explicacion": "Permite consultar y modificar datos guardados en tablas relacionadas sin programar cómo recorrerlas. Escribís qué columnas querés, de qué tablas, con qué condiciones y agrupaciones, y el motor decide el plan de ejecución usando índices si los hay. Usalo cuando los datos viven en una base: filtrar y agregar allí evita traer todo a memoria. La base del lenguaje es común, pero cada motor tiene funciones y detalles propios, así que revisá la documentación del que uses antes de copiar una consulta.",
+  "ejemplo": "`SELECT ciudad, COUNT(*) FROM clientes GROUP BY ciudad;`",
+  "relacionados": [
+   "tabla",
+   "ordenlogicovsescrito",
+   "groupbyhaving",
+   "cte"
+  ]
+ },
+ "ordenlogicovsescrito": {
+  "explicacion": "Explica errores que parecen arbitrarios. Una consulta se escribe empezando por `SELECT`, pero conceptualmente el motor primero reúne las tablas, después filtra filas, agrupa, filtra grupos, recién entonces calcula la selección y al final ordena y limita. Por eso una condición sobre una suma no puede ir en `WHERE`, que ocurre antes de agrupar. Usá este esquema para decidir dónde poner cada filtro y para depurar: construí la consulta en ese orden y revisá el resultado de cada paso.",
+  "ejemplo": "`WHERE estado = 'pagada'` filtra filas; `HAVING SUM(monto) > 0` filtra grupos.",
+  "cuidado": "Algunos motores permiten usar alias de `SELECT` en cláusulas donde este orden no lo haría esperar; no dependas de ello.",
+  "relacionados": [
+   "groupbyhaving",
+   "funcionesdeagregacion",
+   "sqlstructuredquerylanguage",
+   "windowfunction"
+  ]
+ },
+ "groupbyhaving": {
+  "explicacion": "Sirve para responder preguntas por categoría, como cuánto compró cada cliente. `GROUP BY` junta las filas que comparten los valores indicados y las funciones de agregación producen una fila por grupo. `HAVING` filtra después, según el resultado agregado. Usá `WHERE` para descartar filas antes de agrupar, que además reduce el trabajo, y `HAVING` solo para condiciones sobre el grupo. Las columnas seleccionadas deberían estar en el agrupamiento o dentro de una agregación.",
+  "ejemplo": "`SELECT cliente_id, SUM(monto) FROM ordenes GROUP BY cliente_id HAVING COUNT(*) > 1`",
+  "cuidado": "Algunos motores, como SQLite, aceptan columnas sueltas y devuelven un valor poco predecible.",
+  "relacionados": [
+   "funcionesdeagregacion",
+   "ordenlogicovsescrito",
+   "partitionbyvsgroupby"
+  ]
+ },
+ "funcionesdeagregacion": {
+  "explicacion": "Resumen muchas filas en un solo valor: contar, sumar, promediar o buscar mínimo y máximo. Sin `GROUP BY` resumen toda la tabla; con él entregan un resultado por grupo. Usalas para construir métricas directamente en la base. `COUNT(*)` cuenta filas, `COUNT(columna)` cuenta valores no nulos y `COUNT(DISTINCT columna)` cuenta valores diferentes. La disponibilidad de algunas funciones estadísticas depende del motor; SQLite, por ejemplo, no trae desvío estándar de fábrica.",
+  "ejemplo": "`SELECT COUNT(*), COUNT(DISTINCT cliente_id), AVG(monto) FROM ordenes`",
+  "cuidado": "Las agregaciones sobre columnas ignoran `NULL`, lo que cambia el denominador de un promedio.",
+  "relacionados": [
+   "groupbyhaving",
+   "null",
+   "windowfunction"
+  ]
+ },
+ "tabla": {
+  "explicacion": "Es la estructura básica de una base relacional: un nombre, un conjunto fijo de columnas con su tipo y tantas filas como registros haya. Resuelve el problema de guardar información ordenada y sin repetirla: clientes en una, órdenes en otra, conectadas por claves. Pensala como una hoja de cálculo con reglas que la base hace cumplir. Cuando diseñes, procurá que cada tabla describa un solo tipo de cosa y combiná la información con `JOIN` al consultar.",
+  "ejemplo": "Una tabla `clientes` con columnas `id`, `nombre` y `ciudad`.",
+  "cuidado": "En SQLite los tipos declarados son más flexibles que en otros motores.",
+  "relacionados": [
+   "fila",
+   "claveprimariaid",
+   "claveforaneaclienteid",
+   "sqlstructuredquerylanguage"
+  ]
+ },
+ "fila": {
+  "explicacion": "Es un registro individual dentro de una tabla: una orden, un cliente, un evento. Tiene un valor, o un `NULL`, en cada columna. Saber qué representa una fila, lo que suele llamarse la granularidad, es el paso previo a cualquier análisis: define qué significa contar, sumar o promediar. Antes de agregar o unir tablas, preguntate si hay una fila por cliente, por orden o por producto dentro de una orden.",
+  "ejemplo": "En una tabla de órdenes, cada fila es una compra con su fecha y su monto.",
+  "cuidado": "Un `JOIN` uno a muchos repite filas y puede inflar las sumas sin dar error.",
+  "relacionados": [
+   "tabla",
+   "claveprimariaid",
+   "tablalargatidy"
+  ]
+ },
+ "claveprimariaid": {
+  "explicacion": "Resuelve la necesidad de señalar una fila concreta sin ambigüedad. Es una columna, o combinación de columnas, cuyo valor no se repite ni debe quedar vacío; la base rechaza inserciones que violen esa unicidad y suele indexarla para buscar rápido. Es el punto al que apuntan las claves foráneas de otras tablas. Usá un identificador estable y sin significado de negocio cuando los datos naturales, como un nombre o un correo, puedan cambiar o repetirse.",
+  "ejemplo": "`CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT)`",
+  "cuidado": "Si una tabla cargada desde archivos no declara la clave, comprobá la unicidad vos mismo antes de unir.",
+  "relacionados": [
+   "claveforaneaclienteid",
+   "tabla",
+   "fila",
+   "id"
+  ]
+ },
+ "claveforaneaclienteid": {
+  "explicacion": "Es la columna que conecta tablas: guarda en cada orden el identificador del cliente correspondiente, en lugar de copiar todos sus datos. Así la información del cliente vive en un solo lugar. Al consultar, la unís con `JOIN` sobre esa igualdad. Si se declara como restricción, la base puede impedir referencias a registros inexistentes. Usala siempre que haya una relación entre entidades, y revisá cuántas filas quedan sin pareja antes de elegir entre un `JOIN` interno y uno izquierdo.",
+  "ejemplo": "`SELECT * FROM ordenes o JOIN clientes c ON o.cliente_id = c.id`",
+  "cuidado": "En SQLite la verificación de claves foráneas debe activarse con `PRAGMA foreign_keys = ON`.",
+  "relacionados": [
+   "claveprimariaid",
+   "tabla",
+   "fila"
+  ]
+ },
+ "null": {
+  "explicacion": "Representa la ausencia de un dato, algo distinto de cero o de una cadena vacía. Su particularidad es que compararlo no da verdadero ni falso sino desconocido, así que `= NULL` nunca encuentra filas. Se pregunta con `IS NULL` o `IS NOT NULL`, y se reemplaza con `COALESCE` cuando tiene sentido. Aparece también como resultado de un `LEFT JOIN` sin pareja. Antes de rellenarlo, entendé por qué falta, porque la respuesta cambia el análisis.",
+  "ejemplo": "`SELECT COALESCE(ciudad, 'sin dato') FROM clientes WHERE ciudad IS NULL`",
+  "cuidado": "`NOT IN` con una lista que contiene `NULL` puede no devolver ninguna fila.",
+  "relacionados": [
+   "funcionesdeagregacion",
+   "imputacionunivariada",
+   "fila"
+  ]
+ },
+ "ctecommontableexpression": {
+  "explicacion": "Resuelve las consultas anidadas difíciles de leer. Con `WITH` le ponés nombre a un resultado intermedio y lo usás después como si fuera una tabla, dentro de esa misma sentencia. Podés encadenar varios pasos separados por comas, donde cada uno parte del anterior. Usalas para separar filtrado, agregación y cruce, y para probar cada etapa por separado. No guardan datos ni quedan disponibles en otras consultas; si necesitás reutilizarlas, creá una vista o una tabla.",
+  "ejemplo": "`WITH totales AS (SELECT cliente_id, SUM(monto) AS total FROM ordenes GROUP BY cliente_id) SELECT * FROM totales ORDER BY total DESC`",
+  "cuidado": "No supongas que mejoran el rendimiento; según el motor pueden calcularse de nuevo o materializarse.",
+  "relacionados": [
+   "cte",
+   "subquery",
+   "recursivecte"
+  ]
+ },
+ "recursivecte": {
+  "explicacion": "Permite recorrer estructuras de profundidad desconocida, como quién reporta a quién o categorías dentro de categorías. Se define con un caso base, que aporta las primeras filas, y una parte recursiva que se une con lo obtenido en el paso anterior, hasta que no aparecen filas nuevas. También sirve para generar secuencias, como un calendario para rellenar días sin datos. Usala cuando un número fijo de `JOIN` no alcanza porque no sabés cuántos niveles hay.",
+  "ejemplo": "`WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x < 10) SELECT x FROM n`",
+  "cuidado": "Sin condición de corte, o con ciclos en los datos, puede no terminar.",
+  "relacionados": [
+   "ctecommontableexpression",
+   "cte",
+   "subquery"
+  ]
+ },
+ "windowfunction": {
+  "explicacion": "Resuelve el caso en que querés un cálculo de grupo sin perder el detalle: el total del cliente al lado de cada orden, un ranking o un acumulado. La función mira un conjunto de filas relacionadas, definido en `OVER`, y escribe el resultado en cada fila. `PARTITION BY` separa grupos y `ORDER BY` fija la secuencia. Usala para comparaciones entre una fila y su contexto. Si solo necesitás el resumen por grupo, `GROUP BY` es más simple.",
+  "ejemplo": "`SELECT *, ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY fecha) AS n FROM ordenes`",
+  "cuidado": "No se pueden filtrar en `WHERE`; envolvé la consulta en una CTE y filtrá afuera.",
+  "relacionados": [
+   "over",
+   "ventana",
+   "partitionbyvsgroupby",
+   "laglead"
+  ]
+ },
+ "partitionbyvsgroupby": {
+  "explicacion": "Ambos separan los datos por grupos, pero cambian lo que sale. `GROUP BY` colapsa cada grupo en una fila de resumen. `PARTITION BY`, dentro de `OVER`, solo delimita sobre qué filas calcula la función y conserva todas las originales. Elegí `GROUP BY` para reportes por categoría y `PARTITION BY` cuando necesitás comparar cada registro con su grupo, por ejemplo qué parte del total representa. En pandas la distinción se parece a la que hay entre `agg` y `transform`.",
+  "ejemplo": "`SUM(monto) OVER (PARTITION BY cliente_id)` repite el total del cliente en cada orden.",
+  "cuidado": "Como el total se repite en cada fila del grupo, sumar esa columna después cuenta de más.",
+  "relacionados": [
+   "windowfunction",
+   "groupbyhaving",
+   "over"
+  ]
+ },
+ "laglead": {
+  "explicacion": "Permiten comparar una fila con la anterior o la siguiente sin unir la tabla consigo misma. `LAG` mira hacia atrás y `LEAD` hacia adelante, según el orden declarado en `OVER`, y dentro de cada partición. Sirven para variaciones entre períodos, tiempo entre compras o detectar cambios de estado. En los extremos no hay fila vecina y devuelven `NULL`, salvo que indiques un valor por defecto. Ordená por una columna sin empates o agregá un desempate.",
+  "ejemplo": "`monto - LAG(monto) OVER (PARTITION BY cliente_id ORDER BY fecha)`",
+  "cuidado": "Cuentan filas, no períodos: si faltan fechas, la fila anterior no es el día anterior.",
+  "relacionados": [
+   "windowfunction",
+   "over",
+   "lag",
+   "ventana"
+  ]
+ },
+ "subquerycorrelacionada": {
+  "explicacion": "Es útil cuando la condición para cada fila depende de datos de esa misma fila, por ejemplo órdenes mayores que el promedio de su propio cliente. La consulta interna referencia columnas de la externa, así que conceptualmente se evalúa una vez por cada fila; el motor puede optimizarlo. Se usa mucho con `EXISTS`. Cuando las tablas son grandes, compará con una versión basada en `JOIN` o en funciones de ventana, que suele expresar lo mismo con menos trabajo.",
+  "ejemplo": "`SELECT * FROM ordenes o WHERE monto > (SELECT AVG(monto) FROM ordenes i WHERE i.cliente_id = o.cliente_id)`",
+  "cuidado": "Usá alias distintos; una referencia ambigua puede cambiar el significado sin dar error.",
+  "relacionados": [
+   "correlacionada",
+   "subquery",
+   "windowfunction"
+  ]
+ },
+ "subquery": {
+  "explicacion": "Es una consulta usada como parte de otra. Resuelve preguntas en dos pasos: primero obtener un valor, una lista o una tabla intermedia, y después usarlo. Puede ir en `WHERE` con `IN` o `EXISTS`, en `FROM` como tabla derivada o en `SELECT` si devuelve un único valor. Usala para pasos cortos y puntuales. Cuando hay varios niveles anidados o necesitás referirte al mismo resultado más de una vez, pasalo a una CTE para que se lea de arriba hacia abajo.",
+  "ejemplo": "`SELECT * FROM ordenes WHERE monto > (SELECT AVG(monto) FROM ordenes)`",
+  "cuidado": "Donde se espera un solo valor, devolver varias filas es un error en muchos motores, y SQLite toma la primera.",
+  "relacionados": [
+   "subquerycorrelacionada",
+   "cte",
+   "correlacionada"
+  ]
+ },
+ "cte": {
+  "explicacion": "Es una forma de darle nombre a una subconsulta antes de usarla. En lugar de leer paréntesis anidados de adentro hacia afuera, escribís los pasos en orden con `WITH` y después la consulta principal. Resuelve sobre todo un problema de legibilidad y mantenimiento. Usala cuando la consulta tiene varias etapas, o para filtrar el resultado de una función de ventana. Existe solo mientras se ejecuta la sentencia que la declara.",
+  "ejemplo": "`WITH r AS (SELECT *, RANK() OVER (ORDER BY monto DESC) AS p FROM ordenes) SELECT * FROM r WHERE p <= 3`",
+  "cuidado": "Nombrarlas `a`, `b` o `c` desperdicia su principal ventaja.",
+  "relacionados": [
+   "ctecommontableexpression",
+   "subquery",
+   "recursivecte",
+   "windowfunction"
+  ]
+ },
+ "ventana": {
+  "explicacion": "Es el grupo de filas que una función de ventana toma en cuenta al calcular el valor de la fila actual. La definís dentro de `OVER`: la partición decide qué grupo, el orden fija la secuencia y un marco opcional con `ROWS` o `RANGE` recorta cuántas filas vecinas entran. Así se construyen totales acumulados y promedios móviles. Pensar la ventana antes de escribir la función ayuda a evitar resultados que parecen correctos pero miran filas de más.",
+  "ejemplo": "`AVG(monto) OVER (ORDER BY fecha ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`",
+  "cuidado": "Con `ORDER BY` y sin marco explícito, las filas empatadas pueden entrar juntas al acumulado.",
+  "relacionados": [
+   "windowfunction",
+   "over",
+   "partitionbyvsgroupby",
+   "laglead"
+  ]
+ },
+ "over": {
+  "explicacion": "Es la cláusula que le indica a SQL que una función debe calcularse sobre un conjunto de filas sin colapsarlas. Dentro de sus paréntesis describís la ventana: `PARTITION BY` para separar grupos y `ORDER BY` para establecer la secuencia. Vacía, toma todo el resultado. Escribila después de funciones como `SUM`, `RANK` o `LAG` cuando querés conservar el detalle. Sin ella, `SUM` actúa como una agregación común y resume las filas.",
+  "ejemplo": "`SELECT monto, SUM(monto) OVER () AS total FROM ordenes`",
+  "cuidado": "Agregar `ORDER BY` dentro de `OVER` convierte una suma total en un acumulado.",
+  "relacionados": [
+   "windowfunction",
+   "ventana",
+   "partitionbyvsgroupby"
+  ]
+ },
+ "correlacionada": {
+  "explicacion": "Describe a una subconsulta que no puede ejecutarse sola porque usa columnas de la consulta que la contiene. Eso permite expresar condiciones propias de cada fila, como si existe alguna orden de este cliente. El motor la evalúa conceptualmente por cada fila externa, aunque puede optimizarla. Usala cuando la lógica fila a fila sea la forma más clara, en particular con `EXISTS` o `NOT EXISTS`. Una prueba rápida para reconocerla: si copiás solo la parte interna y falla, probablemente esté correlacionada.",
+  "ejemplo": "`SELECT * FROM clientes c WHERE EXISTS (SELECT 1 FROM ordenes o WHERE o.cliente_id = c.id)`",
+  "cuidado": "Sin índices adecuados puede volverse lenta.",
+  "relacionados": [
+   "subquerycorrelacionada",
+   "subquery"
+  ]
+ },
+ "sqlite3stdlib": {
+  "explicacion": "Es el módulo incluido en Python para trabajar con SQLite, una base que vive en un archivo o en memoria y no necesita servidor. Resuelve el almacenamiento consultable sin instalar nada. El flujo es conectar, ejecutar SQL con parámetros, leer resultados y confirmar los cambios. Usalo para prototipos, aplicaciones locales y pruebas. Para muchas escrituras concurrentes conviene un servidor como PostgreSQL, y para análisis pesados por columnas, DuckDB.",
+  "ejemplo": "`con = sqlite3.connect(\":memory:\")` y `con.execute(\"SELECT ?\", (1,)).fetchall()`",
+  "cuidado": "Usar la conexión en un `with` maneja la transacción, pero no cierra la conexión.",
+  "relacionados": [
+   "driver",
+   "conexion",
+   "cursor",
+   "parameterizedqueryoname",
+   "transaccion"
+  ]
+ },
+ "parameterizedqueryoname": {
+  "explicacion": "Separa la instrucción SQL de los datos. En el texto dejás un marcador y pasás los valores aparte; el motor los trata siempre como datos, nunca como código, sin que tengas que escapar comillas. Con `sqlite3` los marcadores son `?` por posición o `:nombre` con un diccionario; otros drivers usan otra sintaxis. Usalas para cualquier valor externo. Además de dar seguridad, permiten ejecutar la misma sentencia muchas veces con distintos valores.",
+  "ejemplo": "`cur.execute(\"SELECT * FROM clientes WHERE ciudad = ?\", (ciudad,))`",
+  "cuidado": "No sirven para nombres de tablas o columnas; esos validalos contra una lista permitida.",
+  "relacionados": [
+   "sqlinjection",
+   "sqlite3stdlib",
+   "cursor"
+  ]
+ },
+ "sqlalchemy": {
+  "explicacion": "Resuelve cómo trabajar con distintas bases desde Python con una interfaz común. Tiene dos niveles: Core, que construye y ejecuta SQL, y ORM, que representa tablas como clases y filas como objetos. Creás un engine con una URL que identifica motor y base, y él administra las conexiones. Usalo en aplicaciones que deben crecer, cambiar de motor o integrarse con pandas. Para un script chico sobre SQLite, `sqlite3` alcanza. El SQL escrito a mano puede seguir dependiendo del dialecto.",
+  "ejemplo": "`engine = create_engine(\"sqlite:///datos.db\")`",
+  "cuidado": "No escribas credenciales dentro del código; leelas de variables de entorno.",
+  "relacionados": [
+   "engine",
+   "driver",
+   "conexion",
+   "pdreadsqldftosql"
+  ]
+ },
+ "sqlinjection": {
+  "explicacion": "Es el ataque que aparece cuando un programa arma SQL pegando texto que viene de afuera. Un valor preparado con comillas y operadores deja de ser dato y pasa a modificar la consulta: puede exponer, alterar o borrar información. Se previene enviando los valores como parámetros, no con f-strings ni concatenación. Importa en cualquier lugar donde la entrada no la controlás vos: formularios, APIs, archivos. Sumá permisos mínimos para el usuario de la base como defensa adicional.",
+  "ejemplo": "En vez de `f\"WHERE nombre = '{n}'\"` usá `execute(\"... WHERE nombre = ?\", (n,))`",
+  "cuidado": "Filtrar caracteres a mano no es una protección confiable.",
+  "relacionados": [
+   "parameterizedqueryoname",
+   "sqlite3stdlib",
+   "request"
+  ]
+ },
+ "pdreadsqldftosql": {
+  "explicacion": "Conectan bases de datos con DataFrames sin escribir bucles. `read_sql` ejecuta una consulta y devuelve el resultado como tabla de pandas; `to_sql` escribe un DataFrame como tabla. Aceptan un engine o conexión de SQLAlchemy, o una conexión de `sqlite3`; la lectura de una tabla completa por nombre requiere SQLAlchemy. Usalas para llevar a memoria solo lo necesario: filtrá y agregá en SQL, y pasá los valores variables con `params`.",
+  "ejemplo": "`pd.read_sql(\"SELECT * FROM ordenes WHERE monto > ?\", con, params=(100,))`",
+  "cuidado": "`to_sql` con `if_exists=\"replace\"` elimina la tabla existente, con sus índices y restricciones.",
+  "relacionados": [
+   "sqlalchemy",
+   "sqlite3stdlib",
+   "parameterizedqueryoname",
+   "engine"
+  ]
+ },
+ "driver": {
+  "explicacion": "Es la pieza que traduce las llamadas de Python al protocolo que entiende una base específica. Sin él, tu código no puede conectarse. SQLite se usa con el módulo `sqlite3` incluido; otras bases requieren instalar el suyo. Muchos siguen una interfaz común, la DB-API, con conexiones y cursores, así que el estilo se repite. Cuando una conexión falla al importar o al interpretar la URL, revisá que el driver correcto esté instalado en tu entorno.",
+  "ejemplo": "`sqlite3` para SQLite y `psycopg` para PostgreSQL.",
+  "cuidado": "El estilo de los marcadores de parámetros cambia entre drivers.",
+  "relacionados": [
+   "conexion",
+   "cursor",
+   "sqlalchemy",
+   "sqlite3stdlib"
+  ]
+ },
+ "conexion": {
+  "explicacion": "Es la sesión abierta entre tu programa y la base. Por ella viajan las consultas y los resultados, y en ella se controlan las transacciones con `commit` y `rollback`. Abrirla tiene un costo y consume recursos, por lo que conviene reutilizarla para un conjunto de operaciones y cerrarla al terminar. En aplicaciones, un engine o un pool las administra por vos. Si los cambios no aparecen desde otro programa, revisá que hayas confirmado.",
+  "ejemplo": "`con = sqlite3.connect(\"datos.db\")` y al final `con.close()`",
+  "cuidado": "Dejar conexiones abiertas puede bloquear la base o agotar el límite del servidor.",
+  "relacionados": [
+   "cursor",
+   "transaccion",
+   "engine",
+   "driver"
+  ]
+ },
+ "cursor": {
+  "explicacion": "Es el objeto intermedio con el que enviás una sentencia y recorrés sus resultados. Lo obtenés desde la conexión, llamás a `execute` y después leés con `fetchone`, `fetchmany` o `fetchall`, o lo recorrés en un bucle. Para resultados grandes conviene iterar o leer por bloques en lugar de cargar todo. Para insertar muchas filas existe `executemany`. Una vez consumidas las filas, no vuelven a entregarse salvo que ejecutes otra vez.",
+  "ejemplo": "`cur = con.cursor()`, luego `cur.execute(\"SELECT nombre FROM clientes\")` y `for fila in cur: ...`",
+  "cuidado": "Llamar dos veces seguidas a `fetchall` devuelve una lista vacía la segunda.",
+  "relacionados": [
+   "conexion",
+   "driver",
+   "sqlite3stdlib",
+   "parameterizedqueryoname"
+  ]
+ },
+ "transaccion": {
+  "explicacion": "Evita que una operación de varios pasos quede a medias. Los cambios se agrupan y solo se vuelven permanentes al confirmar con `commit`; si algo falla, `rollback` los descarta. El caso típico es mover un saldo: restar y sumar deben ocurrir juntos. Usalas siempre que varias escrituras dependan entre sí, y mantenelas cortas para no bloquear a otros. En `sqlite3`, usar la conexión como contexto confirma si todo salió bien y revierte ante una excepción.",
+  "ejemplo": "`with con: con.execute(\"INSERT INTO ordenes (monto) VALUES (?)\", (10,))`",
+  "cuidado": "Olvidar el `commit` puede hacer que los cambios se pierdan al cerrar, según la configuración del driver.",
+  "relacionados": [
+   "conexion",
+   "cursor",
+   "sqlite3stdlib"
+  ]
+ },
+ "engine": {
+  "explicacion": "Es el punto central de SQLAlchemy para hablar con una base. Se crea a partir de una URL, conoce el dialecto y el driver, y entrega conexiones desde un pool que las reutiliza. Normalmente creás uno por base al iniciar el programa y lo compartís. Usalo para ejecutar consultas dentro de un bloque con `engine.connect()` o `engine.begin()`, o pasalo a pandas. Crear el engine no abre todavía una conexión; eso ocurre al usarlo.",
+  "ejemplo": "`with engine.begin() as con: con.execute(text(\"DELETE FROM temporal\"))`",
+  "cuidado": "Un error en los datos de la URL puede aparecer recién en la primera consulta.",
+  "relacionados": [
+   "sqlalchemy",
+   "conexion",
+   "driver",
+   "pdreadsqldftosql"
+  ]
+ },
+ "nosqldocumento": {
+  "explicacion": "Resuelve el almacenamiento de datos con estructura anidada o variable, como productos con atributos distintos. En vez de repartir la información en varias tablas, cada registro es un documento parecido a un JSON que puede incluir listas y objetos. MongoDB es el ejemplo de la clase. Usalo cuando leés y escribís la entidad completa y su forma cambia. Si dominan las relaciones entre muchas entidades y las restricciones estrictas, una base relacional suele ser más adecuada.",
+  "ejemplo": "`{\"nombre\": \"silla\", \"colores\": [\"negro\"], \"reviews\": [{\"user\": \"ana\", \"rating\": 5}]}`",
+  "cuidado": "Esquema flexible no significa sin diseño: campos inconsistentes complican las consultas.",
+  "relacionados": [
+   "documento",
+   "coleccion",
+   "documentodictbson",
+   "aggregationpipeline"
+  ]
+ },
+ "collection": {
+  "explicacion": "Es el contenedor donde MongoDB guarda documentos, el papel que en SQL cumple una tabla, pero sin exigir las mismas columnas a todos. En `pymongo` accedés a ella desde la base y llamás métodos como `insert_one`, `find`, `update_one` o `delete_one`. Conviene que cada una reúna un mismo tipo lógico de entidad y crear índices para los campos que consultás seguido. Si necesitás imponer forma, MongoDB permite reglas de validación.",
+  "ejemplo": "`productos = db[\"productos\"]` y `productos.insert_one({\"nombre\": \"silla\"})`",
+  "cuidado": "Un nombre mal escrito no falla: apunta a otra colección, vacía.",
+  "relacionados": [
+   "coleccion",
+   "documento",
+   "documentodictbson",
+   "filtro"
+  ]
+ },
+ "documentodictbson": {
+  "explicacion": "Es la unidad que se guarda en MongoDB. Desde Python la escribís como un diccionario y el driver la convierte a BSON, un formato binario parecido a JSON con tipos adicionales como fechas, identificadores y decimales exactos. Puede anidar subdocumentos y listas, lo que permite leer de una vez datos que van juntos. Usá anidamiento para lo que pertenece a la entidad y referencias para lo que crece sin límite o se comparte.",
+  "ejemplo": "`{\"nombre\": \"silla\", \"creado\": datetime.now(timezone.utc), \"stock\": {\"central\": 3}}`",
+  "cuidado": "Hay un tamaño máximo por documento, así que no acumules listas indefinidas.",
+  "relacionados": [
+   "documento",
+   "id",
+   "collection",
+   "nosqldocumento"
+  ]
+ },
+ "operadorgtinelemmatch": {
+  "explicacion": "En MongoDB las condiciones se escriben como diccionarios, y las claves que empiezan con `$` son operadores: mayor que, pertenencia a una lista, coincidencia dentro de un arreglo y muchos otros. Así podés expresar filtros más allá de la igualdad y combinarlos desde código sin armar cadenas. Varias claves en un mismo diccionario se interpretan como condiciones que deben cumplirse a la vez. Usalos en `find`, en actualizaciones y en la etapa `$match` del pipeline.",
+  "ejemplo": "`productos.find({\"precio\": {\"$gt\": 100}, \"categoria\": {\"$in\": [\"hogar\", \"oficina\"]}})`",
+  "cuidado": "Si usás como filtro diccionarios recibidos de un usuario, podría inyectar operadores.",
+  "relacionados": [
+   "filtro",
+   "elemmatch",
+   "aggregationpipeline"
+  ]
+ },
+ "aggregationpipeline": {
+  "explicacion": "Permite resumir y transformar datos dentro de MongoDB. Es una lista de etapas donde la salida de una es la entrada de la siguiente: filtrar con `$match`, agrupar con `$group`, ordenar con `$sort`, elegir campos con `$project` o cruzar colecciones con `$lookup`. Usalo cuando `find` no alcanza porque necesitás métricas o cambiar la forma de los documentos. Poné los filtros al principio para procesar menos y aprovechar índices.",
+  "ejemplo": "`[{\"$match\": {\"activo\": True}}, {\"$group\": {\"_id\": \"$categoria\", \"n\": {\"$sum\": 1}}}, {\"$sort\": {\"n\": -1}}]`",
+  "cuidado": "`mongomock` no reproduce todo el comportamiento de un servidor real.",
+  "relacionados": [
+   "operadorgtinelemmatch",
+   "filtro",
+   "cte",
+   "groupbyhaving"
+  ]
+ },
+ "elemmatch": {
+  "explicacion": "Resuelve una trampa de las consultas sobre listas de subdocumentos. Si pedís dos condiciones sobre campos del arreglo por separado, cada una puede cumplirla un elemento distinto. `$elemMatch` exige que un mismo elemento satisfaga todas. Usalo cuando la combinación importa, como una reseña de cierta persona con una puntuación baja. Para una sola condición de igualdad o comparación simple no suele hacer falta: la notación con punto es suficiente.",
+  "ejemplo": "`{\"reviews\": {\"$elemMatch\": {\"user\": \"ana\", \"rating\": {\"$lt\": 3}}}}`",
+  "cuidado": "Devuelve el documento completo, no solo el elemento que coincidió; para recortar el arreglo usá una proyección o el pipeline.",
+  "relacionados": [
+   "operadorgtinelemmatch",
+   "documento",
+   "filtro"
+  ]
+ },
+ "documento": {
+  "explicacion": "Es un registro con estructura de diccionario: pares de campo y valor, donde un valor puede ser otro diccionario o una lista. Permite representar en una sola pieza algo que en tablas requeriría varias uniones. En MongoDB cada uno tiene un identificador y puede diferir de sus vecinos en los campos que trae. Al consultarlo, accedés a lo anidado con notación de punto. Diseñalo pensando en cómo lo vas a leer.",
+  "ejemplo": "`{\"cliente\": \"Ana\", \"direccion\": {\"ciudad\": \"Talca\"}, \"pedidos\": []}`",
+  "cuidado": "Antes de acceder a un campo, considerá que puede no existir; usá `get` en Python.",
+  "relacionados": [
+   "documentodictbson",
+   "coleccion",
+   "id",
+   "json"
+  ]
+ },
+ "coleccion": {
+  "explicacion": "Es el agrupador de documentos dentro de una base documental. Cumple un rol parecido al de una tabla, aunque no obliga a que todos tengan los mismos campos. Sirve para organizar entidades del mismo tipo, como usuarios o eventos, y es sobre ella que se consulta, se actualiza y se crean índices. En MongoDB suele crearse sola al insertar el primer documento. Mantené nombres y campos consistentes para que los filtros sean predecibles.",
+  "ejemplo": "`db.usuarios.count_documents({})`",
+  "cuidado": "Mezclar entidades distintas en una misma colección complica consultas e índices.",
+  "relacionados": [
+   "collection",
+   "documento",
+   "filtro"
+  ]
+ },
+ "id": {
+  "explicacion": "Es el campo que identifica de forma única cada documento en una colección de MongoDB. Si insertás sin indicarlo, el driver o el servidor genera un `ObjectId`; si lo definís vos, no puede repetirse. Está indexado automáticamente, así que buscar por él es rápido. Usalo para referenciar un documento desde otro lugar. Recordá que un `ObjectId` no es una cadena: al recibirlo como texto hay que convertirlo antes de consultar.",
+  "ejemplo": "`productos.find_one({\"_id\": ObjectId(texto_id)})`",
+  "cuidado": "Un `ObjectId` no se serializa a JSON directamente; convertilo a texto.",
+  "relacionados": [
+   "documento",
+   "claveprimariaid",
+   "documentodictbson"
+  ]
+ },
+ "filtro": {
+  "explicacion": "Es el diccionario con el que le decís a MongoDB qué documentos te interesan. Cada clave es un campo y su valor la condición, ya sea igualdad o un operador. Un diccionario vacío selecciona todo. Se usa en búsquedas, conteos, actualizaciones y borrados, así que conviene probarlo primero con `find` antes de modificar datos. Para campos anidados usá la notación de punto, y para varias condiciones sobre un mismo elemento de lista, `$elemMatch`.",
+  "ejemplo": "`productos.find({\"stock.central\": {\"$gt\": 0}})`",
+  "cuidado": "Un `delete_many({})` borra todos los documentos de la colección.",
+  "relacionados": [
+   "operadorgtinelemmatch",
+   "elemmatch",
+   "coleccion"
+  ]
+ },
+ "restrepresentationalstatetransfer": {
+  "explicacion": "Es una manera de organizar servicios web para que clientes distintos puedan usarlos de forma predecible. Cada recurso tiene una dirección y la acción se indica con el método HTTP: leer, crear, actualizar o borrar. La respuesta trae un código de estado y normalmente un cuerpo en JSON. Cada pedido incluye lo necesario para atenderlo, sin que el servidor recuerde el anterior. Como científico de datos lo vas a usar para obtener datos y para exponer modelos.",
+  "ejemplo": "`GET /productos/7` lee un producto y `DELETE /productos/7` lo elimina.",
+  "cuidado": "Muchas APIs que se llaman REST no respetan todas las convenciones; leé su documentación.",
+  "relacionados": [
+   "api",
+   "endpoint",
+   "request",
+   "response",
+   "statuscode"
+  ]
+ },
+ "requests": {
+  "explicacion": "Es la librería más usada en Python para hacer pedidos HTTP con poco código. Elegís el método, pasás parámetros y encabezados, y recibís un objeto con estado, encabezados y cuerpo, que podés convertir desde JSON. Usala para consumir APIs o descargar páginas en scripts secuenciales. Indicá siempre un `timeout` y comprobá errores con `raise_for_status`. Para reintentos configurás un adaptador con `Retry` en una `Session`; para muchos pedidos concurrentes, mirá `httpx`.",
+  "ejemplo": "`r = requests.get(url, params={\"page\": 1}, timeout=10)` y `r.raise_for_status()`",
+  "cuidado": "Sin `timeout` el programa puede quedar esperando indefinidamente.",
+  "relacionados": [
+   "session",
+   "timeout",
+   "statuscode",
+   "response",
+   "request"
+  ]
+ },
+ "statuscode": {
+  "explicacion": "Es el número con el que el servidor resume qué pasó con tu pedido, antes de que mires el cuerpo. La primera cifra indica la familia: éxito, redirección, error del cliente o error del servidor. Te permite decidir qué hacer: corregir el pedido, autenticarte, esperar o reintentar. Revisalo siempre, porque una respuesta de error igual llega como objeto y puede traer texto que parece válido. En `requests`, `raise_for_status` convierte errores en excepciones.",
+  "ejemplo": "Ante un 429 esperás y reintentás; ante un 404 revisás la dirección.",
+  "cuidado": "Reintentar un error del cliente sin cambiar el pedido no suele servir.",
+  "relacionados": [
+   "response",
+   "ratelimiting",
+   "requests"
+  ]
+ },
+ "paginacion": {
+  "explicacion": "Evita que una API entregue miles de registros en una sola respuesta. Los datos llegan en bloques y vos pedís el siguiente hasta que no queden. Puede hacerse por número de página o desplazamiento, por un cursor que devuelve la respuesta anterior, o con un encabezado `Link`. Leé en la documentación cuál usa y cómo avisa el final. Ponele al bucle un límite de páginas y una pausa si hay cuota.",
+  "ejemplo": "Con `requests`, `r.links.get(\"next\")` entrega la información del enlace siguiente cuando existe el encabezado `Link`.",
+  "cuidado": "Quedarte con la primera página produce un análisis incompleto sin ningún error.",
+  "relacionados": [
+   "ratelimiting",
+   "requests",
+   "session",
+   "endpoint"
+  ]
+ },
+ "ratelimiting": {
+  "explicacion": "Es el límite que un servidor pone a la cantidad de pedidos para protegerse y repartir su capacidad. Al excederlo suele responder 429, a veces con el encabezado `Retry-After` que indica cuánto esperar. Tu cliente debe respetarlo: espaciar pedidos, limitar la concurrencia y reintentar con esperas crecientes. Revisá la cuota en la documentación antes de recorrer muchas páginas. Guardar respuestas en caché evita pedir dos veces lo mismo.",
+  "ejemplo": "`Retry(total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503])`",
+  "cuidado": "Insistir sin pausa puede terminar en un bloqueo de tu clave o dirección.",
+  "relacionados": [
+   "statuscode",
+   "paginacion",
+   "semaforo",
+   "session"
+  ]
+ },
+ "session": {
+  "explicacion": "Es el objeto de `requests` que conserva configuración y conexiones entre pedidos. Al reutilizar la conexión con un mismo servidor se evita repetir la negociación inicial, y además mantiene cookies y encabezados comunes. También es donde montás un adaptador con política de reintentos. Usala cuando vas a hacer varios pedidos, como recorrer páginas. Para uno aislado no aporta mucho. La mejora de velocidad depende de la latencia y del servidor.",
+  "ejemplo": "`with requests.Session() as s: r = s.get(url, timeout=10)`",
+  "cuidado": "No definas el `timeout` como atributo de la sesión, porque no se aplica: pasalo en cada pedido.",
+  "relacionados": [
+   "requests",
+   "timeout",
+   "paginacion",
+   "bearertoken"
+  ]
+ },
+ "bearertoken": {
+  "explicacion": "Es una forma habitual de autenticarse en una API: enviás en el encabezado `Authorization` una credencial que el servicio emitió, y quien la porta obtiene el acceso que ella permite. Así no mandás tu contraseña en cada pedido. Puede vencer y suele tener permisos acotados. Usala solo sobre HTTPS, leela desde una variable de entorno y rotala si se expone.",
+  "ejemplo": "`headers={\"Authorization\": f\"Bearer {os.environ['API_TOKEN']}\"}`",
+  "cuidado": "No la subas al repositorio ni la imprimas en logs o notebooks compartidos.",
+  "relacionados": [
+   "request",
+   "requests",
+   "api",
+   "session"
+  ]
+ },
+ "api": {
+  "explicacion": "Es el acuerdo sobre cómo un programa le pide algo a otro: qué operaciones existen, qué datos hay que enviar y qué se recibe. Permite usar un servicio sin conocer su implementación. En la web suele tratarse de HTTP y JSON. Como consumidor leés datos de terceros; como productor exponés tu modelo para que otras aplicaciones pidan predicciones, por ejemplo con FastAPI. Cuidá la validación de entradas y el versionado para no romper clientes.",
+  "ejemplo": "Un servicio que recibe las características de una casa y devuelve el precio estimado.",
+  "cuidado": "El contrato puede cambiar; manejá campos ausentes y errores.",
+  "relacionados": [
+   "endpoint",
+   "request",
+   "response",
+   "restrepresentationalstatetransfer",
+   "deployment"
+  ]
+ },
+ "request": {
+  "explicacion": "Es el mensaje que tu programa envía al servidor. Incluye el método, que indica la intención; la URL, con sus parámetros; los encabezados, para formato y autenticación; y a veces un cuerpo con datos. Entender estas partes ayuda a depurar: muchos errores vienen de un parámetro mal puesto o un encabezado faltante. En `requests` usás `params` para la URL y `json` para el cuerpo.",
+  "ejemplo": "`requests.post(url, json={\"nombre\": \"silla\"}, headers=headers, timeout=10)`",
+  "cuidado": "No pongas credenciales en la URL, porque suele quedar registrada.",
+  "relacionados": [
+   "response",
+   "endpoint",
+   "requests",
+   "bearertoken"
+  ]
+ },
+ "response": {
+  "explicacion": "Es lo que devuelve el servidor tras un pedido: un código de estado, encabezados con información como el tipo de contenido, y un cuerpo. En `requests` accedés con `status_code`, `headers`, `text` o `json()`. El orden sensato es verificar el estado, confirmar que el formato sea el esperado y recién entonces leer los datos. Los encabezados también pueden traer pistas sobre cuotas y paginación.",
+  "ejemplo": "`r.raise_for_status()` y después `datos = r.json()`",
+  "cuidado": "`json()` falla si el cuerpo no es JSON válido, como una página de error en HTML.",
+  "relacionados": [
+   "request",
+   "statuscode",
+   "json"
+  ]
+ },
+ "endpoint": {
+  "explicacion": "Es una dirección específica de una API que atiende una operación o un recurso. Combinado con el método HTTP define qué se hace. Separar funciones en distintos endpoints hace que el servicio sea comprensible: uno para listar productos, otro para predecir, otro para comprobar salud. En despliegue de modelos, también se llama así al punto de servicio publicado al que se envían instancias para obtener predicciones.",
+  "ejemplo": "`POST /predict` para pedir una predicción a un modelo servido con FastAPI.",
+  "cuidado": "En plataformas administradas un endpoint activo puede generar costo aunque no reciba pedidos.",
+  "relacionados": [
+   "api",
+   "request",
+   "deployment",
+   "restrepresentationalstatetransfer"
+  ]
+ },
+ "json": {
+  "explicacion": "Es un formato de texto para intercambiar datos estructurados con objetos, listas, textos, números, booleanos y nulos. Resuelve la comunicación entre programas escritos en lenguajes distintos. En Python se traduce a diccionarios y listas con el módulo `json` o con `response.json()`. Usalo para APIs y archivos de configuración. Para grandes volúmenes tabulares son más eficientes formatos como Parquet. Si viene anidado, `pd.json_normalize` ayuda a aplanarlo.",
+  "ejemplo": "`json.loads('{\"nombre\": \"silla\", \"stock\": null}')` entrega un diccionario con `None`.",
+  "cuidado": "No admite fechas como tipo propio ni comas sobrantes.",
+  "relacionados": [
+   "response",
+   "documento",
+   "geojson",
+   "api"
+  ]
+ },
+ "timeout": {
+  "explicacion": "Es el límite de espera que le ponés a una operación externa. Sin él, un servidor que no responde puede dejar tu programa colgado. Cuando se cumple, la librería lanza una excepción que podés capturar para reintentar o registrar el fallo. En `requests` mide la espera para conectar y entre datos recibidos, no la duración total de la descarga. Elegí un valor acorde a lo que tarda normalmente el servicio.",
+  "ejemplo": "`requests.get(url, timeout=(3, 10))` separa conexión y lectura.",
+  "cuidado": "Que haya vencido no garantiza que el servidor no haya procesado un `POST`.",
+  "relacionados": [
+   "requests",
+   "ratelimiting",
+   "io"
+  ]
+ },
+ "webscraping": {
+  "explicacion": "Sirve para obtener datos que están publicados en páginas web pero no se ofrecen por una API ni como descarga. El programa descarga el HTML, lo convierte en un árbol y extrae los elementos buscados con selectores. Usalo como último recurso: primero buscá una API o un archivo oficial. Revisá términos de uso y `robots.txt`, espaciá los pedidos y guardá lo descargado. Es frágil, porque un cambio de diseño puede romper la extracción.",
+  "ejemplo": "`soup = BeautifulSoup(r.text, \"html.parser\")` y `soup.select(\".precio\")`",
+  "cuidado": "Verificá que no estés recolectando datos personales sin base para hacerlo.",
+  "relacionados": [
+   "beautifulsoup",
+   "robotstxt",
+   "cssselector",
+   "jsrendering"
+  ]
+ },
+ "beautifulsoup": {
+  "explicacion": "Es una librería que convierte HTML, incluso mal formado, en un árbol que podés recorrer desde Python. Buscás por etiqueta o atributo con `find` y `find_all`, o con selectores CSS mediante `select` y `select_one`, y extraés texto o atributos. No descarga páginas ni ejecuta JavaScript; para eso la combinás con `requests` o con un navegador automatizado. Usala cuando la información ya está presente en el HTML recibido.",
+  "ejemplo": "`[a.get(\"href\") for a in soup.select(\"a.producto\")]`",
+  "cuidado": "`find` y `select_one` devuelven `None` si no hay coincidencia; comprobalo antes de usar el resultado.",
+  "relacionados": [
+   "parser",
+   "cssselector",
+   "domdocumentobjectmodel",
+   "webscraping"
+  ]
+ },
+ "cssselector": {
+  "explicacion": "Es la misma sintaxis que usan las hojas de estilo para apuntar a elementos, aprovechada para extraer datos. Con punto buscás por clase, con numeral por identificador, y podés combinar etiqueta, atributos y relaciones de parentesco. Permite expresar en una línea lo que con búsquedas encadenadas sería más largo. Probalo primero en las herramientas de desarrollo del navegador. Preferí atributos estables a rutas muy largas que dependen del diseño.",
+  "ejemplo": "`soup.select(\"div.producto > span.precio\")`",
+  "cuidado": "Las clases generadas automáticamente pueden cambiar con cada publicación del sitio.",
+  "relacionados": [
+   "selectorcss",
+   "beautifulsoup",
+   "domdocumentobjectmodel"
+  ]
+ },
+ "domdocumentobjectmodel": {
+  "explicacion": "Es la representación de un documento como árbol de nodos: cada etiqueta cuelga de otra y puede tener hijos, hermanos, atributos y texto. Esa estructura permite localizar datos por su posición y relaciones, por ejemplo la celda junto a un encabezado. El navegador la construye y JavaScript puede modificarla; BeautifulSoup arma un árbol propio solo con el HTML que le das. Por eso lo que ves en el inspector puede no coincidir con lo descargado.",
+  "ejemplo": "`soup.select_one(\"h2\").parent` sube al contenedor del título.",
+  "cuidado": "Entre hermanos puede haber nodos de texto en blanco.",
+  "relacionados": [
+   "html",
+   "parser",
+   "beautifulsoup",
+   "jsrendering"
+  ]
+ },
+ "robotstxt": {
+  "explicacion": "Es un archivo público en la raíz de un sitio donde el dueño indica qué rutas pueden o no recorrer los programas automáticos. Antes de hacer scraping, leelo y respetalo; en Python podés interpretarlo con `urllib.robotparser`. No es un mecanismo de seguridad ni concede permiso legal: tenés que revisar además los términos de uso y la normativa aplicable. Que una ruta esté permitida tampoco autoriza a saturar el servidor.",
+  "ejemplo": "`rp.can_fetch(\"mi-bot\", url)` con un `RobotFileParser`.",
+  "cuidado": "Los efectos legales dependen de la jurisdicción y del caso; ante dudas, consultá.",
+  "relacionados": [
+   "webscraping",
+   "ratelimiting",
+   "request"
+  ]
+ },
+ "jsrendering": {
+  "explicacion": "Explica por qué a veces tu scraper no encuentra datos que sí ves en pantalla: la página llega casi vacía y JavaScript la completa después en el navegador. `requests` no ejecuta ese código. Primero inspeccioná las llamadas de red, porque muchas veces los datos vienen de un JSON que podés pedir directamente, si está permitido. Si no, usá un navegador automatizado como Playwright o Selenium, que es más lento y consume más recursos.",
+  "ejemplo": "Buscá en el HTML descargado un texto visible; si no está, probablemente lo cargue JavaScript.",
+  "cuidado": "Con navegador automatizado, esperá a que aparezca el elemento y no un tiempo fijo.",
+  "relacionados": [
+   "webscraping",
+   "html",
+   "domdocumentobjectmodel",
+   "json"
+  ]
+ },
+ "html": {
+  "explicacion": "Es el lenguaje de marcado que describe la estructura de una página mediante etiquetas anidadas, con atributos como clase, identificador o enlace. Para el scraping es la materia prima: los datos están en el texto o en atributos de esas etiquetas. Inspeccionar el código en el navegador te muestra qué buscar. No está pensado como formato de intercambio de datos, así que la extracción depende del diseño; si existe una API, usala.",
+  "ejemplo": "`<span class=\"precio\">texto</span>` se localiza con el selector `.precio`.",
+  "cuidado": "El HTML real suele tener errores; usá un parser tolerante en lugar de expresiones regulares.",
+  "relacionados": [
+   "parser",
+   "domdocumentobjectmodel",
+   "selectorcss",
+   "jsrendering"
+  ]
+ },
+ "parser": {
+  "explicacion": "Es el componente que lee texto con una sintaxis y construye una estructura que el programa puede recorrer. En scraping transforma el HTML en un árbol de elementos. BeautifulSoup delega ese trabajo en un parser que elegís: `html.parser` viene con Python y `lxml` o `html5lib` son alternativas instalables. Pueden interpretar distinto un HTML defectuoso, por eso conviene indicarlo explícitamente para que el resultado sea reproducible.",
+  "ejemplo": "`BeautifulSoup(texto, \"html.parser\")`",
+  "cuidado": "Omitir el nombre puede dar resultados diferentes entre equipos.",
+  "relacionados": [
+   "beautifulsoup",
+   "html",
+   "domdocumentobjectmodel"
+  ]
+ },
+ "selectorcss": {
+  "explicacion": "Es un patrón corto que describe qué elementos de una página querés. Podés pedir por clase, por identificador, por etiqueta, por atributo o por su ubicación dentro de otro. En BeautifulSoup lo usás con `select`, que devuelve todas las coincidencias, o `select_one`, que devuelve la primera. Conviene que sea tan específico como necesario y no más, para resistir cambios menores de la página.",
+  "ejemplo": "`soup.select_one(\".precio\").get_text(strip=True)`",
+  "cuidado": "Si la lista sale vacía, revisá que el elemento exista en el HTML descargado.",
+  "relacionados": [
+   "cssselector",
+   "beautifulsoup",
+   "html"
+  ]
+ },
+ "coroutine": {
+  "explicacion": "Es una función que puede suspenderse mientras espera y retomar después donde quedó. Se define con `async def`; llamarla no ejecuta su cuerpo, solo crea un objeto que hay que esperar con `await` o programar en el event loop. Sirve para tener muchas esperas de red en curso con un solo hilo. Usalas cuando el trabajo está dominado por I/O. Para cálculo intensivo no aceleran nada.",
+  "ejemplo": "`async def traer(c, url): return await c.get(url)`",
+  "cuidado": "Olvidar el `await` deja la operación sin ejecutar y produce una advertencia.",
+  "relacionados": [
+   "await",
+   "eventloop",
+   "concurrencia",
+   "io"
+  ]
+ },
+ "await": {
+  "explicacion": "Es la palabra que marca dónde una coroutine espera un resultado y puede ceder el control para que otras avancen. Solo puede usarse dentro de funciones `async`, o directamente en entornos como Jupyter. Por sí sola no vuelve concurrente el código: esperar una tarea tras otra sigue siendo secuencial. Para que se solapen en el tiempo, juntalas con `asyncio.gather` o creá tareas antes de esperarlas.",
+  "ejemplo": "`resultados = await asyncio.gather(*(traer(c, u) for u in urls))`",
+  "cuidado": "Una función bloqueante, como `time.sleep` o `requests.get`, detiene todo el loop aunque esté dentro de código `async`.",
+  "relacionados": [
+   "coroutine",
+   "eventloop",
+   "concurrencia"
+  ]
+ },
+ "eventloop": {
+  "explicacion": "Es el mecanismo de `asyncio` que lleva la cuenta de las tareas y decide cuál continúa. Cuando una llega a un `await` que todavía no está listo, el loop pasa a otra, y la reanuda cuando su operación termina. Así un único hilo atiende muchas esperas. En un script lo iniciás con `asyncio.run`. En Jupyter ya hay uno funcionando, por lo que se usa `await` directamente.",
+  "ejemplo": "`asyncio.run(main())`",
+  "cuidado": "Llamar a `asyncio.run` desde un loop activo lanza un error; y un cálculo largo bloquea a todas las tareas.",
+  "relacionados": [
+   "coroutine",
+   "await",
+   "concurrencia"
+  ]
+ },
+ "concurrencia": {
+  "explicacion": "Significa tener varias tareas avanzando durante el mismo período, alternando entre ellas, sin que necesariamente se ejecuten en el mismo instante. Rinde cuando la mayor parte del tiempo se va esperando, como al pedir muchas URLs: las esperas se solapan. En Python se logra con `asyncio` o hilos. Para cálculo pesado se busca paralelismo con procesos. En servicios serverless, el término también describe cuántas ejecuciones simultáneas hay y suele tener un límite.",
+  "ejemplo": "Lanzar varios pedidos con `gather` en lugar de esperarlos de a uno.",
+  "cuidado": "Sin un límite podés saturar el servicio al que llamás o agotar tu cuota.",
+  "relacionados": [
+   "coroutine",
+   "semaforo",
+   "io",
+   "eventloop"
+  ]
+ },
+ "io": {
+  "explicacion": "Es la entrada y salida: todo intercambio con algo fuera del procesador y la memoria del programa, como red, disco o base de datos. Suele implicar esperas durante las cuales la CPU no hace nada útil para esa tarea. Distinguir si tu trabajo está limitado por I/O o por cálculo define la estrategia: asincronía o hilos para lo primero, procesos o código vectorizado para lo segundo. Medí antes de decidir.",
+  "ejemplo": "Descargar muchas páginas está limitado por I/O; entrenar un modelo, normalmente por cómputo.",
+  "cuidado": "Usar `async` no ayuda si la librería que llamás es bloqueante.",
+  "relacionados": [
+   "concurrencia",
+   "coroutine",
+   "timeout"
+  ]
+ },
+ "semaforo": {
+  "explicacion": "Controla cuántas tareas pueden estar a la vez en una sección del código. Tiene un contador: cada tarea que entra toma un permiso y al salir lo devuelve; si no quedan, espera. Con `asyncio.Semaphore` evitás lanzar una avalancha de pedidos contra una API. Usalo junto con `gather`, que lanza las tareas mientras el semáforo regula el ritmo. Limita simultaneidad, no pedidos por segundo.",
+  "ejemplo": "`limite = asyncio.Semaphore(5)` y dentro de la tarea `async with limite: ...`",
+  "cuidado": "Si creás un semáforo nuevo dentro de cada tarea, no limita nada.",
+  "relacionados": [
+   "concurrencia",
+   "ratelimiting",
+   "await",
+   "coroutine"
+  ]
+ },
+ "aprendizajesupervisado": {
+  "explicacion": "Se usa cuando querés predecir algo y tenés ejemplos del pasado con la respuesta conocida. El algoritmo ajusta una relación entre las características y la etiqueta, y después la aplica a casos nuevos. Si la respuesta es una categoría es clasificación; si es un número, regresión. Su calidad se mide comparando predicciones con respuestas en datos no usados para entrenar. Antes de elegirlo, verificá que las etiquetas existan, sean confiables y estén definidas de forma consistente.",
+  "ejemplo": "Predecir el precio de una casa a partir de ventas anteriores con sus características.",
+  "cuidado": "El modelo hereda los errores y sesgos de las etiquetas.",
+  "relacionados": [
+   "aprendizajenosupervisado",
+   "etiquetay",
+   "featurex",
+   "generalizacion"
+  ]
+ },
+ "aprendizajenosupervisado": {
+  "explicacion": "Sirve para explorar datos sin una respuesta que predecir. Los algoritmos buscan estructura: grupos de casos parecidos, direcciones que concentran la variación, zonas densas o puntos atípicos. Usalo para segmentar, reducir dimensiones, visualizar o detectar anomalías. Como no hay etiqueta contra la cual comparar, la evaluación combina métricas internas, estabilidad y criterio del dominio. Preparar bien la escala de las variables importa mucho cuando el método se basa en distancias.",
+  "ejemplo": "Agrupar clientes por comportamiento de compra con k-means.",
+  "cuidado": "Un algoritmo de clustering puede devolver grupos aunque los datos no tengan grupos reales.",
+  "relacionados": [
+   "aprendizajesupervisado",
+   "aprendizajesemisupervisado",
+   "standardscaler"
+  ]
+ },
+ "aprendizajesemisupervisado": {
+  "explicacion": "Atiende el caso frecuente en que hay muchos datos pero etiquetarlos es caro. Combina pocos ejemplos con respuesta y muchos sin ella, aprovechando la estructura de estos últimos: si dos casos son muy parecidos o pertenecen al mismo grupo, probablemente compartan etiqueta. Usalo cuando el etiquetado exige expertos o tiempo, como en imágenes médicas o audio. Compará siempre contra un modelo entrenado solo con lo etiquetado.",
+  "ejemplo": "Agrupar rostros parecidos y pedir un nombre por grupo en lugar de por foto.",
+  "cuidado": "Si las etiquetas inferidas son erróneas, el modelo puede reforzar sus propios errores.",
+  "relacionados": [
+   "aprendizajesupervisado",
+   "aprendizajenosupervisado",
+   "etiquetay"
+  ]
+ },
+ "aprendizajeporrefuerzorl": {
+  "explicacion": "Sirve para problemas de decisiones en secuencia, donde cada acción cambia lo que viene después. Un agente observa la situación, actúa y recibe una recompensa, y con la experiencia aprende una política que busca maximizar la recompensa acumulada. No hay una respuesta correcta para cada paso, y el beneficio puede llegar tarde. Usalo en juegos, control o robótica, idealmente con un simulador. Para predecir a partir de un historial fijo, el aprendizaje supervisado es más simple.",
+  "ejemplo": "Un programa que aprende a jugar probando jugadas y recibiendo el resultado de la partida.",
+  "cuidado": "Una recompensa mal diseñada puede producir conductas que la maximizan sin lograr lo que querías.",
+  "relacionados": [
+   "aprendizajesupervisado",
+   "aprendizajenosupervisado",
+   "onlinelearningincremental"
+  ]
+ },
+ "batchlearningoffline": {
+  "explicacion": "Es entrenar con el conjunto disponible de una vez y dejar el modelo fijo hasta el próximo reentrenamiento. Es simple de reproducir, evaluar y versionar, y suele ser la opción por defecto. Su límite es que no incorpora datos nuevos por sí solo: si el comportamiento cambia, pierde vigencia. Se resuelve programando reentrenamientos, a veces con una ventana de datos recientes. Usalo cuando los cambios son lentos y el costo de reentrenar es manejable.",
+  "ejemplo": "Reentrenar cada cierto período un modelo de abandono y validar antes de reemplazarlo.",
+  "cuidado": "Sin monitoreo, la degradación puede pasar inadvertida.",
+  "relacionados": [
+   "onlinelearningincremental",
+   "drift",
+   "deployment"
+  ]
+ },
+ "onlinelearningincremental": {
+  "explicacion": "Permite actualizar un modelo con lotes pequeños a medida que llegan, sin reentrenar desde cero. Sirve para flujos continuos y para datos que no caben en memoria. En scikit-learn algunos estimadores ofrecen `partial_fit`. La tasa de aprendizaje regula cuánto pesan los datos nuevos: alta adapta rápido pero olvida, baja es estable pero lenta. No todo uso incremental busca adaptarse; a veces solo es una forma de procesar un archivo enorme.",
+  "ejemplo": "`modelo.partial_fit(X_lote, y_lote)` en un bucle.",
+  "cuidado": "Un lote con errores de carga puede degradar el modelo; monitorealo y guardá versiones para volver atrás.",
+  "relacionados": [
+   "batchlearningoffline",
+   "drift",
+   "aprendizajesupervisado"
+  ]
+ },
+ "instancebasedlearning": {
+  "explicacion": "Es una forma de generalizar comparando el caso nuevo con ejemplos guardados. En lugar de ajustar una fórmula, el sistema conserva los datos y responde según los más parecidos, de acuerdo con una medida de similitud; KNN es el ejemplo clásico. Se adapta a formas irregulares y es fácil de explicar mostrando vecinos. A cambio, la predicción puede ser costosa y necesita memoria. Suele funcionar mejor con pocas dimensiones y variables en escalas comparables.",
+  "ejemplo": "Estimar el precio de una casa promediando las más parecidas.",
+  "cuidado": "Hay hiperparámetros que elegir, como la cantidad de vecinos, aunque no haya coeficientes aprendidos.",
+  "relacionados": [
+   "modelbasedlearning",
+   "standardscaler",
+   "capacidad"
+  ]
+ },
+ "modelbasedlearning": {
+  "explicacion": "Consiste en suponer una forma para la relación entre entradas y salida y ajustar sus parámetros minimizando una función de costo. Después, para predecir, usás el modelo ajustado sin consultar los ejemplos originales. Incluye regresiones, árboles y redes neuronales. La predicción suele ser eficiente y el resultado compacto. La elección de la forma define qué patrones puede capturar: demasiado rígida subajusta y demasiado flexible puede memorizar.",
+  "ejemplo": "Una regresión lineal guarda un coeficiente por característica y un intercepto.",
+  "cuidado": "Conservá datos y código para poder auditar y reentrenar, aunque el modelo no los necesite al predecir.",
+  "relacionados": [
+   "instancebasedlearning",
+   "entrenarfit",
+   "capacidad",
+   "metricavsfunciondecosto"
+  ]
+ },
+ "generalizacion": {
+  "explicacion": "Es el verdadero objetivo de un modelo: funcionar bien con casos que no vio. Un buen resultado en entrenamiento no lo garantiza, porque puede deberse a memorizar. Se estima con datos apartados o validación cruzada, que imiten las condiciones de uso. Falla por sobreajuste, por subajuste o porque los datos de producción difieren de los de entrenamiento. Diseñá la separación según el problema: por tiempo si predecís futuro, por grupo si habrá grupos nuevos.",
+  "ejemplo": "Comparar el error en entrenamiento con el error en validación.",
+  "cuidado": "Una evaluación con fugas de información exagera la generalización.",
+  "relacionados": [
+   "overfitting",
+   "underfitting",
+   "test",
+   "crossvalidationcv"
+  ]
+ },
+ "featurex": {
+  "explicacion": "Cada característica es un dato de entrada que describe un caso y que el modelo puede usar para predecir. Reunidas forman la matriz `X`, con una fila por instancia y una columna por característica. Su calidad suele pesar tanto como el algoritmo. Elegí las que tengan relación plausible con el objetivo y que estén disponibles en el momento de predecir. Muchas requieren transformación: codificar categorías, escalar números o extraer partes de fechas.",
+  "ejemplo": "Metros cuadrados y barrio para predecir el precio de una vivienda.",
+  "cuidado": "Una columna calculada después del hecho que querés predecir es una fuga de información.",
+  "relacionados": [
+   "etiquetay",
+   "featureengineering",
+   "leakage"
+  ]
+ },
+ "etiquetay": {
+  "explicacion": "Es el valor que querés que el modelo aprenda a predecir, también llamado objetivo o target. En aprendizaje supervisado acompaña a cada ejemplo de entrenamiento. Definirla bien es una decisión del problema: qué cuenta como positivo, en qué plazo y medido cómo. Una definición ambigua o sesgada arrastra el error a todo lo demás, y por eso también aparece al analizar el sesgo algorítmico.",
+  "ejemplo": "Si un cliente canceló o no dentro de un plazo definido.",
+  "cuidado": "Una etiqueta que refleja decisiones humanas pasadas, como arrestos o contrataciones, puede no medir lo que creés.",
+  "relacionados": [
+   "featurex",
+   "aprendizajesupervisado",
+   "leakage"
+  ]
+ },
+ "entrenarfit": {
+  "explicacion": "Es el paso en que un algoritmo usa ejemplos para determinar lo que necesitará al predecir: coeficientes, reglas, estadísticas o, en métodos por vecinos, el propio conjunto guardado. En scikit-learn se hace con `fit`, y después usás `predict` o `transform`. Entrená solo con la parte destinada a ello; si el preprocesamiento aprende algo, también debe ajustarse ahí. Un `Pipeline` ordena esos pasos y reduce el riesgo de filtrar información.",
+  "ejemplo": "`modelo.fit(X_train, y_train)` y luego `modelo.predict(X_val)`",
+  "cuidado": "Llamar `fit` sobre el test invalida la evaluación.",
+  "relacionados": [
+   "fittransform",
+   "train",
+   "pipelinesklearn",
+   "generalizar"
+  ]
+ },
+ "generalizar": {
+  "explicacion": "Significa responder bien ante situaciones nuevas del mismo tipo que las usadas para aprender. Es como un alumno que entiende el método y resuelve ejercicios que no vio, en lugar de recordar respuestas. Para comprobarlo hay que reservar datos que no intervengan en el ajuste. Si los casos futuros vienen de otra población o época, un buen resultado de evaluación puede no sostenerse, así que revisá que la muestra sea representativa.",
+  "ejemplo": "Un detector de spam que reconoce correos no incluidos en su entrenamiento.",
+  "cuidado": "Medir solo en entrenamiento no dice nada confiable sobre esta capacidad.",
+  "relacionados": [
+   "generalizacion",
+   "test",
+   "overfitting",
+   "samplingbias"
+  ]
+ },
+ "drift": {
+  "explicacion": "Describe que el mundo cambia mientras el modelo sigue igual. Puede moverse la distribución de las entradas, o puede cambiar la relación entre ellas y la respuesta. El efecto posible es que predicciones antes buenas se degraden. Se vigila comparando distribuciones recientes con las de referencia y midiendo desempeño cuando llegan las etiquetas reales. Ante una señal, primero descartá errores de datos y después evaluá reentrenar o rediseñar.",
+  "ejemplo": "Un modelo de demanda entrenado antes de un cambio fuerte en los hábitos de compra.",
+  "cuidado": "Un cambio en las entradas no siempre empeora el modelo, y un cambio de relación puede no verse en ellas.",
+  "relacionados": [
+   "conceptdrift",
+   "batchlearningoffline",
+   "deployment"
+  ]
+ },
+ "overfitting": {
+  "explicacion": "Ocurre cuando el modelo se adapta a particularidades y ruido de los datos de entrenamiento y pierde capacidad ante datos nuevos. Se reconoce por una diferencia marcada entre el rendimiento en entrenamiento y en validación. Para reducirlo podés sumar datos representativos, simplificar el modelo, regularizar o detener el entrenamiento a tiempo. Diagnosticalo con validación cruzada y curvas de aprendizaje. Antes de corregir, descartá fugas y particiones mal hechas.",
+  "ejemplo": "Un árbol sin límite de profundidad que acierta casi todo en train y bastante menos en validación.",
+  "cuidado": "Ajustar muchas veces contra la misma validación también produce sobreajuste a ella.",
+  "relacionados": [
+   "underfitting",
+   "regularizacion",
+   "generalizationgap",
+   "learningcurve"
+  ]
+ },
+ "underfitting": {
+  "explicacion": "Sucede cuando el modelo no logra capturar el patrón presente en los datos. Rinde mal tanto en entrenamiento como en validación. Las causas habituales son un modelo demasiado rígido, características poco informativas o regularización excesiva. Probá un modelo más expresivo, construí mejores variables o aflojá las restricciones. Compará con un baseline para saber qué es un mal resultado. Puede pasar que simplemente no haya señal suficiente para predecir lo que querés.",
+  "ejemplo": "Ajustar una recta a una relación claramente curva.",
+  "cuidado": "Agregar más filas del mismo tipo suele ayudar poco en este caso.",
+  "relacionados": [
+   "overfitting",
+   "capacidad",
+   "featureengineering",
+   "learningcurve"
+  ]
+ },
+ "regularizacion": {
+  "explicacion": "Frena la tendencia de un modelo flexible a ajustarse al ruido, imponiendo un costo o un límite a su complejidad. En modelos lineales penaliza el tamaño de los coeficientes, en árboles limita su crecimiento y en redes usa técnicas como dropout. Se acepta un poco más de sesgo a cambio de menor varianza. La intensidad es un hiperparámetro que se elige con validación. En recomendadores evita que los factores memoricen pocas calificaciones.",
+  "ejemplo": "`Ridge(alpha=1.0)`; en cambio, en `LogisticRegression` un `C` menor regulariza más.",
+  "cuidado": "Demasiada regularización produce subajuste, y en modelos penalizados conviene escalar las variables.",
+  "relacionados": [
+   "overfitting",
+   "biasvariancetradeoff",
+   "standardscaler",
+   "hiperparametro"
+  ]
+ },
+ "biasvariancetradeoff": {
+  "explicacion": "Ayuda a entender de dónde viene el error en datos nuevos. El sesgo surge de supuestos demasiado rígidos; la varianza, de depender mucho de la muestra particular usada para entrenar; y queda un ruido que ningún modelo elimina. Aumentar la complejidad suele bajar el sesgo y subir la varianza. Usalo como guía de diagnóstico para decidir si conviene un modelo más flexible o más restringido. La descomposición clásica se formula para error cuadrático.",
+  "ejemplo": "Una recta cambia poco entre muestras pero puede errar sistemáticamente; un árbol profundo cambia mucho.",
+  "cuidado": "No siempre es un intercambio estricto: más datos pueden reducir la varianza sin subir el sesgo.",
+  "relacionados": [
+   "overfitting",
+   "underfitting",
+   "regularizacion",
+   "ruido"
+  ]
+ },
+ "samplingbias": {
+  "explicacion": "Aparece cuando los datos de entrenamiento representan mal a la población donde se usará el modelo, porque ciertos grupos están de más, de menos o ausentes. Juntar más datos con el mismo método no lo corrige. Revisá cómo se recolectó la muestra, quién quedó fuera y compará su composición con la población objetivo. Podés mejorar la recolección, ponderar o evaluar por subgrupos.",
+  "ejemplo": "La encuesta de Literary Digest de 1936 falló en buena parte por a quiénes llegó y quiénes respondieron.",
+  "cuidado": "Una buena métrica global puede esconder un mal desempeño en grupos poco representados.",
+  "relacionados": [
+   "generalizacion",
+   "estratificar",
+   "etiquetay"
+  ]
+ },
+ "datasnoopingbias": {
+  "explicacion": "Ocurre cuando mirás el conjunto de prueba, o información suya, y eso influye en tus decisiones de modelado. Aunque nunca entrenes con él, terminás eligiendo lo que le favorece y el resultado reportado queda optimista. Se evita apartando el test al principio y haciendo exploración, selección de variables y ajuste solo con entrenamiento y validación. Si ya lo usaste para decidir, necesitás datos nuevos para una estimación limpia.",
+  "ejemplo": "Cambiar variables varias veces hasta que mejore el puntaje de test.",
+  "cuidado": "También se produce al explorar todo el dataset antes de separar.",
+  "relacionados": [
+   "test",
+   "targetleakage",
+   "validacion",
+   "trainvalidationtestsplit"
+  ]
+ },
+ "featureengineering": {
+  "explicacion": "Es transformar los datos crudos en variables que expresen mejor lo que importa. A un modelo puede costarle deducir que una fecha corresponde a fin de semana o que conviene mirar un cociente entre dos columnas. Incluye crear, combinar, codificar y descartar variables. Usá conocimiento del dominio, probá cada idea con validación y dejá las transformaciones dentro de un pipeline para aplicarlas igual en producción.",
+  "ejemplo": "Derivar de una fecha el día de la semana y el mes.",
+  "cuidado": "Toda variable debe poder calcularse con información disponible al predecir.",
+  "relacionados": [
+   "featurex",
+   "pipelinesklearn",
+   "leakage",
+   "targetencoding"
+  ]
+ },
+ "senal": {
+  "explicacion": "Es la parte de los datos que refleja una relación real y repetible entre las entradas y lo que querés predecir. Es lo que un modelo debería aprender, a diferencia del ruido. No se observa por separado: se infiere cuando un patrón se sostiene en datos no vistos. Si ningún modelo supera una referencia simple, puede que la señal sea débil, que falten variables o que haya un problema en los datos.",
+  "ejemplo": "La tendencia de que viviendas más grandes tengan precios más altos.",
+  "cuidado": "Un patrón fuerte solo en entrenamiento puede ser casualidad o fuga de información.",
+  "relacionados": [
+   "ruido",
+   "baseline",
+   "generalizacion"
+  ]
+ },
+ "ruido": {
+  "explicacion": "Es la variación de la respuesta que no se explica con la información disponible: azar, errores de medición, etiquetas equivocadas o factores no registrados. Pone un piso al error alcanzable. Un modelo muy flexible puede intentar ajustarlo y sobreajustar. Mejorar la medición o sumar variables relevantes puede reducir parte de él. En DBSCAN la palabra tiene otro uso: son los puntos que no quedan asignados a ningún cluster.",
+  "ejemplo": "Dos viviendas con las mismas características registradas que se venden a precios distintos.",
+  "cuidado": "No consideres error un punto atípico sin investigarlo.",
+  "relacionados": [
+   "senal",
+   "overfitting",
+   "biasvariancetradeoff"
+  ]
+ },
+ "capacidad": {
+  "explicacion": "Es la variedad de formas que un modelo puede representar. Una recta tiene poca; un árbol profundo o una red grande, mucha. Más capacidad permite captar relaciones complejas, pero también memorizar ruido si faltan datos. La controlás con la familia de modelo, sus hiperparámetros y la regularización. Elegila con validación: si ambos errores son altos probablemente falte capacidad, y si hay una brecha grande probablemente sobre.",
+  "ejemplo": "Aumentar el grado de un polinomio permite curvas más complicadas.",
+  "cuidado": "La cantidad de parámetros no resume por sí sola la capacidad efectiva.",
+  "relacionados": [
+   "overfitting",
+   "underfitting",
+   "regularizacion",
+   "validationcurve"
+  ]
+ },
+ "validacion": {
+  "explicacion": "Es el conjunto de datos, o el procedimiento, que usás para comparar modelos e hiperparámetros sin tocar la prueba final. El modelo no ajusta sus parámetros con ellos, pero vos sí tomás decisiones según el resultado. Puede ser una partición fija o varios folds. Debe imitar la situación real, respetando tiempo o grupos cuando corresponda. En redes también sirve para decidir cuándo detener el entrenamiento.",
+  "ejemplo": "Elegir la profundidad de un árbol según el error en validación.",
+  "cuidado": "Tras muchas comparaciones su puntaje queda optimista; la estimación final es la de test.",
+  "relacionados": [
+   "test",
+   "holdout",
+   "crossvalidationcv",
+   "trainvalidationtestsplit"
+  ]
+ },
+ "rmse": {
+  "explicacion": "La raíz del error cuadrático medio resume cuánto se equivoca un modelo de regresión. Se elevan las diferencias al cuadrado, se promedian y se saca la raíz, con lo que vuelve a las unidades del objetivo. Al cuadrar, los errores grandes pesan mucho más. Usala cuando esos errores son especialmente costosos. Compará con un baseline y sobre los mismos datos. Si hay atípicos que no querés que dominen, mirá también MAE.",
+  "ejemplo": "`root_mean_squared_error(y_val, pred)` en scikit-learn.",
+  "cuidado": "Valores de objetivos con escalas distintas no son comparables entre sí.",
+  "relacionados": [
+   "mae",
+   "metricavsfunciondecosto",
+   "baseline",
+   "scoring"
+  ]
+ },
+ "trainvalidationtestsplit": {
+  "explicacion": "Separa los datos según su función para obtener una evaluación creíble: una parte para ajustar, otra para elegir entre opciones y otra para estimar el resultado final. Las proporciones dependen de la cantidad de datos y de cuánta precisión necesitás. Separá antes de explorar a fondo o preprocesar. Con tiempo o grupos, la división debe respetarlos. Con pocos datos, la validación cruzada reemplaza la partición fija de validación.",
+  "ejemplo": "Dos llamadas sucesivas a `train_test_split` producen las tres partes.",
+  "cuidado": "Si usás el test para decidir cambios, deja de ser una prueba independiente.",
+  "relacionados": [
+   "train",
+   "validacion",
+   "test",
+   "crossvalidationcv"
+  ]
+ },
+ "crossvalidationcv": {
+  "explicacion": "Reduce la dependencia de una sola partición. Los datos de desarrollo se dividen en K partes; en cada ronda una evalúa y las demás entrenan, y al final promediás y mirás la dispersión. Aprovecha mejor datos escasos, a cambio de entrenar K veces. Elegí el esquema según los datos: estratificado, por grupos o temporal. El preprocesamiento debe ir dentro del pipeline para ajustarse en cada ronda solo con entrenamiento.",
+  "ejemplo": "`cross_val_score(pipe, X_train, y_train, cv=5)`",
+  "cuidado": "Los puntajes de los folds no son independientes entre sí; su desvío no equivale a un intervalo de confianza exacto.",
+  "relacionados": [
+   "fold",
+   "holdout",
+   "pipelinesklearn",
+   "scoredecv"
+  ]
+ },
+ "holdout": {
+  "explicacion": "Es la validación más simple: apartar una porción de los datos una sola vez y medir allí. Es barata y fácil de entender, adecuada cuando hay muchos datos o entrenar es muy costoso. Con conjuntos chicos, el resultado puede cambiar bastante según qué filas quedaron fuera. Si notás esa inestabilidad al variar la semilla, usá validación cruzada. En series temporales, apartá el tramo final en lugar de mezclar.",
+  "ejemplo": "`train_test_split(X, y, test_size=0.2, random_state=42)`",
+  "cuidado": "Fijar la semilla hace repetible el resultado, no más preciso.",
+  "relacionados": [
+   "validacion",
+   "crossvalidationcv",
+   "trainvalidationtestsplit"
+  ]
+ },
+ "hyperparameter": {
+  "explicacion": "Es una configuración que elegís antes del ajuste y que gobierna cómo aprende el modelo o cuán complejo puede ser, como la profundidad de un árbol o la tasa de aprendizaje. No se obtiene del ajuste normal de parámetros. Se selecciona probando valores y comparando en validación o validación cruzada. Empezá con los valores por defecto como referencia y ajustá primero los que más influyen en tu modelo.",
+  "ejemplo": "`RandomForestRegressor(max_depth=8)`",
+  "cuidado": "Elegirlos mirando el test contamina la evaluación final.",
+  "relacionados": [
+   "hiperparametro",
+   "validacion",
+   "gridsearchcvestimatorparamgridcvscoringnjobs",
+   "validationcurve"
+  ]
+ },
+ "generalizationgap": {
+  "explicacion": "Es la distancia entre el rendimiento en entrenamiento y en datos no vistos. Sirve como diagnóstico rápido: una brecha amplia sugiere sobreajuste, y una brecha pequeña con mal rendimiento en ambos sugiere subajuste. Interpretala con la métrica correcta, recordando que en errores menor es mejor y en puntajes mayor es mejor. Compará también con un baseline. Una brecha puede deberse además a que validación y entrenamiento provienen de distribuciones distintas.",
+  "ejemplo": "Mirar `train_score` y `test_score` al pedir `return_train_score=True` en `cross_validate`.",
+  "cuidado": "Reducir la brecha no es un fin en sí; importa el rendimiento en datos nuevos.",
+  "relacionados": [
+   "overfitting",
+   "underfitting",
+   "learningcurve",
+   "errordecv"
+  ]
+ },
+ "nofreelunchtheoremwolpert1996": {
+  "explicacion": "Recuerda que ningún algoritmo es el mejor en todos los problemas posibles: la ventaja de uno viene de que sus supuestos encajan con la estructura de los datos. Su consecuencia práctica es no elegir por moda, sino comparar varias familias con un protocolo común sobre tu caso. No significa que todos rindan igual en tus datos ni que probar al azar sea una buena estrategia. El conocimiento del dominio ayuda a elegir candidatos.",
+  "ejemplo": "Comparar un modelo lineal y un bosque aleatorio con los mismos folds.",
+  "cuidado": "El enunciado promedia sobre todos los problemas posibles, no sobre los que suelen aparecer en la práctica.",
+  "relacionados": [
+   "baselinemodel",
+   "crossvalidationcv",
+   "foldspareados"
+  ]
+ },
+ "leaktemporal": {
+  "explicacion": "Se produce cuando el modelo aprende con información que en el momento real de predecir todavía no existía. Ocurre al mezclar filas al azar en datos con tiempo, al calcular agregados con todo el historial o al usar variables que se registran después. La evaluación luce excelente y en producción se derrumba. Ordená por fecha, evaluá hacia adelante y preguntate para cada variable cuándo se conoce. Dejá un gap si las etiquetas abarcan períodos que se solapan.",
+  "ejemplo": "Una media móvil centrada que incluye valores posteriores a la fecha a predecir.",
+  "cuidado": "`TimeSeriesSplit` no corrige variables mal construidas.",
+  "relacionados": [
+   "leakage",
+   "walkforward",
+   "gap",
+   "targetleakage"
+  ]
+ },
+ "train": {
+  "explicacion": "Es la porción de datos con la que el modelo ajusta sus parámetros y con la que se calculan las estadísticas de preprocesamiento. Debe ser representativa del uso esperado. El rendimiento sobre ella indica cuánto logró ajustarse, no cuánto generaliza. Mantenela separada de validación y prueba, y aplicá cualquier técnica de balanceo o imputación aprendida solo aquí. Si hay duplicados o registros del mismo individuo en varias particiones, revisá la separación.",
+  "ejemplo": "Ajustar el escalador y el modelo con `X_train` y aplicar ambos a `X_val`.",
+  "cuidado": "Un puntaje perfecto en train suele ser motivo de revisión.",
+  "relacionados": [
+   "test",
+   "validacion",
+   "trainvalidationtestsplit",
+   "errordetrain"
+  ]
+ },
+ "test": {
+  "explicacion": "Es el conjunto que reservás para estimar cómo funcionará la solución ya decidida. No interviene en el ajuste ni en la selección. Se usa al final, una vez, y se reporta lo que salga. Es una estimación, con incertidumbre que crece cuando hay pocos casos, y vale solo si esos datos se parecen a los futuros. Para decidir entre alternativas usá validación o validación cruzada.",
+  "ejemplo": "Tras elegir modelo e hiperparámetros, evaluar con `X_test`.",
+  "cuidado": "Volver a ajustar después de ver el resultado convierte al test en validación.",
+  "relacionados": [
+   "validacion",
+   "datasnoopingbias",
+   "trainvalidationtestsplit"
+  ]
+ },
+ "hiperparametro": {
+  "explicacion": "Es un ajuste que definís antes de entrenar y que condiciona lo que el modelo puede aprender o cómo lo hace: la regularización `C` en un SVM, la tasa de aprendizaje o la cantidad de neuronas. Se diferencia de los parámetros, que el entrenamiento calcula. Su búsqueda se hace con validación, mediante grillas, muestreo aleatorio o herramientas como Optuna o Keras Tuner. Definí rangos razonables y un presupuesto de intentos.",
+  "ejemplo": "`SVC(C=1.0, gamma=\"scale\")`",
+  "cuidado": "Buscar demasiado sobre la misma validación puede sobreajustar a ella.",
+  "relacionados": [
+   "hyperparameter",
+   "candidato",
+   "trial",
+   "randomizedsearchcvestimatorparamdistributionsnitercvscoring"
+  ]
+ },
+ "fold": {
+  "explicacion": "Es cada una de las partes en que se divide el conjunto de desarrollo para validación cruzada. En cada ronda un fold queda para evaluar y los demás para entrenar. Observar el puntaje de cada uno, además del promedio, revela inestabilidad o subgrupos difíciles. En stacking, los folds permiten generar predicciones de cada modelo base sobre filas que no vio, que luego alimentan al modelo final. Elegí cómo formarlos según clases, grupos o tiempo.",
+  "ejemplo": "`KFold(n_splits=5, shuffle=True, random_state=42)`",
+  "cuidado": "No mezcles filas al azar si son una serie temporal.",
+  "relacionados": [
+   "crossvalidationcv",
+   "foldspareados",
+   "scoredecv",
+   "crossfitting"
+  ]
+ },
+ "leakage": {
+  "explicacion": "Es la fuga de información: algo que no estaría disponible al predecir se cuela en el entrenamiento o en la selección. Puede venir de una variable posterior al hecho, de preprocesar con todos los datos, de duplicados entre particiones o de mezclar tiempos. El síntoma es un rendimiento demasiado bueno que no se repite fuera. Prevenilo separando primero, usando pipelines y preguntando cuándo se conoce cada dato.",
+  "ejemplo": "Ajustar un escalador con todo el dataset antes de separar train y test.",
+  "cuidado": "No siempre produce métricas llamativas; auditá el proceso aunque parezcan normales.",
+  "relacionados": [
+   "targetleakage",
+   "leaktemporal",
+   "pipelinesklearn",
+   "datasnoopingbias"
+  ]
+ },
+ "serietemporal": {
+  "explicacion": "Es un conjunto de observaciones indexadas por tiempo, donde el orden contiene información: tendencia, estacionalidad y dependencia con valores anteriores. Eso cambia la forma de trabajar: no se mezcla al azar, las variables se construyen con el pasado y la evaluación avanza hacia el futuro. Antes de modelar, ordená, revisá frecuencia, huecos y duplicados, y graficá. Compará siempre con una referencia simple, como repetir el último valor.",
+  "ejemplo": "Ventas diarias de una tienda ordenadas por fecha.",
+  "cuidado": "Si faltan fechas, un desplazamiento por filas no equivale siempre al mismo lapso.",
+  "relacionados": [
+   "walkforward",
+   "lag",
+   "horizonte",
+   "leaktemporal"
+  ]
+ },
+ "horizonte": {
+  "explicacion": "Es la distancia hacia el futuro que querés predecir, medida en pasos de la serie. Define el problema: qué datos estarán disponibles, cómo armar el objetivo y cómo evaluar. Predecir el paso siguiente suele ser distinto de predecir varias semanas, porque la incertidumbre tiende a crecer con la distancia. Fijalo según la decisión que se tomará con el pronóstico, y validá usando el mismo horizonte que tendrás en producción.",
+  "ejemplo": "Si hay que reponer con una semana de anticipación, el horizonte debe cubrir ese plazo.",
+  "cuidado": "Usar lags más cortos que el horizonte puede exigir valores que todavía no conocés.",
+  "relacionados": [
+   "serietemporal",
+   "walkforward",
+   "gap",
+   "lag"
+  ]
+ },
+ "lag": {
+  "explicacion": "Es un rezago: el valor que la serie tenía cierta cantidad de pasos antes. Convertido en columna, permite que un modelo común use el pasado como característica. En pandas se crea con `shift` positivo. Elegí rezagos que tengan sentido por la frecuencia y la estacionalidad. En streaming, por ejemplo con Kafka, la palabra designa otra cosa: cuánto se atrasa un consumidor respecto de los últimos mensajes producidos.",
+  "ejemplo": "`df[\"ventas_ayer\"] = df[\"ventas\"].shift(1)` en una serie diaria sin huecos.",
+  "cuidado": "Con varias series en una tabla, agrupá antes de desplazar para no mezclar entidades.",
+  "relacionados": [
+   "serietemporal",
+   "horizonte",
+   "laglead",
+   "leaktemporal"
+  ]
+ },
+ "walkforward": {
+  "explicacion": "Evalúa un pronóstico como se usará en la realidad: entrenás con lo ocurrido hasta cierto momento, predecís el tramo siguiente, avanzás el corte y repetís. Así obtenés varias mediciones sin usar el futuro para predecir el pasado. La ventana de entrenamiento puede crecer o ser de largo fijo. En scikit-learn `TimeSeriesSplit` ofrece esta lógica por filas. Hacé coincidir el tramo de prueba con el horizonte real.",
+  "ejemplo": "`TimeSeriesSplit(n_splits=3, test_size=2, gap=2)`",
+  "cuidado": "`TimeSeriesSplit` cuenta filas, no fechas; ordená antes y cuidá huecos o varias series juntas.",
+  "relacionados": [
+   "serietemporal",
+   "gap",
+   "horizonte",
+   "leaktemporal"
+  ]
+ },
+ "gap": {
+  "explicacion": "Es un margen que se descarta entre el final del entrenamiento y el comienzo de la prueba. Resuelve el solapamiento: si la etiqueta de una fila depende de valores futuros, las últimas filas de train pueden contener información del período de test. También simula un retraso en la disponibilidad de datos. En `TimeSeriesSplit` se indica con el parámetro `gap`, en cantidad de filas. Su tamaño surge de cómo construiste el objetivo y las variables.",
+  "ejemplo": "Si el objetivo suma los próximos 7 valores, compará `gap=0` con `gap=6`.",
+  "cuidado": "No corrige variables que ya miran el futuro.",
+  "relacionados": [
+   "walkforward",
+   "leaktemporal",
+   "horizonte"
+  ]
+ },
+ "mae": {
+  "explicacion": "El error absoluto medio promedia cuánto se alejan las predicciones de los valores reales, sin importar el signo. Queda en las unidades del objetivo y es fácil de explicar. A diferencia de RMSE, no amplifica los errores grandes, por lo que es menos sensible a atípicos. Usalo cuando el costo del error crece de forma proporcional. Compará contra una referencia simple sobre el mismo período o partición.",
+  "ejemplo": "`mean_absolute_error(y_val, pred)`",
+  "cuidado": "No muestra si el modelo sobreestima o subestima de forma sistemática; mirá también los residuos.",
+  "relacionados": [
+   "rmse",
+   "metricavsfunciondecosto",
+   "baseline"
+  ]
+ },
+ "pipelinesklearn": {
+  "explicacion": "Encadena preprocesamiento y modelo en un solo objeto. Al llamar `fit`, cada paso aprende con la salida del anterior; al predecir, se aplican las transformaciones ya aprendidas en el mismo orden. Resuelve dos problemas: repetir a mano los pasos y filtrar información entre particiones, ya que en validación cruzada todo se ajusta solo con el entrenamiento de cada ronda. Además podés ajustar hiperparámetros de cualquier paso y guardar el conjunto.",
+  "ejemplo": "`Pipeline([(\"imp\", SimpleImputer()), (\"esc\", StandardScaler()), (\"mod\", Ridge())])`",
+  "cuidado": "Lo que transformes fuera del pipeline antes de validar no queda protegido.",
+  "relacionados": [
+   "columntransformer",
+   "fittransform",
+   "leakage",
+   "joblibdumpjoblibload"
+  ]
+ },
+ "columntransformer": {
+  "explicacion": "Permite tratar cada tipo de columna como corresponde dentro de un mismo paso: imputar y escalar las numéricas, codificar las categóricas, y unir los resultados. Lo definís con una lista de nombre, transformador y columnas, y normalmente lo ponés como primer paso de un pipeline. Así el mismo tratamiento se repite en validación y producción. Revisá qué ocurre con las columnas no mencionadas, que por defecto se descartan.",
+  "ejemplo": "`ColumnTransformer([(\"num\", StandardScaler(), num_cols), (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), cat_cols)])`",
+  "cuidado": "Si esperabas conservar el resto, indicá `remainder=\"passthrough\"`.",
+  "relacionados": [
+   "pipelinesklearn",
+   "onehotencoder",
+   "standardscaler",
+   "simpleimputer"
+  ]
+ },
+ "stratifiedsplit": {
+  "explicacion": "Es una separación que conserva en cada parte las proporciones de una variable importante. Evita que, por azar, la prueba quede casi sin una clase rara o sin un segmento. En clasificación se estratifica por la etiqueta; en regresión se puede discretizar una variable en tramos. Usalo cuando hay desbalance o pocos datos. No corresponde si la separación debe respetar el tiempo, y para grupos se necesitan esquemas específicos.",
+  "ejemplo": "`train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)`",
+  "cuidado": "Cada estrato necesita suficientes casos para repartirse.",
+  "relacionados": [
+   "estratificar",
+   "samplingbias",
+   "trainvalidationtestsplit"
+  ]
+ },
+ "onehotencoder": {
+  "explicacion": "Es el transformador de scikit-learn que convierte categorías en columnas indicadoras. Aprende las categorías con `fit` y usa las mismas columnas después, lo que evita desajustes entre entrenamiento y producción. Por defecto devuelve una matriz dispersa. Conviene `handle_unknown=\"ignore\"` para que una categoría nueva no rompa la predicción. Usalo con categorías sin orden y cardinalidad moderada; con muchísimos valores, considerá target encoding u otras opciones.",
+  "ejemplo": "`OneHotEncoder(handle_unknown=\"ignore\")`",
+  "cuidado": "Con `drop=\"first\"` junto a categorías desconocidas, una nueva puede quedar codificada igual que la categoría eliminada.",
+  "relacionados": [
+   "onehot",
+   "columntransformer",
+   "targetencoding"
+  ]
+ },
+ "standardscaler": {
+  "explicacion": "Lleva cada variable numérica a media cero y desvío uno usando estadísticas aprendidas en entrenamiento. Importa en métodos que dependen de distancias, penalizaciones o gradientes, donde una columna con números grandes puede dominar. Los árboles en general no lo necesitan. Ponelo en un pipeline para que `fit` use solo entrenamiento. No cambia la forma de la distribución ni la vuelve normal.",
+  "ejemplo": "`make_pipeline(StandardScaler(), KNeighborsClassifier())`",
+  "cuidado": "Es sensible a atípicos; si son muchos, mirá `RobustScaler`.",
+  "relacionados": [
+   "fittransform",
+   "pipelinesklearn",
+   "regularizacion",
+   "instancebasedlearning"
+  ]
+ },
+ "targetleakage": {
+  "explicacion": "Es la fuga en la que una variable o transformación revela la respuesta que se quiere predecir. Puede ser una columna registrada después del resultado o una codificación calculada con la etiqueta de la propia fila. La validación se ve extraordinaria y el uso real decepciona. Revisá el origen y el momento de cada variable, calculá codificaciones con cross fitting y desconfiá de métricas casi perfectas.",
+  "ejemplo": "Usar la fecha de baja como variable para predecir si un cliente se dará de baja.",
+  "cuidado": "Un AUC muy alto es una señal para investigar, no una prueba; y un valor normal no descarta la fuga.",
+  "relacionados": [
+   "leakage",
+   "crossfitting",
+   "targetencoding",
+   "datasnoopingbias"
+  ]
+ },
+ "simpleimputer": {
+  "explicacion": "Rellena valores faltantes de cada columna con un estadístico aprendido en entrenamiento o con una constante. Es un punto de partida rápido y estable para modelos que no aceptan huecos. Elegí mediana para numéricas con atípicos y la moda para categóricas. Con `add_indicator=True` conservás además la señal de que el dato faltaba. Si las columnas están relacionadas, probá imputación multivariada y compará con validación.",
+  "ejemplo": "`SimpleImputer(strategy=\"median\", add_indicator=True)`",
+  "cuidado": "Reduce artificialmente la variabilidad y puede distorsionar relaciones entre columnas.",
+  "relacionados": [
+   "imputacionunivariada",
+   "imputacionmultivariada",
+   "pipelinesklearn"
+  ]
+ },
+ "metricavsfunciondecosto": {
+  "explicacion": "Distingue dos cosas que a menudo se confunden. La métrica expresa qué significa hacerlo bien para el problema y se reporta a las personas. La función de costo es lo que el algoritmo minimiza al ajustar, elegida también por su conveniencia matemática. Pueden coincidir o no. Definí primero la métrica según el costo real de los errores y usala para comparar modelos; si hay mucha distancia con la función de costo, considerá cambiarla o ajustar el umbral.",
+  "ejemplo": "Entrenar un clasificador con pérdida logística y elegirlo según recall.",
+  "cuidado": "Que baje el costo no garantiza que mejore la métrica.",
+  "relacionados": [
+   "rmse",
+   "mae",
+   "scoring",
+   "framing"
+  ]
+ },
+ "framing": {
+  "explicacion": "Es el paso de convertir una necesidad difusa en un problema que se pueda resolver con datos. Definís qué se predice, para qué decisión, con qué información disponible, en qué momento y cómo se medirá el éxito. También conviene preguntar si hace falta un modelo. Hacelo antes de tocar algoritmos, junto con quienes usarán el resultado. Un buen framing evita optimizar con precisión algo que no sirve.",
+  "ejemplo": "Pasar de reducir bajas a predecir qué clientes podrían irse en un plazo, para contactarlos.",
+  "cuidado": "Una variable fácil de medir puede ser un mal sustituto del objetivo real.",
+  "relacionados": [
+   "metricavsfunciondecosto",
+   "etiquetay",
+   "baseline",
+   "eda"
+  ]
+ },
+ "eda": {
+  "explicacion": "El análisis exploratorio sirve para conocer los datos antes de confiar en ellos. Revisás tamaños, tipos, faltantes, duplicados, distribuciones, relaciones y casos raros, con resúmenes y gráficos. De ahí salen decisiones de limpieza, variables a crear y riesgos como fugas o sesgos. Hacelo sobre el conjunto de entrenamiento cuando vayas a modelar, y anotá las conclusiones. No es una etapa única: se vuelve a ella cuando algo no cierra.",
+  "ejemplo": "`df.info()`, `df.describe()` e histogramas por columna.",
+  "cuidado": "Una relación observada al explorar no demuestra causalidad.",
+  "relacionados": [
+   "pairplot",
+   "kde",
+   "datasnoopingbias",
+   "featureengineering"
+  ]
+ },
+ "estratificar": {
+  "explicacion": "Es repartir los datos manteniendo en cada parte la proporción de cierto grupo. Sirve para que entrenamiento y evaluación se parezcan en lo que importa, especialmente con clases poco frecuentes o muestras chicas. En scikit-learn usás el parámetro `stratify` o `StratifiedKFold`. Elegí la variable según lo que más afecte al resultado. Si es numérica continua, primero armá tramos con una cantidad razonable de casos.",
+  "ejemplo": "`StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`",
+  "cuidado": "Estratificar no corrige una muestra que ya representa mal a la población.",
+  "relacionados": [
+   "stratifiedsplit",
+   "samplingbias",
+   "fold"
+  ]
+ },
+ "onehot": {
+  "explicacion": "Es la manera de representar una categoría sin inventarle un orden: se crea una columna por valor posible y cada fila marca con uno la que corresponde y con cero las demás. Los modelos numéricos pueden usarlo así. Funciona bien con pocas categorías. Cuando hay muchísimas, la tabla se ensancha y algunas columnas casi no tienen datos. En proyectos con scikit-learn, preferí `OneHotEncoder` para mantener columnas consistentes.",
+  "ejemplo": "La columna color con rojo y azul pasa a dos columnas indicadoras.",
+  "cuidado": "Asignar números correlativos a categorías sin orden sugiere una jerarquía falsa a algunos modelos.",
+  "relacionados": [
+   "onehotencoder",
+   "targetencoding",
+   "featurex"
+  ]
+ },
+ "fittransform": {
+  "explicacion": "Son las dos mitades de un preprocesamiento. `fit` calcula lo necesario a partir de los datos, como medias o categorías, y `transform` aplica eso a cualquier conjunto. Separarlas permite aprender solo con entrenamiento y tratar igual a validación, prueba y producción. `fit_transform` combina ambas y se usa en entrenamiento. En algunos transformadores, como `TargetEncoder`, su resultado difiere a propósito de llamar `fit` y luego `transform`.",
+  "ejemplo": "`esc.fit_transform(X_train)` y después `esc.transform(X_test)`",
+  "cuidado": "Hacer `fit` sobre test o sobre todos los datos filtra información.",
+  "relacionados": [
+   "pipelinesklearn",
+   "standardscaler",
+   "entrenarfit",
+   "crossfitting"
+  ]
+ },
+ "targetencoding": {
+  "explicacion": "Sirve para categóricas con muchos valores, donde one-hot generaría demasiadas columnas. Cada categoría se reemplaza por un resumen del objetivo en ella, como la proporción de positivos o el promedio, produciendo en esos casos una columna informativa. Como usa la respuesta, hay riesgo de fuga: se necesita cross fitting y suavizado para categorías pequeñas. Usá `TargetEncoder` dentro de un pipeline y evaluá si realmente mejora frente a alternativas.",
+  "ejemplo": "`TargetEncoder(cv=5, smooth=10.0)` de scikit-learn.",
+  "cuidado": "Calcular los promedios con todo el dataset o con la propia fila infla las métricas.",
+  "relacionados": [
+   "smoothing",
+   "crossfitting",
+   "targetleakage",
+   "onehotencoder"
+  ]
+ },
+ "smoothing": {
+  "explicacion": "Corrige la poca confiabilidad de los promedios calculados con pocas filas. En target encoding mezcla el promedio de la categoría con el promedio global, dando más peso al propio cuando hay más observaciones. Así una categoría vista una vez no queda con un valor extremo. La intensidad se controla con un parámetro, `smooth` en scikit-learn. Ajustalo con validación según cuántas categorías raras haya.",
+  "ejemplo": "Una reseña única de cinco estrellas convence menos que muchas con promedio similar.",
+  "cuidado": "El suavizado reduce el ruido pero no reemplaza al cross fitting para evitar fugas.",
+  "relacionados": [
+   "targetencoding",
+   "crossfitting",
+   "regularizacion"
+  ]
+ },
+ "crossfitting": {
+  "explicacion": "Evita que una fila se beneficie de su propia respuesta. Se divide el entrenamiento en folds y lo que corresponde a cada uno se calcula, o se predice, con un ajuste hecho en los demás. En target encoding produce codificaciones sin la respuesta de la propia fila. En métodos como DoubleML, se usa para estimar los modelos auxiliares con datos distintos de aquellos donde se aplican y reducir el sesgo por sobreajuste.",
+  "ejemplo": "`TargetEncoder.fit_transform` de scikit-learn lo aplica internamente.",
+  "cuidado": "En ese transformador `fit(X, y).transform(X)` no equivale a `fit_transform(X, y)`, y en datos temporales hay que respetar el orden.",
+  "relacionados": [
+   "targetencoding",
+   "fold",
+   "targetleakage",
+   "smoothing"
+  ]
+ },
+ "imputacionunivariada": {
+  "explicacion": "Rellena los huecos de una columna usando únicamente sus propios valores, por ejemplo con la mediana, la moda o una constante. Es rápida, fácil de explicar y suficiente como primera referencia. Ignora lo que otras variables podrían sugerir sobre el dato ausente, y concentra valores en un mismo punto. Aprendé el estadístico solo en entrenamiento y considerá agregar un indicador de faltante.",
+  "ejemplo": "`SimpleImputer(strategy=\"most_frequent\")`",
+  "cuidado": "Si la ausencia depende de algo relevante, rellenar así puede ocultar un patrón o introducir sesgo.",
+  "relacionados": [
+   "simpleimputer",
+   "imputacionmultivariada",
+   "eda"
+  ]
+ },
+ "imputacionmultivariada": {
+  "explicacion": "Estima cada valor faltante apoyándose en las otras columnas. Puede buscar filas parecidas, como `KNNImputer`, o modelar iterativamente cada variable en función de las demás, en la línea de MICE. Conserva mejor las relaciones cuando las variables están asociadas, a cambio de más cómputo y complejidad. Ajustala solo con entrenamiento, dentro del pipeline, y compará su efecto con una imputación simple mediante validación.",
+  "ejemplo": "`IterativeImputer` requiere importar antes `enable_iterative_imputer` desde `sklearn.experimental`.",
+  "cuidado": "Una sola imputación no refleja la incertidumbre sobre el valor faltante, algo importante en inferencia.",
+  "relacionados": [
+   "imputacionunivariada",
+   "simpleimputer",
+   "pipelinesklearn"
+  ]
+ },
+ "auc": {
+  "explicacion": "El área bajo la curva ROC mide qué tan bien un modelo ordena: la probabilidad de que un positivo elegido al azar reciba un puntaje mayor que un negativo. No depende de un umbral particular. Usala para comparar capacidad de discriminación en clasificación binaria. Hay que calcularla con puntajes o probabilidades, no con clases ya decididas. Con positivos muy escasos, revisá además la curva de precisión y recall.",
+  "ejemplo": "`roc_auc_score(y_val, modelo.predict_proba(X_val)[:, 1])`",
+  "cuidado": "Un valor menor que el azar puede indicar etiquetas o puntajes invertidos, y una buena AUC no asegura probabilidades calibradas.",
+  "relacionados": [
+   "scoring",
+   "baseline",
+   "targetleakage",
+   "metricavsfunciondecosto"
+  ]
+ },
+ "baselinemodel": {
+  "explicacion": "Es un modelo deliberadamente simple que sirve de vara de medida: un predictor trivial, una regresión lineal o un árbol corto. Muestra cuánto aporta la complejidad adicional y ayuda a detectar errores en el proceso. Construilo primero, con el mismo protocolo de evaluación que usarás después. Si un modelo sofisticado no lo supera, revisá datos, variables y ajuste antes de sacar conclusiones, y considerá quedarte con el simple.",
+  "ejemplo": "`DummyRegressor(strategy=\"mean\")`",
+  "cuidado": "Compará en las mismas particiones y con la misma métrica.",
+  "relacionados": [
+   "baseline",
+   "foldspareados",
+   "nofreelunchtheoremwolpert1996"
+  ]
+ },
+ "crossvalscoreestimatorxycvscoring": {
+  "explicacion": "Es la función de scikit-learn para obtener puntajes de validación cruzada en una línea. Clona el estimador, lo ajusta en cada ronda con los folds de entrenamiento, lo evalúa en el fold restante y devuelve un arreglo. Pasale un pipeline completo. Los puntajes siguen la regla de que más alto es mejor, así que los errores aparecen negados. Si necesitás varias métricas, tiempos o puntaje de entrenamiento, usá `cross_validate`.",
+  "ejemplo": "`-cross_val_score(pipe, X, y, cv=5, scoring=\"neg_root_mean_squared_error\")`",
+  "cuidado": "No deja el modelo ajustado para usar; después hay que llamar `fit`.",
+  "relacionados": [
+   "crossvalidationcv",
+   "scoring",
+   "fold",
+   "errordecv"
+  ]
+ },
+ "scoring": {
+  "explicacion": "Es el argumento con el que le indicás a las herramientas de scikit-learn qué métrica usar para evaluar o seleccionar. Acepta un nombre predefinido o una función propia creada con `make_scorer`. La convención es maximizar, por eso las métricas de error se nombran con prefijo `neg_`. Elegilo según el costo real de equivocarse; si no lo indicás, se usa el puntaje por defecto del estimador, que puede no ser lo que necesitás.",
+  "ejemplo": "`GridSearchCV(pipe, grilla, scoring=\"f1\")`",
+  "cuidado": "Con clases desbalanceadas, `accuracy` puede ser engañosa.",
+  "relacionados": [
+   "crossvalscoreestimatorxycvscoring",
+   "metricavsfunciondecosto",
+   "auc",
+   "rmse"
+  ]
+ },
+ "learningcurve": {
+  "explicacion": "Muestra cómo cambian los resultados de entrenamiento y validación al aumentar la cantidad de ejemplos. Ayuda a decidir qué hacer: si hay brecha amplia que se va cerrando, más datos pueden ayudar; si ambas curvas se estancan juntas en un mal nivel, conviene mejorar variables o capacidad. En scikit-learn se calcula con `learning_curve`. Mirá también la dispersión entre folds antes de interpretar diferencias pequeñas.",
+  "ejemplo": "`learning_curve(pipe, X, y, cv=5, train_sizes=[0.2, 0.5, 1.0])`",
+  "cuidado": "En redes, la misma expresión suele referirse a la evolución por época, que es otro gráfico.",
+  "relacionados": [
+   "validationcurve",
+   "overfitting",
+   "underfitting",
+   "generalizationgap"
+  ]
+ },
+ "validationcurve": {
+  "explicacion": "Muestra el efecto de un solo hiperparámetro sobre los resultados de entrenamiento y validación. Permite ver desde dónde el modelo subajusta, dónde empieza a sobreajustar y qué rango vale la pena explorar. Se calcula con `validation_curve`, manteniendo fijo lo demás. Usala para entender el comportamiento antes de una búsqueda más amplia. Como los hiperparámetros interactúan, el mejor valor aislado puede cambiar al ajustar otros.",
+  "ejemplo": "`validation_curve(modelo, X, y, param_name=\"max_depth\", param_range=[2, 4, 8], cv=5)`",
+  "cuidado": "No la calcules sobre el test.",
+  "relacionados": [
+   "learningcurve",
+   "hiperparametro",
+   "gridsearchcvestimatorparamgridcvscoringnjobs",
+   "capacidad"
+  ]
+ },
+ "modelcard": {
+  "explicacion": "Es una ficha que acompaña al modelo y explica qué hace, con qué datos se entrenó, cómo se evaluó, para qué usos sirve y dónde falla. Resuelve la pérdida de contexto: otras personas, y vos más adelante, pueden decidir si aplicarlo. Escribila al entrenar y actualizala con cada versión. Incluí resultados por subgrupos cuando el impacto lo justifique, límites conocidos y responsables.",
+  "ejemplo": "Un archivo markdown junto al artefacto con datos, métricas, supuestos y limitaciones.",
+  "cuidado": "Una ficha desactualizada o que solo muestra lo favorable genera falsa confianza.",
+  "relacionados": [
+   "deployment",
+   "joblibdumpjoblibload",
+   "samplingbias",
+   "conceptdrift"
+  ]
+ },
+ "joblibdumpjoblibload": {
+  "explicacion": "Guardan en disco un objeto de Python, como un pipeline ya entrenado, y lo recuperan para predecir sin volver a entrenar. Joblib maneja de forma eficiente objetos con arreglos grandes. Guardá el pipeline completo, para no perder el preprocesamiento, y registrá las versiones de las librerías, porque cargar con otras puede fallar o comportarse distinto. Para interoperar entre lenguajes, considerá formatos como ONNX.",
+  "ejemplo": "`joblib.dump(pipe, \"modelo.joblib\")` y `pipe = joblib.load(\"modelo.joblib\")`",
+  "cuidado": "Nunca cargues archivos de origen no confiable: pueden ejecutar código.",
+  "relacionados": [
+   "pipelinesklearn",
+   "deployment",
+   "modelcard"
+  ]
+ },
+ "baseline": {
+  "explicacion": "Es la referencia sencilla contra la que juzgás cualquier mejora: predecir el promedio, la clase más frecuente, el último valor de una serie o la regla que hoy usa el negocio. Sin ella, un número de error no dice si es bueno. Definila al comienzo y evaluala igual que a los demás. Si un modelo apenas la supera, preguntate si la ganancia justifica su costo y mantenimiento.",
+  "ejemplo": "En un pronóstico, repetir el valor del período anterior.",
+  "cuidado": "Una referencia demasiado débil hace parecer valiosa cualquier alternativa.",
+  "relacionados": [
+   "baselinemodel",
+   "metricavsfunciondecosto",
+   "framing"
+  ]
+ },
+ "errordetrain": {
+  "explicacion": "Es cuánto se equivoca el modelo en los mismos datos con que se ajustó. Sirve para saber si logra capturar patrones: si ya es alto, probablemente subajusta. Pero por sí solo no indica cómo funcionará con casos nuevos, y en modelos muy flexibles puede ser casi nulo por memorización. Leelo siempre junto al error de validación o de validación cruzada.",
+  "ejemplo": "`root_mean_squared_error(y_train, modelo.predict(X_train))`",
+  "cuidado": "No lo uses para elegir entre modelos.",
+  "relacionados": [
+   "errordecv",
+   "overfitting",
+   "underfitting",
+   "generalizationgap"
+  ]
+ },
+ "errordecv": {
+  "explicacion": "Es el promedio de los errores obtenidos en validación cruzada, donde cada medición usa filas que ese modelo no vio al ajustarse. Es una estimación más estable que una sola partición y sirve para comparar alternativas. Acompañalo con la dispersión entre folds. El preprocesamiento debe estar dentro del pipeline. Tras elegir el mejor entre muchos, ese valor tiende a ser optimista, por eso se conserva un test aparte.",
+  "ejemplo": "`-cross_val_score(pipe, X, y, cv=10, scoring=\"neg_root_mean_squared_error\").mean()`",
+  "cuidado": "Los modelos de cada ronda se entrenan con menos datos que el final.",
+  "relacionados": [
+   "errordetrain",
+   "crossvalidationcv",
+   "foldspareados",
+   "test"
+  ]
+ },
+ "foldspareados": {
+  "explicacion": "Es comparar modelos usando exactamente las mismas particiones. Así la diferencia entre ellos no se confunde con que uno haya recibido folds más fáciles, y podés mirar fold por fold quién gana y por cuánto. En scikit-learn definí un objeto de partición con semilla fija y pasalo a todas las evaluaciones. Es más informativo que comparar solo dos promedios de ejecuciones separadas.",
+  "ejemplo": "`cv = KFold(10, shuffle=True, random_state=42)` usado para ambos modelos.",
+  "cuidado": "Los folds comparten datos de entrenamiento, así que una prueba estadística simple sobre las diferencias puede ser demasiado optimista.",
+  "relacionados": [
+   "fold",
+   "crossvalidationcv",
+   "baselinemodel"
+  ]
+ },
+ "gridsearchcvestimatorparamgridcvscoringnjobs": {
+  "explicacion": "Busca hiperparámetros probando todas las combinaciones de una grilla con validación cruzada. Es exhaustivo dentro de lo que definís y fácil de reproducir si el modelo también fija su azar. Conviene con pocos hiperparámetros y valores discretos. El costo crece al multiplicar opciones y folds; `n_jobs` permite paralelizar. Para espacios amplios o continuos, la búsqueda aleatoria suele aprovechar mejor el presupuesto. En un pipeline, los nombres usan doble guion bajo.",
+  "ejemplo": "`GridSearchCV(pipe, {\"mod__alpha\": [0.1, 1, 10]}, cv=5, n_jobs=-1)`",
+  "cuidado": "Si el mejor valor cae en un borde de la grilla, probá ampliarla.",
+  "relacionados": [
+   "randomizedsearchcvestimatorparamdistributionsnitercvscoring",
+   "bestparams",
+   "cvresults",
+   "refittruedefault"
+  ]
+ },
+ "randomizedsearchcvestimatorparamdistributionsnitercvscoring": {
+  "explicacion": "Explora hiperparámetros tomando una cantidad fija de combinaciones al azar, desde listas o distribuciones. Controlás el costo con `n_iter`, sin importar cuán grande sea el espacio. Resulta eficiente cuando solo algunos hiperparámetros influyen mucho, porque prueba más valores distintos de cada uno. Usala en espacios amplios o continuos y fijá `random_state`. Después podés refinar la búsqueda alrededor de las mejores regiones encontradas.",
+  "ejemplo": "`RandomizedSearchCV(modelo, {\"max_depth\": randint(2, 20)}, n_iter=10, cv=5, random_state=42)`",
+  "cuidado": "No garantiza encontrar la mejor combinación posible.",
+  "relacionados": [
+   "paramdistributions",
+   "gridsearchcvestimatorparamgridcvscoringnjobs",
+   "candidato",
+   "cvresults"
+  ]
+ },
+ "paramdistributions": {
+  "explicacion": "Es el diccionario que define de dónde saca valores la búsqueda aleatoria. Cada clave es un hiperparámetro y su valor una lista o una distribución de SciPy. Elegir bien la distribución importa: para magnitudes que varían en órdenes, como la tasa de aprendizaje o `C`, una escala logarítmica reparte los intentos entre todos los órdenes. Para enteros usá `randint`. Definí rangos amplios pero con sentido.",
+  "ejemplo": "`{\"C\": loguniform(1e-3, 1e3), \"gamma\": loguniform(1e-4, 1e0)}`",
+  "cuidado": "En `scipy.stats.uniform` los argumentos son inicio y ancho, no mínimo y máximo.",
+  "relacionados": [
+   "randomizedsearchcvestimatorparamdistributionsnitercvscoring",
+   "hiperparametro",
+   "candidato"
+  ]
+ },
+ "refittruedefault": {
+  "explicacion": "Indica que, al terminar la búsqueda, scikit-learn vuelva a entrenar la mejor configuración con todos los datos que le pasaste a `fit`. Los modelos de cada fold solo usaron una parte, así que este paso aprovecha todo el entrenamiento y deja el buscador listo para predecir. Mantenelo activado en el caso normal. Desactivarlo ahorra tiempo si solo querés los resultados. Con varias métricas, hay que decir cuál decide.",
+  "ejemplo": "`busqueda.fit(X_train, y_train)` y luego `busqueda.predict(X_test)`",
+  "cuidado": "El reentrenamiento no incluye el test, y no debería incluirlo antes de evaluar.",
+  "relacionados": [
+   "bestestimator",
+   "bestparams",
+   "gridsearchcvestimatorparamgridcvscoringnjobs"
+  ]
+ },
+ "bestparams": {
+  "explicacion": "Es el atributo donde las búsquedas de scikit-learn guardan la combinación de hiperparámetros elegida, normalmente la de mejor puntaje medio de validación cruzada. Sirve para registrar qué se eligió, reproducirlo y decidir si hay que ampliar los rangos. Está disponible después de `fit`. Miralo junto con los demás resultados: puede haber otras combinaciones casi iguales pero más simples o rápidas.",
+  "ejemplo": "`print(busqueda.best_params_)`",
+  "cuidado": "Mejor significa mejor entre lo probado y según la métrica elegida, no óptimo en general.",
+  "relacionados": [
+   "bestestimator",
+   "cvresults",
+   "scoredecv",
+   "candidato"
+  ]
+ },
+ "bestestimator": {
+  "explicacion": "Es el modelo, o pipeline completo, configurado con la combinación ganadora y reentrenado sobre todos los datos de la búsqueda cuando `refit` está activo. Lo usás para predecir, inspeccionar sus pasos o guardarlo en disco. Evaluá con él el conjunto de prueba una sola vez. Su puntaje de validación durante la búsqueda no es la estimación final, porque participó en la selección.",
+  "ejemplo": "`modelo = busqueda.best_estimator_` y `joblib.dump(modelo, \"modelo.joblib\")`",
+  "cuidado": "Con `refit=False` este atributo no está disponible.",
+  "relacionados": [
+   "refittruedefault",
+   "bestparams",
+   "joblibdumpjoblibload",
+   "test"
+  ]
+ },
+ "cvresults": {
+  "explicacion": "Es el registro completo de una búsqueda: por cada combinación incluye sus parámetros, el puntaje de cada fold, el promedio, el desvío, la posición en el ranking y los tiempos. Convertido en DataFrame permite ver qué hiperparámetros influyen, si las diferencias superan la variación entre folds y dónde conviene refinar. No te quedes solo con el ganador. Pedí puntajes de entrenamiento si querés diagnosticar sobreajuste.",
+  "ejemplo": "`pd.DataFrame(busqueda.cv_results_).sort_values(\"rank_test_score\")`",
+  "cuidado": "Las columnas con `test` se refieren a los folds de validación, no a tu conjunto de prueba.",
+  "relacionados": [
+   "bestparams",
+   "scoredecv",
+   "gridsearchcvestimatorparamgridcvscoringnjobs",
+   "fold"
+  ]
+ },
+ "candidato": {
+  "explicacion": "Es una combinación específica de valores que la búsqueda va a evaluar. Con validación cruzada, cada candidato se entrena una vez por fold, de modo que el costo total depende de la cantidad de candidatos y de folds. Pensar en estos términos ayuda a presupuestar antes de lanzar una búsqueda. En una grilla se enumeran todos; en una búsqueda aleatoria se muestrea una cantidad fija.",
+  "ejemplo": "Una profundidad concreta junto con una cantidad concreta de árboles es un candidato.",
+  "cuidado": "Sumar un hiperparámetro a una grilla multiplica los candidatos.",
+  "relacionados": [
+   "trial",
+   "hiperparametro",
+   "gridsearchcvestimatorparamgridcvscoringnjobs",
+   "scoredecv"
+  ]
+ },
+ "scoredecv": {
+  "explicacion": "Es el promedio de la métrica en los folds de validación para una configuración. Las búsquedas lo usan para ordenar candidatos y se guarda en `best_score_` para el ganador. Interpretalo con su dispersión y recordando el signo de las métricas negadas. Sirve para elegir, pero después de seleccionar entre muchas opciones tiende a favorecer al ganador. La estimación final se obtiene en datos no usados.",
+  "ejemplo": "`busqueda.best_score_`",
+  "cuidado": "Diferencias pequeñas frente a la variación entre folds pueden ser azar.",
+  "relacionados": [
+   "errordecv",
+   "cvresults",
+   "scoring",
+   "test"
+  ]
+ },
+ "trial": {
+  "explicacion": "Es una evaluación individual dentro de una búsqueda de hiperparámetros: se proponen valores, se entrena y se registra el resultado. En Optuna el objeto `trial` además es el que sugiere los valores dentro de la función objetivo y permite reportar resultados intermedios. Herramientas como Keras Tuner o Vertex AI usan la misma noción. El número de trials y su duración determinan el costo de la búsqueda.",
+  "ejemplo": "`profundidad = trial.suggest_int(\"max_depth\", 2, 20)`",
+  "cuidado": "Un intento no es un fold: un mismo trial puede entrenar varias veces si usa validación cruzada.",
+  "relacionados": [
+   "study",
+   "funcionobjetivo",
+   "sampler",
+   "pruner",
+   "candidato"
+  ]
+ },
+ "study": {
+  "explicacion": "Es el objeto de Optuna que dirige una optimización y guarda su historial. Definís si querés maximizar o minimizar, llamás a `optimize` con la función objetivo y después consultás el mejor valor, sus parámetros y todos los intentos. Con un almacenamiento persistente se puede reanudar o compartir entre procesos. Su historial alimenta al sampler para proponer nuevos valores a medida que avanza.",
+  "ejemplo": "`study = optuna.create_study(direction=\"minimize\")` y `study.optimize(objetivo, n_trials=30)`",
+  "cuidado": "La dirección por defecto es minimizar; si devolvés un puntaje, indicá maximizar.",
+  "relacionados": [
+   "trial",
+   "funcionobjetivo",
+   "sampler",
+   "pruner"
+  ]
+ },
+ "funcionobjetivo": {
+  "explicacion": "Es la función que le dice al optimizador cómo evaluar una propuesta. En Optuna recibe un trial, pide valores de hiperparámetros, entrena, mide con validación y devuelve un número. Todo lo que importe debe reflejarse en ese número. Mantené fija la partición para que los intentos sean comparables y usá un pipeline para no filtrar datos. Nunca la calcules sobre el test.",
+  "ejemplo": "`def objetivo(trial): return cross_val_score(crear_modelo(trial), X, y, cv=5).mean()`",
+  "cuidado": "La búsqueda aprovecha cualquier fuga o defecto de la métrica.",
+  "relacionados": [
+   "trial",
+   "study",
+   "scoring",
+   "metricavsfunciondecosto"
+  ]
+ },
+ "sampler": {
+  "explicacion": "Es la estrategia que decide qué valores probar a continuación en una búsqueda. Puede ser aleatoria o usar el historial para concentrarse en zonas prometedoras, como `TPESampler` en Optuna. Fijar su semilla ayuda a repetir una búsqueda secuencial. En modelos de difusión la palabra designa algo distinto: el procedimiento numérico que genera una muestra quitando ruido paso a paso, cuya elección afecta velocidad y calidad.",
+  "ejemplo": "`optuna.samplers.TPESampler(seed=42)`",
+  "cuidado": "Con ejecución en paralelo, la semilla puede no bastar para reproducir el resultado.",
+  "relacionados": [
+   "study",
+   "trial",
+   "pruner",
+   "randomizedsearchcvestimatorparamdistributionsnitercvscoring"
+  ]
+ },
+ "pruner": {
+  "explicacion": "Ahorra tiempo cortando intentos que van claramente peor antes de que terminen. Para eso el entrenamiento debe reportar resultados intermedios, por época o etapa, y consultar si conviene detenerse. Optuna ofrece, entre otros, `MedianPruner` y `HyperbandPruner`. Es útil cuando cada trial es largo y su progreso temprano orienta sobre el resultado final. Configurá un período de calentamiento para no descartar modelos que arrancan lento.",
+  "ejemplo": "`trial.report(valor, paso)` y luego `if trial.should_prune(): raise optuna.TrialPruned()`",
+  "cuidado": "Sin reportes intermedios el pruner no puede actuar; uno agresivo elimina buenos candidatos.",
+  "relacionados": [
+   "trial",
+   "study",
+   "sampler"
+  ]
+ },
+ "deployment": {
+  "explicacion": "Es llevar un modelo entrenado a donde otros puedan usarlo: un servicio en línea, un proceso por lotes o un dispositivo. Implica empaquetar el modelo con su preprocesamiento, fijar versiones, validar entradas, medir latencia y errores, y poder volver atrás. Elegí la modalidad según cuándo se necesitan las predicciones: si pueden esperar, un proceso por lotes es más simple. El trabajo continúa con monitoreo y reentrenamiento.",
+  "ejemplo": "Servir un pipeline guardado detrás de un endpoint, dentro de un contenedor.",
+  "cuidado": "Que el servicio responda no significa que las predicciones sigan siendo buenas.",
+  "relacionados": [
+   "joblibdumpjoblibload",
+   "endpoint",
+   "modelcard",
+   "conceptdrift"
+  ]
+ },
+ "conceptdrift": {
+  "explicacion": "Ocurre cuando cambia la relación entre las entradas y el objetivo: los mismos datos ya implican un resultado distinto. El modelo, aprendido con la relación anterior, puede perder desempeño aunque las entradas luzcan iguales. Para confirmarlo necesitás etiquetas reales recientes y medir sobre ventanas de tiempo. Como las etiquetas pueden tardar, se vigilan también señales indirectas. La respuesta suele ser reentrenar con datos recientes o revisar variables y definición del objetivo.",
+  "ejemplo": "Hábitos de compra que cambian tras un acontecimiento como la pandemia.",
+  "cuidado": "Una caída puede deberse a un error del flujo de datos y no a este cambio.",
+  "relacionados": [
+   "drift",
+   "deployment",
+   "batchlearningoffline",
+   "onlinelearningincremental"
+  ]
+ }
+}

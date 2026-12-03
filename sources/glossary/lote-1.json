@@ -1,0 +1,1847 @@
+{
+ "pythondelsistema": {
+  "explicacion": "Algunos sistemas operativos traen un Python propio porque ciertas herramientas internas dependen de él. Si instalás o actualizás librerías ahí, podés cambiar una versión que el sistema esperaba y provocar fallas difíciles de rastrear. Funciona como cualquier intérprete, pero no es tuyo: lo administra el sistema operativo. Para estudiar o trabajar, instalá una versión aparte y creá un entorno virtual por proyecto. Así experimentás con libertad y, si algo se rompe, borrás la carpeta del entorno sin consecuencias.",
+  "ejemplo": "Antes de instalar `pandas`, creás un venv en tu proyecto en lugar de usar el intérprete que vino con el sistema.",
+  "cuidado": "Usar `sudo pip install` para esquivar un error de permisos; la salida correcta es activar un venv.",
+  "relacionados": [
+   "interprete",
+   "entornovirtualvenv",
+   "pip"
+  ]
+ },
+ "entornovirtualvenv": {
+  "explicacion": "Resuelve el choque de dependencias: un proyecto puede necesitar una versión de una librería y otro una distinta. El módulo `venv` crea una carpeta con su propio ejecutable de Python y su propio lugar para paquetes; al activarlo, la terminal busca primero ahí. Lo que instalás queda encerrado en ese proyecto. Usalo siempre que empieces algo nuevo. La carpeta no se versiona en git: lo que se guarda es la lista de dependencias para poder recrearla.",
+  "ejemplo": "`python -m venv .venv` crea el entorno dentro del proyecto; después lo activás e instalás los paquetes.",
+  "cuidado": "Olvidar activarlo y terminar instalando en otro Python.",
+  "relacionados": [
+   "entornovirtual",
+   "pip",
+   "path",
+   "requirementstxtvspyprojecttomlvsenvironmentyml"
+  ]
+ },
+ "pip": {
+  "explicacion": "Sirve para no copiar código a mano: descarga paquetes desde PyPI junto con sus dependencias y los instala en un intérprete concreto. El detalle clave es cuál: el comando suelto `pip` puede pertenecer a un Python distinto del que ejecuta tu programa. Con `python -m pip` queda explícito que instalás donde después vas a importar. Usalo dentro de un entorno virtual y registrá las versiones que necesitás para que otra persona pueda reproducir la instalación.",
+  "ejemplo": "`python -m pip install numpy` instala NumPy en el mismo Python que responde a `python`.",
+  "cuidado": "Un `ModuleNotFoundError` justo después de instalar suele indicar que `pip` y `python` apuntan a lugares distintos.",
+  "relacionados": [
+   "paquete",
+   "entornovirtualvenv",
+   "uvastral",
+   "path"
+  ]
+ },
+ "uvastral": {
+  "explicacion": "Es una herramienta de Astral que junta tareas que antes pedían varios programas: crear entornos virtuales, instalar paquetes y descargar versiones de Python. Su atractivo principal es la velocidad, que se nota cuando instalás muchas dependencias o recreás entornos seguido. Sus comandos se parecen a los de `pip`, así que lo aprendido se traslada casi directo. Conviene en proyectos nuevos y en automatizaciones; si tu equipo depende de paquetes de conda con bibliotecas binarias, evaluá si alcanza.",
+  "ejemplo": "`uv venv` crea el entorno y `uv pip install pandas` instala dentro de él.",
+  "cuidado": "Suponer que se comporta idéntico a `pip` en todos los casos; la compatibilidad es amplia, no total.",
+  "relacionados": [
+   "pip",
+   "entornovirtualvenv",
+   "condamamba"
+  ]
+ },
+ "condamamba": {
+  "explicacion": "Resuelve un problema que `pip` no siempre cubre: instalar, además de código Python, bibliotecas compiladas y herramientas de otros lenguajes que ciertos paquetes necesitan. Conda descarga paquetes desde canales y calcula un conjunto de versiones compatibles dentro de un entorno propio. `mamba` ofrece los mismos comandos con una resolución más rápida. Conviene cuando hay dependencias binarias delicadas, como soporte de GPU o librerías geoespaciales; para proyectos simples, `venv` o `uv` suelen bastar.",
+  "ejemplo": "Un proyecto con datos geoespaciales crea un entorno conda para obtener `geopandas` y sus bibliotecas nativas juntas.",
+  "cuidado": "Mezclar `conda install` y `pip install` sin orden puede dejar el entorno inconsistente.",
+  "relacionados": [
+   "entornovirtualvenv",
+   "pip",
+   "paquete",
+   "uvastral"
+  ]
+ },
+ "requirementstxtvspyprojecttomlvsenvironmentyml": {
+  "explicacion": "Los tres responden la misma pregunta, qué hace falta para ejecutar el proyecto, pero para herramientas distintas. `requirements.txt` es una lista que `pip` instala línea por línea. `pyproject.toml` describe el proyecto como paquete: nombre, dependencias y configuración de herramientas. `environment.yml` define un entorno de conda, incluyendo la versión de Python y los canales. Elegí según el gestor que use tu equipo, y distinguí entre declarar rangos aceptables y fijar versiones exactas para reproducir.",
+  "ejemplo": "Un repositorio declara dependencias en `pyproject.toml` y además guarda versiones fijadas para repetir la instalación.",
+  "cuidado": "Creer que un `requirements.txt` sin versiones garantiza el mismo entorno mañana.",
+  "relacionados": [
+   "pyprojecttoml",
+   "pip",
+   "condamamba",
+   "reproducible"
+  ]
+ },
+ "terminal": {
+  "explicacion": "Es una forma de dar instrucciones escritas en lugar de hacer clic. Escribís un comando, presionás Enter, un programa llamado shell lo interpreta y muestra el resultado como texto. Resulta útil porque los comandos se pueden copiar, repetir y automatizar, y muchas herramientas de datos solo se manejan así. La vas a usar para crear entornos, instalar paquetes, ejecutar scripts y operar git. Prestá atención a en qué carpeta estás parado antes de ejecutar algo.",
+  "ejemplo": "Escribís `python --version` y la terminal responde con la versión instalada.",
+  "cuidado": "Pegar comandos de Python en la terminal, o comandos de terminal dentro del intérprete (el que muestra `>>>`).",
+  "relacionados": [
+   "interprete",
+   "path",
+   "directoriodetrabajocwd"
+  ]
+ },
+ "interprete": {
+  "explicacion": "La computadora no entiende directamente tu archivo `.py`: necesita un programa que lo lea y haga lo que dice. Ese es el intérprete, que traduce el código a instrucciones internas y las ejecuta en orden. Podés tener varios instalados, cada uno con sus propios paquetes, y eso explica muchos errores de importación. Conviene saber siempre cuál estás usando, sobre todo al combinar terminal, editor y notebooks, que pueden elegir intérpretes diferentes.",
+  "ejemplo": "`import sys; print(sys.executable)` muestra la ruta del intérprete que está corriendo tu código.",
+  "cuidado": "Pensar que instalar un paquete lo deja disponible para todos los intérpretes de la máquina.",
+  "relacionados": [
+   "interpretepython",
+   "entornovirtualvenv",
+   "kernel"
+  ]
+ },
+ "paquete": {
+  "explicacion": "Permite reutilizar soluciones ya probadas en vez de programarlas desde cero. Un paquete agrupa módulos de Python y se distribuye para que lo instales con un gestor como `pip`; después lo usás con `import`. Muchos dependen a su vez de otros, y el gestor se ocupa de traerlos. Usalos cuando la tarea es común y existe una opción mantenida. Instalalos dentro del entorno virtual del proyecto y anotá cuáles necesitás.",
+  "ejemplo": "Instalás `pandas` una vez en el entorno y luego escribís `import pandas as pd` en tus scripts.",
+  "cuidado": "Instalar nombres parecidos sin verificar: un paquete falso puede imitar a uno popular.",
+  "relacionados": [
+   "modulo",
+   "pip",
+   "entornovirtualvenv"
+  ]
+ },
+ "entornovirtual": {
+  "explicacion": "Pensalo como una caja de herramientas separada para cada proyecto. Sin ella, todo se instala en el mismo lugar y actualizar una librería para un trabajo puede romper otro. Con un entorno virtual, cada proyecto tiene sus paquetes y versiones, y podés borrarlo y rehacerlo cuando algo sale mal. Se crea una vez y se activa cada vez que abrís una terminal para trabajar. Es un buen hábito desde el primer proyecto.",
+  "ejemplo": "Dos proyectos usan versiones distintas de la misma librería sin molestarse, cada uno en su carpeta `.venv`.",
+  "cuidado": "Guardar tus propios archivos de código dentro de la carpeta del entorno.",
+  "relacionados": [
+   "entornovirtualvenv",
+   "paquete",
+   "pip"
+  ]
+ },
+ "path": {
+  "explicacion": "Cuando escribís `python`, la computadora no revisa todo el disco: recorre las carpetas listadas en la variable `PATH`, de izquierda a derecha, y ejecuta la primera coincidencia. Por eso el orden importa. Activar un entorno virtual consiste, en gran parte, en poner su carpeta de ejecutables al principio. Revisalo cuando un comando no se encuentra o cuando responde una versión que no esperabas; los comandos `which` o `Get-Command` ayudan a ver cuál gana.",
+  "ejemplo": "Tenés dos instalaciones de Python y la terminal usa la que aparece primero en `PATH`.",
+  "cuidado": "Confundirlo con la ruta de un archivo o con `sys.path`, que es donde Python busca módulos.",
+  "relacionados": [
+   "terminal",
+   "entornovirtualvenv",
+   "ruta"
+  ]
+ },
+ "kernel": {
+  "explicacion": "Separa quien muestra el notebook de quien hace los cálculos. Cuando ejecutás una celda, la interfaz envía el código al kernel, que lo corre y devuelve la salida; las variables quedan en su memoria hasta que lo reiniciás. Eso permite trabajar por pasos sin recargar datos cada vez. Reinicialo cuando el estado se vuelva confuso, y elegí el kernel del entorno de tu proyecto para que encuentre los paquetes correctos.",
+  "ejemplo": "Cargás un CSV en una celda y varias celdas después seguís usando esa variable sin volver a leerlo.",
+  "cuidado": "Borrar una celda no borra las variables que ya creó; reiniciar y ejecutar todo revela esas dependencias ocultas.",
+  "relacionados": [
+   "notebook",
+   "celda",
+   "frontend",
+   "interpretepython"
+  ]
+ },
+ "frontend": {
+  "explicacion": "Es la parte que ves y tocás: dónde escribís celdas, apretás ejecutar y mirás gráficos. No hace los cálculos; los pide al kernel mediante un protocolo común. Gracias a esa separación podés abrir el mismo archivo `.ipynb` en JupyterLab, VS Code u otra interfaz según tu comodidad. Elegilo por funciones de edición, depuración o colaboración. Recordá que cada uno puede estar conectado a un kernel distinto, aunque el documento sea el mismo.",
+  "ejemplo": "Empezás un análisis en JupyterLab y lo continuás en VS Code seleccionando el kernel del mismo entorno.",
+  "cuidado": "Creer que al cambiar de interfaz las variables viajan dentro del archivo; viven en la memoria del kernel.",
+  "relacionados": [
+   "kernel",
+   "notebook",
+   "editor"
+  ]
+ },
+ "magic": {
+  "explicacion": "Son atajos que IPython agrega para tareas del trabajo interactivo que Python por sí solo no resuelve con una línea: medir tiempos, configurar gráficos, depurar o recargar módulos. El prefijo `%` actúa sobre una línea y `%%` sobre la celda completa, y en ese caso va en la primera línea. Usalos mientras explorás en notebooks. Si el código va a terminar en un script, reemplazalos por Python estándar, porque ahí no existen.",
+  "ejemplo": "`%load_ext autoreload` seguido de `%autoreload 2` recarga tus módulos cuando los editás.",
+  "cuidado": "Copiar un notebook a un `.py` con magics adentro produce un error de sintaxis.",
+  "relacionados": [
+   "notebook",
+   "timeitvstime",
+   "pdbdebug",
+   "celda"
+  ]
+ },
+ "timeitvstime": {
+  "explicacion": "Ambos responden cuánto tarda algo, con distinta precisión. `%timeit` repite la sentencia muchas veces y resume los resultados, de modo que una interrupción puntual del sistema pesa menos. `%%time` ejecuta la celda una sola vez e informa tiempo de CPU y tiempo real transcurrido. Usá el primero para comparar alternativas rápidas y el segundo para cargas, entrenamientos o consultas largas. Compará siempre con los mismos datos y en la misma máquina.",
+  "ejemplo": "Comparás con `%timeit` un bucle contra la versión vectorizada de la misma suma.",
+  "cuidado": "Usar `%timeit` sobre código que modifica datos: cada repetición parte de un estado ya cambiado.",
+  "relacionados": [
+   "magic",
+   "profiling",
+   "vectorizacion"
+  ]
+ },
+ "pdbdebug": {
+  "explicacion": "Cuando un error aparece, el mensaje dice dónde falló pero no siempre por qué. El depurador te deja detener el programa e inspeccionar las variables en ese momento. En un notebook, ejecutar `%debug` después de una excepción abre una sesión en el punto del fallo, y podés subir por las llamadas para ver quién pasó el valor equivocado. Usalo cuando llenar el código de `print` ya no alcanza. Salí con `q` para liberar el kernel.",
+  "ejemplo": "Tras un `KeyError`, escribís `%debug` y con `p fila` revisás qué claves tenía realmente el diccionario.",
+  "cuidado": "Dejar la sesión abierta: el notebook parece colgado porque el depurador espera un comando.",
+  "relacionados": [
+   "breakpoint",
+   "traceback",
+   "magic",
+   "excepcion"
+  ]
+ },
+ "notebook": {
+  "explicacion": "Combina en un solo documento el código, sus resultados y la explicación, lo que encaja con el análisis de datos: probás algo, mirás la salida y decidís el paso siguiente. El archivo `.ipynb` es JSON que guarda celdas y salidas; la ejecución la hace un kernel aparte. Es ideal para explorar y comunicar. Para lógica que se reutiliza o corre automáticamente, conviene moverla a módulos `.py` e importarla desde el notebook.",
+  "ejemplo": "Un análisis exploratorio con una celda que carga datos, otra que grafica y texto que interpreta el gráfico.",
+  "cuidado": "Ejecutar celdas fuera de orden y entregar un notebook que falla al correrlo desde cero.",
+  "relacionados": [
+   "celda",
+   "kernel",
+   "modulo",
+   "reproducible"
+  ]
+ },
+ "celda": {
+  "explicacion": "Divide un notebook en partes que podés ejecutar y revisar por separado. Las de código se envían al kernel y muestran su salida debajo; las de texto en Markdown sirven para explicar. Como las variables persisten, una celda puede usar lo definido en otra ya ejecutada. Hacé celdas con un propósito claro, como cargar, limpiar o graficar, para repetir solo lo necesario. El número entre corchetes indica el orden real de ejecución.",
+  "ejemplo": "Una celda lee el archivo, que tarda, y otra aparte prueba distintos gráficos sin releerlo.",
+  "cuidado": "Asumir que se ejecutan en el orden en que aparecen en pantalla.",
+  "relacionados": [
+   "notebook",
+   "kernel",
+   "magic"
+  ]
+ },
+ "profiling": {
+  "explicacion": "Antes de optimizar hay que saber qué parte es lenta, porque la intuición suele equivocarse. Un perfilador ejecuta tu programa y registra cuánto tiempo, o memoria, consume cada función o línea. Con ese informe te concentrás en el tramo que realmente pesa. Usalo cuando algo funciona bien pero tarda demasiado; empezá midiendo en grande y después afiná. En IPython, `%prun` es una puerta de entrada. Volvé a medir después de cada cambio.",
+  "ejemplo": "Descubrís que casi todo el tiempo se va en leer archivos y no en el cálculo que pensabas reescribir.",
+  "cuidado": "Optimizar sin medir, o medir con datos tan chicos que no representan el caso real.",
+  "relacionados": [
+   "timeitvstime",
+   "magic",
+   "vectorizacion"
+  ]
+ },
+ "repositoriorepo": {
+  "explicacion": "Resuelve la pregunta de qué cambió, cuándo y quién lo hizo, y permite volver atrás. En `.git/` se almacenan los objetos que describen archivos, árboles de carpetas y commits, identificados por un hash de su contenido. Como cada clon tiene la historia, podés trabajar sin conexión. Creá uno al iniciar cualquier proyecto de código o análisis. Evitá meter datos pesados o secretos: quitarlos después de publicar es mucho más complicado.",
+  "ejemplo": "`git init` en la carpeta del proyecto crea el `.git/` y a partir de ahí podés registrar cambios.",
+  "cuidado": "Borrar `.git/` pensando que es basura: se pierde la historia local.",
+  "relacionados": [
+   "repositorio",
+   "commit",
+   "remoto",
+   "branchrama"
+  ]
+ },
+ "commit": {
+  "explicacion": "Es el punto de guardado con sentido de tu proyecto. Registra el estado de los archivos preparados, quién lo hizo, cuándo, un mensaje y el commit anterior, formando una cadena que podés recorrer. Hacé uno cada vez que completás un cambio coherente, no al final del día con todo mezclado. Un buen mensaje explica la intención, y un commit pequeño facilita revisar, encontrar dónde apareció un error y revertirlo.",
+  "ejemplo": "Corregís el cálculo de una métrica y lo registrás aparte de los cambios de formato.",
+  "cuidado": "Creer que un commit ya está respaldado en GitHub; hasta hacer `git push` existe solo en tu máquina.",
+  "relacionados": [
+   "staging",
+   "conventionalcommits",
+   "repositoriorepo",
+   "remoto"
+  ]
+ },
+ "branchrama": {
+  "explicacion": "Permite desarrollar una idea sin alterar la línea principal. Una rama es solo una referencia a un commit que avanza cuando agregás otros, por eso crearla cuesta casi nada. `HEAD` indica en cuál estás parado. Usá una por tarea o experimento; cuando funciona, la integrás mediante merge o rebase, y si no, la descartás. Mantenerlas cortas reduce conflictos, porque la base cambia menos mientras trabajás.",
+  "ejemplo": "`git switch -c prueba-nuevo-modelo` crea una rama para experimentar sin tocar `main`.",
+  "cuidado": "Pensar que una rama es una copia de la carpeta; al cambiar de rama, git actualiza los mismos archivos.",
+  "relacionados": [
+   "rama",
+   "commit",
+   "mergevsrebase"
+  ]
+ },
+ "workingtreestagingreporemote": {
+  "explicacion": "Este mapa explica por qué guardar un archivo no alcanza para compartirlo. Editás en el working tree; con `git add` elegís qué entra en la próxima foto; con `git commit` la registrás en tu repositorio; con `git push` la enviás al remoto. En sentido inverso, `git fetch` trae novedades sin tocar tus archivos y `git pull` además las integra. Cuando algo no aparece donde esperás, `git status` te ayuda a ubicar en qué zona quedó.",
+  "ejemplo": "Editaste dos archivos pero agregás solo uno: el commit incluye únicamente ese.",
+  "cuidado": "Modificar un archivo después de `git add` y olvidar agregarlo de nuevo: se commitea la versión anterior.",
+  "relacionados": [
+   "staging",
+   "commit",
+   "remoto",
+   "repositorio"
+  ]
+ },
+ "mergevsrebase": {
+  "explicacion": "Los dos integran trabajo que avanzó por caminos separados. Merge une las historias y, cuando divergieron, crea un commit con dos padres; conserva lo que realmente ocurrió. Rebase vuelve a aplicar tus commits sobre una base más nueva, creando commits distintos y una línea más limpia. Usá rebase para ordenar trabajo propio que todavía no compartiste, y merge para integrar ramas que otras personas usan. En ambos casos pueden aparecer conflictos que resolvés a mano.",
+  "ejemplo": "Antes de abrir un pull request, hacés rebase de tu rama local sobre `main` actualizado.",
+  "cuidado": "Hacer rebase de una rama compartida y forzar el push puede dejar a tus colegas con historias incompatibles.",
+  "relacionados": [
+   "branchrama",
+   "commit",
+   "remoto"
+  ]
+ },
+ "conventionalcommits": {
+  "explicacion": "Cuando los mensajes son libres, la historia se vuelve difícil de leer y de automatizar. Esta convención pide empezar con un tipo, opcionalmente un alcance, y una descripción breve. Así se distingue de un vistazo una función nueva de una corrección o un cambio de documentación, y existen herramientas que usan eso para armar changelogs y decidir versiones. Conviene en proyectos colaborativos o con publicaciones periódicas. Exige acuerdo del equipo, porque git no la impone.",
+  "ejemplo": "`fix(carga): manejar archivos vacíos` indica una corrección en la parte de carga de datos.",
+  "cuidado": "Etiquetar todo como `chore` y perder la información que la convención buscaba aportar.",
+  "relacionados": [
+   "commit",
+   "repositoriorepo"
+  ]
+ },
+ "repositorio": {
+  "explicacion": "Es tu carpeta de proyecto con memoria. Git recuerda las versiones que fuiste registrando, así que podés ver qué cambió, recuperar algo anterior y colaborar sin mandar archivos con nombres como `final_v2`. No guarda cada tecla: guarda lo que confirmás con un commit. Usalo desde el comienzo de un proyecto, incluso si trabajás solo. Un servicio como GitHub puede alojar otra copia para compartir y respaldar.",
+  "ejemplo": "Tu carpeta de análisis tiene git y podés comparar el script de hoy con el de la semana pasada.",
+  "cuidado": "Confundir git, la herramienta, con GitHub, un sitio que aloja repositorios.",
+  "relacionados": [
+   "repositoriorepo",
+   "commit",
+   "remoto"
+  ]
+ },
+ "staging": {
+  "explicacion": "Es la antesala del commit. Te deja decidir qué cambios forman parte de la próxima foto, aunque hayas modificado muchas cosas a la vez. Con `git add` pasás cambios a esa zona y con `git diff --staged` revisás exactamente lo que vas a registrar. Sirve para armar commits ordenados, separando una corrección de un experimento, y para evitar incluir archivos temporales o con datos sensibles. Podés sacar algo de ahí sin perder la edición.",
+  "ejemplo": "Agregás el archivo corregido y dejás afuera un notebook de pruebas.",
+  "cuidado": "Usar `git add .` sin mirar `git status` y terminar commiteando datos o credenciales.",
+  "relacionados": [
+   "commit",
+   "workingtreestagingreporemote"
+  ]
+ },
+ "rama": {
+  "explicacion": "Es una línea de trabajo paralela con nombre. Te permite probar un cambio sin arriesgar la versión que funciona. La etiqueta apunta al último commit de esa línea y se mueve sola cuando hacés uno nuevo. Podés saltar entre ramas para atender una urgencia y volver luego a tu experimento. Usalas para cada funcionalidad o corrección, y borralas cuando ya se integraron para que el repositorio siga claro.",
+  "ejemplo": "Creás una rama para cambiar la limpieza de datos mientras `main` queda intacta.",
+  "cuidado": "Hacer commits en `main` por no revisar en qué rama estabas.",
+  "relacionados": [
+   "branchrama",
+   "commit",
+   "mergevsrebase"
+  ]
+ },
+ "remoto": {
+  "explicacion": "Sirve para compartir y respaldar el trabajo. Es otro repositorio, normalmente en un servidor, que el tuyo conoce por un nombre como `origin`. Con `push` enviás tus commits y con `fetch` o `pull` recibís los de otras personas. No se sincroniza solo: vos decidís cuándo. Configuralo al colaborar o cuando no querés depender de un único disco. Si el push es rechazado, suele ser porque hay commits que todavía no tenés.",
+  "ejemplo": "Subís tu rama a GitHub para que otra persona la revise.",
+  "cuidado": "Creer que borrar o editar algo localmente cambia el remoto sin hacer push.",
+  "relacionados": [
+   "repositorio",
+   "commit",
+   "workingtreestagingreporemote"
+  ]
+ },
+ "cookiecutter": {
+  "explicacion": "Evita crear a mano, una y otra vez, las mismas carpetas y archivos iniciales. Toma una plantilla, te hace preguntas como el nombre del proyecto y genera una copia con esas respuestas aplicadas en nombres y contenidos. Es útil cuando un equipo quiere que todos los proyectos arranquen igual. La generación ocurre al comienzo: si luego cambia la plantilla, tu proyecto no se actualiza solo. Revisá de dónde viene antes de usarla, porque puede ejecutar código.",
+  "ejemplo": "Generás un proyecto nuevo y ya aparece con carpetas para datos, código y reportes.",
+  "cuidado": "Conservar carpetas vacías que nunca vas a usar solo porque la plantilla las creó.",
+  "relacionados": [
+   "ccdscookiecutterdatascience",
+   "pyprojecttoml",
+   "reproducible"
+  ]
+ },
+ "ccdscookiecutterdatascience": {
+  "explicacion": "Ataca el desorden típico de los proyectos de datos, donde conviven notebooks sueltos y archivos sin saber cuál es el original. Propone una estructura en la que los datos crudos no se tocan, los intermedios y procesados se generan con código y la lógica reutilizable vive en un paquete. Cualquiera que conozca la convención sabe dónde buscar. Usala como punto de partida en proyectos que vayan a crecer o compartirse, y adaptala si algo no aporta.",
+  "ejemplo": "Un script lee de `data/raw` y escribe el resultado limpio en `data/processed`.",
+  "cuidado": "Editar a mano un archivo dentro de `data/raw`, con lo que se pierde el rastro del origen.",
+  "relacionados": [
+   "cookiecutter",
+   "datoscrudos",
+   "pipeline",
+   "editableinstallpipinstalle"
+  ]
+ },
+ "editableinstallpipinstalle": {
+  "explicacion": "Sin instalar tu proyecto, importar código propio desde un notebook en otra carpeta suele fallar o terminar en trucos con `sys.path`. La instalación editable registra el paquete en el entorno, pero apuntando a tus archivos fuente, así que los cambios de código se usan en la siguiente importación. Hacela una vez por entorno en proyectos con un `pyproject.toml`. En un notebook ya abierto puede hacer falta reiniciar el kernel o activar la recarga automática.",
+  "ejemplo": "Tras `pip install -e .`, un notebook en `notebooks/` importa una función de limpieza definida en `src/`.",
+  "cuidado": "Instalar en un entorno y abrir el notebook con el kernel de otro.",
+  "relacionados": [
+   "pyprojecttoml",
+   "pip",
+   "modulo",
+   "kernel"
+  ]
+ },
+ "pyprojecttoml": {
+  "explicacion": "Concentra en un archivo lo que antes estaba disperso: cómo se llama el proyecto, qué versión de Python requiere, de qué depende, cómo se construye y cómo se configuran herramientas. Usa el formato TOML, organizado en secciones entre corchetes. Las herramientas leen la sección que les corresponde. Conviene en cualquier proyecto que quieras instalar o compartir. Declarar dependencias ahí no fija por sí solo versiones exactas; para eso se usa un lockfile.",
+  "ejemplo": "En `[project]` listás las dependencias y en `[tool.ruff]` la configuración del linter.",
+  "cuidado": "Suponer que todas las herramientas leen este archivo; algunas todavía usan el suyo propio.",
+  "relacionados": [
+   "requirementstxtvspyprojecttomlvsenvironmentyml",
+   "ruff",
+   "editableinstallpipinstalle"
+  ]
+ },
+ "makefile": {
+  "explicacion": "Resuelve el olvido de comandos largos y del orden en que se ejecutan. Escribís objetivos con nombre, sus dependencias y las órdenes que los construyen; después alcanza con `make` y el nombre. Make puede saltear un objetivo basado en archivos si ya está actualizado respecto de sus dependencias. Usalo como índice de las tareas del proyecto, como preparar datos, entrenar o probar. En Windows normalmente hay que instalar Make aparte.",
+  "ejemplo": "Un objetivo `train` depende de `data`, así que primero prepara los datos y luego entrena.",
+  "cuidado": "Indentar las órdenes con espacios en lugar de tabulaciones provoca un error de separador.",
+  "relacionados": [
+   "pipeline",
+   "terminal",
+   "reproducible"
+  ]
+ },
+ "datoscrudos": {
+  "explicacion": "Son el punto de partida que querés poder consultar siempre: la exportación, el archivo descargado o la respuesta original, con errores y todo. Se conservan sin modificar porque cualquier limpieza implica decisiones que quizá tengas que revisar. El procesamiento se hace con código que lee el original y escribe archivos nuevos. Así podés rehacer todo desde cero y auditar cómo cambió cada valor. Si pesan mucho o son sensibles, no los subas a git.",
+  "ejemplo": "Guardás la exportación de ventas tal como llegó y creás aparte la versión sin duplicados.",
+  "cuidado": "Abrirlos en una planilla y guardar encima puede cambiar formatos de fechas o códigos sin que lo notes.",
+  "relacionados": [
+   "ccdscookiecutterdatascience",
+   "pipeline",
+   "reproducible"
+  ]
+ },
+ "pipeline": {
+  "explicacion": "Organiza un trabajo con varias etapas para que la salida de una sea la entrada de la siguiente. En datos suele ser leer, validar, limpiar, transformar, entrenar y evaluar. Tenerlo escrito como código evita pasos manuales olvidados y permite repetirlo con datos nuevos. Usalo apenas el proceso deje de ser una prueba aislada. Dividirlo en funciones chicas ayuda a probar cada etapa y a encontrar dónde se rompió.",
+  "ejemplo": "Un script que carga un CSV, elimina duplicados, calcula totales y guarda un reporte.",
+  "cuidado": "Hacer un paso intermedio a mano: el resultado ya no se puede reconstruir automáticamente.",
+  "relacionados": [
+   "makefile",
+   "datoscrudos",
+   "reproducible",
+   "funcion"
+  ]
+ },
+ "modulo": {
+  "explicacion": "Permite repartir un programa en archivos con responsabilidades claras y reutilizar funciones sin copiarlas. Al escribir `import`, Python busca el módulo, ejecuta su contenido la primera vez y guarda el resultado para las siguientes. Creá uno cuando varias partes necesitan la misma lógica o un notebook se vuelve demasiado largo. El bloque `if __name__ == \"__main__\":` separa lo que corre al ejecutar el archivo de lo que solo se define al importarlo.",
+  "ejemplo": "Ponés `limpiar_fechas` en `limpieza.py` y la importás desde dos notebooks.",
+  "cuidado": "Nombrar tu archivo igual que una librería, como `random.py`, y tapar la original.",
+  "relacionados": [
+   "paquete",
+   "editableinstallpipinstalle",
+   "funcion"
+  ]
+ },
+ "rutarelativa": {
+  "explicacion": "Indica cómo llegar a un archivo partiendo de una carpeta de referencia, por eso es más corta y sigue funcionando si movés el proyecto entero a otro lugar. El riesgo está en cuál es la referencia: normalmente el directorio de trabajo, no la carpeta donde está tu script. Usalas dentro de un proyecto y, cuando el archivo acompaña al código, construí la ruta a partir de la ubicación del propio módulo.",
+  "ejemplo": "`data/ventas.csv` apunta a la carpeta `data` ubicada dentro del directorio actual.",
+  "cuidado": "Ejecutar el script desde otra carpeta y obtener `FileNotFoundError` aunque el archivo exista.",
+  "relacionados": [
+   "rutaabsolutavsrelativa",
+   "directoriodetrabajocwd",
+   "pathcwdvspathfileparent"
+  ]
+ },
+ "reproducible": {
+  "explicacion": "Es lo que permite confiar en un resultado y retomarlo meses después. Para lograrlo hacen falta el código, las versiones de las dependencias, los datos o su origen, la configuración, los pasos en orden y, si hay azar, las semillas. Buscala en todo análisis que alguien vaya a revisar o usar para decidir. Una buena prueba es clonar el proyecto en una carpeta limpia, seguir las instrucciones y comparar lo obtenido.",
+  "ejemplo": "Un compañero crea el entorno desde tu archivo de dependencias, ejecuta un comando y obtiene el mismo reporte.",
+  "cuidado": "Creer que fijar una semilla alcanza; también influyen datos, versiones y a veces el hardware.",
+  "relacionados": [
+   "semilla",
+   "requirementstxtvspyprojecttomlvsenvironmentyml",
+   "pipeline",
+   "datoscrudos"
+  ]
+ },
+ "workspace": {
+  "explicacion": "Le da a VS Code un contexto de proyecto: qué carpetas están abiertas y qué ajustes valen solo para ellas. Así un proyecto puede usar un formateador o una configuración de pruebas distinta sin tocar tus preferencias generales. Los ajustes compartidos suelen vivir en `.vscode/`. Abrí la carpeta raíz del proyecto, no un archivo suelto, para que detecte bien el entorno y las rutas. Versioná solo lo que le sirva a todo el equipo.",
+  "ejemplo": "El archivo `.vscode/settings.json` activa el formateo al guardar para ese proyecto.",
+  "cuidado": "Subir rutas propias de tu máquina dentro de la configuración compartida.",
+  "relacionados": [
+   "editor",
+   "interpretepython",
+   "launchjson"
+  ]
+ },
+ "interpretepython": {
+  "explicacion": "El editor necesita saber qué ejecutable concreto usar para correr, depurar y analizar tu código, porque de él dependen la versión de Python y los paquetes visibles. En VS Code lo elegís con el comando de selección de intérprete; lo normal es el del entorno virtual del proyecto. Revisalo ante imports marcados como faltantes o diferencias entre lo que pasa en el editor y en la terminal.",
+  "ejemplo": "Seleccionás el Python dentro de `.venv` y desaparece el aviso de que `pandas` no existe.",
+  "cuidado": "Cambiar el intérprete y seguir usando una terminal abierta antes, con otro entorno activo.",
+  "relacionados": [
+   "interprete",
+   "entornovirtualvenv",
+   "workspace",
+   "kernel"
+  ]
+ },
+ "ruff": {
+  "explicacion": "Mantiene el código consistente sin discutir detalles a mano. Tiene dos funciones separadas: `ruff check` analiza el código y señala problemas, como imports sin usar, varios corregibles automáticamente; `ruff format` acomoda el estilo. Es muy rápido, así que se puede correr al guardar, antes de commitear y en integración continua. Configurá en el proyecto qué reglas aplicar para que todo el equipo obtenga los mismos avisos. No reemplaza las pruebas ni a un verificador de tipos.",
+  "ejemplo": "`ruff check .` avisa de un import que quedó sin usar tras un cambio.",
+  "cuidado": "Pensar que si Ruff no reporta nada el programa es correcto.",
+  "relacionados": [
+   "linter",
+   "formateador",
+   "pyprojecttoml",
+   "mypy"
+  ]
+ },
+ "breakpoint": {
+  "explicacion": "Detiene el programa justo antes de la línea elegida para que mires qué valores tiene todo en ese momento. Desde la pausa podés avanzar línea por línea, entrar en funciones y evaluar expresiones. Sirve cuando el resultado es incorrecto y no sabés en qué paso se desvió. En un editor se marca al costado del número de línea; en código existe además la función `breakpoint()`, que abre el depurador de consola.",
+  "ejemplo": "Ponés uno dentro del bucle y observás en qué fila el total toma un valor inesperado.",
+  "cuidado": "Ejecutar sin modo depuración y creer que el editor ignora la marca.",
+  "relacionados": [
+   "pdbdebug",
+   "launchjson",
+   "editor"
+  ]
+ },
+ "launchjson": {
+  "explicacion": "Guarda cómo querés arrancar el depurador para no configurar lo mismo cada vez: qué programa ejecutar, con qué argumentos, qué variables de entorno y si debe entrar en código de librerías. Vive en `.vscode/` y puede contener varios perfiles seleccionables. Crealo cuando tu programa necesita parámetros o cuando depurar el archivo actual ya no alcanza. Si lo compartís, evitá rutas personales y secretos.",
+  "ejemplo": "Un perfil ejecuta tu script de entrenamiento con un argumento que apunta a una muestra chica de datos.",
+  "cuidado": "Dejar `justMyCode` activado y no entender por qué el depurador no entra en una librería.",
+  "relacionados": [
+   "breakpoint",
+   "workspace",
+   "editor"
+  ]
+ },
+ "editor": {
+  "explicacion": "Es donde pasás gran parte del tiempo escribiendo. Un editor de código agrega al texto plano resaltado de sintaxis, autocompletado, navegación entre archivos, terminal integrada y depuración, muchas veces mediante extensiones. No ejecuta Python por sí mismo: usa el intérprete que le indiques. Elegí uno cómodo y aprendé sus atajos básicos. Los procesadores de texto no sirven, porque pueden introducir formato y comillas que Python no entiende.",
+  "ejemplo": "En VS Code abrís la carpeta del proyecto, editás un script y lo ejecutás en la terminal integrada.",
+  "cuidado": "Creer que instalar el editor también instala Python.",
+  "relacionados": [
+   "interpretepython",
+   "workspace",
+   "linter",
+   "formateador"
+  ]
+ },
+ "linter": {
+  "explicacion": "Detecta errores y malas prácticas antes de que el programa corra. Lee el código y lo compara con un conjunto de reglas: nombres no definidos, imports sin usar, comparaciones sospechosas. Así te enterás al escribir y no después de una ejecución larga. Usalo en el editor y en las verificaciones automáticas del proyecto. Cada aviso merece entenderse; algunos se corrigen solos y otros son decisiones de estilo que el equipo puede desactivar.",
+  "ejemplo": "Escribís mal el nombre de una variable y el linter lo marca como indefinido.",
+  "cuidado": "Silenciar reglas a ciegas para que desaparezcan los avisos.",
+  "relacionados": [
+   "ruff",
+   "formateador",
+   "verificacionestatica"
+  ]
+ },
+ "formateador": {
+  "explicacion": "Quita del camino las decisiones de estilo: sangrías, comillas, cortes de línea y espacios. Reescribe el archivo siguiendo reglas fijas sin pretender cambiar lo que hace. El beneficio principal es que todo el equipo produce código parecido y las diferencias en git muestran cambios reales. Configuralo para actuar al guardar. No busca errores de lógica ni variables sin usar; eso corresponde al linter y a las pruebas.",
+  "ejemplo": "Una llamada larga en una sola línea queda repartida de forma ordenada al guardar.",
+  "cuidado": "Reformatear todo el repositorio junto con una corrección y volver ilegible la revisión.",
+  "relacionados": [
+   "linter",
+   "ruff",
+   "editor"
+  ]
+ },
+ "mutable": {
+  "explicacion": "Importa porque en Python las variables son nombres que apuntan a objetos. Si un objeto admite cambios, cualquier nombre que lo referencia ve la modificación, también dentro de una función que lo recibió. Esto permite actualizar estructuras grandes sin copiarlas, pero puede sorprender. Usá mutables cuando la colección tiene que crecer o cambiar, y hacé una copia explícita si querés conservar el original. Una copia superficial no duplica los objetos anidados.",
+  "ejemplo": "Con `b = a` y luego `b.append(4)`, la lista `a` también muestra el 4.",
+  "cuidado": "Usar una lista como valor por defecto de un parámetro: se comparte entre llamadas.",
+  "relacionados": [
+   "inmutable",
+   "variable",
+   "objeto",
+   "hashable"
+  ]
+ },
+ "inmutable": {
+  "explicacion": "Da seguridad: una vez creado, el valor no cambia bajo tus pies, por más lugares que lo compartan. Cuando parece que lo modificás, Python construye otro objeto y reasigna el nombre. Conviene para identificadores, claves y configuraciones que no deben alterarse. Tené presente que una tupla no permite reemplazar sus elementos, pero si contiene una lista, esa lista sigue pudiendo cambiar.",
+  "ejemplo": "`texto.upper()` devuelve una cadena nueva; la original queda igual.",
+  "cuidado": "Llamar un método de cadena y no guardar el resultado.",
+  "relacionados": [
+   "mutable",
+   "hashable",
+   "objeto"
+  ]
+ },
+ "hashable": {
+  "explicacion": "Es el requisito para que Python encuentre algo rápido en un diccionario o un conjunto. Calcula un número a partir del objeto y lo usa para saber dónde buscar, sin recorrer todos los elementos. Para que funcione, ese número no puede cambiar mientras el objeto está guardado, y objetos iguales deben dar el mismo. Te interesa al elegir claves: usá cadenas, números o tuplas de valores hashables.",
+  "ejemplo": "Una tupla `(año, mes)` sirve como clave de un diccionario de ventas; una lista no.",
+  "cuidado": "Ante `TypeError: unhashable type`, revisá si estás usando una lista, un dict o un set como clave o elemento.",
+  "relacionados": [
+   "inmutable",
+   "mutable",
+   "dataclass"
+  ]
+ },
+ "unpacking": {
+  "explicacion": "Evita acceder posición por posición y hace el código más legible. Python recorre el lado derecho y reparte sus elementos entre los nombres de la izquierda; uno con asterisco junta los sobrantes. Es muy común para intercambiar variables, recibir varios valores de una función o recorrer pares. Usalo cuando conocés la forma de los datos. Con diccionarios, `**` reparte claves y valores como argumentos con nombre.",
+  "ejemplo": "`for nombre, nota in notas.items():` separa cada par en dos variables.",
+  "cuidado": "Si la cantidad de nombres no coincide con la de elementos y no hay `*`, se lanza `ValueError`.",
+  "relacionados": [
+   "iterable",
+   "argskwargs",
+   "variable"
+  ]
+ },
+ "truthyfalsy": {
+  "explicacion": "Permite escribir condiciones cortas sin comparar explícitamente. En un `if` o `while`, Python convierte el objeto a verdadero o falso: lo vacío, el cero y `None` cuentan como falso, y casi todo lo demás como verdadero. Es cómodo para preguntar si una lista tiene elementos. Cuando cero o una cadena vacía son valores válidos distintos de la ausencia, compará con `is None`. Algunos objetos, como arrays de NumPy, rechazan esta conversión.",
+  "ejemplo": "`if resultados:` entra solo si la lista tiene al menos un elemento.",
+  "cuidado": "Usar `if not precio:` y tratar un precio de cero como dato faltante.",
+  "relacionados": [
+   "condicion",
+   "objeto",
+   "operadoresbitwisevslogicos"
+  ]
+ },
+ "objeto": {
+  "explicacion": "En Python todo lo que manipulás es un objeto: números, textos, listas, funciones y clases. Cada uno tiene una identidad, un tipo que define qué operaciones admite y un valor. Los nombres solo apuntan a ellos, y varios pueden apuntar al mismo. Entenderlo explica por qué a veces un cambio aparece en dos lugares y qué métodos ofrece cada cosa. Cuando dudes, `type()` y `dir()` ayudan a explorar.",
+  "ejemplo": "`\"hola\".upper()` llama a un método que el objeto cadena tiene por ser de tipo `str`.",
+  "cuidado": "Confundir `==`, que compara valores, con `is`, que pregunta si es el mismo objeto.",
+  "relacionados": [
+   "variable",
+   "tipo",
+   "instancia",
+   "mutable"
+  ]
+ },
+ "variable": {
+  "explicacion": "Sirve para guardar un resultado y referirte a él después con un nombre claro. En Python, asignar no copia el valor dentro de una caja: hace que el nombre apunte a un objeto. Por eso el mismo nombre puede reasignarse a otra cosa, incluso de otro tipo, aunque mezclarlo confunde. Elegí nombres que digan qué representan. Si dos nombres apuntan a una lista, modificarla desde uno afecta al otro.",
+  "ejemplo": "`total = precio * cantidad` crea el nombre `total` para el resultado.",
+  "cuidado": "Creer que `b = a` duplica una lista.",
+  "relacionados": [
+   "objeto",
+   "mutable",
+   "tipo"
+  ]
+ },
+ "iterable": {
+  "explicacion": "Es la idea que permite usar el mismo `for` con listas, cadenas, diccionarios, archivos o generadores. Un objeto iterable sabe entregar un iterador, que va dando los elementos de a uno. No necesita tener todos los valores en memoria ni permitir acceso por índice. Aprovechalo al escribir funciones que acepten cualquier secuencia de datos. Algunos iterables, como los generadores, se agotan después del primer recorrido.",
+  "ejemplo": "`for linea in archivo:` procesa un archivo línea por línea.",
+  "cuidado": "Intentar `gen[0]` o `len(gen)` sobre un generador.",
+  "relacionados": [
+   "iterador",
+   "generador",
+   "comprehension",
+   "unpacking"
+  ]
+ },
+ "condicion": {
+  "explicacion": "Es lo que permite que un programa tome decisiones. Python evalúa la expresión y, según resulte verdadera o falsa, ejecuta un bloque u otro con `if`, `elif` y `else`, o repite con `while`. Se arma con comparaciones y con `and`, `or` y `not`. Ordená las ramas de lo más específico a lo general, porque solo corre la primera que se cumple dentro de la misma cadena.",
+  "ejemplo": "`if nota >= 4:` ejecuta el mensaje de aprobado solo cuando se cumple.",
+  "cuidado": "Escribir `=` en lugar de `==` al comparar.",
+  "relacionados": [
+   "truthyfalsy",
+   "variable",
+   "listcomprehension"
+  ]
+ },
+ "listcomprehension": {
+  "explicacion": "Resume el patrón de crear una lista vacía, recorrer algo y agregar resultados. La expresión se lee: qué producir, a partir de qué y, opcionalmente, con qué filtro. Usala para transformaciones y filtros simples que querés tener completos en una lista. Si hay varios niveles anidados o efectos secundarios como imprimir, un bucle común se entiende mejor. Con muchísimos datos, considerá una generator expression para no cargar todo.",
+  "ejemplo": "`[p * 2 for p in precios if p > 0]` duplica solo los precios positivos.",
+  "cuidado": "El `if` que filtra va al final; un `if-else` que elige el valor va antes del `for`.",
+  "relacionados": [
+   "comprehension",
+   "generatorexpression",
+   "iterable"
+  ]
+ },
+ "generatorexpression": {
+  "explicacion": "Resuelve el costo de construir una lista grande cuando solo vas a recorrerla una vez. Se escribe como una comprehension con paréntesis, pero no calcula nada de entrada: entrega cada valor cuando alguien lo pide. Es ideal para pasarlo directo a funciones como `sum`, `max` o `any`. Si necesitás indexar, medir el largo o recorrer varias veces, usá una lista.",
+  "ejemplo": "`sum(len(linea) for linea in archivo)` cuenta caracteres sin guardar todas las líneas.",
+  "cuidado": "Recorrerlo dos veces: la segunda no devuelve nada y no avisa.",
+  "relacionados": [
+   "listcomprehension",
+   "generador",
+   "perezoso",
+   "iterador"
+  ]
+ },
+ "iterador": {
+  "explicacion": "Es el mecanismo que recuerda por dónde va un recorrido. Cada llamada a `next()` entrega el elemento siguiente y, cuando no quedan, lanza `StopIteration`, que el `for` maneja solo. Un iterable puede crear iteradores nuevos; un iterador avanza y se consume. Normalmente no necesitás escribirlos a mano, porque los generadores lo hacen por vos, pero entenderlos explica por qué ciertos objetos quedan vacíos después de usarlos.",
+  "ejemplo": "Con `it = iter([1, 2])`, dos llamadas a `next(it)` devuelven 1 y después 2.",
+  "cuidado": "Pasar el mismo iterador a dos funciones y esperar que ambas vean todos los datos.",
+  "relacionados": [
+   "iterable",
+   "generador",
+   "perezoso"
+  ]
+ },
+ "generador": {
+  "explicacion": "Permite producir una secuencia de a poco, sin armarla completa. Al llamar una función con `yield`, no se ejecuta el cuerpo: se obtiene un objeto generador. Cada pedido avanza hasta el siguiente `yield`, entrega el valor y deja la ejecución en pausa con sus variables intactas. Usalo para archivos grandes, flujos de datos o secuencias sin fin, y para encadenar etapas de procesamiento.",
+  "ejemplo": "Una función que lee un archivo y hace `yield` de cada fila válida.",
+  "cuidado": "Esperar que un error aparezca al crear el generador; ocurre recién al recorrerlo.",
+  "relacionados": [
+   "iterador",
+   "generatorexpression",
+   "perezoso",
+   "itertools"
+  ]
+ },
+ "itertools": {
+  "explicacion": "Ofrece piezas listas para recorrer datos de formas habituales sin escribir bucles complicados ni crear copias intermedias. Podés encadenar fuentes, cortar un tramo de un flujo, generar combinaciones o acumular valores, y combinar estas piezas entre sí. Viene con Python, no hay que instalar nada. Usala al trabajar con generadores o secuencias grandes. Ojo con las funciones combinatorias: la cantidad de resultados crece muy rápido.",
+  "ejemplo": "`itertools.islice(filas, 5)` toma las primeras cinco filas de un generador.",
+  "cuidado": "`groupby` agrupa solo elementos consecutivos; generalmente hay que ordenar antes por la misma clave.",
+  "relacionados": [
+   "generador",
+   "iterador",
+   "perezoso"
+  ]
+ },
+ "comprehension": {
+  "explicacion": "Es una forma declarativa de decir qué colección querés, en lugar de describir paso a paso cómo llenarla. Hay versiones para listas, diccionarios y conjuntos según los delimitadores que uses. Todas combinan una expresión, un recorrido y, si hace falta, un filtro. Conviene cuando la regla entra cómoda en una lectura. Si tenés que releerla varias veces, pasala a un bucle con nombres intermedios.",
+  "ejemplo": "`{nombre: len(nombre) for nombre in nombres}` crea un diccionario con el largo de cada nombre.",
+  "cuidado": "Usar una comprehension solo para provocar efectos, como imprimir, y descartar la lista.",
+  "relacionados": [
+   "listcomprehension",
+   "generatorexpression",
+   "iterable"
+  ]
+ },
+ "perezoso": {
+  "explicacion": "La evaluación perezosa posterga el trabajo hasta que el resultado hace falta. Eso ahorra memoria y tiempo cuando no vas a consumir todo, y permite manejar secuencias muy largas. Generadores, muchas herramientas de `itertools` y algunas librerías de datos funcionan así. Usala en procesamientos por etapas. La contracara es que los errores y el costo aparecen al consumir, no al definir, y eso puede desorientar al depurar.",
+  "ejemplo": "Buscás el primer registro inválido y el generador deja de calcular apenas lo encontrás.",
+  "cuidado": "Pensar que definir la operación ya la ejecutó.",
+  "relacionados": [
+   "generador",
+   "generatorexpression",
+   "iterador"
+  ]
+ },
+ "firstclassobject": {
+  "explicacion": "Que las funciones sean objetos como cualquier otro permite pasar comportamiento como dato. Podés guardarlas en un diccionario, entregarlas como criterio de ordenamiento o fabricar una función desde otra. Esto evita largas cadenas de condiciones y es la base de callbacks y decoradores. Fijate en los paréntesis: el nombre solo refiere a la función, mientras que con paréntesis la ejecutás y obtenés su resultado.",
+  "ejemplo": "Un diccionario asocia `\"suma\"` y `\"max\"` con las funciones `sum` y `max` para elegir cuál aplicar.",
+  "cuidado": "Escribir `key=f()` cuando querías pasar `key=f`.",
+  "relacionados": [
+   "funcion",
+   "callback",
+   "decorador",
+   "closure"
+  ]
+ },
+ "argskwargs": {
+  "explicacion": "Permiten escribir funciones que aceptan una cantidad variable de argumentos. Lo que sobra por posición llega agrupado en una tupla y lo que sobra por nombre en un diccionario. Son especialmente útiles en envoltorios y decoradores, que reciben cualquier cosa y la reenvían a otra función. Si conocés los parámetros, declaralos explícitamente: la firma documenta mejor y Python detecta nombres mal escritos.",
+  "ejemplo": "`def registrar(*args, **kwargs): return f(*args, **kwargs)` reenvía todo a `f`.",
+  "cuidado": "Un argumento mal escrito puede caer en `**kwargs` y ser ignorado en silencio.",
+  "relacionados": [
+   "unpacking",
+   "parametro",
+   "argumento",
+   "decorador"
+  ]
+ },
+ "keywordonlyargument": {
+  "explicacion": "Evita llamadas ambiguas como una fila de valores `True` y `False` sin explicación. Al poner un `*` solo en la definición, los parámetros que siguen se deben pasar con su nombre. La llamada se lee mejor y podés reordenar o agregar opciones con menos riesgo de romper código. Usalo para banderas y ajustes opcionales, y dejá posicionales los datos principales cuyo orden resulta evidente.",
+  "ejemplo": "Con `def cargar(ruta, *, validar=True)`, se llama `cargar(\"a.csv\", validar=False)`.",
+  "cuidado": "Pasarlo por posición produce `TypeError` por exceso de argumentos posicionales.",
+  "relacionados": [
+   "parametro",
+   "argumento",
+   "argskwargs"
+  ]
+ },
+ "lambda": {
+  "explicacion": "Sirve para definir en el lugar una función muy pequeña que solo se usa ahí. Recibe parámetros y devuelve el resultado de una única expresión, sin `return`. Aparece sobre todo como criterio en `sorted`, `max` o al transformar columnas. Si la lógica tiene varios pasos, necesita explicación o se reutiliza, escribí una función con `def`: se lee mejor y los errores muestran un nombre útil.",
+  "ejemplo": "`sorted(alumnos, key=lambda a: a[\"nota\"])` ordena por nota.",
+  "cuidado": "Las lambdas creadas en un bucle consultan la variable al ejecutarse, no al definirse.",
+  "relacionados": [
+   "funcion",
+   "callback",
+   "closure",
+   "firstclassobject"
+  ]
+ },
+ "closure": {
+  "explicacion": "Permite que una función recuerde datos sin usar variables globales ni escribir una clase. Cuando una función interna usa nombres de la externa y se devuelve, esos nombres siguen disponibles para ella. Sirve para fabricar funciones configuradas y es el mecanismo habitual detrás de los decoradores. Lo capturado es la variable, no una foto de su valor. Para reasignarla desde adentro hace falta `nonlocal`.",
+  "ejemplo": "`crear_multiplicador(3)` devuelve una función que siempre multiplica por 3.",
+  "cuidado": "Reasignar la variable externa sin `nonlocal` puede terminar en `UnboundLocalError`.",
+  "relacionados": [
+   "decorador",
+   "funcion",
+   "firstclassobject",
+   "lambda"
+  ]
+ },
+ "decorador": {
+  "explicacion": "Sirve para agregar la misma conducta a varias funciones, como medir tiempos, registrar llamadas o reintentar, sin copiar código dentro de cada una. Al escribir `@dec` sobre una función, Python la pasa a `dec` y asigna el nombre al resultado. Normalmente ese resultado es un envoltorio que hace algo antes o después y llama a la original. Usalo para tareas transversales; mantenelo simple para no ocultar lo que pasa.",
+  "ejemplo": "Un decorador `@medir_tiempo` informa cuánto tardó cada función marcada.",
+  "cuidado": "Olvidar devolver el resultado dentro del envoltorio: la función decorada pasa a devolver `None`.",
+  "relacionados": [
+   "closure",
+   "firstclassobject",
+   "argskwargs",
+   "funcion"
+  ]
+ },
+ "funcion": {
+  "explicacion": "Evita repetir código y permite pensar un problema por partes. Definís una vez qué recibe y qué hace, y la llamás cada vez que la necesitás; `return` entrega el resultado. Las variables creadas adentro son locales. Escribí una cuando un bloque tiene un propósito que podés nombrar. Las funciones que solo dependen de sus entradas y no modifican nada externo son las más fáciles de probar.",
+  "ejemplo": "`def con_iva(precio, tasa): return precio * (1 + tasa)`.",
+  "cuidado": "Confundir `print` con `return`: imprimir muestra el valor, pero no lo entrega a quien llamó.",
+  "relacionados": [
+   "parametro",
+   "argumento",
+   "modulo",
+   "metodo"
+  ]
+ },
+ "parametro": {
+  "explicacion": "Es el hueco con nombre que la función deja para recibir datos. Dentro del cuerpo se usa como una variable local que toma el valor entregado en cada llamada. Puede tener un valor por defecto, lo que lo vuelve opcional, y una anotación de tipo. Elegí nombres descriptivos para que la firma se explique sola. Los valores por defecto se evalúan una sola vez, al definir la función.",
+  "ejemplo": "En `def saludar(nombre, saludo=\"Hola\")`, hay dos parámetros y el segundo es opcional.",
+  "cuidado": "Usar `[]` o `{}` como valor por defecto; preferí `None` y creá el objeto adentro.",
+  "relacionados": [
+   "argumento",
+   "funcion",
+   "keywordonlyargument",
+   "typehint"
+  ]
+ },
+ "argumento": {
+  "explicacion": "Es el dato real que entra a la función en una llamada concreta. Puede asignarse por posición, según el orden de los parámetros, o por nombre, que hace la intención más clara. Python recibe la referencia al objeto, no una copia: si es mutable y la función lo modifica, quien llamó lo nota. Usá nombres cuando haya varios valores del mismo tipo fáciles de confundir.",
+  "ejemplo": "En `dividir(total=100, partes=4)`, 100 y 4 son argumentos pasados por nombre.",
+  "cuidado": "Poner un argumento posicional después de uno nombrado es un error de sintaxis.",
+  "relacionados": [
+   "parametro",
+   "funcion",
+   "mutable",
+   "keywordonlyargument"
+  ]
+ },
+ "callback": {
+  "explicacion": "Permite que un código general delegue una parte específica en vos. Pasás la función sin llamarla y quien la recibe decide cuándo ejecutarla y con qué datos. Así `sorted` puede ordenar por cualquier criterio, o un entrenamiento puede avisarte al terminar cada vuelta. Usalos cuando querés personalizar un proceso sin modificar su implementación. Revisá qué argumentos va a entregar para que tu función los acepte.",
+  "ejemplo": "En `sorted(palabras, key=len)`, `len` es el callback que calcula el criterio.",
+  "cuidado": "Pasar el resultado de ejecutar la función en vez de la función misma.",
+  "relacionados": [
+   "firstclassobject",
+   "lambda",
+   "funcion"
+  ]
+ },
+ "excepcion": {
+  "explicacion": "Separa el camino normal del manejo de problemas, sin tener que devolver códigos de error y revisarlos a cada paso. Cuando algo no puede continuar, se lanza un objeto que describe el fallo; Python va saliendo de las funciones hasta encontrar quien sepa tratarlo. Si nadie lo hace, el programa termina mostrando el traceback. Usalas para situaciones que impiden cumplir la tarea, y capturá solo donde puedas hacer algo útil.",
+  "ejemplo": "Convertir `\"abc\"` con `int` lanza `ValueError`.",
+  "cuidado": "Ocultar la excepción sin registrar nada: el error sigue, pero ya no lo ves.",
+  "relacionados": [
+   "lanzarraise",
+   "capturarexcept",
+   "traceback",
+   "jerarquiadeexcepciones"
+  ]
+ },
+ "tryexceptelsefinally": {
+  "explicacion": "Organiza qué intentar, qué hacer si falla, qué hacer si salió bien y qué hacer pase lo que pase. Mantené en `try` solo las líneas que pueden provocar el error esperado y dejá en `else` lo que depende del éxito; así no atrapás fallos ajenos por accidente. `finally` sirve para liberar recursos. Para archivos y conexiones, muchas veces un `with` resulta más claro.",
+  "ejemplo": "Intentás abrir una configuración, usás valores por defecto ante `FileNotFoundError` y registrás el éxito en `else`.",
+  "cuidado": "Un `return` dentro de `finally` puede descartar una excepción en silencio.",
+  "relacionados": [
+   "excepcion",
+   "capturarexcept",
+   "contextmanager",
+   "jerarquiadeexcepciones"
+  ]
+ },
+ "jerarquiadeexcepciones": {
+  "explicacion": "Las excepciones son clases organizadas por herencia, y un `except` atrapa la clase indicada y todas sus subclases. Eso te deja elegir cuán amplio ser: una clave faltante en particular, cualquier error de búsqueda o casi todo. Capturá lo más específico que sepas resolver y, si hay varios bloques, poné primero los particulares. Dejá pasar interrupciones del usuario y salidas del programa para que se pueda detener.",
+  "ejemplo": "`except LookupError:` atrapa tanto `KeyError` como `IndexError`.",
+  "cuidado": "Un `except:` sin tipo también captura `KeyboardInterrupt`.",
+  "relacionados": [
+   "excepcion",
+   "excepcionpropiacustom",
+   "herencia"
+  ]
+ },
+ "excepcionpropiacustom": {
+  "explicacion": "Le da nombre propio a un problema de tu dominio para que quien llama pueda distinguirlo de errores genéricos. Se define como una clase que hereda de `Exception` u otra más específica, y puede guardar datos útiles sobre el fallo. Creala cuando alguien vaya a reaccionar distinto ante ese caso. Si una excepción incorporada ya lo describe bien, usala. Al convertir un error en el tuyo, `raise ... from` conserva la causa.",
+  "ejemplo": "`class EsquemaInvalidoError(ValueError)` señala que un archivo no trae las columnas esperadas.",
+  "cuidado": "Crear muchas clases que nadie captura de forma distinta.",
+  "relacionados": [
+   "excepcion",
+   "jerarquiadeexcepciones",
+   "lanzarraise",
+   "clase"
+  ]
+ },
+ "contextmanager": {
+  "explicacion": "Garantiza que lo que se abre se cierre, aun cuando algo falla en el medio. Al entrar en `with` se prepara el recurso y al salir, normalmente o por una excepción, se ejecuta la limpieza. Evita archivos abiertos, bloqueos sin liberar o transacciones a medias. Usalo siempre que un objeto lo ofrezca. También podés crear uno propio con una clase o con `contextlib.contextmanager`. Cada recurso define qué hace exactamente al salir.",
+  "ejemplo": "`with open(\"datos.csv\") as f:` cierra el archivo al terminar el bloque.",
+  "cuidado": "Suponer que todo `with` cierra: en `sqlite3`, la conexión como contexto maneja la transacción, no el cierre.",
+  "relacionados": [
+   "tryexceptelsefinally",
+   "excepcion",
+   "metododundermagicmethod"
+  ]
+ },
+ "lanzarraise": {
+  "explicacion": "Es la forma de decir que no se puede seguir como estaba previsto. Con `raise` creás una excepción, indicando su tipo y un mensaje, y la ejecución salta hacia quien pueda manejarla. Sirve para rechazar entradas inválidas temprano, antes de que produzcan resultados erróneos más adelante. Escribí mensajes que digan qué valor llegó y qué se esperaba. Dentro de un `except`, un `raise` solo vuelve a lanzar el error original.",
+  "ejemplo": "`raise ValueError(\"la cantidad no puede ser negativa\")`.",
+  "cuidado": "Devolver un valor especial como `-1` que luego se usa como dato válido.",
+  "relacionados": [
+   "excepcion",
+   "capturarexcept",
+   "excepcionpropiacustom"
+  ]
+ },
+ "capturarexcept": {
+  "explicacion": "Permite que un fallo previsto no detenga todo el programa. El bloque `except` se ejecuta solo si dentro del `try` ocurre una excepción compatible, y con `as e` podés leer sus detalles. Capturá cuando tengas una respuesta concreta: reintentar, usar un valor alternativo, informar al usuario o registrar y volver a lanzar. Si no sabés qué hacer, es mejor dejar que suba.",
+  "ejemplo": "Al leer varias filas, atrapás `ValueError`, registrás la inválida y seguís con las demás.",
+  "cuidado": "`except Exception: pass` esconde errores de programación y deja resultados incompletos.",
+  "relacionados": [
+   "excepcion",
+   "tryexceptelsefinally",
+   "lanzarraise",
+   "log"
+  ]
+ },
+ "traceback": {
+  "explicacion": "Es la pista principal para entender un fallo. Lista la cadena de llamadas que llevó al error, con archivo y línea, y termina con el tipo de excepción y su mensaje. Conviene leerlo desde abajo: primero qué pasó y después subir hasta la primera línea que pertenezca a tu código. Copialo completo al pedir ayuda. Si hay excepciones encadenadas, revisá también la causa original.",
+  "ejemplo": "La última línea dice `KeyError: 'precio'` y más arriba aparece la línea de tu script que pidió esa clave.",
+  "cuidado": "Mirar solo la primera línea y buscar el problema en el lugar equivocado.",
+  "relacionados": [
+   "excepcion",
+   "pdbdebug",
+   "log"
+  ]
+ },
+ "claseinstancia": {
+  "explicacion": "Sirve para agrupar datos y las operaciones que les corresponden. La clase define una sola vez cómo son y qué saben hacer; cada instancia tiene sus propios valores. Al llamar la clase, `__init__` inicializa el objeto nuevo, y `self` permite referirse a él desde los métodos. Usalas cuando tenés estado y comportamiento que van juntos. Para transformar datos sin estado, una función suele bastar.",
+  "ejemplo": "`Punto(3, 4)` y `Punto(0, 1)` son dos instancias de la misma clase con coordenadas distintas.",
+  "cuidado": "Definir una lista como atributo de clase: la comparten todas las instancias.",
+  "relacionados": [
+   "clase",
+   "instancia",
+   "atributo",
+   "metodo"
+  ]
+ },
+ "metododundermagicmethod": {
+  "explicacion": "Hacen que tus objetos funcionen con la sintaxis habitual de Python. Si definís `__len__`, tu objeto responde a `len`; con `__repr__` se muestra de forma útil al depurar; con `__eq__` controlás qué significa ser igual. No suele hacer falta llamarlos directamente. Implementá solo los que tengan un significado natural para tu clase. `dataclass` puede generar varios de los más comunes por vos.",
+  "ejemplo": "Definir `__repr__` hace que imprimir una lista de tus objetos muestre sus datos.",
+  "cuidado": "Redefinir `__eq__` sin `__hash__` deja las instancias como no hashables.",
+  "relacionados": [
+   "clase",
+   "dataclass",
+   "hashable",
+   "contextmanager"
+  ]
+ },
+ "dataclass": {
+  "explicacion": "Quita el código repetitivo de las clases que principalmente guardan datos. A partir de los atributos anotados genera el constructor, una representación legible y la comparación por valores. Usala para registros, configuraciones o resultados con campos fijos. Podés agregar métodos como en cualquier clase. Las anotaciones no validan tipos al ejecutar. Para listas o diccionarios por defecto, usá `field(default_factory=...)`. Así la clase queda corta y fácil de leer.",
+  "ejemplo": "`@dataclass` sobre una clase `Alumno` con `nombre: str` y `nota: float` ya permite crear y comparar alumnos.",
+  "cuidado": "Creer que `frozen=True` también congela una lista guardada dentro.",
+  "relacionados": [
+   "clase",
+   "typehint",
+   "namedtuplevsdataclassvstypeddict",
+   "metododundermagicmethod"
+  ]
+ },
+ "herencia": {
+  "explicacion": "Permite reutilizar y especializar comportamiento: una subclase obtiene lo de la clase base y cambia o agrega lo que necesita. Cuando llamás un método, Python lo busca primero en la subclase y luego hacia arriba. Con `super()` extendés lo heredado sin copiarlo. Usala cuando la subclase realmente es un caso de la base y puede reemplazarla. Si solo querés aprovechar una función de otra clase, suele convenir la composición.",
+  "ejemplo": "`class CargadorCSV(Cargador)` hereda la validación común e implementa su propia lectura.",
+  "cuidado": "Redefinir `__init__` y olvidar llamar a `super().__init__()`.",
+  "relacionados": [
+   "composicion",
+   "polimorfismo",
+   "clase",
+   "jerarquiadeexcepciones"
+  ]
+ },
+ "composicion": {
+  "explicacion": "Construye objetos complejos juntando piezas más simples. En lugar de heredar, una clase guarda otra como atributo y le delega trabajo. Eso permite cambiar una pieza, por ejemplo la fuente de datos, sin crear una jerarquía de subclases, y probar cada parte por separado. Preferila cuando la relación es de uso o pertenencia. La herencia sigue siendo razonable cuando hay una especialización clara.",
+  "ejemplo": "Un objeto `Reporte` recibe un `exportador` y le pide que guarde el archivo.",
+  "cuidado": "Heredar de una clase solo para usar uno de sus métodos y arrastrar todo lo demás.",
+  "relacionados": [
+   "herencia",
+   "atributo",
+   "polimorfismo"
+  ]
+ },
+ "polimorfismo": {
+  "explicacion": "Permite que un mismo código trabaje con objetos distintos sin preguntar de qué clase es cada uno. Alcanza con que todos ofrezcan el método esperado; cada cual lo resuelve a su manera. En Python no hace falta una clase base común. Usalo para reemplazar cadenas de `if` según el tipo y para agregar variantes sin modificar el código que las usa. Mantené firmas y resultados compatibles.",
+  "ejemplo": "Un bucle llama `exportar()` sobre objetos que generan CSV o JSON, sin distinguirlos.",
+  "cuidado": "Dar al mismo método significados o retornos incompatibles según la clase.",
+  "relacionados": [
+   "herencia",
+   "composicion",
+   "protocolstructuraltyping",
+   "metodo"
+  ]
+ },
+ "namedtuplevsdataclassvstypeddict": {
+  "explicacion": "Las tres dan nombre a campos, pero producen cosas distintas. NamedTuple crea una tupla: se puede desempaquetar y sus campos no se reasignan. Una dataclass crea una clase común, cómoda cuando necesitás cambiar valores o agregar comportamiento. TypedDict no crea un tipo nuevo en ejecución: es un diccionario normal con un esquema para el verificador. Elegí según cómo llegan los datos y si deben modificarse.",
+  "ejemplo": "Para una respuesta JSON que seguís tratando como diccionario, usás `TypedDict`.",
+  "cuidado": "Esperar que `TypedDict` rechace claves o tipos incorrectos al ejecutar.",
+  "relacionados": [
+   "dataclass",
+   "typeddict",
+   "inmutable"
+  ]
+ },
+ "clase": {
+  "explicacion": "Es la forma de definir tus propios tipos. Describe qué datos va a tener cada objeto y qué acciones puede realizar, y funciona como plantilla para crear muchos. Se declara con la palabra `class`. Conviene cuando varios datos viajan siempre juntos y hay operaciones propias sobre ellos. No es obligatorio usar clases para todo: un programa simple puede resolverse bien con funciones y estructuras incorporadas.",
+  "ejemplo": "Una clase `Cuenta` guarda un saldo y ofrece métodos para depositar y retirar.",
+  "cuidado": "Confundir la plantilla con un objeto creado a partir de ella.",
+  "relacionados": [
+   "instancia",
+   "atributo",
+   "metodo",
+   "claseinstancia"
+  ]
+ },
+ "instancia": {
+  "explicacion": "Es cada ejemplar concreto que creás a partir de una clase. Comparte con los demás los métodos definidos, pero tiene su propio estado en sus atributos. Se crea llamando a la clase como si fuera una función. Pensá la clase como un formulario en blanco y cada instancia como un formulario completado. Podés comprobar si un objeto corresponde a una clase o a una subclase con `isinstance`.",
+  "ejemplo": "`ana = Alumno(\"Ana\")` crea una instancia de `Alumno`.",
+  "cuidado": "Escribir `ana = Alumno` sin paréntesis guarda la clase, no crea un objeto.",
+  "relacionados": [
+   "clase",
+   "objeto",
+   "atributo",
+   "claseinstancia"
+  ]
+ },
+ "atributo": {
+  "explicacion": "Es donde un objeto recuerda su información. Se accede con un punto y puede leerse o modificarse según el diseño de la clase. Los atributos de instancia se asignan normalmente en `__init__` usando `self` y son propios de cada objeto; los de clase se definen en el cuerpo y se comparten. Usalos para datos que describen al objeto, no para resultados temporales de un cálculo.",
+  "ejemplo": "`self.nombre = nombre` guarda el nombre en cada alumno.",
+  "cuidado": "Escribir mal el nombre al asignar crea un atributo nuevo sin avisar.",
+  "relacionados": [
+   "instancia",
+   "clase",
+   "metodo",
+   "composicion"
+  ]
+ },
+ "metodo": {
+  "explicacion": "Reúne el comportamiento junto a los datos que usa. Es una función definida dentro de la clase y, al llamarla desde una instancia, Python le entrega ese objeto como primer argumento, que por convención se llama `self`. Así puede leer o actualizar sus atributos. Creá métodos para acciones propias del objeto; una operación que no usa su estado quizá quede mejor como función suelta.",
+  "ejemplo": "`cuenta.depositar(monto)` actualiza el saldo de esa cuenta.",
+  "cuidado": "Olvidar `self` en la definición produce un error confuso sobre la cantidad de argumentos.",
+  "relacionados": [
+   "funcion",
+   "clase",
+   "atributo",
+   "metododundermagicmethod"
+  ]
+ },
+ "rutaabsolutavsrelativa": {
+  "explicacion": "La diferencia define si tu programa encuentra los archivos cuando cambia el contexto. Una ruta absoluta señala siempre el mismo lugar de una máquina, pero rara vez existe igual en otra. Una relativa se resuelve a partir del directorio de trabajo, así que depende de desde dónde ejecutes. En proyectos compartidos, construí rutas desde una base conocida, como la carpeta del módulo, con `pathlib`, en vez de escribir tu carpeta personal.",
+  "ejemplo": "`Path(\"data\") / \"ventas.csv\"` es relativa; llamar `resolve()` muestra a qué ubicación absoluta apunta ahora.",
+  "cuidado": "Dejar en el código una ruta con tu nombre de usuario.",
+  "relacionados": [
+   "rutaabsoluta",
+   "rutarelativa",
+   "directoriodetrabajocwd",
+   "pathcwdvspathfileparent"
+  ]
+ },
+ "pathcwdvspathfileparent": {
+  "explicacion": "Son dos puntos de partida distintos para armar rutas. `Path.cwd()` responde desde dónde se ejecutó el proceso, algo útil para herramientas que operan sobre la carpeta del usuario. `Path(__file__).parent` indica dónde está el archivo de código, ideal para plantillas o datos que lo acompañan, y no cambia porque ejecutes desde otro lado. En notebooks `__file__` normalmente no existe, así que ahí necesitás otra referencia.",
+  "ejemplo": "`Path(__file__).parent / \"config.json\"` encuentra la configuración ubicada junto al script.",
+  "cuidado": "Suponer que ambas coinciden porque en tus pruebas siempre ejecutaste desde la misma carpeta.",
+  "relacionados": [
+   "directoriodetrabajocwd",
+   "rutarelativa",
+   "ruta",
+   "notebook"
+  ]
+ },
+ "globvsrglob": {
+  "explicacion": "Sirven para encontrar archivos por patrón sin conocer sus nombres. `glob` busca según el patrón a partir de una carpeta y, con `*` simple, no baja a subcarpetas. `rglob` recorre todo el árbol. Ambos entregan rutas de a una. Usá el primero cuando sabés dónde están y el segundo cuando pueden estar anidados. Si el orden importa, aplicá `sorted`, porque no conviene depender del orden de entrega.",
+  "ejemplo": "`sorted(Path(\"data\").rglob(\"*.csv\"))` reúne los CSV de todas las subcarpetas.",
+  "cuidado": "Una búsqueda recursiva sobre una carpeta enorme puede incluir el entorno virtual y tardar mucho.",
+  "relacionados": [
+   "ruta",
+   "generador",
+   "rutarelativa"
+  ]
+ },
+ "readtextwritetext": {
+  "explicacion": "Simplifican el caso más común: leer o escribir un archivo entero. Cada método abre, opera y cierra por vos, sin necesidad de `with`. Indicá siempre la codificación para que el resultado no dependa de la configuración de la máquina. Usalos con archivos que entran cómodos en memoria. Para procesar línea por línea o agregar al final, abrí el archivo con `open`. Escribir reemplaza el contenido anterior.",
+  "ejemplo": "`texto = Path(\"notas.txt\").read_text(encoding=\"utf-8\")` carga todo el archivo en una cadena.",
+  "cuidado": "Llamar `write_text` sobre un archivo existente creyendo que agrega al final.",
+  "relacionados": [
+   "ruta",
+   "codificacion",
+   "contextmanager"
+  ]
+ },
+ "ruta": {
+  "explicacion": "Es como le decís al programa dónde está algo en el disco. Se compone de nombres de carpetas separados y, al final, el archivo o carpeta buscada. Los separadores varían entre sistemas, por eso conviene usar `pathlib`, que permite unir partes con `/` y consultar si existe, su extensión o su carpeta contenedora. Puede ser absoluta o relativa. Crear un objeto de ruta no crea el archivo.",
+  "ejemplo": "`Path(\"data\") / \"clientes.csv\"` arma la ruta de forma portable.",
+  "cuidado": "Escribir rutas de Windows con barras invertidas en una cadena normal puede generar secuencias de escape.",
+  "relacionados": [
+   "rutaabsoluta",
+   "rutarelativa",
+   "directoriodetrabajocwd"
+  ]
+ },
+ "directoriodetrabajocwd": {
+  "explicacion": "Es el lugar desde el cual se interpretan las rutas relativas. Normalmente es la carpeta desde donde lanzaste el comando, no necesariamente donde está tu código; editores y notebooks pueden fijar otro. Cuando aparece un archivo no encontrado que sí existe, imprimí `Path.cwd()` antes de buscar otras causas. Evitá cambiarlo desde el programa si podés construir rutas explícitas. Revisarlo a tiempo ahorra mucha búsqueda.",
+  "ejemplo": "Ejecutás `python scripts/carga.py` desde la raíz: el directorio de trabajo es la raíz, no `scripts`.",
+  "cuidado": "Confundirlo con la carpeta que contiene el script.",
+  "relacionados": [
+   "rutarelativa",
+   "pathcwdvspathfileparent",
+   "terminal"
+  ]
+ },
+ "rutaabsoluta": {
+  "explicacion": "Describe la ubicación completa desde la raíz del sistema de archivos, así que apunta al mismo sitio sin importar desde dónde ejecutes. En Windows suele empezar con la letra de unidad y en Linux o macOS con `/`. Es útil para mensajes de error, registros o configuraciones propias de una máquina. En código compartido conviene calcularla a partir de una base en vez de escribirla fija.",
+  "ejemplo": "`Path(\"datos.csv\").resolve()` devuelve la ubicación completa correspondiente.",
+  "cuidado": "Que funcione en tu computadora no implica que esa ruta exista en otra.",
+  "relacionados": [
+   "ruta",
+   "rutarelativa",
+   "rutaabsolutavsrelativa"
+  ]
+ },
+ "codificacion": {
+  "explicacion": "Los archivos guardan bytes, no letras: hace falta una regla que diga qué bytes representan cada carácter. Si escribís con una y leés con otra, aparecen símbolos raros o un error de decodificación, sobre todo con acentos y eñes. UTF-8 cubre prácticamente cualquier idioma y es la elección habitual. Indicala explícitamente al leer y escribir. Si un archivo ajeno falla, averiguá con qué codificación se generó.",
+  "ejemplo": "`open(\"datos.csv\", encoding=\"utf-8\")` lee correctamente un texto guardado en UTF-8.",
+  "cuidado": "Usar `errors=\"ignore\"` para callar el problema y perder caracteres.",
+  "relacionados": [
+   "readtextwritetext",
+   "byte"
+  ]
+ },
+ "logger": {
+  "explicacion": "Es el objeto con el que tu código anota lo que ocurre, sin decidir dónde va a parar. Pedís uno con el nombre del módulo y llamás `info`, `warning` o `error`. Los nombres forman una jerarquía y los mensajes suben hacia los handlers de los loggers superiores, así que se puede configurar todo en un solo lugar. Usalo en vez de `print` en cualquier programa que vaya a correr sin que lo mires.",
+  "ejemplo": "`logger = logging.getLogger(__name__)` y luego `logger.info(\"carga completa\")`.",
+  "cuidado": "Agregar handlers dentro de cada módulo termina duplicando mensajes.",
+  "relacionados": [
+   "handler",
+   "formatter",
+   "niveldebuginfowarningerrorcritical",
+   "dictconfig"
+  ]
+ },
+ "handler": {
+  "explicacion": "Separa qué registrás de adónde lo enviás. Cada handler toma los mensajes que le llegan y los manda a un destino, como la consola o un archivo, con su propio filtro de severidad y formato. Por ejemplo, podés ver lo importante en pantalla y conservar el detalle en disco. Configuralos al arrancar la aplicación. En una librería es mejor dejar esa decisión a quien la usa.",
+  "ejemplo": "Un `FileHandler` guarda todo en un archivo y un `StreamHandler` muestra en consola solo advertencias y errores.",
+  "cuidado": "Ejecutar varias veces la configuración en un notebook y acumular handlers repetidos.",
+  "relacionados": [
+   "logger",
+   "formatter",
+   "niveldebuginfowarningerrorcritical"
+  ]
+ },
+ "formatter": {
+  "explicacion": "Decide qué información acompaña cada mensaje y en qué orden. Define una plantilla con campos como la fecha, el nivel y el módulo de origen, y se asigna a un handler. Un formato consistente permite buscar y filtrar los registros, y saber cuándo y dónde pasó algo. Incluí lo necesario para diagnosticar sin volver ilegible la línea. Cuidá que los mensajes no expongan contraseñas ni datos personales.",
+  "ejemplo": "Con `%(asctime)s %(levelname)s %(message)s` cada línea muestra hora, gravedad y texto.",
+  "cuidado": "Crear el formatter y olvidar asignarlo con `setFormatter`.",
+  "relacionados": [
+   "handler",
+   "logger",
+   "log"
+  ]
+ },
+ "niveldebuginfowarningerrorcritical": {
+  "explicacion": "Permite escribir muchos mensajes y elegir después cuántos ver. Cada registro tiene una severidad y el logger y el handler descartan lo que está por debajo de su umbral. Así activás detalle para investigar sin borrar líneas de código. Usá DEBUG para diagnóstico, INFO para hitos, WARNING para algo inesperado que no detiene, ERROR cuando una operación falla y CRITICAL cuando peligra el sistema completo.",
+  "ejemplo": "Con el umbral en WARNING, los mensajes INFO no aparecen.",
+  "cuidado": "Marcar todo como ERROR: se pierde la capacidad de distinguir lo urgente.",
+  "relacionados": [
+   "nivel",
+   "logger",
+   "handler",
+   "log"
+  ]
+ },
+ "dictconfig": {
+  "explicacion": "Reúne toda la configuración de logging en una sola estructura: formatters, handlers, loggers y niveles, conectados por nombre. Es más fácil de leer y cambiar que varias llamadas repartidas, y puede cargarse desde un archivo. Se aplica una vez, al inicio del programa, con `logging.config.dictConfig`. Conviene cuando tenés más de un destino o reglas distintas por módulo; para un script simple, `basicConfig` alcanza.",
+  "ejemplo": "Un diccionario define un handler de consola y otro de archivo, y asigna ambos al logger raíz.",
+  "cuidado": "Dejar el valor por defecto de `disable_existing_loggers` puede silenciar loggers creados antes.",
+  "relacionados": [
+   "logger",
+   "handler",
+   "formatter"
+  ]
+ },
+ "log": {
+  "explicacion": "Es el diario de lo que hizo un programa. Cuando algo falla de noche o en otro servidor, los registros permiten reconstruir qué pasó sin haber estado mirando. Un buen mensaje dice qué operación ocurrió, sobre qué y con qué resultado. Registrá hitos, advertencias y errores, no cada paso trivial. A diferencia de `print`, el sistema de logging agrega gravedad, origen y destino configurables.",
+  "ejemplo": "Una línea indica que se procesó un archivo y cuántas filas se descartaron.",
+  "cuidado": "Escribir tokens, contraseñas o datos personales en los registros.",
+  "relacionados": [
+   "logger",
+   "nivel",
+   "traceback"
+  ]
+ },
+ "nivel": {
+  "explicacion": "Etiqueta cuán importante es cada mensaje para poder filtrar. En desarrollo conviene ver mucho detalle; en producción, lo relevante. El mismo código sirve para ambos cambiando el umbral de la configuración. Elegí el nivel pensando en quién lo va a leer y si tiene que actuar. Si un mensaje no aparece, revisá el umbral tanto del logger como del handler.",
+  "ejemplo": "Un reintento de conexión se registra como advertencia y el abandono definitivo como error.",
+  "cuidado": "Suponer que INFO se muestra por defecto; sin configurar, normalmente solo se ven WARNING y superiores.",
+  "relacionados": [
+   "niveldebuginfowarningerrorcritical",
+   "log",
+   "handler"
+  ]
+ },
+ "typehintannotation": {
+  "explicacion": "Documenta qué se espera que entre y salga de una función de una forma que las herramientas pueden leer. El editor mejora el autocompletado y un verificador como mypy detecta incompatibilidades antes de ejecutar. Python no las hace cumplir: un valor del tipo equivocado pasa igual. Anotá sobre todo las funciones que otras personas o módulos usan. Si necesitás validar datos externos, hacelo explícitamente en ejecución.",
+  "ejemplo": "`def promedio(notas: list[float]) -> float:` dice qué recibe y qué devuelve.",
+  "cuidado": "Creer que anotar `int` convierte o rechaza una cadena.",
+  "relacionados": [
+   "typehint",
+   "mypy",
+   "verificacionestatica",
+   "runtime"
+  ]
+ },
+ "optionalxxnone": {
+  "explicacion": "Hace explícito que un valor puede faltar. Una búsqueda que a veces no encuentra nada devuelve `None`, y declararlo obliga al verificador a recordarte que manejes ese caso antes de usar el resultado. La forma `X | None` es equivalente a `Optional[X]`. Usala cuando la ausencia tiene sentido. El nombre confunde: no significa que el parámetro se pueda omitir; para eso hace falta un valor por defecto.",
+  "ejemplo": "`def buscar(id: int) -> str | None:` avisa que puede no haber resultado.",
+  "cuidado": "Usar el valor sin comprobar `is not None`.",
+  "relacionados": [
+   "typehintannotation",
+   "mypy",
+   "truthyfalsy"
+  ]
+ },
+ "typeddict": {
+  "explicacion": "Muchos datos llegan como diccionarios y es fácil equivocarse en una clave. `TypedDict` declara qué claves existen y qué tipo tiene cada una, para que el editor y mypy avisen. En ejecución sigue siendo un diccionario normal, sin validación. Usalo para describir respuestas de API o configuraciones que querés mantener como diccionarios. Si necesitás métodos o validación real, considerá una dataclass o una librería de validación.",
+  "ejemplo": "Una clase con `nombre: str` y `edad: int` permite que mypy marque el acceso a una clave inexistente.",
+  "cuidado": "Confiar en que el JSON recibido cumple el esquema solo porque lo anotaste.",
+  "relacionados": [
+   "namedtuplevsdataclassvstypeddict",
+   "typehintannotation",
+   "dataclass",
+   "runtime"
+  ]
+ },
+ "literal": {
+  "explicacion": "Sirve cuando no alcanza con decir que algo es texto: solo ciertos valores son válidos. El verificador avisa si pasás otro, y el editor puede sugerir las opciones. Es útil para parámetros de modo o dirección. La restricción vale para el análisis estático, no en ejecución, así que una entrada externa se valida aparte. Si las opciones tienen comportamiento propio o se reutilizan mucho, un `Enum` puede ser mejor.",
+  "ejemplo": "`orden: Literal[\"asc\", \"desc\"]` permite que mypy detecte `\"ascendente\"`.",
+  "cuidado": "Esperar una excepción al ejecutar con un valor no permitido.",
+  "relacionados": [
+   "typehintannotation",
+   "mypy",
+   "runtime"
+  ]
+ },
+ "protocolstructuraltyping": {
+  "explicacion": "Permite exigir capacidades sin obligar a heredar de una clase. Declarás qué métodos o atributos necesitás y el verificador acepta cualquier objeto que los tenga con firmas compatibles. Mantiene la flexibilidad habitual de Python y agrega comprobación antes de ejecutar. Usalo cuando una función admite implementaciones distintas, incluso de librerías que no podés modificar. Por defecto no sirve para `isinstance`.",
+  "ejemplo": "Una función que pide un objeto con `.predict()` acepta cualquier modelo que ofrezca ese método compatible.",
+  "cuidado": "Creer que `@runtime_checkable` verifica firmas; solo comprueba que los miembros existan.",
+  "relacionados": [
+   "polimorfismo",
+   "mypy",
+   "typehintannotation",
+   "herencia"
+  ]
+ },
+ "mypy": {
+  "explicacion": "Encuentra errores de tipos sin ejecutar el programa: pasar un texto donde va un número, olvidar que algo puede ser `None` o llamar un método inexistente. Lee las anotaciones y razona sobre cómo fluyen los valores. Conviene en código compartido o que va a mantenerse. Podés adoptarlo de a poco, módulo por módulo, y endurecer reglas después. No reemplaza las pruebas, porque no verifica que la lógica sea correcta.",
+  "ejemplo": "`mypy src/` avisa que una función que declara devolver `int` puede devolver `None`.",
+  "cuidado": "Las funciones sin anotaciones se revisan muy poco con la configuración por defecto.",
+  "relacionados": [
+   "verificacionestatica",
+   "typehint",
+   "typehintannotation",
+   "linter"
+  ]
+ },
+ "tipo": {
+  "explicacion": "Define qué clase de cosa es un valor y qué se puede hacer con él. Los números se suman aritméticamente, las cadenas se concatenan y las listas aceptan nuevos elementos. Muchos errores de principiante vienen de operar tipos distintos, por ejemplo con datos leídos como texto. Usá `type()` para inspeccionar y funciones como `int()` o `float()` para convertir cuando tenga sentido.",
+  "ejemplo": "Un valor leído de `input()` es `str`; hay que convertirlo antes de sumarlo como número.",
+  "cuidado": "Que `\"2\" + \"3\"` dé `\"23\"` y no `5`.",
+  "relacionados": [
+   "objeto",
+   "variable",
+   "typehint",
+   "dtype"
+  ]
+ },
+ "typehint": {
+  "explicacion": "Es una nota en el código sobre qué tipo de valor se espera. Ayuda a quien lee y permite que el editor y las herramientas avisen de usos dudosos. Se escribe con dos puntos después del nombre y una flecha para el resultado. No cambia cómo se ejecuta el programa. Empezá por anotar las firmas de tus funciones, que es donde más aclaran la intención.",
+  "ejemplo": "`def saludar(nombre: str) -> str:`.",
+  "cuidado": "Pensar que una anotación equivocada hace fallar la ejecución; normalmente solo la detecta un verificador.",
+  "relacionados": [
+   "typehintannotation",
+   "tipo",
+   "mypy",
+   "verificacionestatica"
+  ]
+ },
+ "verificacionestatica": {
+  "explicacion": "Busca problemas analizando el texto del programa, sin correrlo. Así revisa incluso ramas que tus pruebas no recorren y da respuesta rápida, sin necesitar datos. Los linters y verificadores de tipos hacen este trabajo. Integrala en el editor y antes de aceptar cambios. Tiene límites: no puede anticipar todo lo que depende de datos reales, y a veces avisa de algo que en la práctica no falla.",
+  "ejemplo": "Se detecta una variable mal escrita en un bloque de error que casi nunca se ejecuta.",
+  "cuidado": "Considerarla sustituto de las pruebas.",
+  "relacionados": [
+   "mypy",
+   "linter",
+   "runtime",
+   "ruff"
+  ]
+ },
+ "runtime": {
+  "explicacion": "Designa lo que ocurre mientras el programa se ejecuta, en contraste con lo que se puede revisar antes. Hay errores que solo aparecen entonces: un archivo que falta, una división por cero, un dato con formato inesperado. Distinguirlo ayuda a entender por qué las anotaciones de tipo no protegen contra entradas incorrectas. Para esos casos hacen falta validaciones, manejo de excepciones y pruebas con datos variados.",
+  "ejemplo": "El código pasa el verificador, pero falla al abrir un archivo que no existe.",
+  "cuidado": "La misma palabra también nombra el entorno que ejecuta un programa; mirá el contexto.",
+  "relacionados": [
+   "verificacionestatica",
+   "excepcion",
+   "typehint"
+  ]
+ },
+ "ndarray": {
+  "explicacion": "Resuelve la lentitud y el consumo de las listas para cálculo numérico. Guarda elementos de un mismo tipo en un búfer de memoria, junto con la forma y los pasos para recorrerlo, de modo que las operaciones se hacen en código compilado sobre todo el conjunto. Usalo para vectores, matrices, imágenes o series numéricas. Las vistas, como una transpuesta, pueden no estar contiguas aunque compartan el mismo búfer.",
+  "ejemplo": "`a = np.array([1, 2, 3])` seguido de `a * 2` multiplica cada elemento.",
+  "cuidado": "Esperar que `a * 2` repita el contenido como en una lista.",
+  "relacionados": [
+   "arrayndarray",
+   "dtype",
+   "shape",
+   "strides",
+   "vectorizacion"
+  ]
+ },
+ "dtype": {
+  "explicacion": "Indica cómo interpretar los bytes de cada elemento y cuántos ocupa. De él dependen el rango de enteros representables, la precisión decimal y la memoria total. NumPy lo infiere al crear el array, pero podés fijarlo o convertir con `astype`. Elegí uno suficiente para tus valores y reducí solo si la memoria importa. Los enteros de tamaño fijo pueden dar la vuelta al desbordarse sin una excepción.",
+  "ejemplo": "Un array `uint8` guarda valores de 0 a 255, común en píxeles.",
+  "cuidado": "Asignar un decimal a un array entero recorta la parte fraccionaria.",
+  "relacionados": [
+   "ndarray",
+   "byte",
+   "promociondetipo",
+   "infnan"
+  ]
+ },
+ "shape": {
+  "explicacion": "Describe la estructura de un array: cuántos elementos hay a lo largo de cada dimensión. Saber leerla es esencial porque determina qué operaciones son válidas y qué significa cada eje. Revisala después de cargar datos, reorganizar o combinar arrays. `reshape` cambia la forma conservando la cantidad total de elementos, y `-1` deja que NumPy calcule una dimensión. Imprimirla es el primer paso al depurar.",
+  "ejemplo": "Una tabla de 100 observaciones y 3 variables tiene shape `(100, 3)`.",
+  "cuidado": "`(3,)` y `(3, 1)` no son lo mismo y se comportan distinto al operar.",
+  "relacionados": [
+   "ndarray",
+   "axis",
+   "broadcasting",
+   "npnewaxis"
+  ]
+ },
+ "strides": {
+  "explicacion": "Explican cómo NumPy interpreta un bloque lineal de memoria como una grilla. Cada número dice cuántos bytes avanzar para pasar al siguiente elemento de un eje. Cambiando solo estos pasos y la forma se puede trasponer o tomar uno de cada dos elementos sin copiar datos. Normalmente no los manipulás; conocerlos ayuda a entender las vistas y por qué algunos recorridos de memoria resultan más rápidos que otros.",
+  "ejemplo": "En `a[::2]`, el stride se duplica y los datos siguen siendo los mismos.",
+  "cuidado": "Confundir stride, medido en bytes, con cantidad de elementos.",
+  "relacionados": [
+   "ndarray",
+   "vista",
+   "byte",
+   "slicing"
+  ]
+ },
+ "generatorrandom": {
+  "explicacion": "Es un objeto que produce números pseudoaleatorios y guarda su propio estado. Lo creás con `np.random.default_rng` y le pedís enteros, uniformes, normales o mezclas. Al pasarlo como argumento, cada parte del código sabe de dónde sale su azar, sin depender de un estado global que otros pueden alterar. Usalo en código nuevo y fijá una semilla cuando necesites repetir resultados.",
+  "ejemplo": "`rng = np.random.default_rng(42)` y `rng.integers(1, 7, size=5)` simula tiradas de un dado.",
+  "cuidado": "Crear el generador con la misma semilla dentro de un bucle repite siempre los mismos valores.",
+  "relacionados": [
+   "semilla",
+   "reproducible",
+   "ndarray"
+  ]
+ },
+ "promociondetipo": {
+  "explicacion": "Cuando dos arrays con tipos distintos se combinan, NumPy necesita un tipo para el resultado y elige uno capaz de representar ambos según sus reglas. Así sumar enteros con decimales conserva los decimales. Importa porque afecta memoria y precisión. Pero la promoción mira los tipos, no los valores: dos enteros chicos del mismo tipo siguen en ese tipo y pueden desbordarse. Convertí antes con `astype` si hace falta rango.",
+  "ejemplo": "Sumar un array entero con uno `float64` produce un resultado de punto flotante.",
+  "cuidado": "Suponer que la promoción evita todo desbordamiento.",
+  "relacionados": [
+   "dtype",
+   "ndarray",
+   "ufuncuniversalfunction"
+  ]
+ },
+ "arrayndarray": {
+  "explicacion": "Pensalo como una tabla o grilla donde todo es del mismo tipo, con una o varias dimensiones. Esa uniformidad permite calcular sobre todos los elementos a la vez de manera eficiente. Es la base de gran parte del ecosistema de datos en Python. Usalo para datos numéricos con forma regular; para mezclas de texto, fechas y números con nombres de columna, un DataFrame de pandas resulta más cómodo.",
+  "ejemplo": "`np.zeros((2, 3))` crea una grilla de dos filas y tres columnas.",
+  "cuidado": "Mezclar números y texto convierte todo el array a texto.",
+  "relacionados": [
+   "ndarray",
+   "shape",
+   "dtype"
+  ]
+ },
+ "byte": {
+  "explicacion": "Es la medida con la que se cuenta cuánta memoria ocupan los datos. Ocho bits permiten representar 256 combinaciones distintas. En arrays, el tipo determina cuántos bytes usa cada elemento, y multiplicando por la cantidad obtenés el tamaño de los datos. Conviene estimarlo antes de cargar o crear algo muy grande. El atributo `nbytes` de un array lo informa directamente.",
+  "ejemplo": "Un elemento `float64` ocupa 8 bytes y uno `uint8`, 1.",
+  "cuidado": "Confundir bits con bytes al comparar tamaños.",
+  "relacionados": [
+   "dtype",
+   "codificacion",
+   "ndarray"
+  ]
+ },
+ "semilla": {
+  "explicacion": "Los números aleatorios de la computadora salen de un procedimiento determinista. La semilla fija su punto de partida: con la misma semilla, el mismo generador y las mismas llamadas, obtenés la misma secuencia. Sirve para depurar, comparar cambios y compartir resultados repetibles. Fijala al crear el generador. No elijas una según cuál da el mejor resultado, y no la uses como fuente de seguridad.",
+  "ejemplo": "Dos ejecuciones con `default_rng(7)` producen la misma muestra.",
+  "cuidado": "Para contraseñas o tokens usá el módulo `secrets`, no un generador con semilla.",
+  "relacionados": [
+   "generatorrandom",
+   "reproducible"
+  ]
+ },
+ "ufuncuniversalfunction": {
+  "explicacion": "Es la herramienta con la que NumPy aplica una operación a cada elemento sin que escribas el bucle. El recorrido ocurre en código compilado, respeta broadcasting y acepta argumentos como `out`. Sumas, exponenciales y comparaciones son ufuncs. Usalas en lugar de funciones del módulo `math` cuando trabajás con arrays. Algunas ofrecen además métodos como `reduce` o `accumulate`. Reconocerlas ayuda a escribir código más rápido.",
+  "ejemplo": "`np.sqrt(valores)` calcula la raíz de cada elemento.",
+  "cuidado": "`np.vectorize` permite usar una función propia sobre arrays, pero no la vuelve compilada.",
+  "relacionados": [
+   "ufunc",
+   "vectorizacion",
+   "broadcasting",
+   "inplaceout"
+  ]
+ },
+ "vectorizacion": {
+  "explicacion": "Sustituye bucles de Python por operaciones sobre arrays completos. El trabajo repetitivo pasa a rutinas compiladas, lo que suele ser mucho más rápido y deja un código parecido a la fórmula matemática. Usala siempre que la misma operación se aplique a muchos números. Puede crear arrays temporales grandes, así que vigilá la memoria. Si cada paso depende del anterior, quizá no sea directa.",
+  "ejemplo": "`total = (precios * cantidades).sum()` reemplaza un bucle acumulador.",
+  "cuidado": "Creer que cualquier forma de ocultar el bucle acelera; importa dónde se ejecuta.",
+  "relacionados": [
+   "vectorizar",
+   "ufuncuniversalfunction",
+   "broadcasting",
+   "profiling"
+  ]
+ },
+ "inplaceout": {
+  "explicacion": "Normalmente cada operación crea un array nuevo para el resultado. Con `out` le indicás a una ufunc dónde escribirlo, reutilizando memoria ya reservada. Ayuda con arrays grandes o cálculos repetidos. El destino debe tener forma y tipo compatibles, y si es el mismo array de entrada perdés los valores originales. Usalo cuando la memoria sea un problema comprobado; en otros casos, la versión simple es más clara.",
+  "ejemplo": "`np.add(a, 1, out=a)` actualiza `a` sin crear otro array para el resultado.",
+  "cuidado": "Intentar guardar decimales en un destino entero produce un error de conversión.",
+  "relacionados": [
+   "ufuncuniversalfunction",
+   "vista",
+   "dtype"
+  ]
+ },
+ "propagaciondenan": {
+  "explicacion": "Un valor desconocido contamina los cálculos que lo usan, para que no obtengas un número aparentemente válido sobre datos incompletos. Por eso una sola ausencia puede volver `nan` una suma o un promedio entero. Detectalo con `np.isnan`, porque no se puede comparar con `==`. Antes de ignorarlo, preguntate por qué falta: descartarlo cambia sobre cuántos datos se calcula. Así la decisión queda a la vista.",
+  "ejemplo": "El promedio de `[2, nan, 4]` es `nan`, mientras `np.nanmean` promedia solo 2 y 4.",
+  "cuidado": "Escribir `x == np.nan`, que siempre da falso.",
+  "relacionados": [
+   "infnan",
+   "variantesnan",
+   "ufuncuniversalfunction"
+  ]
+ },
+ "npwherecondab": {
+  "explicacion": "Permite elegir valores elemento por elemento según una condición, sin bucles. Recibe una condición booleana y dos alternativas, que pueden ser escalares o arrays compatibles, y arma el resultado tomando de una u otra. Usalo para crear categorías de dos opciones o reemplazar valores. Con muchas condiciones, `np.select` queda más legible. Ambas alternativas se calculan antes de elegir. El resultado es un array nuevo.",
+  "ejemplo": "`np.where(notas >= 4, \"aprobado\", \"reprobado\")` etiqueta cada nota.",
+  "cuidado": "Usarlo para evitar una división por cero no impide que la división se evalúe y genere avisos.",
+  "relacionados": [
+   "npwherecond1arg",
+   "booleanmask",
+   "broadcasting"
+  ]
+ },
+ "ufunc": {
+  "explicacion": "Es una función preparada para trabajar sobre arrays enteros: le das el array y opera en cada posición. Eso te ahorra el bucle y resulta mucho más eficiente. También funcionan con dos arrays, combinando elementos que se corresponden, y con un número suelto que se aplica a todos. Muchos operadores como `+` o `>` usan ufuncs por debajo cuando trabajás con NumPy.",
+  "ejemplo": "`np.exp(x)` devuelve la exponencial de cada elemento de `x`.",
+  "cuidado": "Usar `math.sqrt` sobre un array de varios elementos produce un error.",
+  "relacionados": [
+   "ufuncuniversalfunction",
+   "vectorizar",
+   "arrayndarray"
+  ]
+ },
+ "vectorizar": {
+  "explicacion": "Es un cambio de forma de pensar: en vez de decir qué hacer con cada elemento, describís la operación sobre el conjunto. El código queda más corto y NumPy hace el recorrido de forma eficiente. Empezá identificando bucles que solo calculan, y reemplazalos por operaciones, máscaras o agregaciones. Verificá el resultado contra la versión con bucle usando un ejemplo pequeño.",
+  "ejemplo": "En lugar de recorrer temperaturas, escribís `fahrenheit = celsius * 9 / 5 + 32`.",
+  "cuidado": "Confundirlo con `np.vectorize`, que es una comodidad y no una optimización.",
+  "relacionados": [
+   "vectorizacion",
+   "ufunc",
+   "booleanmask"
+  ]
+ },
+ "infnan": {
+  "explicacion": "El cálculo con decimales necesita representar resultados que no son números corrientes. `inf` indica un infinito, positivo o negativo, y `nan` un resultado indefinido o faltante. En NumPy aparecen, con avisos, al dividir por cero, en lugar de detener el programa. Revisalos con `np.isfinite`, `np.isinf` o `np.isnan` antes de resumir datos, porque se propagan y distorsionan los resultados. Después decidí cómo tratarlos.",
+  "ejemplo": "En un array de floats, `1/0` da `inf` y `0/0` da `nan`.",
+  "cuidado": "`nan` es de tipo flotante: no cabe en un array entero.",
+  "relacionados": [
+   "propagaciondenan",
+   "variantesnan",
+   "dtype"
+  ]
+ },
+ "agregacionreduccion": {
+  "explicacion": "Convierte muchos valores en un resumen, algo central para entender datos. NumPy puede reducir todo el array a un número o hacerlo a lo largo de un eje, obteniendo un resumen por fila o columna. La dimensión usada desaparece salvo que pidas `keepdims=True`, útil para operar luego con el original. Elegí la medida según la pregunta y revisá si hay ausencias o valores extremos.",
+  "ejemplo": "`ventas.sum(axis=0)` da el total de cada columna.",
+  "cuidado": "Olvidar `axis` y obtener un único valor de toda la matriz.",
+  "relacionados": [
+   "agregacion",
+   "axis",
+   "axis0vsaxis1",
+   "variantesnan"
+  ]
+ },
+ "axis0vsaxis1": {
+  "explicacion": "Indica en qué dirección se hace el cálculo. En una matriz, el eje 0 recorre las filas hacia abajo y el eje 1 recorre las columnas hacia el costado. En una reducción, el eje indicado se colapsa y sobrevive el otro. Para no confundirte, mirá la shape antes y después. Pensar en qué dimensión desaparece funciona también con más de dos dimensiones.",
+  "ejemplo": "En una matriz `(4, 3)`, `sum(axis=0)` devuelve 3 valores y `sum(axis=1)` devuelve 4.",
+  "cuidado": "Leer `axis=0` como un resultado por fila.",
+  "relacionados": [
+   "axis",
+   "shape",
+   "agregacionreduccion"
+  ]
+ },
+ "argminargmax": {
+  "explicacion": "Responden dónde está el extremo, no cuánto vale. Eso permite recuperar el nombre, la fecha u otro dato asociado que está en la misma posición de otro array. Sin eje, la posición se cuenta sobre el array aplanado; con eje, obtenés una posición por fila o columna. Si hay empates, devuelven la primera aparición. Para varios mejores, mirá `argsort` o la partición.",
+  "ejemplo": "`nombres[puntajes.argmax()]` obtiene quién tiene el puntaje más alto.",
+  "cuidado": "Tomar el índice devuelto como si fuera el valor máximo.",
+  "relacionados": [
+   "indice",
+   "argsort",
+   "agregacionreduccion"
+  ]
+ },
+ "variantesnan": {
+  "explicacion": "Permiten resumir datos incompletos sin que una sola ausencia anule el resultado. Funciones como `nansum` o `nanmean` omiten los `nan` según la operación. Son útiles para exploración cuando entendés por qué faltan datos. Informá también cuántos valores válidos se usaron, porque dos promedios pueden basarse en cantidades muy distintas. Una suma de puros `nan` con `nansum` da cero, lo que puede engañar.",
+  "ejemplo": "`np.nanmean([2.0, np.nan, 4.0])` promedia los dos valores presentes.",
+  "cuidado": "Usarlas por reflejo y ocultar un problema en la carga de datos.",
+  "relacionados": [
+   "propagaciondenan",
+   "infnan",
+   "agregacionreduccion"
+  ]
+ },
+ "acumulativascumsumcumprod": {
+  "explicacion": "Muestran cómo evoluciona un total en vez de dar solo el final. Cada posición combina todos los valores anteriores y el actual, mediante suma o producto. Sirven para saldos, ventas acumuladas o crecimiento compuesto. El orden de los datos importa, así que ordená por tiempo antes. Con `axis` acumulás por columna o fila; sin él, NumPy aplana el array. El resultado se grafica fácilmente.",
+  "ejemplo": "`np.cumsum([10, 5, -3])` entrega `[10, 15, 12]`.",
+  "cuidado": "Un `nan` afecta todas las posiciones posteriores en la versión común.",
+  "relacionados": [
+   "agregacionreduccion",
+   "axis",
+   "propagaciondenan"
+  ]
+ },
+ "percentilequantile": {
+  "explicacion": "Ubican un valor dentro de la distribución y resumen la dispersión sin depender tanto de los extremos como el promedio. `percentile` usa una escala de 0 a 100 y `quantile` de 0 a 1. Usalos para cuartiles, tiempos de respuesta o detectar valores atípicos. Cuando el punto cae entre dos datos, NumPy interpola por defecto, así que el resultado puede no ser un valor observado.",
+  "ejemplo": "El percentil 50 y el cuantil 0.5 dan la mediana.",
+  "cuidado": "Pasar 0.95 a `percentile` queriendo decir 95.",
+  "relacionados": [
+   "mediana",
+   "agregacion",
+   "desviacionestandar"
+  ]
+ },
+ "agregacion": {
+  "explicacion": "Es tomar muchos datos y quedarte con un número que los describe, como el total, el promedio o el máximo. Ayuda a ver lo que una lista larga no muestra. Se puede aplicar a todo o por grupos, columnas o períodos. Cada resumen pierde información: dos conjuntos muy distintos pueden compartir el mismo promedio, por eso conviene mirar también la dispersión.",
+  "ejemplo": "De las ventas diarias calculás el total del mes.",
+  "cuidado": "Interpretar el promedio como el caso típico cuando hay valores extremos.",
+  "relacionados": [
+   "agregacionreduccion",
+   "mediana",
+   "desviacionestandar",
+   "axis"
+  ]
+ },
+ "axis": {
+  "explicacion": "Nombra las direcciones de un array para decirle a una función hacia dónde trabajar. Se numeran desde cero según el orden de la shape. En una reducción, el eje elegido se recorre y deja de aparecer en el resultado; en operaciones acumulativas se recorre pero la forma se conserva. Cuando dudes, probá con una matriz pequeña de filas y columnas distintas.",
+  "ejemplo": "Con shape `(2, 3)`, `max(axis=1)` devuelve dos valores.",
+  "cuidado": "Probar con una matriz cuadrada y no notar que elegiste el eje equivocado.",
+  "relacionados": [
+   "axis0vsaxis1",
+   "shape",
+   "agregacion"
+  ]
+ },
+ "mediana": {
+  "explicacion": "Es una medida del centro que se mantiene estable aunque haya valores muy extremos. Se ordenan los datos y se toma el del medio; si la cantidad es par, se promedian los dos centrales. Conviene para variables muy asimétricas, como ingresos o tiempos de espera. Compararla con el promedio da una pista: si difieren mucho, probablemente haya asimetría o valores atípicos.",
+  "ejemplo": "En `[1, 2, 100]` la mediana es 2, mientras el promedio queda muy por encima.",
+  "cuidado": "Tomar el elemento central sin ordenar antes.",
+  "relacionados": [
+   "percentilequantile",
+   "agregacion",
+   "desviacionestandar"
+  ]
+ },
+ "desviacionestandar": {
+  "explicacion": "Mide la dispersión: dos grupos con igual promedio pueden ser muy distintos en cuánto varían. Se calcula con las distancias al promedio elevadas al cuadrado, promediadas, y después la raíz, por lo que queda en las mismas unidades que los datos. NumPy divide por n por defecto; para estimar desde una muestra suele usarse `ddof=1`. Es sensible a valores extremos.",
+  "ejemplo": "Dos cursos promedian lo mismo, pero uno tiene notas muy parejas y otro muy dispares.",
+  "cuidado": "pandas usa `ddof=1` por defecto y NumPy `ddof=0`, por eso pueden no coincidir.",
+  "relacionados": [
+   "agregacion",
+   "estandarizar",
+   "mediana"
+  ]
+ },
+ "broadcasting": {
+  "explicacion": "Permite combinar arrays de formas distintas sin repetir datos a mano. NumPy alinea las shapes desde la derecha y, donde una dimensión vale 1 o falta, actúa como si repitiera ese valor. Sirve para sumar un número a todo, restar la media por columna o multiplicar por un factor por fila. Revisá la forma resultante: una operación válida puede no ser la que querías.",
+  "ejemplo": "Una matriz `(4, 3)` menos un vector `(3,)` resta un valor a cada columna.",
+  "cuidado": "Aunque no copie las entradas, el resultado puede ser enorme y agotar la memoria.",
+  "relacionados": [
+   "regla1paddingporlaizquierda",
+   "regla2estirardim1",
+   "regla3fallo",
+   "npnewaxisaliasnone"
+  ]
+ },
+ "regla1paddingporlaizquierda": {
+  "explicacion": "Es el primer paso para comparar formas con distinta cantidad de dimensiones. A la más corta se le agregan unos al principio hasta igualar el largo, sin cambiar sus datos. Equivale a alinear las shapes por la derecha. Entenderlo explica por qué un vector de una dimensión se comporta como fila al operar con una matriz. Si querías que actúe como columna, tenés que agregar el eje vos.",
+  "ejemplo": "`(3,)` junto a `(4, 3)` se interpreta como `(1, 3)`.",
+  "cuidado": "Esperar que NumPy agregue la dimensión a la derecha.",
+  "relacionados": [
+   "broadcasting",
+   "regla2estirardim1",
+   "npnewaxisaliasnone"
+  ]
+ },
+ "regla2estirardim1": {
+  "explicacion": "Después de igualar la cantidad de dimensiones, cada par se compara. Si son iguales no pasa nada; si uno es 1, ese único valor se reutiliza a lo largo del tamaño del otro. La repetición es virtual, sin copiar la entrada. Ambos arrays pueden estirarse en ejes diferentes, y así una columna combinada con una fila produce una grilla completa.",
+  "ejemplo": "`(3, 1)` con `(1, 4)` produce un resultado `(3, 4)`.",
+  "cuidado": "Obtener una matriz por accidente al sumar una columna con un vector plano.",
+  "relacionados": [
+   "broadcasting",
+   "regla3fallo",
+   "outerproductviabroadcasting"
+  ]
+ },
+ "regla3fallo": {
+  "explicacion": "Es la protección contra combinaciones sin sentido claro. Si en un eje las dos dimensiones son distintas y ninguna vale 1, NumPy no inventa cómo emparejar los elementos y lanza `ValueError`. Cuando aparezca, escribí ambas shapes alineadas por la derecha y buscá el eje que choca. La solución puede ser trasponer, agregar una dimensión o descubrir que los datos no corresponden.",
+  "ejemplo": "Operar `(3,)` con `(4,)` falla.",
+  "cuidado": "Usar `reshape` solo para que desaparezca el error puede emparejar datos que no deben ir juntos.",
+  "relacionados": [
+   "broadcasting",
+   "shape",
+   "regla2estirardim1"
+  ]
+ },
+ "npnewaxisaliasnone": {
+  "explicacion": "Sirve para controlar en qué dirección se hace el broadcasting. Insertar `None` dentro de los corchetes agrega una dimensión de tamaño 1 en esa posición, sin cambiar los valores. Con eso convertís un vector en columna o en fila explícita. Usalo para restar un valor por fila o comparar todos contra todos. `np.newaxis` expresa la intención con más claridad que `None`.",
+  "ejemplo": "Si `v` tiene shape `(3,)`, `v[:, np.newaxis]` tiene `(3, 1)`.",
+  "cuidado": "Trasponer un vector de una dimensión no lo convierte en columna.",
+  "relacionados": [
+   "npnewaxis",
+   "broadcasting",
+   "shape"
+  ]
+ },
+ "outerproductviabroadcasting": {
+  "explicacion": "Calcula todas las combinaciones entre los elementos de dos vectores. Al poner uno como columna y otro como fila, el broadcasting estira ambos y cada celda opera un par. La misma idea sirve con restas o comparaciones, por ejemplo para armar una tabla de diferencias. El resultado crece como el producto de ambos largos, así que conviene estimar la memoria antes.",
+  "ejemplo": "Con `[1, 2]` y `[10, 20, 30]` se obtiene una tabla de 2 por 3 con todos los productos.",
+  "cuidado": "Confundirlo con el producto punto, que devuelve un solo número.",
+  "relacionados": [
+   "broadcasting",
+   "npnewaxisaliasnone",
+   "productopuntovsproductomatricial"
+  ]
+ },
+ "escalar": {
+  "explicacion": "Es un único valor, sin dimensiones, a diferencia de un vector o una matriz. En NumPy, al operar un escalar con un array, se aplica a todos los elementos gracias al broadcasting. También es lo que obtenés al reducir un array completo, como al sumar todo. Reconocer si una operación devuelve un escalar o un array evita errores al encadenar cálculos o usar condiciones.",
+  "ejemplo": "En `precios * 1.1`, el número 1.1 es el escalar aplicado a cada precio.",
+  "cuidado": "Confundir un escalar con un array de un solo elemento, que sí tiene dimensiones.",
+  "relacionados": [
+   "broadcasting",
+   "arrayndarray",
+   "agregacion"
+  ]
+ },
+ "npnewaxis": {
+  "explicacion": "A veces los datos son correctos pero su forma no encaja con la operación. `np.newaxis` añade un eje de largo 1 en el lugar donde lo escribís al indexar. No agrega ni modifica valores. Se usa para convertir vectores en filas o columnas y para preparar combinaciones por broadcasting. Comprobá la shape antes y después para asegurarte de que el eje quedó donde querías.",
+  "ejemplo": "`x[np.newaxis, :]` transforma shape `(3,)` en `(1, 3)`.",
+  "cuidado": "Confundirlo con crear un array nuevo lleno de datos.",
+  "relacionados": [
+   "npnewaxisaliasnone",
+   "shape",
+   "broadcasting"
+  ]
+ },
+ "estandarizar": {
+  "explicacion": "Pone variables de distintas unidades en una escala comparable. Al restar la media quedan centradas en cero y al dividir por la desviación estándar se expresan en cantidad de desviaciones. Muchos modelos basados en distancias o gradientes lo agradecen. No convierte la distribución en normal. En aprendizaje automático, calculá media y desviación solo con entrenamiento y aplicalas igual al resto.",
+  "ejemplo": "`(X - X.mean(axis=0)) / X.std(axis=0)` estandariza cada columna.",
+  "cuidado": "Una columna constante tiene desviación cero y produce valores inválidos.",
+  "relacionados": [
+   "desviacionestandar",
+   "broadcasting",
+   "agregacion"
+  ]
+ },
+ "booleanmask": {
+  "explicacion": "Permite seleccionar datos por condición en lugar de por posición. Una comparación sobre un array produce otro de verdaderos y falsos; al usarlo como índice obtenés solo los que cumplen. Sirve para filtrar, contar o modificar valores. Como la extracción devuelve una copia, para cambiar el original asigná directamente con la máscara a la izquierda del signo igual. Es la base del filtrado.",
+  "ejemplo": "`temps[temps > 30]` entrega solo las temperaturas que superan 30.",
+  "cuidado": "Modificar el resultado filtrado y esperar que cambie el array original.",
+  "relacionados": [
+   "mascarabooleana",
+   "copia",
+   "operadoresbitwisevslogicos"
+  ]
+ },
+ "fancyindexing": {
+  "explicacion": "Permite tomar elementos en cualquier orden, repetidos o salteados, pasando una lista o array de posiciones. Es útil para reordenar con el resultado de `argsort`, muestrear filas o alinear arrays relacionados. Devuelve una copia al leer. En matrices, dos listas de índices se emparejan posición a posición; no forman por sí solas el rectángulo de filas por columnas, para eso está `np.ix_`.",
+  "ejemplo": "`a[[2, 0, 2]]` toma el tercero, el primero y otra vez el tercero.",
+  "cuidado": "Suponer que `a[[0, 1], [0, 1]]` devuelve una submatriz.",
+  "relacionados": [
+   "indice",
+   "argsort",
+   "copia",
+   "booleanmask"
+  ]
+ },
+ "vistaviewvscopiacopy": {
+  "explicacion": "Define si al modificar un resultado también cambiás el original. Una vista reutiliza la misma memoria con otra forma de recorrerla, algo eficiente; una copia tiene datos propios. El slicing básico suele dar vistas, mientras que indexar con máscaras o listas da copias. Cuando necesites independencia, llamá `copy()`. `np.shares_memory` ayuda a comprobar si dos arrays comparten datos. Revisalo especialmente al pasar arrays a funciones.",
+  "ejemplo": "Con `b = a[:2]`, cambiar `b[0]` también cambia `a[0]`.",
+  "cuidado": "Aplicar a arrays la intuición de las listas, donde un slice crea una lista nueva.",
+  "relacionados": [
+   "vista",
+   "copia",
+   "slicing",
+   "strides"
+  ]
+ },
+ "operadoresbitwisevslogicos": {
+  "explicacion": "Para combinar condiciones sobre arrays hace falta operar elemento por elemento. `&`, `|` y `~` lo hacen, mientras `and`, `or` y `not` intentan reducir todo el array a un solo verdadero o falso y fallan por ambigüedad. Encerrá cada comparación entre paréntesis, porque estos operadores tienen mayor precedencia que las comparaciones. Para resumir una máscara usá `any()` o `all()`. La regla vale igual al filtrar en pandas.",
+  "ejemplo": "`a[(a > 0) & (a < 10)]` selecciona los valores dentro del rango.",
+  "cuidado": "Omitir los paréntesis cambia el orden de evaluación y suele dar error.",
+  "relacionados": [
+   "booleanmask",
+   "mascarabooleana",
+   "truthyfalsy"
+  ]
+ },
+ "npwherecond1arg": {
+  "explicacion": "Cuando solo le pasás una condición, responde en qué posiciones se cumple. Devuelve una tupla con un array de índices por cada dimensión, que podés usar para indexar o para ubicar casos. En una dimensión, tomá el primer elemento de la tupla. Si solo querés los valores, la máscara booleana directa es más simple. Su versión de tres argumentos hace algo distinto: elige valores.",
+  "ejemplo": "`np.where(x > 5)[0]` da las posiciones de los valores mayores que 5.",
+  "cuidado": "Olvidar el `[0]` y operar con la tupla como si fuera un array.",
+  "relacionados": [
+   "npwherecondab",
+   "booleanmask",
+   "indice"
+  ]
+ },
+ "indice": {
+  "explicacion": "Es la dirección de un elemento dentro de una secuencia. Python empieza a contar en cero, así que el primero está en la posición 0 y el último en largo menos uno; los índices negativos cuentan desde el final. En matrices se indica uno por dimensión. Usalo cuando importa la posición; para elegir por una propiedad, filtrá con una condición.",
+  "ejemplo": "En `a = [10, 20, 30]`, `a[0]` es 10 y `a[-1]` es 30.",
+  "cuidado": "Pedir la posición igual al largo produce `IndexError`.",
+  "relacionados": [
+   "slicing",
+   "fancyindexing",
+   "argminargmax"
+  ]
+ },
+ "slicing": {
+  "explicacion": "Permite obtener una porción contigua o regular sin recorrerla a mano. La notación es inicio, fin y paso, donde el fin no se incluye y cualquier parte puede omitirse. Funciona en listas, cadenas y arrays, también en varias dimensiones. En listas crea una lista nueva; en NumPy, el slicing básico devuelve una vista de los mismos datos. Es muy útil para tomar muestras.",
+  "ejemplo": "`a[1:4]` toma las posiciones 1, 2 y 3.",
+  "cuidado": "Modificar un slice de NumPy altera el array original si no hiciste `copy()`.",
+  "relacionados": [
+   "indice",
+   "vista",
+   "vistaviewvscopiacopy"
+  ]
+ },
+ "mascarabooleana": {
+  "explicacion": "Es como una plantilla que marca qué posiciones te interesan. Suele nacer de una comparación y tener la misma forma que los datos que filtra. Podés guardarla con un nombre, combinarla con otras y reutilizarla en arrays alineados. Además, como verdadero cuenta como uno, sumarla dice cuántos cumplen y promediarla qué proporción. Usarlas con nombres descriptivos hace que un filtro se lea casi como una frase.",
+  "ejemplo": "`aprobados = notas >= 4` y luego `aprobados.sum()` cuenta cuántos hay.",
+  "cuidado": "Usar una máscara de una forma incompatible produce `IndexError`.",
+  "relacionados": [
+   "booleanmask",
+   "operadoresbitwisevslogicos",
+   "indice"
+  ]
+ },
+ "vista": {
+  "explicacion": "Permite trabajar con una parte o una reorganización de un array sin duplicar memoria. La vista tiene su propia forma y pasos, pero mira el mismo búfer, de modo que escribir en ella modifica al original. Es eficiente para datos grandes. Pedí una copia cuando vayas a transformar y quieras preservar lo anterior. El slicing básico es la forma más común de obtener una.",
+  "ejemplo": "`fila = matriz[0]` seguido de `fila[:] = 0` pone en cero la primera fila de la matriz.",
+  "cuidado": "Creer que un nombre nuevo implica datos nuevos.",
+  "relacionados": [
+   "vistaviewvscopiacopy",
+   "copia",
+   "slicing"
+  ]
+ },
+ "copia": {
+  "explicacion": "Garantiza independencia: podés modificarla sin afectar el origen. Cuesta memoria y tiempo proporcionales al tamaño, así que conviene hacerla cuando de verdad necesitás conservar ambos. En NumPy se pide con `copy()`, y las máscaras y el indexado con listas ya devuelven una. En colecciones de Python, la copia común es superficial y comparte los objetos anidados. Preguntate primero si vas a escribir.",
+  "ejemplo": "`b = a.copy()` permite limpiar `b` dejando `a` intacto.",
+  "cuidado": "Escribir `b = a` no copia nada.",
+  "relacionados": [
+   "vista",
+   "vistaviewvscopiacopy",
+   "mutable"
+  ]
+ },
+ "npsortvsarrsort": {
+  "explicacion": "La diferencia es qué pasa con el original. La función `np.sort` entrega un array ordenado nuevo; el método `sort` reorganiza el mismo y no devuelve nada. Usá la función si vas a necesitar el orden original y el método para ahorrar memoria. En matrices se ordena por el último eje por defecto, así que cada fila se ordena de forma independiente.",
+  "ejemplo": "`b = np.sort(a)` deja `a` como estaba.",
+  "cuidado": "Escribir `a = a.sort()` deja `a` en `None`.",
+  "relacionados": [
+   "ordenar",
+   "argsort",
+   "inplaceout"
+  ]
+ },
+ "argsort": {
+  "explicacion": "Resuelve el problema de ordenar una cosa según otra. En lugar de devolver valores ordenados, devuelve las posiciones en el orden en que habría que tomarlos, y podés aplicarlas a varios arrays para que sigan alineados. Para orden descendente se suele invertir el resultado. Si solo querés unos pocos extremos de un conjunto grande, la partición evita ordenar todo. No modifica el array original.",
+  "ejemplo": "`nombres[np.argsort(puntajes)]` ordena los nombres de menor a mayor puntaje.",
+  "cuidado": "Usarlo sobre una matriz esperando mover filas completas.",
+  "relacionados": [
+   "fancyindexing",
+   "topk",
+   "nppartition",
+   "npsortvsarrsort"
+  ]
+ },
+ "nppartition": {
+  "explicacion": "Cuando solo importan los K menores, ordenar todo es trabajo de más. La partición reacomoda hasta que el elemento en la posición pedida queda donde estaría al ordenar, con los menores o iguales antes y los mayores o iguales después. Dentro de cada lado no hay orden garantizado. Para los mayores, usá posiciones negativas. `argpartition` hace lo mismo devolviendo índices.",
+  "ejemplo": "`np.partition(a, 2)[:3]` entrega los tres valores más chicos, sin orden asegurado.",
+  "cuidado": "Presentar ese resultado como un ranking sin ordenarlo después.",
+  "relacionados": [
+   "particion",
+   "topk",
+   "argsort",
+   "npsortvsarrsort"
+  ]
+ },
+ "npsearchsorted": {
+  "explicacion": "Encuentra dónde encajaría un valor en un array ya ordenado descartando mitades, por lo que es muy rápido incluso con muchos datos. Sirve para asignar valores a tramos o contar cuántos quedan por debajo de un límite. El parámetro `side` decide si, ante iguales, la posición queda antes o después. No verifica que el array esté ordenado: si no lo está, el resultado no sirve.",
+  "ejemplo": "En `[10, 20, 30]`, insertar 25 corresponde al índice 2.",
+  "cuidado": "Olvidar que puede devolver el largo del array, una posición que no se puede leer.",
+  "relacionados": [
+   "busquedabinaria",
+   "npsortvsarrsort",
+   "indice"
+  ]
+ },
+ "npunique": {
+  "explicacion": "Responde qué valores distintos hay y, si lo pedís, cuántas veces aparece cada uno. Devuelve los únicos ordenados, no en orden de aparición. Es útil para explorar categorías, detectar valores inesperados o revisar el balance de clases. Puede devolver además índices para reconstruir o codificar los datos. En matrices aplana por defecto, salvo que indiques un eje. Es un buen primer vistazo.",
+  "ejemplo": "`np.unique([2, 1, 2], return_counts=True)` devuelve los valores 1 y 2 con frecuencias 1 y 2.",
+  "cuidado": "Esperar que respete el orden original.",
+  "relacionados": [
+   "ordenar",
+   "agregacion",
+   "argsort"
+  ]
+ },
+ "ordenar": {
+  "explicacion": "Acomodar datos facilita encontrar extremos, calcular posiciones como la mediana, presentar rankings y buscar rápido. En NumPy podés obtener una copia ordenada, ordenar en el lugar o pedir los índices del orden. Elegí según si necesitás conservar el original o mantener otros datos alineados. En una tabla, ordená las filas completas con un mismo índice para no desarmar la relación entre columnas.",
+  "ejemplo": "`np.sort([3, 1, 2])` devuelve `[1, 2, 3]`.",
+  "cuidado": "Ordenar cada columna por separado mezcla datos de registros distintos.",
+  "relacionados": [
+   "npsortvsarrsort",
+   "argsort",
+   "topk",
+   "busquedabinaria"
+  ]
+ },
+ "topk": {
+  "explicacion": "Es la pregunta habitual por los mejores o peores casos: productos más vendidos, errores más grandes, recomendaciones principales. Se puede resolver ordenando todo y cortando, o particionando para separar solo los K necesarios y luego ordenarlos, lo que rinde mejor con muchos datos y K chico. Decidí qué hacer con empates y excluí los valores faltantes antes. Definí antes qué significa mejor.",
+  "ejemplo": "Mostrar los 3 productos con más ventas usando sus índices para recuperar los nombres.",
+  "cuidado": "Tomar el principio de un orden ascendente cuando querías los más altos.",
+  "relacionados": [
+   "nppartition",
+   "argsort",
+   "particion"
+  ]
+ },
+ "particion": {
+  "explicacion": "Es una forma de ordenar a medias: garantizás qué elementos quedan en cada lado de una posición, sin ordenar dentro de los grupos. Eso requiere menos trabajo que un orden completo. Sirve para seleccionar extremos o cortar por un punto. La palabra aparece también en otros temas, como dividir datos en archivos o servidores, así que fijate en el contexto.",
+  "ejemplo": "Separás las cinco edades menores del resto sin importar el orden entre ellas.",
+  "cuidado": "Asumir que el primer elemento de cualquier partición es el mínimo.",
+  "relacionados": [
+   "nppartition",
+   "topk",
+   "ordenar"
+  ]
+ },
+ "busquedabinaria": {
+  "explicacion": "Aprovecha que los datos están ordenados. Mira el elemento del medio, decide en qué mitad puede estar lo buscado y repite sobre esa mitad. Al duplicar los datos solo hace falta aproximadamente un paso más. Usala cuando hacés muchas búsquedas sobre una secuencia ordenada. En Python tenés el módulo `bisect` y en NumPy `searchsorted`. Ordenar solo para una búsqueda no conviene.",
+  "ejemplo": "Buscar una palabra en un diccionario abriendo por la mitad y descartando el lado que no corresponde.",
+  "cuidado": "Aplicarla a datos desordenados da resultados incorrectos sin aviso.",
+  "relacionados": [
+   "npsearchsorted",
+   "ordenar"
+  ]
+ },
+ "operador": {
+  "explicacion": "Expresa la multiplicación de matrices con un símbolo, de modo que las fórmulas de álgebra lineal se leen casi como en papel. Combina filas de la izquierda con columnas de la derecha y exige que las dimensiones internas coincidan. Con dos vectores devuelve su producto punto. Usalo en modelos lineales, transformaciones y proyecciones. El asterisco hace otra operación, elemento por elemento.",
+  "ejemplo": "Con `X` de shape `(100, 3)` y `w` de `(3,)`, `X @ w` produce 100 predicciones.",
+  "cuidado": "Cambiar el orden de los factores suele dar otro resultado o un error de shapes.",
+  "relacionados": [
+   "productopuntovsproductomatricial",
+   "matriz",
+   "shape"
+  ]
+ },
+ "productopuntovsproductomatricial": {
+  "explicacion": "El producto punto multiplica dos vectores posición a posición y suma, dando un número; sirve para totales ponderados y para medir alineación entre vectores. El producto matricial repite esa idea entre cada fila de una matriz y cada columna de otra, y permite aplicar muchas combinaciones a la vez. Antes de multiplicar, comprobá que coincidan las dimensiones internas. Anotar las shapes ayuda mucho.",
+  "ejemplo": "Cantidades `[2, 3]` por precios `[10, 5]` dan el total 35.",
+  "cuidado": "Confundirlos con la multiplicación elemento a elemento.",
+  "relacionados": [
+   "operador",
+   "productopunto",
+   "matriz"
+  ]
+ },
+ "nplinalgsolveab": {
+  "explicacion": "Resuelve un sistema de ecuaciones lineales escrito como matriz de coeficientes y vector de resultados. Factoriza la matriz y despeja las incógnitas sin calcular su inversa, lo que ahorra trabajo y reduce errores numéricos. Requiere una matriz cuadrada e invertible. Si tenés más observaciones que incógnitas, usá mínimos cuadrados con `lstsq`. Verificá la solución comparando `A @ x` con `b`.",
+  "ejemplo": "`x = np.linalg.solve(A, b)` y `np.allclose(A @ x, b)` comprueba el resultado.",
+  "cuidado": "Una matriz casi singular puede devolver números muy inestables sin lanzar error.",
+  "relacionados": [
+   "numerodecondicioncond",
+   "inversa",
+   "operador"
+  ]
+ },
+ "svdsingularvaluedecomposition": {
+  "explicacion": "Descompone cualquier matriz en direcciones de entrada, intensidades y direcciones de salida. Los valores singulares indican cuánto pesa cada componente, y conservando los mayores obtenés una aproximación más compacta. Se usa para reducir dimensiones, comprimir, recomendar y resolver problemas mal comportados. NumPy devuelve los valores singulares como vector y la tercera matriz ya traspuesta. Elegir cuántos componentes guardar es un equilibrio entre tamaño y fidelidad.",
+  "ejemplo": "Guardar solo los primeros componentes de una imagen en grises produce una versión aproximada que ocupa menos.",
+  "cuidado": "Para usarla como PCA hay que centrar los datos antes.",
+  "relacionados": [
+   "eigeneigenvalueseigenvectors",
+   "numerodecondicioncond",
+   "componenteprincipal"
+  ]
+ },
+ "eigeneigenvalueseigenvectors": {
+  "explicacion": "Buscan direcciones especiales de una transformación: al aplicar la matriz, un autovector sigue sobre la misma línea y solo se escala, y ese factor es su autovalor. Ayudan a entender estructura, estabilidad y varianza; en PCA, los de la matriz de covarianza señalan las direcciones principales. Para matrices simétricas usá `eigh`. No asumas que vienen ordenados de mayor a menor.",
+  "ejemplo": "Los autovectores de una covarianza indican hacia dónde se estira más una nube de puntos.",
+  "cuidado": "En NumPy los autovectores son las columnas del resultado, no las filas.",
+  "relacionados": [
+   "svdsingularvaluedecomposition",
+   "componenteprincipal",
+   "matriz"
+  ]
+ },
+ "numerodecondicioncond": {
+  "explicacion": "Advierte cuánto puede amplificarse un pequeño error en los datos al resolver un sistema. Un valor cercano a uno es bueno; uno muy grande indica que algunas direcciones de la matriz casi se pierden y que la solución puede cambiar mucho por un redondeo. Consultalo con `np.linalg.cond` ante resultados raros. Suele mejorar al quitar variables redundantes, cambiar escalas o regularizar.",
+  "ejemplo": "Dos columnas casi idénticas en una matriz de datos disparan el número de condición.",
+  "cuidado": "Juzgar la singularidad solo por el determinante, que depende de la escala.",
+  "relacionados": [
+   "nplinalgsolveab",
+   "svdsingularvaluedecomposition",
+   "colinealidad"
+  ]
+ }
+}
