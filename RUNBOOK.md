@@ -28,10 +28,8 @@ Abre una ventana Qt nativa (PySide6). No aparece consola, no se abre ningún nav
 ### 🐍 Modo desarrollo (desde el repositorio)
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\activate
-pip install -r requirements.txt
-python run_program.py
+uv sync
+uv run python run_program.py
 ```
 
 Levanta Flask en `http://127.0.0.1:8000` y abre el navegador automáticamente cuando el servidor responde `/health`. Ctrl+C para detener.
@@ -131,13 +129,13 @@ Genera:
 |---|---|
 | 🖥️ App Windows nativa no abre ventana | revisar logs en consola corriendo `python launcher.py` desde el repo para ver el error de Qt/PySide6 |
 | ❌ App Windows muestra una clase vacía | verificar que `classes/` se incluyó en el bundle PyInstaller (`program.spec`, sección `datas`) |
-| 🐍 Modo dev: app no levanta | validar dependencias con `pip install -r requirements.txt` |
+| 🐍 Modo dev: app no levanta | validar dependencias con `uv sync` |
 | 🔌 Modo dev: puerto 8000 ocupado | cambiar `PROGRAM_PORT=XXXX` antes de lanzar |
 | ⏱️ Runner queda colgado | la celda superó el timeout de 30s; usar `POST /api/reset` desde la UI |
 | 💾 No guarda notebooks | revisar permisos sobre `app/saved_notebooks/` (modo dev) o junto al .exe (modo desktop) |
 | 🐳 Docker expone mal el puerto | confirmar mapeo `127.0.0.1:8000:8000` en compose |
 | 🌐 GitHub Pages no se publica | confirmar que el workflow corre sobre `master` y que `site/` existe |
-| 📦 Build PyInstaller falla | asegurar que PySide6 está instalado: `pip install "PySide6>=6.6"` |
+| 📦 Build PyInstaller falla | asegurar que PySide6 está instalado: `uv sync --group build` |
 
 ---
 

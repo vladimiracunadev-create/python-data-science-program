@@ -3,7 +3,7 @@ REM build_windows.bat — Genera el instalador y el portable de Windows
 REM
 REM Requisitos previos:
 REM   - Python 3.10+ instalado y en PATH
-REM   - pip install -r requirements.txt ejecutado
+REM   - uv instalado (https://docs.astral.sh/uv/)
 REM   - Inno Setup 6 instalado en la ruta por defecto (para el instalador)
 REM
 REM Que hace este script:
@@ -24,8 +24,8 @@ REM ---------------------------------------------------------------------------
 REM CONFIGURACION
 REM ---------------------------------------------------------------------------
 
-set PYTHON=python
-set PIP=pip
+set PYTHON=uv run --no-sync python
+set UV=uv
 set APP_NAME=PythonDSProgram
 set VERSION=3.11.0
 set SPEC_FILE=program.spec
@@ -57,6 +57,8 @@ REM PASO 1: VERIFICAR PYTHON
 REM ---------------------------------------------------------------------------
 
 echo [1/6] Verificando Python...
+%UV% sync --group build
+if errorlevel 1 exit /b 1
 %PYTHON% --version >nul 2>&1
 if errorlevel 1 (
     echo   ERROR: Python no encontrado en PATH.
@@ -75,8 +77,8 @@ echo.
 echo [2/6] Verificando dependencias de la app...
 %PYTHON% -c "import flask, pandas, sklearn, matplotlib, nbformat" >nul 2>&1
 if errorlevel 1 (
-    echo   Instalando requirements.txt...
-    %PIP% install -r requirements.txt
+    echo   Sincronizando dependencias con uv...
+    %UV% sync --group build
     if errorlevel 1 (
         echo   ERROR: No se pudieron instalar las dependencias.
         exit /b 1
@@ -93,10 +95,10 @@ echo [3/6] Verificando PySide6 (app Qt nativa, sin WebView)...
 %PYTHON% -c "import PySide6" >nul 2>&1
 if errorlevel 1 (
     echo   Instalando PySide6...
-    %PIP% install "PySide6>=6.6"
+    %UV% sync --group build
     if errorlevel 1 (
         echo   ERROR: No se pudo instalar PySide6.
-        echo   Intenta manualmente: pip install "PySide6>=6.6"
+        echo   Intenta manualmente: uv sync --group build
         exit /b 1
     )
 )
@@ -112,7 +114,7 @@ echo [4/6] Verificando PyInstaller...
 %PYTHON% -m PyInstaller --version >nul 2>&1
 if errorlevel 1 (
     echo   Instalando PyInstaller...
-    %PIP% install pyinstaller
+    %UV% sync --group build
     if errorlevel 1 (
         echo   ERROR: No se pudo instalar PyInstaller.
         exit /b 1

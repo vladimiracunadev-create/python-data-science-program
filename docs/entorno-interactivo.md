@@ -114,7 +114,7 @@ Si una celda supera el timeout, la sesión se reinicia automáticamente y se dev
 
 ### 📦 Stack disponible en el kernel
 
-El kernel Jupyter del lab tiene preinstalado el stack completo del currículo (vía `requirements.txt`): numpy, pandas, polars, matplotlib, seaborn, plotly, scikit-learn, xgboost, lightgbm, statsmodels, torch (CPU), transformers, sentence-transformers, faiss-cpu, fairlearn, jupyter_client, ipykernel, etc. Todo se importa explícitamente desde las celdas como en un Jupyter normal.
+El kernel Jupyter del lab tiene preinstalado el stack completo del currículo (vía `uv sync`, según `uv.lock`): numpy, pandas, polars, matplotlib, seaborn, plotly, scikit-learn, xgboost, lightgbm, statsmodels, torch (CPU), transformers, sentence-transformers, faiss-cpu, fairlearn, jupyter_client, ipykernel, etc. Todo se importa explícitamente desde las celdas como en un Jupyter normal.
 
 ### 🖼️ Captura de salida
 

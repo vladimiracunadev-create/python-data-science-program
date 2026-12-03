@@ -47,19 +47,15 @@ Si solo copias código, avanzas poco. Si modificas, preguntas y justificas, avan
 #### Windows
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-jupyter notebook
+uv sync
+uv run jupyter notebook
 ```
 
 #### Linux / macOS
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-jupyter notebook
+uv sync
+uv run jupyter notebook
 ```
 
 Si trabajas desde el laboratorio local del repo, el docente puede indicarte abrir `http://127.0.0.1:8000`.

@@ -18,7 +18,7 @@ Qué resuelve:
 Uso:
     python scripts/generate_product_icon.py
 
-Dependencias: ``pillow`` y ``cairosvg`` (ambos en requirements.txt). Si
+Dependencias: ``pillow`` y ``cairosvg`` (ambos en pyproject.toml). Si
 ``cairosvg`` no está disponible se usa un rasterizador de respaldo mínimo
 basado en QtSvg (PySide6), que ya es dependencia de la app.
 """
@@ -109,7 +109,7 @@ def main() -> int:
         print(f"[ERROR] falta el SVG maestro: {SVG}")
         return 1
 
-    from PIL import Image  # pillow ya está en requirements.txt
+    from PIL import Image  # pillow ya está en pyproject.toml
 
     master = Image.open(io.BytesIO(rasterize(MASTER_PX))).convert("RGBA")
 

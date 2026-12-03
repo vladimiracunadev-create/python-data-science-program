@@ -67,7 +67,7 @@ def main() -> None:
     except ImportError as exc:
         print(f"  ERROR: No se pudo importar la app Flask: {exc}")
         print("  Asegúrate de tener instaladas las dependencias:")
-        print("    pip install -r requirements.txt")
+        print("    uv sync   (y luego: uv run python run_program.py)")
         sys.exit(1)
 
     print("  Iniciando Flask en segundo plano...")

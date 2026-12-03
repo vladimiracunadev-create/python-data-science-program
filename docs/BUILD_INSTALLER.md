@@ -67,11 +67,11 @@ PythonDSProgram.exe
 | Herramienta | Versión mínima | Instalación |
 |---|---|---|
 | Python | 3.10 | python.org/downloads |
-| pip | último | incluido con Python |
-| PySide6 | 6.6+ | `pip install "PySide6>=6.6"` |
-| PyInstaller | 6.0 | `pip install pyinstaller` |
+| uv | último | docs.astral.sh/uv |
+| PySide6 | 6.6+ | `uv sync` |
+| PyInstaller | 6.0 | `uv sync --group build` |
 | Inno Setup | 6.0 (opcional) | jrsoftware.org/isinfo.php |
-| Dependencias del repo | ver requirements.txt | `pip install -r requirements.txt` |
+| Dependencias del repo | ver pyproject.toml | `uv sync` |
 
 > El alumno/docente que usa el ZIP portable o el instalador **NO necesita Python ni ninguna dependencia**.
 > El bundle incluye el runtime Python + PySide6 + Qt completos.
@@ -104,8 +104,7 @@ build_windows.bat --skip-inno          # Genera bundle + ZIP, sin instalador
 
 ```bat
 # Paso 1: Instalar dependencias
-pip install -r requirements.txt
-pip install "PySide6>=6.6" pyinstaller
+uv sync --group build
 
 # Paso 2: Generar el bundle
 python -m PyInstaller program.spec --noconfirm
@@ -199,7 +198,7 @@ Ver sección `[UninstallDelete]` en `installer/setup.iss` para cambiar este comp
 | Una clase aparece vacía | Falta `classes/` en el bundle | Revisar sección `datas` en `program.spec` |
 | `ModuleNotFoundError` al buildear | Dependencia no detectada por PyInstaller | Agregar a `hiddenimports` en `program.spec` |
 | Inno Setup no encontrado | Ruta incorrecta o instalación no estándar | Buscar con `where /R "%LOCALAPPDATA%" ISCC.exe` y ajustar `INNO_SETUP` en `build_windows.bat`. Ver rutas alternativas en la sección de instalación manual. |
-| `ModuleNotFoundError: PySide6` al buildear | PySide6 no instalado en el entorno de build | `pip install "PySide6>=6.6"` |
+| `ModuleNotFoundError: PySide6` al buildear | PySide6 no instalado en el entorno de build | `uv sync` |
 
 ---
 
