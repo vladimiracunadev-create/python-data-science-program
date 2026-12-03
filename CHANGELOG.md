@@ -13,7 +13,32 @@
 
 ---
 
-## [Sin publicar] — Trazabilidad de fuentes: registro con localizador resoluble y verificador en CI
+## [3.12.0] — 2026-12-03 — Explicación paso a paso en las 232 clases, glosario, licencias por capas y uv
+
+### Añadido
+- Sección «Explicación paso a paso» en las 232 clases, con 483 diagramas SVG y preguntas de práctica.
+- README pedagógico en las 9 partes.
+- Glosario de 1.421 términos con explicación, clases, términos asociados y fuentes (`docs/glosario/`).
+- Cuadernos con la explicación incluida, comentarios en español y errores de ejecución corregidos.
+- Android: pestaña «Lección» con los diagramas. PDF y PPTX regenerados con los diagramas.
+- Verificadores `scripts/check_lessons.py` y `scripts/audit_notebooks.py`.
+
+### Cambiado
+- **Licencias por capas:** MIT para el software y CC BY-NC-SA 4.0 para el contenido. Hasta 3.11.0 todo era MIT.
+- **`uv` reemplaza a `pip`:** dependencias en `pyproject.toml` y `uv.lock`; se elimina `requirements.txt`.
+
+### Corregido
+- Errores de contenido y definiciones detectados al ampliar las clases.
+- El PDF ya no borra `*` ni `_` del código ni recorta las tablas.
+- `nltk>=3.10.4` (PYSEC-2026-3740).
+
+### Sin verificar
+- 54 cuadernos requieren librerías no instaladas en el entorno de verificación (TensorFlow, PyTorch y otras): se revisaron por lectura.
+- Datos legales de la clase 227 y algunas citas bibliográficas están pendientes de confirmar en la fuente.
+
+---
+
+## [3.12.0] — Trazabilidad de fuentes: registro con localizador resoluble y verificador en CI
 
 Las 232 clases citaban obras reales y cada bloque de fuentes era distinto — el contenido nunca fue el problema. El problema era que **no existía ningún sitio donde comprobar qué obra hay detrás de cada cita**: 1.028 citas repartidas por el currículo y el README declarando cinco libros. Una bibliografía sin localizadores es una lista de títulos: se lee bien y no se puede verificar.
 

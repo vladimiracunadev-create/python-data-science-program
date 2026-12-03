@@ -70,6 +70,11 @@ a = Analysis(  # noqa: F821 — PyInstaller inyecta Analysis
         # PDFs y PPTX quedan FUERA — el viewer los abre vía URL del repo.
         *classes_files,
 
+        # Licencias: el contenido es CC BY-NC-SA 4.0 y Qt es LGPL; viajan con el binario.
+        *[(str(ROOT / name), ".") for name in (
+            "LICENSE", "LICENSE-CONTENT.md", "LICENSING.md", "THIRD_PARTY_NOTICES.md",
+            "TRADEMARKS.md", "DATA-LICENSE.md", "COMMERCIAL-LICENSING.md")],
+
         # Recursos del paquete app_desktop (icono, estilos QSS si los hubiera).
         (str(ROOT / "app_desktop"), "app_desktop"),
 
