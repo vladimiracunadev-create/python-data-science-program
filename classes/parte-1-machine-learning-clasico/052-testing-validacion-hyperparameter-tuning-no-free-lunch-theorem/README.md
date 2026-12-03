@@ -25,7 +25,7 @@ Al finalizar la clase, el alumno podrá:
 |---|---|---|
 | 1 | Train / validation / test split | Test es sagrado: una sola medición al final. |
 | 2 | `KFold` y `StratifiedKFold` | Estima generalización con menos varianza que un hold-out único. |
-| 3 | `cross_val_score` y `cross_validate` | Una línea, K métricas, intervalo de confianza. |
+| 3 | `cross_val_score` y `cross_validate` | Una línea, K mediciones y su dispersión. |
 | 4 | `GridSearchCV` vs `RandomizedSearchCV` | Grid es exhaustivo, random escala mejor en espacios grandes. |
 | 5 | Pipeline + CV (evitar leakage del scaler) | Fitear el scaler dentro del fold, nunca afuera. |
 | 6 | No free lunch theorem | Ningún algoritmo domina en todo dataset — siempre comparar. |
@@ -35,7 +35,157 @@ Al finalizar la clase, el alumno podrá:
 
 El tema moderno que vivía como complemento dentro de esta clase ahora tiene clase propia dedicada con patrón completo, ejercicios y homework:
 
-- 👉 [Clase 049b — Validación temporal: TimeSeriesSplit, walk-forward, blocking](../053-validacion-temporal-timeseries-walk-forward/README.md)
+- 👉 [Clase 053 — Validación temporal: TimeSeriesSplit, walk-forward, blocking](../053-validacion-temporal-timeseries-walk-forward/README.md)
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Train | Datos con los que el modelo aprende sus parámetros. |
+| Validación | Datos para **elegir** entre opciones. |
+| Test | Datos apartados para **estimar** el resultado final. |
+| Hiperparámetro | Ajuste que se fija antes de entrenar, como `C` en un SVM. |
+| Fold | Cada una de las K partes en que se divide el conjunto de desarrollo. |
+| Leakage | Información que se cuela en el entrenamiento y no estaría disponible al predecir. |
+
+**Recorrido de la lección:** el problema → analogía → CV a mano → medir en código → tuning → no free lunch → diagnóstico → práctica.
+
+### 1. El problema
+
+Querés saber cuánto va a acertar el modelo con datos que todavía no existen. Lo único que tenés son datos que ya existen. Y cada vez que mirás un resultado para decidir algo, ese conjunto deja de ser "nuevo": lo estás usando para construir el modelo.
+
+### 2. La intuición
+
+Pensá en un examen. Los ejercicios de la guía son el **train**; los simulacros, con los que decidís qué estudiar más, son la **validación**; el examen real es el **test**. Si conseguís el examen antes y practicás con él, la nota sube, pero ya no dice cuánto sabés.
+
+![Los datos se dividen en desarrollo y test; el desarrollo se reparte en cinco folds que se turnan como validación](img/particiones.svg)
+
+### 3. Cross-validation a mano
+
+Con 6 filas (`A` a `F`) y 3 folds:
+
+| Vuelta | Entrena con | Valida con | Accuracy supuesta |
+|---|---|---|---|
+| 1 | C D E F | A B | 0.8 |
+| 2 | A B E F | C D | 0.9 |
+| 3 | A B C D | E F | 1.0 |
+
+(Las accuracies son inventadas, solo para hacer la cuenta.) La media es `(0.8 + 0.9 + 1.0) / 3 = 0.9` y el desvío poblacional `√((0.01 + 0 + 0.01) / 3) ≈ 0.082`. Cada fila sirve para validar **exactamente una vez**. Los tres modelos se descartan: la CV evalúa un *procedimiento*; después se reentrena con todo el desarrollo.
+
+### 4. Un solo corte vs cross-validation
+
+```python
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_breast_cancer(return_X_y=True)
+# el test se aparta ahora y no se vuelve a mirar hasta el final
+X_dev, X_test, y_dev, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
+
+pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000))
+
+unicos = []
+for semilla in range(10):     # diez particiones train/validación distintas
+    a, b, c, d = train_test_split(X_dev, y_dev, test_size=0.2, stratify=y_dev, random_state=semilla)
+    unicos.append(pipe.fit(a, c).score(b, d))
+print(f"hold-out: entre {min(unicos):.3f} y {max(unicos):.3f}")
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(pipe, X_dev, y_dev, cv=cv)
+print("folds:", scores.round(3))
+print(f"CV: {scores.mean():.3f} ± {scores.std():.3f}")
+```
+
+![Diez resultados de hold-out con distintas semillas frente a los cinco folds de la validación cruzada](img/holdout-vs-cv.svg)
+
+Cambiando solo la semilla, el hold-out va de 0.978 a 1.000: quien tenga suerte puede anunciar un modelo "perfecto". La CV resume 5 mediciones: 0.978 ± 0.010. Ese ± describe cuánto varían los folds; **no es un intervalo de confianza**, porque los folds comparten datos de entrenamiento. La estabilidad viene de promediar, no de que cada fold por separado sea menos ruidoso.
+
+`StratifiedKFold` mantiene en cada fold la proporción de clases. El `Pipeline` hace que el escalador calcule media y desvío solo con el train de cada vuelta.
+
+### 5. Tuning: elegir sin tocar el test
+
+`GridSearchCV` prueba todas las combinaciones, cada una con CV, y al final reentrena la ganadora con todo el desarrollo.
+
+```python
+from sklearn.model_selection import GridSearchCV
+from sklearn.svm import SVC
+
+busqueda = GridSearchCV(
+    make_pipeline(StandardScaler(), SVC()),        # el scaler se ajusta dentro de cada fold
+    {"svc__C": [0.1, 1, 10], "svc__gamma": [0.001, 0.01, 0.1]},
+    cv=cv,
+)
+busqueda.fit(X_dev, y_dev)                         # 9 combinaciones x 5 folds
+print(busqueda.best_params_, round(busqueda.best_score_, 3))
+print("test (una sola vez):", round(busqueda.score(X_test, y_test), 3))
+```
+
+Son 9 combinaciones × 5 folds = 45 entrenamientos, más 1 final. El 0.976 es el **mejor de 9** números ruidosos, así que tiende a ser optimista: elegiste el máximo. El 0.982 del test es la estimación que no participó de la elección (con 114 filas, un caso vale casi 0.009, así que tampoco lo leas con tres decimales de precisión).
+
+Si querés estimar la calidad del procedimiento completo de tuning sin gastar el test, usá **CV anidada**: `cross_val_score(busqueda, X_dev, y_dev, cv=5)`, donde la búsqueda se repite dentro de cada fold externo.
+
+`RandomizedSearchCV` prueba un número fijo de combinaciones al azar: conviene cuando hay muchos hiperparámetros o rangos continuos.
+
+### 6. No free lunch, en pequeño
+
+Dos problemas sintéticos de regresión y dos modelos:
+
+```python
+from sklearn.datasets import make_friedman1, make_regression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import Ridge
+
+problemas = {"lineal": make_regression(300, 10, noise=10, random_state=0),
+             "no lineal": make_friedman1(300, noise=1, random_state=0)}
+for nombre, (A, b) in problemas.items():
+    for m in (Ridge(), RandomForestRegressor(random_state=0)):
+        r2 = cross_val_score(m, A, b, cv=5).mean()
+        print(f"{nombre:10s} {type(m).__name__:22s} R² {r2:.3f}")
+```
+
+| Problema | Ridge | Random forest |
+|---|---|---|
+| Relación lineal | 0.997 | 0.710 |
+| Relación no lineal (`friedman1`) | 0.691 | 0.770 |
+
+El ganador cambia con el problema. El teorema de Wolpert es más fuerte y más abstracto (promedia sobre todos los problemas posibles, sin suponer nada de ellos); esto es solo una ilustración. La consecuencia práctica: compará familias distintas, incluido un baseline.
+
+### 7. Diagnóstico y cuándo usar cada cosa
+
+- **Muchos datos y modelo caro:** un hold-out grande alcanza.
+- **Datos moderados:** CV de 5 o 10 folds.
+- **Folds muy distintos entre sí:** pocos datos, subgrupos mal repartidos o casos extremos.
+- **Filas del mismo paciente o cliente:** `GroupKFold`, para que no queden de los dos lados.
+- **Datos con orden temporal:** no barajes. Es el tema de la **clase 053**, la que sigue.
+- **Resultado sospechosamente alto:** buscá duplicados, columnas que revelan la respuesta o preprocesamiento ajustado antes del corte.
+
+### Practicá antes de los ejercicios
+
+1. Una grilla de 4 × 3 valores con 5 folds, ¿cuántos entrenamientos hace con `refit=True`?
+2. Mirás el test, cambiás una feature y volvés a medir. ¿Qué es ahora ese conjunto?
+3. ¿Por qué `best_score_` suele ser optimista?
+4. ¿Qué tiene de malo escalar `X` completo antes de `cross_val_score`?
+
+**Respuestas**
+
+1. `12 × 5 + 1 = 61`.
+2. Un conjunto de validación: ya participó en una decisión.
+3. Porque es el máximo entre varias estimaciones con ruido.
+4. La media y el desvío incluyen las filas de validación de cada fold: es leakage.
+
+### Ideas para llevarte
+
+- Train aprende, validación elige, test informa.
+- La CV promedia varios cortes y muestra la dispersión.
+- Todo preprocesamiento que aprende de los datos va dentro del `Pipeline`.
+- El mejor puntaje de una búsqueda no es una evaluación independiente.
+- No hay modelo ganador por defecto.
 
 ## 📖 Definiciones y características
 
@@ -68,7 +218,7 @@ El tema moderno que vivía como complemento dentro de esta clase ahora tiene cla
 
 ## 🧪 Ejercicios
 
-**1.** **Hold-out vs CV.** Sobre `breast_cancer`, comparar el score de un único `train_test_split` (varios `random_state`) vs `cross_val_score(cv=5)`. Mostrar que el hold-out varía ±0.03 entre seeds, CV mucho menos.
+**1.** **Hold-out vs CV.** Sobre `breast_cancer`, comparar el score de un único `train_test_split` (varios `random_state`) vs `cross_val_score(cv=5)`. Mostrar cuánto cambia el hold-out entre seeds y compararlo con el promedio de la CV.
 
 **2.** **StratifiedKFold.** Con un target desbalanceado 90/10, comparar `KFold` vs `StratifiedKFold` mirando la proporción de la clase minoritaria en cada fold.
 
@@ -114,7 +264,7 @@ Porque te recuerda no quedarte con un solo modelo "favorito". Para cualquier dat
 
 **❓ ¿Puedo usar `cross_val_score` y después GridSearch sobre el mismo set?**
 
-Sí, pero entendé que estás haciendo CV anidada implícita. Lo correcto cuando querés **estimar la performance del proceso de tuning**: `cross_val_score(GridSearchCV(...), X_train, y_train, cv=outer_cv)`. CV externa evalúa, CV interna tunea. Caro pero honesto.
+Sí, pero eso no es CV anidada: el puntaje de la configuración elegida tiende a ser optimista. Lo correcto cuando querés **estimar la performance del proceso de tuning**: `cross_val_score(GridSearchCV(...), X_train, y_train, cv=outer_cv)`. CV externa evalúa, CV interna tunea. Caro pero honesto.
 
 ## 🔗 Referencias
 

@@ -37,6 +37,135 @@ El tema moderno que antes vivía como complemento dentro de esta clase ahora tie
 
 - 👉 [Clase 058 — Optuna y HPO bayesiano dedicado](../058-optuna-bayesian-hpo-dedicado/README.md)
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Parámetro | Número que el modelo aprende en `fit`, como un peso. |
+| Hiperparámetro | Número que fijás antes de `fit`, como `C` en una SVM. |
+| Fold | Una de las partes en que se divide el train para validar. |
+| Candidato | Una combinación concreta de hiperparámetros. |
+| Score de CV | Promedio de la métrica en los folds de validación. |
+
+**Recorrido de la lección:** el problema → grilla a mano → grilla en código → búsqueda aleatoria → fugas de información → diagnóstico → práctica.
+
+### El problema y la intuición
+
+Un mismo algoritmo puede rendir muy bien o muy mal según cómo lo configures. Probar valores sueltos y quedarte con el que "se ve mejor" en test tiene dos fallas: no sabés qué dejaste sin probar y, además, terminás ajustando el modelo al test.
+
+Pensá en una radio con dos perillas. **Grid search** marca posiciones fijas en cada perilla y prueba todos los cruces. **Randomized search** prueba posiciones al azar dentro de un rango. En los dos casos, el "oído" que juzga cada posición es la validación cruzada sobre el train.
+
+### El mecanismo, con números chicos
+
+Supongamos 2 valores de `C`, 2 de `gamma` y 3 folds. Hay `2 × 2 = 4` candidatos y `4 × 3 = 12` entrenamientos. Estos son scores inventados solo para seguir la cuenta:
+
+| Candidato | Fold 1 | Fold 2 | Fold 3 | Promedio |
+|---|---|---|---|---|
+| A | 0.80 | 0.82 | 0.84 | 0.82 |
+| B | 0.90 | 0.88 | 0.86 | 0.88 |
+| C | 0.95 | 0.75 | 0.85 | 0.85 |
+| D | 0.84 | 0.84 | 0.87 | 0.85 |
+
+Gana **B** por promedio. Con `refit=True` se hace un entrenamiento más, el número 13, con B sobre todo el train. Mirá además C y D: mismo promedio, pero C varía mucho más entre folds.
+
+El costo crece multiplicando. Cinco hiperparámetros con 6 valores cada uno son `6⁵ = 7.776` candidatos; con 5 folds, `38.880` entrenamientos.
+
+### Grid search en código
+
+```python
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=42)   # el test se aparta ya
+
+modelo = make_pipeline(StandardScaler(), SVC())          # el escalado viaja con el modelo
+cv = StratifiedKFold(5, shuffle=True, random_state=42)   # mismos folds para comparar
+grilla = {"svc__C": [0.1, 1, 10], "svc__gamma": [0.001, 0.01, 0.1]}
+
+busqueda = GridSearchCV(modelo, grilla, cv=cv).fit(X_train, y_train)
+print(busqueda.best_params_)
+print(round(busqueda.best_score_, 4))
+print(busqueda.cv_results_["mean_test_score"].reshape(3, 3).round(3))
+print(round(busqueda.cv_results_["std_test_score"][busqueda.best_index_], 4))
+```
+
+Son 9 candidatos y 45 entrenamientos, más el reentrenamiento final.
+
+![Mapa de accuracy media de validación cruzada para las nueve combinaciones de C y gamma](img/grilla-cv.svg)
+
+El mejor promedio es 0.9742, con `C = 10` y `gamma = 0.001`. La desviación entre folds del ganador es 0.0087, así que las celdas que quedan a pocas milésimas son prácticamente un empate. Además, el ganador está en el **borde** de la grilla: conviene ampliar el rango (`C = 100`, `gamma = 0.0001`) antes de dar la búsqueda por cerrada.
+
+### Búsqueda aleatoria con el mismo presupuesto
+
+```python
+from scipy.stats import loguniform
+from sklearn.model_selection import RandomizedSearchCV
+
+rangos = {"svc__C": loguniform(1e-2, 1e3),       # uniforme en el exponente
+          "svc__gamma": loguniform(1e-4, 1e0)}
+azar = RandomizedSearchCV(modelo, rangos, n_iter=9, cv=cv,
+                          random_state=42).fit(X_train, y_train)
+print(round(azar.best_params_["svc__C"], 1), round(azar.best_params_["svc__gamma"], 5))
+print(round(azar.best_score_, 4))
+```
+
+Con 9 candidatos, igual que la grilla, el azar obtiene 0.9695, un poco **menos** que 0.9742. No está garantizado que gane. Su ventaja es otra: la grilla probó solo 3 valores distintos de cada hiperparámetro y el azar probó 9.
+
+![Puntos probados por grid search y por randomized search en escala logarítmica](img/grid-vs-random.svg)
+
+Si un hiperparámetro casi no influye, la grilla gasta entrenamientos repitiendo los mismos pocos valores del que sí importa. Se usa `loguniform` porque pasar de 0.001 a 0.01 es un cambio tan grande como pasar de 0.1 a 1.
+
+Sobre la regla de los "60 intentos": si cada intento es independiente, la probabilidad de que al menos uno caiga en el 5 % mejor del espacio muestreado es `1 − 0.95⁶⁰ ≈ 0.954`. Habla del espacio que **vos definiste**: si el rango está mal elegido, no te salva.
+
+### Evaluar una sola vez
+
+```python
+print(round(busqueda.score(X_test, y_test), 4))   # se mira al final, una vez
+```
+
+Da 0.979. No uses este número para volver a ajustar la grilla: dejaría de ser una estimación honesta. Y `best_score_` suele ser algo optimista, porque es el máximo entre varios candidatos medidos en los mismos folds. Para estimar el procedimiento completo se usa validación cruzada anidada.
+
+### Diagnóstico y cuándo usar cada una
+
+- **El mejor valor cae en un borde:** extendé el rango.
+- **Todos los candidatos empatan:** ese hiperparámetro no mueve la métrica; revisá features o modelo.
+- **Train muy alto y validación baja** (pedí `return_train_score=True`): hay overfitting.
+- **Preprocesaste antes de la búsqueda:** el fold de validación influyó en la media o la imputación. Meté el paso en el `Pipeline`.
+- **Usá grid** con pocos valores discretos; **random** con rangos continuos o muchas dimensiones.
+- **No busques** todavía si no tenés un baseline ni una métrica elegida.
+
+Ninguna de las dos aprende de los intentos anteriores. La **clase 058** agrega justamente eso con Optuna.
+
+### Practicá antes de los ejercicios
+
+1. ¿Cuántos entrenamientos hace una grilla de `4 × 5` con `cv=3` y `refit=True`?
+2. ¿Por qué el scaler va dentro del `Pipeline`?
+3. Si el mejor `C` es el mayor de la lista, ¿qué hacés?
+4. ¿Por qué no se elige el candidato mirando el test?
+
+**Respuestas**
+
+1. `4 × 5 × 3 = 60`, más 1 reentrenamiento: **61**.
+2. Para que en cada fold se ajuste solo con la parte de entrenamiento.
+3. Ampliar el rango hacia arriba y volver a buscar con CV.
+4. Porque el test pasaría a ser parte del ajuste y su score saldría optimista.
+
+### Ideas para llevarte
+
+- Buscar es proponer candidatos y juzgarlos con CV sobre el train.
+- La grilla es exhaustiva solo dentro de lo que escribiste.
+- El azar explora más valores distintos por hiperparámetro.
+- El preprocesamiento aprendido va dentro del `Pipeline`.
+- El test se usa al final y una sola vez.
+
 ## 📖 Definiciones y características
 
 **Hiperparámetro**
@@ -80,13 +209,13 @@ El tema moderno que antes vivía como complemento dentro de esta clase ahora tie
 
 **4.** **Inspección de `cv_results_`.** Cargá `search.cv_results_` en un DataFrame, ordenalo por `mean_test_score` y plotteá score vs `n_estimators`. ¿Hay meseta? ¿Vale subir más?
 
-**5.** **Optuna sobre el mismo problema.** Repetí el ej. 2 pero con Optuna (`n_trials=30`, `TPESampler`, `MedianPruner`). Compará score final y tiempo con `RandomizedSearchCV`. Mostrá `study.best_params` y un plot de `optuna.visualization.plot_optimization_history`.
+**5.** **Optuna sobre el mismo problema.** Repetí el ej. 2 pero con Optuna (`n_trials=30`, `TPESampler`, `MedianPruner`). Compará score final y tiempo con `RandomizedSearchCV`. Mostrá `study.best_params` y un plot de `optuna.visualization.plot_optimization_history`. (Optuna se explica en la clase 058; este ejercicio es un adelanto.)
 
 ## 📝 Homework verificable
 
 Notebook que: (a) baseline con `RandomForestRegressor` sin tunear; (b) `GridSearchCV` con grid chico (≤27 combos); (c) `RandomizedSearchCV` con `n_iter=30` y distribuciones log; (d) Optuna con `n_trials=30` y `MedianPruner`; (e) tabla comparativa con RMSE en test, tiempo de búsqueda y mejor combinación de cada método.
 
-**Criterio de aceptación:** los tres métodos (grid/random/Optuna) mejoran sobre el baseline. La tabla final tiene RMSE_test, segundos y `best_params`. El `Pipeline` se usa en todos para evitar leakage del scaler.
+**Criterio de aceptación:** los tres métodos (grid/random/Optuna) se comparan contra el baseline; si alguno no lo mejora, se informa y se discute por qué. La tabla final tiene RMSE_test, segundos y `best_params`. El `Pipeline` se usa en todos para evitar leakage del scaler.
 
 ## ⚠️ Errores comunes
 
@@ -106,7 +235,7 @@ Regla de bolsillo: **espacio chico y discreto (≤50 combos)** → Grid, te aseg
 
 **❓ ¿Cuántos `n_iter` en RandomizedSearchCV?**
 
-Bergstra & Bengio (2012) mostraron que **60 trials random** alcanzan el top-5% del espacio con probabilidad >95% si pocos hparams dominan. Empezá con 30-60 y subí si `cv_results_` muestra que el top-N todavía mejora.
+Bergstra & Bengio (2012) mostraron que la búsqueda aleatoria rinde bien cuando pocos hparams dominan. Además, por probabilidad básica, con **60 trials independientes** hay más de 95% de chance de que al menos uno caiga en el 5% mejor del espacio que definiste. Empezá con 30-60 y subí si `cv_results_` muestra que el top-N todavía mejora.
 
 **❓ ¿`n_jobs=-1` en el search o en el modelo?**
 

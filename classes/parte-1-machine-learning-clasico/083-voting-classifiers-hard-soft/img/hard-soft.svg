@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="335" viewBox="0 0 720 335">
+<title>Voto hard frente a voto soft</title>
+<rect x="0.0" y="0.0" width="720.0" height="335.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Las mismas probabilidades, dos formas de votar</text>
+<line x1="70.0" y1="275.0" x2="410.0" y2="275.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="55.0" x2="70.0" y2="275.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="275.0" x2="410.0" y2="275.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="64.0" y="279.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.0</text>
+<line x1="70.0" y1="165.0" x2="410.0" y2="165.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="64.0" y="169.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.5</text>
+<line x1="70.0" y1="55.0" x2="410.0" y2="55.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="64.0" y="59.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1.0</text>
+<rect x="121.0" y="176.0" width="55.0" height="99.0" fill="#d9730d" stroke="none"/>
+<text x="148.0" y="170.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.45</text>
+<text x="148.0" y="293.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">modelo A</text>
+<rect x="206.0" y="176.0" width="55.0" height="99.0" fill="#d9730d" stroke="none"/>
+<text x="233.0" y="170.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.45</text>
+<text x="233.0" y="293.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">modelo B</text>
+<rect x="291.0" y="77.0" width="55.0" height="198.0" fill="#0969da" stroke="none"/>
+<text x="318.0" y="71.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.90</text>
+<text x="318.0" y="293.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">modelo C</text>
+<rect x="450.0" y="80.0" width="245.0" height="70.0" fill="#f6f8fa" stroke="#d9730d"/>
+<text x="572.0" y="108.0" font-family="Arial" font-size="15" fill="#d9730d" text-anchor="middle" font-weight="bold">Hard: clase 0</text>
+<text x="572.0" y="132.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2 votos por la 0, 1 voto por la 1</text>
+<rect x="450.0" y="180.0" width="245.0" height="70.0" fill="#f6f8fa" stroke="#0969da"/>
+<text x="572.0" y="208.0" font-family="Arial" font-size="15" fill="#0969da" text-anchor="middle" font-weight="bold">Soft: clase 1</text>
+<text x="572.0" y="232.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">promedio = 0.60 &gt; 0.50</text>
+<text x="360.0" y="320.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Barras: probabilidad de la clase 1. La línea del medio es el umbral 0.5.</text>
+</svg>

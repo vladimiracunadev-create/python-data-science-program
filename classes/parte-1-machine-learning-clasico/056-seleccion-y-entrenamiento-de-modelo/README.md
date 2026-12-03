@@ -14,7 +14,7 @@ Que el alumno entrene varios modelos baseline sobre un dataset de regresión (el
 
 Al finalizar la clase, el alumno podrá:
 
-1. **Entrenar baselines** (`LinearRegression`, `DecisionTreeRegressor`, `RandomForestRegressor`) sobre el `X_prepared` del pipeline de la clase anterior.
+1. **Entrenar baselines** (`LinearRegression`, `DecisionTreeRegressor`, `RandomForestRegressor`) sobre `X` e `y` de `load_diabetes`.
 2. **Evaluar con `cross_val_score`** usando K-Fold y `scoring='neg_root_mean_squared_error'` en vez de un solo train/test.
 3. **Leer learning curves** para diagnosticar bias vs varianza (underfitting vs overfitting).
 4. **Comparar modelos** con media ± desvío de los folds y decidir cuál merece HPO.
@@ -32,10 +32,153 @@ Al finalizar la clase, el alumno podrá:
 | 6 | `validation_curve` — score vs un hiperparámetro | Antesala del grid search de la clase siguiente. |
 | 7 | Decidir cuándo pasar a HPO vs cuándo seguir feature-engineering | Criterio de corte; evita el agujero del tuning prematuro. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Baseline | Referencia simple que cualquier modelo debe superar. |
+| Error de train | Error sobre las mismas filas usadas para ajustar. |
+| Error de CV | Promedio del error sobre filas que cada modelo no vio. |
+| Folds pareados | Comparar dos modelos sobre exactamente las mismas particiones. |
+| Learning curve | Error de train y validación según la cantidad de filas. |
+
+**Recorrido de la lección:** el problema → comparación a mano → cuatro candidatos → comparación fold a fold → learning curves → decisión → práctica.
+
+### 1. El problema
+
+Hay muchos algoritmos y tiempo limitado. Antes de ajustar hiperparámetros conviene saber **cuáles merecen** ese esfuerzo. Es como una audición: todos tocan la misma pieza, en las mismas condiciones, antes de decidir a quién se le dan clases.
+
+### 2. Un ejemplo a mano
+
+RMSE de dos modelos en tres folds:
+
+| Fold | Modelo A | Modelo B | B − A |
+|---|---|---|---|
+| 1 | 50 | 48 | −2 |
+| 2 | 60 | 63 | +3 |
+| 3 | 55 | 57 | +2 |
+| Media | 55 | 56 | +1 |
+
+A tiene menor media, pero B gana en el fold 1. Los dos suben y bajan juntos: el fold 2 es difícil para ambos. Por eso se mira la **diferencia fold a fold**, que descuenta la dificultad común.
+
+### 3. Cuatro candidatos
+
+Usamos `load_diabetes` (442 filas, incluido en scikit-learn). El objetivo es una medida de progresión de la enfermedad, no dinero.
+
+```python
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.dummy import DummyRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.tree import DecisionTreeRegressor
+
+X, y = load_diabetes(return_X_y=True)
+modelos = {"media": DummyRegressor(),
+           "lineal": LinearRegression(),
+           "árbol": DecisionTreeRegressor(random_state=42),
+           "random forest": RandomForestRegressor(n_estimators=100, random_state=42)}
+cv = KFold(n_splits=10, shuffle=True, random_state=42)   # los mismos folds para todos
+
+resultados = {}
+for nombre, m in modelos.items():
+    train = root_mean_squared_error(y, m.fit(X, y).predict(X))
+    s = -cross_val_score(m, X, y, cv=cv, scoring="neg_root_mean_squared_error")
+    resultados[nombre] = s
+    print(f"{nombre:14s} train {train:5.1f}   CV {s.mean():5.1f} ± {s.std():.1f}")
+```
+
+| Modelo | RMSE train | RMSE CV | Lectura |
+|---|---|---|---|
+| Media | 77.0 | 77.0 ± 6.1 | El piso a superar |
+| Lineal | 53.5 | 54.9 ± 3.7 | Train y CV cercanos |
+| Árbol sin límite | 0.0 | 83.6 ± 6.4 | Memoriza; peor que la media |
+| Random forest | 21.8 | 58.1 ± 5.2 | Gran brecha: sobreajusta |
+
+Dos lecciones. El árbol tiene error de train cero y, en datos no vistos, es el peor. Y el modelo más complejo **no** ganó: acá el lineal supera al bosque con sus valores por defecto. Eso no prueba que haya un error en tus features; con pocas filas y relaciones cercanas a lineales, es un resultado posible y normal.
+
+### 4. ¿La diferencia es consistente?
+
+```python
+dif = resultados["random forest"] - resultados["lineal"]   # fold contra fold
+print(dif.round(1))
+print(f"diferencia media {dif.mean():.1f}; el bosque gana en {(dif < 0).sum()} de 10 folds")
+```
+
+![RMSE por fold de la regresión lineal y del random forest sobre las mismas diez particiones](img/folds-pareados.svg)
+
+Una diferencia positiva significa que el bosque erró más. Gana en 3 de los 10 folds (uno de ellos por menos de 0.05) y en promedio pierde por 3.2 puntos. Es evidencia a favor del lineal, no una prueba definitiva: los folds comparten datos de entrenamiento y otra semilla daría otros números. Cuando dos modelos quedan cerca, repetí la CV (`RepeatedKFold`) o preferí el más simple.
+
+Fijar el mismo objeto `cv` para todos es lo que permite esta comparación.
+
+### 5. Learning curves: ¿qué le falta a cada uno?
+
+```python
+from sklearn.model_selection import learning_curve
+
+for nombre in ("lineal", "random forest"):
+    tam, tr, va = learning_curve(modelos[nombre], X, y, cv=cv, train_sizes=[0.15, 0.4, 1.0],
+                                 scoring="neg_root_mean_squared_error",
+                                 shuffle=True, random_state=42)
+    for n, a, b in zip(tam, -tr.mean(axis=1), -va.mean(axis=1)):
+        print(f"{nombre:14s} n={n:3d}  train {a:5.1f}  validación {b:5.1f}")
+```
+
+![Curvas de aprendizaje de la regresión lineal y del random forest: error de train y de validación según la cantidad de filas](img/curvas.svg)
+
+| Modelo | Train (397 filas) | Validación (397 filas) | Diagnóstico |
+|---|---|---|---|
+| Lineal | 53.4 | 54.9 | Curvas juntas: más filas del mismo tipo aportarían poco |
+| Random forest | 21.8 | 58.5 | Brecha grande: variance alta |
+
+La validación del bosque con 397 filas (58.5) difiere un poco del 58.1 anterior: `learning_curve` con `shuffle=True` reordena las filas de train, y el bosque es sensible a ese orden.
+
+Para el **lineal**, mejorar probablemente pida features nuevas o transformaciones. "Probablemente", porque parte del error puede ser ruido que ninguna feature disponible explique. Para el **bosque**, lo natural es frenar la complejidad (`min_samples_leaf`, `max_features`); más datos también podría ayudar, aunque en el último tramo la validación casi no se mueve.
+
+### 6. Decidir
+
+1. Descartá lo que no supera claramente al baseline.
+2. Compará CV con la misma métrica y los mismos folds; el train sirve solo para diagnosticar.
+3. Considerá también tiempo de entrenamiento, latencia e interpretabilidad.
+4. Pasá a tuning **dos o tres** candidatos, no solo el ganador por defecto: un bosque sin ajustar puede mejorar bastante.
+5. Guardá el modelo con `joblib` junto con la versión de las librerías. Cargá solo archivos de confianza: abrirlos puede ejecutar código.
+
+El preprocesamiento que aprende de los datos va dentro del `Pipeline` que le pasás a la CV; preparar todo de antemano y reutilizar esa matriz filtra información entre folds.
+
+**Cuándo no alcanza esto:** si hay grupos repetidos o fechas, elegí el splitter adecuado (clases 052 y 053). Y no midas el test para elegir entre candidatos.
+
+En la **clase 057** buscamos hiperparámetros para los modelos que quedaron en carrera.
+
+### Practicá antes de los ejercicios
+
+1. `cross_val_score` devuelve `-54.9` con `neg_root_mean_squared_error`. ¿Cuál es el RMSE?
+2. Train 0 y CV 83.6: ¿qué diagnosticás?
+3. ¿Por qué usar los mismos folds para ambos modelos?
+4. ¿Qué probás primero si train y validación son altos y casi iguales?
+
+**Respuestas**
+
+1. 54.9. El signo se invierte porque en sklearn un score mayor es mejor.
+2. Overfitting severo.
+3. Para que la diferencia refleje a los modelos y no qué filas le tocaron a cada uno.
+4. Mejores features o un modelo más expresivo, sin descartar que sea ruido.
+
+### Ideas para llevarte
+
+- Siempre empezá con un baseline.
+- El error de train no sirve para elegir.
+- Mirá media, dispersión y diferencia fold a fold.
+- La learning curve orienta el siguiente paso.
+- Más complejo no significa mejor.
+
 ## 📖 Definiciones y características
 
 **Baseline model**
-: Modelo simple (lineal, árbol corto, dummy) contra el cual se compara cualquier modelo más complejo. Si un Random Forest no le gana al `LinearRegression` por margen claro, el feature engineering está fallando — no el modelo.
+: Modelo simple (lineal, árbol corto, dummy) contra el cual se compara cualquier modelo más complejo. Que un Random Forest no le gane a `LinearRegression` es un resultado posible: no prueba por sí solo que fallen las features.
 
 **`cross_val_score(estimator, X, y, cv, scoring)`**
 : Entrena `cv` veces sobre folds disjuntos y devuelve un array de scores. En sklearn, **scoring siempre es "más alto es mejor"** — por eso para RMSE se usa `neg_root_mean_squared_error` (negado) y después se invierte el signo.
@@ -57,25 +200,25 @@ Al finalizar la clase, el alumno podrá:
 
 ## 📂 Dataset / recursos
 
-El notebook usa el dataset **Diabetes** de scikit-learn (`load_diabetes`) — un problema de regresión que viene incluido en la librería, **sin descargas ni conexión**. Conceptualmente equivale al flujo de California Housing de las clases 049-050 (mismo objetivo: comparar modelos baseline de regresión con un `X`/`y` ya preparado); se eligió `load_diabetes` para que la clase sea 100 % autocontenida y ejecutable offline.
+El notebook usa el dataset **Diabetes** de scikit-learn (`load_diabetes`) — un problema de regresión que viene incluido en la librería, **sin descargas ni conexión**. Conceptualmente equivale al flujo de California Housing de las clases 054-055 (mismo objetivo: comparar modelos baseline de regresión con un `X`/`y` ya preparado); se eligió `load_diabetes` para que la clase sea 100 % autocontenida y ejecutable offline.
 
 ## 🧪 Ejercicios
 
-**1.** **Baseline lineal.** Entrená `LinearRegression()` sobre `X_prepared`, predecí sobre los primeros 5 ejemplos, compará con los `y` reales. Calculá RMSE sobre todo el train. Esperá algo en el orden de **~68k USD**.
+**1.** **Baseline lineal.** Entrená `LinearRegression()` sobre `X`, predecí sobre los primeros 5 ejemplos, compará con los `y` reales. Calculá RMSE sobre todo el train. Esperá un valor cercano a **53.5** (unidades del target, no dinero).
 
 **2.** **Árbol que memoriza.** Entrená `DecisionTreeRegressor(random_state=42)` sin restringir profundidad. Calculá RMSE sobre train. Vas a obtener **0** (o casi). Discutí en una celda markdown por qué eso **no** significa que el modelo sea bueno.
 
 **3.** **Cross-validation honesto.** Corré `cross_val_score(tree, X_prepared, y, scoring='neg_root_mean_squared_error', cv=10)`. Reportá media y desvío del RMSE (recordá negar el signo). Compará con el lineal evaluado con el mismo `cv=10`.
 
-**4.** **Random Forest.** Entrená `RandomForestRegressor(n_estimators=100, random_state=42)` y evaluá con CV de 10 folds. Esperá que la media baje a **~50k USD**. Hacé una tabla markdown con los 3 modelos: media ± desvío.
+**4.** **Random Forest.** Entrená `RandomForestRegressor(n_estimators=100, random_state=42)` y evaluá con CV de 10 folds. Con `cv=10` esperá cerca de **58**, peor que el lineal (cerca de **54**). Hacé una tabla markdown con los 3 modelos: media ± desvío.
 
 **5.** **Learning curve.** Usá `sklearn.model_selection.learning_curve` sobre el Random Forest con `train_sizes=np.linspace(0.1, 1.0, 5)`. Plotteá train_score y val_score vs tamaño. Diagnosticá: ¿alta varianza, alto bias, o convergencia?
 
 ## 📝 Homework verificable
 
-Notebook que: (a) entrene los 3 baselines sobre `X_prepared`; (b) corra CV de 10 folds para cada uno y guarde los arrays de scores; (c) genere una tabla comparativa con `RMSE media`, `RMSE desvío`, `tiempo de fit`; (d) elija el modelo más prometedor con justificación de 3 líneas en markdown; (e) plottee la learning curve del elegido; (f) serialice el modelo entrenado en `models/modelo_baseline.pkl` con `joblib.dump`.
+Notebook que: (a) entrene los 3 baselines sobre `X`; (b) corra CV de 10 folds para cada uno y guarde los arrays de scores; (c) genere una tabla comparativa con `RMSE media`, `RMSE desvío`, `tiempo de fit`; (d) elija el modelo más prometedor con justificación de 3 líneas en markdown; (e) plottee la learning curve del elegido; (f) serialice el modelo entrenado en `models/modelo_baseline.pkl` con `joblib.dump`.
 
-**Criterio de aceptación:** El Random Forest aparece con RMSE-CV menor al lineal y al árbol pelado. El archivo `.pkl` se puede recargar con `joblib.load` y predice sin errores sobre los primeros 5 ejemplos de `X_prepared`.
+**Criterio de aceptación:** El árbol sin límite aparece con RMSE-CV peor que el lineal y el Random Forest, y la elección se justifica con RMSE-CV (con estos datos gana el lineal). El archivo `.pkl` se puede recargar con `joblib.load` y predice sin errores sobre los primeros 5 ejemplos de `X`.
 
 ## ⚠️ Errores comunes
 

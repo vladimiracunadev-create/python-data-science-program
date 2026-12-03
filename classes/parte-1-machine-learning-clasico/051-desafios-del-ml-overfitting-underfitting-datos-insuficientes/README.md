@@ -17,7 +17,7 @@ Al finalizar la clase, el alumno podrá:
 2. **Diagnosticar** cuál de los seis desafíos de Géron está rompiendo un pipeline concreto.
 3. **Aplicar regularización** (L1/L2, reducir capacidad del modelo, más datos) como contramedida al overfitting.
 4. **Detectar sampling bias y data snooping bias** antes de medir performance.
-5. **Justificar** por qué "más datos" suele ganarle a "modelo más complejo" (Banko & Brill 2001 / "The Unreasonable Effectiveness of Data").
+5. **Justificar** cuándo "más datos" puede ganarle a "modelo más complejo" (Banko & Brill 2001 / "The Unreasonable Effectiveness of Data").
 
 ## 🗺️ Temas
 
@@ -30,6 +30,159 @@ Al finalizar la clase, el alumno podrá:
 | 5 | Overfitting | El modelo aprendió el ruido del train. Bajo bias, alta variance. |
 | 6 | Underfitting | El modelo es demasiado rígido para captar la señal. Alto bias, baja variance. |
 | 7 | Regularización (L1/L2, early stopping, dropout) | Solución estándar al overfitting cuando no se puede agregar más datos. |
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Señal | La relación real que querés aprender. |
+| Ruido | La parte de `y` que las features no explican. |
+| Capacidad | Cuán complicadas pueden ser las formas que el modelo dibuja. |
+| Validación | Datos que no se usan para ajustar y sirven para comparar opciones. |
+| RMSE | Tamaño típico del error, en las unidades de `y`; más bajo es mejor. |
+| Regularización | Penalizar la complejidad para que el modelo no persiga el ruido. |
+
+**Recorrido de la lección:** el problema → analogía → ejemplo a mano → tres capacidades → más datos → regularización → diagnóstico → práctica.
+
+### 1. El problema
+
+Un proyecto puede fallar por los **datos** (pocos, no representativos, con errores, o con features que no informan) o por el **modelo** (demasiado flexible o demasiado rígido). El síntoma suele ser el mismo, "predice mal", pero el remedio es distinto. Si no diagnosticás primero, podés pasar semanas juntando datos para un problema que no se arregla con datos.
+
+### 2. La intuición
+
+Tres estudiantes preparan un examen con una guía de ejercicios resueltos:
+
+- Uno aprende solo "la respuesta suele ser positiva": falla en la guía y en el examen (**underfitting**).
+- Otro memoriza cada respuesta, incluidas las erratas: perfecto en la guía, mal en el examen (**overfitting**).
+- El tercero aprende el método: comete algún error en ambos, pero parecido.
+
+### 3. Un ejemplo a mano
+
+Tres datos de entrenamiento: `(1, 1)`, `(2, 2)`, `(3, 2)`.
+
+| Modelo | Predicción en 1, 2, 3 | MSE de train | Predicción en `x = 4` |
+|---|---|---|---|
+| Recta `ŷ = 0.5x + 0.667` | 1.17, 1.67, 2.17 | 0.056 | 2.67 |
+| Parábola `ŷ = −0.5x² + 2.5x − 1` | 1, 2, 2 | 0 | 1 |
+
+La parábola pasa exactamente por los tres puntos. Si el cuarto dato real resulta ser `(4, 3)`, la recta se equivoca por 0.33 y la parábola por 2. Un error de train igual a cero no certificaba nada. (Con otro cuarto dato podría ganar la parábola: por eso se mide con varios datos nuevos, no con uno.)
+
+### 4. Tres capacidades sobre los mismos datos
+
+Generamos `y = sin(x) + ruido`, con 30 filas para entrenar y 1.000 nuevas para validar. El grado del polinomio controla la capacidad.
+
+```python
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import root_mean_squared_error as rmse
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+def datos(n, semilla):
+    rng = np.random.default_rng(semilla)
+    x = rng.uniform(-3, 3, (n, 1))
+    return x, np.sin(x[:, 0]) + rng.normal(0, 0.3, n)   # señal + ruido (desvío 0.3)
+
+def modelo(grado):
+    return make_pipeline(PolynomialFeatures(grado, include_bias=False),
+                         StandardScaler(), LinearRegression())
+
+X_tr, y_tr = datos(30, 1)
+X_val, y_val = datos(1000, 2)    # datos nuevos del mismo fenómeno
+
+for grado in (1, 3, 15):
+    m = modelo(grado).fit(X_tr, y_tr)
+    print(f"grado {grado:2d}  train {rmse(y_tr, m.predict(X_tr)):.2f}  "
+          f"validación {rmse(y_val, m.predict(X_val)):.2f}")
+```
+
+![Ajustes polinomiales de grado 1, 3 y 15 sobre 30 puntos: la recta no capta la curva, el grado 3 sí y el grado 15 oscila](img/capacidad.svg)
+
+| Grado | RMSE train | RMSE validación | Diagnóstico |
+|---|---|---|---|
+| 1 | 0.46 | 0.51 | Los dos altos y parecidos: underfitting |
+| 3 | 0.25 | 0.30 | Los dos bajos y cercanos: buen ajuste |
+| 15 | 0.19 | 10.19 | Train bajísimo y validación disparada: overfitting |
+
+El ruido tiene desvío 0.3: esperar un error en datos nuevos mucho menor que eso no tiene sentido. El grado 15 consigue 0.19 en train justamente porque copia parte del ruido. El error de train, solo, nunca delata el problema: en teoría no empeora al subir el grado.
+
+**Bias y variance** son los nombres de estas dos fallas: el grado 1 se equivoca de forma sistemática (bias alto); el grado 15 cambia muchísimo según qué 30 puntos le tocaron (variance alta). En error cuadrático, el error esperado es `bias² + variance + ruido irreducible`.
+
+### 5. Qué hacen más datos
+
+El mismo grado 15, sin tocar nada, con más filas:
+
+```python
+for n in (30, 100, 1000):
+    X_n, y_n = datos(n, 1)
+    m = modelo(15).fit(X_n, y_n)
+    print(f"n={n:4d}  train {rmse(y_n, m.predict(X_n)):.2f}  "
+          f"validación {rmse(y_val, m.predict(X_val)):.2f}")
+```
+
+![Error de train y de validación del polinomio de grado 15 a medida que crece la cantidad de filas](img/mas-datos.svg)
+
+La validación pasa de 10.19 a 0.44 y a 0.30, mientras el error de train **sube** de 0.19 a 0.31: con más puntos ya no puede memorizarlos. Más datos ataca la variance. Al grado 1, en cambio, no lo salvan: una recta sigue siendo recta con un millón de filas.
+
+### 6. Regularizar sin conseguir más datos
+
+`Ridge` agrega al costo `alpha` por la suma de los coeficientes al cuadrado. Se escala antes para que la penalización sea comparable entre columnas.
+
+```python
+from sklearn.linear_model import Ridge
+
+for alpha in (0.0001, 0.01, 1, 100):
+    m = make_pipeline(PolynomialFeatures(15, include_bias=False),
+                      StandardScaler(), Ridge(alpha=alpha)).fit(X_tr, y_tr)
+    print(f"alpha={alpha:<7}  train {rmse(y_tr, m.predict(X_tr)):.2f}  "
+          f"validación {rmse(y_val, m.predict(X_val)):.2f}")
+```
+
+| `alpha` | Train | Validación | Lectura |
+|---|---|---|---|
+| 0.0001 | 0.21 | 0.54 | Casi sin freno |
+| 0.01 | 0.23 | 0.33 | Buen equilibrio |
+| 1 | 0.26 | 0.36 | Algo rígido |
+| 100 | 0.64 | 0.68 | Demasiado freno: underfitting |
+
+Regularizar no es "cuanto más, mejor". `alpha` es un hiperparámetro y se elige con validación, nunca con el test. Como acá usamos la validación para elegir, para reportar un número final haría falta un test aparte.
+
+### 7. Diagnóstico y cuándo usar cada remedio
+
+| Lo que ves | Probá | No sirve |
+|---|---|---|
+| Train alto y validación alta | Mejores features, más capacidad, menos regularización | Solo juntar filas |
+| Train bajo y validación alta | Más datos, regularizar, simplificar | Subir capacidad |
+| Bien en validación, mal en producción | Revisar representatividad, drift y leakage | Seguir ajustando sobre la misma muestra |
+| Todo mal con cualquier modelo | Revisar etiquetas, errores y si las features informan | Cambiar de algoritmo una y otra vez |
+
+Los problemas de datos se detectan mirándolos: contá faltantes, revisá rangos imposibles y compará la distribución de entrenamiento con la de uso real. Una muestra sesgada **no** se corrige agrandándola con el mismo sesgo.
+
+En la **clase 052** formalizamos cómo separar y rotar los datos para medir todo esto sin engañarnos.
+
+### Practicá antes de los ejercicios
+
+1. Un modelo tiene accuracy 0.62 en train y 0.61 en validación, y el objetivo es 0.90. ¿Qué falla es más probable?
+2. En la tabla de grados, ¿por qué no elegís el grado 15 si tiene el menor error de train?
+3. Entrenaste solo con clientes de una ciudad y desplegás en todo el país. ¿Duplicar los datos de esa ciudad ayuda?
+4. Con `alpha = 100`, ¿qué le pasó a los coeficientes?
+
+**Respuestas**
+
+1. Underfitting, o features que no informan.
+2. Porque lo que importa es el error en datos nuevos: 10.19.
+3. No: reduce el ruido de la estimación, pero la muestra sigue sin representar al país.
+4. Quedaron muy encogidos hacia cero, y el modelo ya no puede seguir la curva.
+
+### Ideas para llevarte
+
+- Compará siempre train contra validación.
+- Overfitting es memorizar ruido; underfitting es no poder seguir la señal.
+- Más datos ayuda contra la variance, no contra el bias.
+- Regularizar cambia un poco de bias por menos variance, en la dosis justa.
+- Ningún modelo compensa datos que no representan el problema.
 
 ## 📖 Definiciones y características
 
@@ -60,7 +213,7 @@ Demos sintéticas con `sklearn.datasets.make_regression` y `make_classification`
 
 ## 🧪 Ejercicios
 
-**1.** **Diagnóstico visual.** Generá un dataset con `make_regression(n_samples=50, noise=20)`. Ajustá `PolynomialFeatures(degree=15) + LinearRegression`. Compará `train_score` y `test_score`. ¿Es overfitting o underfitting? Repetí con `degree=1` sobre datos no lineales.
+**1.** **Diagnóstico visual.** Generá un dataset con `make_regression(n_samples=50, n_features=1, noise=20)`. Ajustá `PolynomialFeatures(degree=15) + LinearRegression`. Compará `train_score` y `test_score`. ¿Es overfitting o underfitting? Repetí con `degree=1` sobre datos no lineales.
 
 **2.** **Learning curve.** Usá `sklearn.model_selection.learning_curve` sobre un dataset. Plotea train_score y val_score vs. tamaño del train. Identificá: (a) si la brecha se cierra con más datos → vale la pena conseguir más, (b) si las dos convergen bajo → modelo demasiado simple.
 
@@ -90,7 +243,7 @@ Notebook que tome `sklearn.datasets.fetch_california_housing`, entrene **tres** 
 
 **❓ ¿Más datos o modelo más complejo?**
 
-**Más datos**, casi siempre. Banko & Brill (2001) mostraron que algoritmos mediocres con mucho dato superan a algoritmos sofisticados con poco. Solo cuando estás bloqueado para conseguir más datos vale la pena pelear con la arquitectura.
+Depende del diagnóstico: más datos ayuda contra el overfitting, no contra el underfitting. Banko & Brill (2001) mostraron que algoritmos mediocres con mucho dato superan a algoritmos sofisticados con poco. Ese resultado viene de una tarea de lenguaje con corpus enormes; no lo tomes como regla general.
 
 **❓ ¿`Ridge` o `Lasso`?**
 

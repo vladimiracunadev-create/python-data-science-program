@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="304" viewBox="0 0 720 304">
+<title>Métricas por subgrupo</title>
+<rect x="0.0" y="0.0" width="720.0" height="304.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El mismo modelo, medido por grupo</text>
+<line x1="40.0" y1="250.0" x2="690.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="135.0" y="52.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">accuracy</text>
+<rect x="55.0" y="117.0" width="46.0" height="133.0" fill="#57606a" stroke="none"/>
+<text x="78.0" y="109.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.806</text>
+<text x="78.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">todos</text>
+<rect x="111.0" y="112.4" width="46.0" height="137.6" fill="#0969da" stroke="none"/>
+<text x="134.0" y="104.4" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.834</text>
+<text x="134.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">A</text>
+<rect x="167.0" y="142.9" width="46.0" height="107.1" fill="#d9730d" stroke="none"/>
+<text x="190.0" y="134.9" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.649</text>
+<text x="190.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">B</text>
+<text x="355.0" y="52.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">TPR (detecta)</text>
+<rect x="275.0" y="119.3" width="46.0" height="130.7" fill="#57606a" stroke="none"/>
+<text x="298.0" y="111.3" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.792</text>
+<text x="298.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">todos</text>
+<rect x="331.0" y="116.2" width="46.0" height="133.8" fill="#0969da" stroke="none"/>
+<text x="354.0" y="108.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.811</text>
+<text x="354.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">A</text>
+<rect x="387.0" y="139.6" width="46.0" height="110.4" fill="#d9730d" stroke="none"/>
+<text x="410.0" y="131.6" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.669</text>
+<text x="410.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">B</text>
+<text x="575.0" y="52.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">FPR (falsas alarmas)</text>
+<rect x="495.0" y="220.1" width="46.0" height="29.9" fill="#57606a" stroke="none"/>
+<text x="518.0" y="212.1" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.181</text>
+<text x="518.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">todos</text>
+<rect x="551.0" y="226.1" width="46.0" height="23.9" fill="#0969da" stroke="none"/>
+<text x="574.0" y="218.1" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.145</text>
+<text x="574.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">A</text>
+<rect x="607.0" y="189.6" width="46.0" height="60.4" fill="#d9730d" stroke="none"/>
+<text x="630.0" y="181.6" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.366</text>
+<text x="630.0" y="267.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">B</text>
+<text x="360.0" y="290.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Casos en test: todos = 2400, A = 2038, B = 362. En FPR, más bajo es mejor.</text>
+</svg>

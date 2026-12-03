@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="185" viewBox="0 0 720 185">
+<title>Ciclo de análisis de errores</title>
+<rect x="0.0" y="0.0" width="720.0" height="185.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El ciclo de análisis de errores</text>
+<rect x="15.0" y="60.0" width="122.0" height="56.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="76.0" y="83.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">1. Medir</text>
+<text x="76.0" y="103.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">out-of-fold</text>
+<line x1="138.0" y1="88.0" x2="156.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="148.8,84.5 156.0,88.0 148.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="157.0" y="60.0" width="122.0" height="56.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="218.0" y="83.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">2. Ubicar</text>
+<text x="218.0" y="103.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">matriz y slices</text>
+<line x1="280.0" y1="88.0" x2="298.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="290.8,84.5 298.0,88.0 290.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="299.0" y="60.0" width="122.0" height="56.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="360.0" y="83.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">3. Mirar</text>
+<text x="360.0" y="103.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">ejemplos</text>
+<line x1="422.0" y1="88.0" x2="440.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="432.8,84.5 440.0,88.0 432.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="441.0" y="60.0" width="122.0" height="56.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="502.0" y="83.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">4. Suponer</text>
+<text x="502.0" y="103.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">una causa</text>
+<line x1="564.0" y1="88.0" x2="582.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="574.8,84.5 582.0,88.0 574.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="583.0" y="60.0" width="122.0" height="56.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="644.0" y="83.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">5. Intervenir</text>
+<text x="644.0" y="103.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">un cambio</text>
+<line x1="644.0" y1="116.0" x2="644.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="644.0" y1="150.0" x2="76.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="76.0" y1="150.0" x2="76.0" y2="118.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="72.5,125.2 76.0,118.0 79.5,125.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="170.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Volver a medir todo: arreglar una confusión puede empeorar otra.</text>
+</svg>

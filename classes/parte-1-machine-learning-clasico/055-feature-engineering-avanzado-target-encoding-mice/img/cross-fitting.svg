@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252">
+<title>Esquema de cross fitting</title>
+<rect x="0.0" y="0.0" width="720.0" height="252.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cross fitting: nadie usa su propia respuesta (3 folds)</text>
+<text x="130.0" y="80.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">codificar bloque 1</text>
+<rect x="145.0" y="55.0" width="175.0" height="40.0" fill="#fff1e5" stroke="#d9730d"/>
+<text x="232.5" y="80.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">recibe el código</text>
+<rect x="330.0" y="55.0" width="175.0" height="40.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="417.5" y="80.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">aporta su y al promedio</text>
+<rect x="515.0" y="55.0" width="175.0" height="40.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="602.5" y="80.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">aporta su y al promedio</text>
+<text x="130.0" y="135.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">codificar bloque 2</text>
+<rect x="145.0" y="110.0" width="175.0" height="40.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="232.5" y="135.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">aporta su y al promedio</text>
+<rect x="330.0" y="110.0" width="175.0" height="40.0" fill="#fff1e5" stroke="#d9730d"/>
+<text x="417.5" y="135.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">recibe el código</text>
+<rect x="515.0" y="110.0" width="175.0" height="40.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="602.5" y="135.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">aporta su y al promedio</text>
+<text x="130.0" y="190.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">codificar bloque 3</text>
+<rect x="145.0" y="165.0" width="175.0" height="40.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="232.5" y="190.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">aporta su y al promedio</text>
+<rect x="330.0" y="165.0" width="175.0" height="40.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="417.5" y="190.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">aporta su y al promedio</text>
+<rect x="515.0" y="165.0" width="175.0" height="40.0" fill="#fff1e5" stroke="#d9730d"/>
+<text x="602.5" y="190.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">recibe el código</text>
+<text x="380.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Para el test se usan los promedios calculados con todo el train.</text>
+</svg>

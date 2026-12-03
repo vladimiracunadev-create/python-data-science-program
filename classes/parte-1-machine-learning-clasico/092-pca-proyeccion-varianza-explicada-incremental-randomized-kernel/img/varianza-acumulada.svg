@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="305" viewBox="0 0 720 305">
+<title>Varianza explicada acumulada</title>
+<rect x="0.0" y="0.0" width="720.0" height="305.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Varianza explicada acumulada (load_digits)</text>
+<line x1="60.0" y1="250.0" x2="690.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="60.0" y1="45.0" x2="60.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="60.0" y1="60.0" x2="690.0" y2="60.0" stroke="#d9730d" stroke-width="1.0"/>
+<line x1="345.5" y1="60.0" x2="345.5" y2="250.0" stroke="#d9730d" stroke-width="1.0"/>
+<polyline points="69.8,220.2 79.7,193.0 89.5,169.4 99.4,152.6 109.2,141.0 119.1,131.2 128.9,122.5 138.8,115.2 148.6,108.5 158.4,102.4 168.3,97.6 178.1,93.1 188.0,89.4 197.8,85.9 207.7,82.9 217.5,80.1 227.3,77.5 237.2,75.0 247.0,73.0 256.9,71.1 266.7,69.4 276.6,67.8 286.4,66.2 296.2,64.8 306.1,63.4 315.9,62.2 325.8,61.1 335.6,60.0 345.5,59.0 355.3,58.2 365.2,57.4 375.0,56.7 384.8,56.1 394.7,55.4 404.5,54.8 414.4,54.2 424.2,53.7 434.1,53.2 443.9,52.8 453.8,52.4 463.6,52.0 473.4,51.7 483.3,51.4 493.1,51.1 503.0,50.8 512.8,50.6 522.7,50.4 532.5,50.3 542.3,50.2 552.2,50.1 562.0,50.0 571.9,50.0 581.7,50.0 591.6,50.0 601.4,50.0 611.2,50.0 621.1,50.0 630.9,50.0 640.8,50.0 650.6,50.0 660.5,50.0 670.3,50.0 680.2,50.0 690.0,50.0" fill="none" stroke="#0969da" stroke-width="2.2"/>
+<circle cx="345.5" cy="59.0" r="5" fill="#d9730d"/>
+<text x="355.5" y="82.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="start">95 % con 29 componentes</text>
+<text x="52.0" y="254.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0%</text>
+<text x="52.0" y="204.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">25%</text>
+<text x="52.0" y="154.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">50%</text>
+<text x="52.0" y="104.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">75%</text>
+<text x="52.0" y="54.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">100%</text>
+<text x="60.0" y="267.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<text x="158.4" y="267.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="256.9" y="267.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="355.3" y="267.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">30</text>
+<text x="453.8" y="267.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">40</text>
+<text x="552.2" y="267.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<text x="690.0" y="267.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">64</text>
+<text x="360.0" y="290.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: cantidad de componentes. Datos completos, sin escalar.</text>
+</svg>

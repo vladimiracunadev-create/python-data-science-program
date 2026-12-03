@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="342" viewBox="0 0 720 342">
+<title>Curvas de aprendizaje</title>
+<rect x="0.0" y="0.0" width="720.0" height="342.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Learning curves: error según filas de entrenamiento</text>
+<line x1="60.0" y1="260.0" x2="350.0" y2="260.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="52.0" y="264.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0</text>
+<line x1="60.0" y1="205.7" x2="350.0" y2="205.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="52.0" y="209.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">20</text>
+<line x1="60.0" y1="151.4" x2="350.0" y2="151.4" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="52.0" y="155.4" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">40</text>
+<line x1="60.0" y1="97.1" x2="350.0" y2="97.1" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="52.0" y="101.1" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">60</text>
+<text x="60.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<text x="198.1" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">200</text>
+<text x="336.2" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">400</text>
+<line x1="60.0" y1="260.0" x2="350.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="60.0" y1="260.0" x2="60.0" y2="70.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="100.7,95.1 128.4,103.5 169.1,107.0 224.3,109.4 278.9,109.7 334.1,111.0" fill="none" stroke="#c93c37" stroke-width="2"/>
+<circle cx="100.7" cy="95.1" r="3" fill="#c93c37"/>
+<circle cx="128.4" cy="103.5" r="3" fill="#c93c37"/>
+<circle cx="169.1" cy="107.0" r="3" fill="#c93c37"/>
+<circle cx="224.3" cy="109.4" r="3" fill="#c93c37"/>
+<circle cx="278.9" cy="109.7" r="3" fill="#c93c37"/>
+<circle cx="334.1" cy="111.0" r="3" fill="#c93c37"/>
+<polyline points="100.7,121.2 128.4,115.7 169.1,114.5 224.3,116.0 278.9,115.3 334.1,115.1" fill="none" stroke="#0969da" stroke-width="2"/>
+<circle cx="100.7" cy="121.2" r="3" fill="#0969da"/>
+<circle cx="128.4" cy="115.7" r="3" fill="#0969da"/>
+<circle cx="169.1" cy="114.5" r="3" fill="#0969da"/>
+<circle cx="224.3" cy="116.0" r="3" fill="#0969da"/>
+<circle cx="278.9" cy="115.3" r="3" fill="#0969da"/>
+<circle cx="334.1" cy="115.1" r="3" fill="#0969da"/>
+<text x="205.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">lineal</text>
+<line x1="410.0" y1="260.0" x2="700.0" y2="260.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="402.0" y="264.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0</text>
+<line x1="410.0" y1="205.7" x2="700.0" y2="205.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="402.0" y="209.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">20</text>
+<line x1="410.0" y1="151.4" x2="700.0" y2="151.4" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="402.0" y="155.4" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">40</text>
+<line x1="410.0" y1="97.1" x2="700.0" y2="97.1" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="402.0" y="101.1" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">60</text>
+<text x="410.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<text x="548.1" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">200</text>
+<text x="686.2" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">400</text>
+<line x1="410.0" y1="260.0" x2="700.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="410.0" y1="260.0" x2="410.0" y2="70.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="450.7,92.9 478.4,96.4 519.1,101.5 574.3,101.5 628.9,100.9 684.1,101.3" fill="none" stroke="#c93c37" stroke-width="2"/>
+<circle cx="450.7" cy="92.9" r="3" fill="#c93c37"/>
+<circle cx="478.4" cy="96.4" r="3" fill="#c93c37"/>
+<circle cx="519.1" cy="101.5" r="3" fill="#c93c37"/>
+<circle cx="574.3" cy="101.5" r="3" fill="#c93c37"/>
+<circle cx="628.9" cy="100.9" r="3" fill="#c93c37"/>
+<circle cx="684.1" cy="101.3" r="3" fill="#c93c37"/>
+<polyline points="450.7,200.4 478.4,198.5 519.1,199.7 574.3,200.9 628.9,200.3 684.1,200.9" fill="none" stroke="#0969da" stroke-width="2"/>
+<circle cx="450.7" cy="200.4" r="3" fill="#0969da"/>
+<circle cx="478.4" cy="198.5" r="3" fill="#0969da"/>
+<circle cx="519.1" cy="199.7" r="3" fill="#0969da"/>
+<circle cx="574.3" cy="200.9" r="3" fill="#0969da"/>
+<circle cx="628.9" cy="200.3" r="3" fill="#0969da"/>
+<circle cx="684.1" cy="200.9" r="3" fill="#0969da"/>
+<text x="555.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">random forest</text>
+<line x1="260.0" y1="299.0" x2="282.0" y2="299.0" stroke="#c93c37" stroke-width="3"/>
+<text x="288.0" y="303.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">validación</text>
+<line x1="374.0" y1="299.0" x2="396.0" y2="299.0" stroke="#0969da" stroke-width="3"/>
+<text x="402.0" y="303.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">train</text>
+<text x="380.0" y="328.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: filas de train. Vertical: RMSE.</text>
+</svg>

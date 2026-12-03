@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330">
+<title>Dendrograma de cinco puntos</title>
+<rect x="0.0" y="0.0" width="720.0" height="330.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Dendrograma con single linkage</text>
+<line x1="80.0" y1="55.0" x2="80.0" y2="270.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="70.0" y="274.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">0</text>
+<text x="70.0" y="247.8" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">1</text>
+<text x="70.0" y="221.5" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">2</text>
+<text x="70.0" y="195.2" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">3</text>
+<text x="70.0" y="90.2" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">7</text>
+<polyline points="130.0,270.0 130.0,243.8 250.0,243.8 250.0,270.0" fill="none" stroke="#0969da" stroke-width="2"/>
+<polyline points="370.0,270.0 370.0,217.5 490.0,217.5 490.0,270.0" fill="none" stroke="#0969da" stroke-width="2"/>
+<polyline points="190.0,243.8 190.0,191.2 430.0,191.2 430.0,217.5" fill="none" stroke="#0969da" stroke-width="2"/>
+<polyline points="610.0,270.0 610.0,86.2 310.0,86.2 310.0,191.2" fill="none" stroke="#0969da" stroke-width="2"/>
+<text x="130.0" y="290.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">0</text>
+<text x="250.0" y="290.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<text x="370.0" y="290.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<text x="490.0" y="290.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">6</text>
+<text x="610.0" y="290.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">13</text>
+<line x1="80.0" y1="204.4" x2="670.0" y2="204.4" stroke="#c93c37" stroke-width="1.5"/>
+<text x="622.0" y="180.4" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="start" font-weight="bold">corte en 2.5:</text>
+<text x="622.0" y="196.4" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="start" font-weight="bold">3 grupos</text>
+<text x="360.0" y="315.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Vertical: distancia a la que se fusionan. Abajo: valor de cada punto.</text>
+</svg>

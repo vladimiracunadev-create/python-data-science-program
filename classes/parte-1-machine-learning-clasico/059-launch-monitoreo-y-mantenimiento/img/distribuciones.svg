@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="294" viewBox="0 0 720 294">
+<title>Corrimiento de la distribución de edad</title>
+<rect x="0.0" y="0.0" width="720.0" height="294.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Distribución de edad: entrenamiento contra mes 6</text>
+<line x1="50.0" y1="240.0" x2="670.0" y2="240.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="58.9,237.3 76.6,234.2 94.3,234.2 112.0,226.9 129.7,222.7 147.4,213.0 165.1,201.5 182.9,188.7 200.6,177.9 218.3,150.2 236.0,137.1 253.7,116.3 271.4,114.7 289.1,93.5 306.9,87.7 324.6,88.1 342.3,70.0 360.0,102.4 377.7,120.9 395.4,145.2 413.1,162.1 430.9,182.9 448.6,189.1 466.3,206.5 484.0,214.6 501.7,226.1 519.4,228.4 537.1,233.1 554.9,236.1 572.6,236.1 590.3,238.1 608.0,239.6 625.7,239.6 643.4,240.0 661.1,240.0" fill="none" stroke="#0969da" stroke-width="2.2"/>
+<polyline points="58.9,240.0 76.6,240.0 94.3,239.0 112.0,238.1 129.7,239.0 147.4,239.0 165.1,230.4 182.9,227.5 200.6,222.7 218.3,221.7 236.0,202.4 253.7,188.9 271.4,171.6 289.1,161.0 306.9,142.7 324.6,130.1 342.3,108.9 360.0,84.8 377.7,83.9 395.4,108.0 413.1,78.1 430.9,106.0 448.6,126.3 466.3,148.4 484.0,144.6 501.7,155.2 519.4,181.2 537.1,200.5 554.9,212.1 572.6,224.6 590.3,230.4 608.0,233.3 625.7,236.1 643.4,237.1 661.1,240.0" fill="none" stroke="#c93c37" stroke-width="2.2"/>
+<text x="50.0" y="258.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="138.6" y="258.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="227.1" y="258.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">30</text>
+<text x="315.7" y="258.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">40</text>
+<text x="404.3" y="258.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<text x="492.9" y="258.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">60</text>
+<text x="581.4" y="258.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">70</text>
+<text x="670.0" y="258.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">80</text>
+<text x="70.0" y="70.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="start" font-weight="bold">Referencia (media 40)</text>
+<text x="650.0" y="70.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="end" font-weight="bold">Mes 6 (media 48)</text>
+<text x="360.0" y="280.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: edad. Vertical: proporción de casos en cada tramo.</text>
+</svg>

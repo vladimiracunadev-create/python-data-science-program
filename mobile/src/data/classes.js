@@ -2027,7 +2027,7 @@ export const CLASSES = [
       "Clasificar un problema dado como supervisado, no supervisado, semi-supervisado o reforzado, justificando con la pinta de los datos (¿hay etiquetas?, ¿hay recompensa?).",
       "Decidir batch vs online según el volumen de datos, la velocidad a la que cambia la distribución y el costo de reentrenar.",
       "Distinguir instance-based de model-based y reconocer cuál usa scikit-learn por debajo en un algoritmo dado (KNN vs regresión lineal, por ejemplo).",
-      "Detectar señales de mala generalización (overfitting / data drift) en términos del marco del cap. 1 — anticipo de la clase 048.",
+      "Detectar señales de mala generalización (overfitting / data drift) en términos del marco del cap. 1 — anticipo de la clase 051.",
       "Ubicar cualquier algoritmo del curso dentro de la grilla (supervisión × batch/online × instance/model) sin googlear."
     ],
     "topics": [
@@ -2049,7 +2049,24 @@ export const CLASSES = [
       "Out-of-core con SGDRegressor. Cargá California Housing y entrená un SGDRegressor en mini-batches de 500 filas usando partial_fit en un loop. Plotteá el MSE en train a medida que pasan los batches. Es el patrón canónico de online learning.",
       "Mapa mental. En papel (o draw.io), dibujá una grilla 2×2×2 con los ejes supervisión / batch-online / instance-model. Ubicá: KNN, regresión lineal, k-means, random forest, SGDClassifier, AlphaGo, autoencoder. Algunos van a quedar en celdas raras — anotá por qué."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/050-panorama-del-ml-tipos-batch-vs-online-instance-vs-model-based-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.linear_model import LogisticRegression\n\nX, y = load_iris(return_X_y=True)\n# separar test ANTES de entrenar: queremos medir sobre flores no vistas\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)\n\nknn = KNeighborsClassifier(n_neighbors=5).fit(X_tr, y_tr)    # instance-based\nlogreg = LogisticRegression(max_iter=1000).fit(X_tr, y_tr)   # model-based\n\nprint(\"accuracy\", round(knn.score(X_te, y_te), 3), round(logreg.score(X_te, y_te), 3))\nprint(\"lo que guarda KNN   :\", knn._fit_X.shape)                    # las filas de train\nprint(\"lo que guarda LogReg:\", logreg.coef_.size + logreg.intercept_.size, \"números\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/050-panorama-del-ml-tipos-batch-vs-online-instance-vs-model-based-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import SGDRegressor\n\nrng = np.random.default_rng(42)\n\ndef lote(pendiente, n=100):\n    x = rng.uniform(-1, 1, (n, 1))\n    return x, pendiente * x[:, 0] + rng.normal(0, 0.1, n)\n\nonline = SGDRegressor(learning_rate=\"constant\", eta0=0.05, random_state=42)\nhistoria_x, historia_y = [], []\nfor dia in range(1, 21):\n    pendiente = 2.0 if dia <= 10 else -1.0       # el día 11 cambia el mundo\n    x, y = lote(pendiente)\n    online.partial_fit(x, y)                     # aprende solo del lote nuevo\n    historia_x.append(x)\n    historia_y.append(y)\n    if dia in (10, 11, 12, 15, 20):\n        X_all, y_all = np.vstack(historia_x), np.concatenate(historia_y)\n        todo = np.polyfit(X_all[:, 0], y_all, 1)[0]   # batch con toda la historia\n        print(f\"día {dia:2d}  real {pendiente:+.0f}  online {online.coef_[0]:+.2f}  batch {todo:+.2f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/050-panorama-del-ml-tipos-batch-vs-online-instance-vs-model-based/notebook.ipynb"
   },
   {
@@ -2067,7 +2084,7 @@ export const CLASSES = [
       "Diagnosticar cuál de los seis desafíos de Géron está rompiendo un pipeline concreto.",
       "Aplicar regularización (L1/L2, reducir capacidad del modelo, más datos) como contramedida al overfitting.",
       "Detectar sampling bias y data snooping bias antes de medir performance.",
-      "Justificar por qué \"más datos\" suele ganarle a \"modelo más complejo\" (Banko & Brill 2001 / \"The Unreasonable Effectiveness of Data\")."
+      "Justificar cuándo \"más datos\" puede ganarle a \"modelo más complejo\" (Banko & Brill 2001 / \"The Unreasonable Effectiveness of Data\")."
     ],
     "topics": [
       "Datos insuficientes",
@@ -2082,13 +2099,38 @@ export const CLASSES = [
       "Material de la clase en el repositorio"
     ],
     "exercises": [
-      "Diagnóstico visual. Generá un dataset con make_regression(n_samples=50, noise=20). Ajustá PolynomialFeatures(degree=15) + LinearRegression. Compará train_score y test_score. ¿Es overfitting o underfitting? Repetí con degree=1 sobre datos no lineales.",
+      "Diagnóstico visual. Generá un dataset con make_regression(n_samples=50, n_features=1, noise=20). Ajustá PolynomialFeatures(degree=15) + LinearRegression. Compará train_score y test_score. ¿Es overfitting o underfitting? Repetí con degree=1 sobre datos no lineales.",
       "Learning curve. Usá sklearn.model_selection.learning_curve sobre un dataset. Plotea train_score y val_score vs. tamaño del train. Identificá: (a) si la brecha se cierra con más datos → vale la pena conseguir más, (b) si las dos convergen bajo → modelo demasiado simple.",
       "Ridge vs. Lasso. Sobre el mismo dataset polinomial del ej. 1, ajustá Ridge(alpha=...) para alpha ∈ [0.001, 0.01, 0.1, 1, 10, 100]. Plotea train_score y test_score vs. alpha (curva de validación). Encontrá el sweet spot.",
       "Sampling bias simulado. Generá un dataset clasificación binaria balanceado (n_samples=10000). Entrená un modelo con un train sesgado (90% clase 0, 10% clase 1) y testealo en un test balanceado. Reportá accuracy global y por clase. ¿Qué te dice el accuracy global solo?",
       "Feature engineering manual. Para un dataset (fecha_timestamp, monto), predecí monto (a) usando solo timestamp como número, (b) extrayendo día_semana, mes, es_finde. Compará R² — la diferencia es el valor de feature engineering."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/051-desafios-del-ml-overfitting-underfitting-datos-insuficientes-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 22 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import root_mean_squared_error as rmse\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\ndef datos(n, semilla):\n    rng = np.random.default_rng(semilla)\n    x = rng.uniform(-3, 3, (n, 1))\n    return x, np.sin(x[:, 0]) + rng.normal(0, 0.3, n)   # señal + ruido (desvío 0.3)\n\ndef modelo(grado):\n    return make_pipeline(PolynomialFeatures(grado, include_bias=False),\n                         StandardScaler(), LinearRegression())\n\nX_tr, y_tr = datos(30, 1)\nX_val, y_val = datos(1000, 2)    # datos nuevos del mismo fenómeno\n\nfor grado in (1, 3, 15):\n    m = modelo(grado).fit(X_tr, y_tr)\n    print(f\"grado {grado:2d}  train {rmse(y_tr, m.predict(X_tr)):.2f}  \"\n          f\"validación {rmse(y_val, m.predict(X_val)):.2f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/051-desafios-del-ml-overfitting-underfitting-datos-insuficientes-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "for n in (30, 100, 1000):\n    X_n, y_n = datos(n, 1)\n    m = modelo(15).fit(X_n, y_n)\n    print(f\"n={n:4d}  train {rmse(y_n, m.predict(X_n)):.2f}  \"\n          f\"validación {rmse(y_val, m.predict(X_val)):.2f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/051-desafios-del-ml-overfitting-underfitting-datos-insuficientes-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "from sklearn.linear_model import Ridge\n\nfor alpha in (0.0001, 0.01, 1, 100):\n    m = make_pipeline(PolynomialFeatures(15, include_bias=False),\n                      StandardScaler(), Ridge(alpha=alpha)).fit(X_tr, y_tr)\n    print(f\"alpha={alpha:<7}  train {rmse(y_tr, m.predict(X_tr)):.2f}  \"\n          f\"validación {rmse(y_val, m.predict(X_val)):.2f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/051-desafios-del-ml-overfitting-underfitting-datos-insuficientes/notebook.ipynb"
   },
   {
@@ -2122,13 +2164,38 @@ export const CLASSES = [
       "Serie sintética con np.cumsum(np.random.randn(500)) para TimeSeriesSplit."
     ],
     "exercises": [
-      "Hold-out vs CV. Sobre breast_cancer, comparar el score de un único train_test_split (varios random_state) vs cross_val_score(cv=5). Mostrar que el hold-out varía ±0.03 entre seeds, CV mucho menos.",
+      "Hold-out vs CV. Sobre breast_cancer, comparar el score de un único train_test_split (varios random_state) vs cross_val_score(cv=5). Mostrar cuánto cambia el hold-out entre seeds y compararlo con el promedio de la CV.",
       "StratifiedKFold. Con un target desbalanceado 90/10, comparar KFold vs StratifiedKFold mirando la proporción de la clase minoritaria en cada fold.",
       "GridSearchCV en pipeline. Pipeline([('scaler', StandardScaler()), ('svc', SVC())]) + GridSearchCV sobre C y gamma. Verificar que el scaler se fitea dentro de cada fold (no leakage).",
       "RandomizedSearchCV. Mismo problema que (3) pero con RandomizedSearchCV(n_iter=30) y distribuciones (scipy.stats.loguniform). Comparar tiempo y best_score_.",
       "TimeSeriesSplit. Generar serie con tendencia + ruido. Aplicar TimeSeriesSplit(n_splits=5) y entrenar Ridge con features lag-1, lag-7. Reportar score por fold. Repetir con KFold(shuffle=True) y mostrar que el score se infla artificialmente (leakage temporal)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/052-testing-validacion-hyperparameter-tuning-no-free-lunch-theorem-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_breast_cancer(return_X_y=True)\n# el test se aparta ahora y no se vuelve a mirar hasta el final\nX_dev, X_test, y_dev, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)\n\npipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000))\n\nunicos = []\nfor semilla in range(10):     # diez particiones train/validación distintas\n    a, b, c, d = train_test_split(X_dev, y_dev, test_size=0.2, stratify=y_dev, random_state=semilla)\n    unicos.append(pipe.fit(a, c).score(b, d))\nprint(f\"hold-out: entre {min(unicos):.3f} y {max(unicos):.3f}\")\n\ncv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\nscores = cross_val_score(pipe, X_dev, y_dev, cv=cv)\nprint(\"folds:\", scores.round(3))\nprint(f\"CV: {scores.mean():.3f} ± {scores.std():.3f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/052-testing-validacion-hyperparameter-tuning-no-free-lunch-theorem-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "from sklearn.model_selection import GridSearchCV\nfrom sklearn.svm import SVC\n\nbusqueda = GridSearchCV(\n    make_pipeline(StandardScaler(), SVC()),        # el scaler se ajusta dentro de cada fold\n    {\"svc__C\": [0.1, 1, 10], \"svc__gamma\": [0.001, 0.01, 0.1]},\n    cv=cv,\n)\nbusqueda.fit(X_dev, y_dev)                         # 9 combinaciones x 5 folds\nprint(busqueda.best_params_, round(busqueda.best_score_, 3))\nprint(\"test (una sola vez):\", round(busqueda.score(X_test, y_test), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/052-testing-validacion-hyperparameter-tuning-no-free-lunch-theorem-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_friedman1, make_regression\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.linear_model import Ridge\n\nproblemas = {\"lineal\": make_regression(300, 10, noise=10, random_state=0),\n             \"no lineal\": make_friedman1(300, noise=1, random_state=0)}\nfor nombre, (A, b) in problemas.items():\n    for m in (Ridge(), RandomForestRegressor(random_state=0)):\n        r2 = cross_val_score(m, A, b, cv=5).mean()\n        print(f\"{nombre:10s} {type(m).__name__:22s} R² {r2:.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/052-testing-validacion-hyperparameter-tuning-no-free-lunch-theorem/notebook.ipynb"
   },
   {
@@ -2145,14 +2212,14 @@ export const CLASSES = [
       "Aplicar sklearn.model_selection.TimeSeriesSplit(n_splits, max_train_size, test_size, gap).",
       "Implementar walk-forward rolling (ventana fija) y expanding (acumulativo).",
       "Detectar leakage cuando KFold se usa sobre datos temporales.",
-      "Aplicar purged + embargoed K-Fold para evitar leakage por feature engineering con lags.",
+      "Aplicar purged + embargoed K-Fold para evitar leakage por etiquetas que se superponen en el tiempo.",
       "Reportar métricas multi-fold con dispersión (no solo promedio)."
     ],
     "topics": [
       "¿Por qué KFold falla en series? Aleatorización mezcla pasado y futuro.",
       "TimeSeriesSplit: split secuencial, train siempre antes que test.",
       "Expanding vs rolling window.",
-      "gap (embargo) para target leakage con lags.",
+      "gap (embargo) cuando las etiquetas se superponen o se conocen con demora.",
       "Purged CV (López de Prado): elimina overlap entre train y test.",
       "CombinatorialPurgedKFold para backtesting."
     ],
@@ -2164,10 +2231,35 @@ export const CLASSES = [
       "TSSplit vs KFold leak: con serie sintética con tendencia, comparar score CV con KFold aleatorio vs TimeSeriesSplit. KFold infla.",
       "Walk-forward expanding: tscv = TimeSeriesSplit(n_splits=5). Iterar y reportar score por fold.",
       "Rolling window: con max_train_size=100, simular walk-forward de window fijo.",
-      "gap: con feature y_t-1 (target lag), aplicar gap=1 para evitar que test \"vea\" su propio target.",
+      "gap: definí como objetivo la suma de los próximos 7 valores y compará gap=0 con gap=6, que descarta las etiquetas del train que invaden el test.",
       "Score con dispersión: reportar mean ± std de RMSE por fold, no solo mean."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/053-validacion-temporal-timeseries-walk-forward-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.metrics import mean_absolute_error\nfrom sklearn.model_selection import KFold, TimeSeriesSplit, cross_val_score\n\nrng = np.random.default_rng(42)\nt = np.arange(300)\ny = 0.5 * t + 10 * np.sin(2 * np.pi * t / 50) + rng.normal(0, 3, 300)  # tendencia + ciclo + ruido\nX = t.reshape(-1, 1)\n\nmodelo = RandomForestRegressor(n_estimators=100, random_state=42)\nfor nombre, cv in [(\"KFold barajado\", KFold(5, shuffle=True, random_state=42)),\n                   (\"TimeSeriesSplit\", TimeSeriesSplit(5))]:\n    mae = -cross_val_score(modelo, X, y, cv=cv, scoring=\"neg_mean_absolute_error\")\n    print(f\"{nombre:16s} MAE {mae.mean():5.2f}  por fold {mae.round(1)}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/053-validacion-temporal-timeseries-walk-forward-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "serie = np.arange(12)\nfor nombre, cv in [(\"expanding\", TimeSeriesSplit(n_splits=3, test_size=2)),\n                   (\"rolling\", TimeSeriesSplit(n_splits=3, test_size=2, max_train_size=4)),\n                   (\"con gap\", TimeSeriesSplit(n_splits=3, test_size=2, gap=2))]:\n    print(nombre)\n    for train, test in cv.split(serie):\n        print(\"   train\", train.tolist(), \" test\", test.tolist())"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/053-validacion-temporal-timeseries-walk-forward-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\nventas = pd.Series([10, 20, 30, 40, 50])\ntabla = pd.DataFrame({\n    \"ventas\": ventas,\n    \"lag_1\": ventas.shift(1),                        # ayer: disponible al predecir\n    \"media_mal\": ventas.rolling(2).mean(),           # incluye el valor de HOY\n    \"media_bien\": ventas.shift(1).rolling(2).mean(), # solo el pasado\n})\nprint(tabla)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/053-validacion-temporal-timeseries-walk-forward/notebook.ipynb"
   },
   {
@@ -2206,7 +2298,32 @@ export const CLASSES = [
       "KNNImputer vs SimpleImputer. Sobre total_bedrooms (que tiene NaN reales), comparen RMSE final del pipeline usando SimpleImputer(strategy='median') vs KNNImputer(n_neighbors=5). Reportá cuál ganó y en cuánto.",
       "Pipeline completo. Armá un ColumnTransformer con: numéricas → SimpleImputer(median) + StandardScaler; categóricas → OneHotEncoder(handle_unknown='ignore'). Envolvelo en un Pipeline con LinearRegression al final. fit en train, RMSE en test."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/054-proyecto-end-to-end-vision-datos-exploracion-preparacion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(42)\nn = 2000\ningreso = rng.gamma(4.0, 1.0, n)                       # ingreso medio del distrito\nhogares = rng.integers(100, 1500, n)\nhabitaciones = hogares * rng.uniform(3, 8, n)\nzona = rng.choice([\"interior\", \"costa\", \"bahia\"], n, p=[0.5, 0.35, 0.15])\nprecio = (40_000 * ingreso + 8_000 * habitaciones / hogares\n          + np.select([zona == \"costa\", zona == \"bahia\"], [50_000, 80_000], 0)\n          + rng.normal(0, 30_000, n))\ndf = pd.DataFrame({\"ingreso\": ingreso, \"hogares\": hogares, \"habitaciones\": habitaciones,\n                   \"zona\": zona, \"precio\": precio})\ndf.loc[rng.random(n) < 0.05, \"habitaciones\"] = np.nan  # faltantes inyectados a propósito\n\nprint(df.shape, \"faltantes:\", int(df[\"habitaciones\"].isna().sum()))\ndf[\"hab_por_hogar\"] = df[\"habitaciones\"] / df[\"hogares\"]   # ratio por fila\nprint(df.select_dtypes(\"number\").corr()[\"precio\"].round(2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/054-proyecto-end-to-end-vision-datos-exploracion-preparacion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "from sklearn.model_selection import train_test_split\n\nestrato = pd.cut(df[\"ingreso\"], bins=[0, 2, 3, 4.5, 6, np.inf], labels=[1, 2, 3, 4, 5])\nX, y = df.drop(columns=\"precio\"), df[\"precio\"]\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=estrato, random_state=42)\n\nprint(pd.DataFrame({\"total\": estrato.value_counts(normalize=True),\n                    \"test\": estrato.loc[X_test.index].value_counts(normalize=True)})\n      .sort_index().round(3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/054-proyecto-end-to-end-vision-datos-exploracion-preparacion-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "from sklearn.compose import ColumnTransformer\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nnumericas = [\"ingreso\", \"hogares\", \"habitaciones\", \"hab_por_hogar\"]\npreparar = ColumnTransformer([\n    (\"num\", make_pipeline(SimpleImputer(strategy=\"median\"), StandardScaler()), numericas),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"zona\"]),   # no falla ante zonas nuevas\n])\nfor nombre, estimador in [(\"baseline (media)\", DummyRegressor()), (\"lineal\", LinearRegression())]:\n    pipe = make_pipeline(preparar, estimador)\n    rmse = -cross_val_score(pipe, X_train, y_train, cv=5,\n                            scoring=\"neg_root_mean_squared_error\")\n    print(f\"{nombre:17s} RMSE CV {rmse.mean():,.0f}\")\n\npipe.fit(X_train, y_train)\nprint(\"mediana aprendida en train:\", round(float(\n    pipe[0].named_transformers_[\"num\"][0].statistics_[2]), 1))\nprint(\"columnas que entran al modelo:\", pipe[0].transform(X_train).shape[1])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/054-proyecto-end-to-end-vision-datos-exploracion-preparacion/notebook.ipynb"
   },
   {
@@ -2220,7 +2337,7 @@ export const CLASSES = [
     "duration": "85 min",
     "theory": "Dominar feature engineering moderno más allá de one-hot y SimpleImputer: target encoding con regularización + cross-validation (evita leakage), KNNImputer y IterativeImputer (MICE) para imputación multivariada inteligente, y category_encoders library para codificaciones modernas (CatBoost, James-Stein, hashing).",
     "outcomes": [
-      "Aplicar target encoding con CV (no leak): category_encoders.TargetEncoder(cv=5, smoothing=10.0).",
+      "Aplicar target encoding con CV (no leak): sklearn.preprocessing.TargetEncoder(cv=5, smooth=10.0).",
       "Aplicar KNNImputer: imputa basado en vecinos.",
       "Aplicar IterativeImputer (MICE) de sklearn — predice cada feature con modelo de las demás.",
       "Decidir entre métodos: SimpleImputer (baseline), KNN (correlaciones locales), MICE (multivariada).",
@@ -2240,12 +2357,29 @@ export const CLASSES = [
     ],
     "exercises": [
       "Target encoding leak: encoding sobre train+test → métrica inflada. Mostrar.",
-      "Target encoding con CV: TargetEncoder(cv=5, smoothing=10) dentro de pipeline. Sin leak.",
+      "Target encoding con CV: sklearn.preprocessing.TargetEncoder(cv=5, smooth=10) dentro de pipeline. Sin leak.",
       "CatBoost encoder: alternativa sin CV. Comparar performance.",
       "KNNImputer: con dataset con NaN, imputar con k=5; comparar contra SimpleImputer (mean).",
-      "MICE: IterativeImputer(estimator=BayesianRidge(), max_iter=10). Comparar."
+      "MICE: IterativeImputer(estimator=BayesianRidge(), max_iter=10) (antes importá enable_iterative_imputer desde sklearn.experimental). Comparar."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/055-feature-engineering-avanzado-target-encoding-mice-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import TargetEncoder\n\nrng = np.random.default_rng(42)\nciudad = rng.integers(0, 500, 2000).reshape(-1, 1)    # 500 categorías, unas 4 filas cada una\ny = rng.integers(0, 2, 2000)                          # azar puro: no hay NADA que aprender\nc_tr, c_te, y_tr, y_te = train_test_split(ciudad, y, test_size=0.5, random_state=42)\n\nenc = TargetEncoder(smooth=0.001, cv=5, random_state=42)   # casi sin smoothing\nmal = enc.fit(c_tr, y_tr).transform(c_tr)             # cada fila usa su propio y\nbien = enc.fit_transform(c_tr, y_tr)                  # cross fitting: usa los otros folds\nprueba = enc.transform(c_te)\n\nfor nombre, train in [(\"fit + transform\", mal), (\"fit_transform\", bien)]:\n    m = LogisticRegression().fit(train, y_tr)\n    print(f\"{nombre:16s} AUC train {roc_auc_score(y_tr, m.predict_proba(train)[:, 1]):.3f}\"\n          f\"  AUC test {roc_auc_score(y_te, m.predict_proba(prueba)[:, 1]):.3f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/055-feature-engineering-avanzado-target-encoding-mice-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "from sklearn.experimental import enable_iterative_imputer  # noqa: F401 - habilita MICE\nfrom sklearn.impute import IterativeImputer, KNNImputer, SimpleImputer\n\nrng = np.random.default_rng(0)\na = rng.normal(0, 1, 1000)\nb = 2 * a + rng.normal(0, 0.5, 1000)          # b depende de a\nreal = np.c_[a, b]\nhuecos = rng.random(1000) < 0.3\nroto = real.copy()\nroto[huecos, 1] = np.nan                      # borramos el 30 % de b\n\nfor imp in (SimpleImputer(), KNNImputer(n_neighbors=5), IterativeImputer(random_state=0)):\n    lleno = imp.fit_transform(roto)\n    error = np.sqrt(np.mean((lleno[huecos, 1] - real[huecos, 1]) ** 2))\n    print(f\"{type(imp).__name__:17s} RMSE {error:.2f}  desvío de b {lleno[:, 1].std():.2f}\")\nprint(f\"desvío real de b {real[:, 1].std():.2f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/055-feature-engineering-avanzado-target-encoding-mice/notebook.ipynb"
   },
   {
@@ -2259,7 +2393,7 @@ export const CLASSES = [
     "duration": "60 min",
     "theory": "Que el alumno entrene varios modelos baseline sobre un dataset de regresión (el notebook usa load_diabetes de scikit-learn, sin descargas), los compare con cross-validation en vez de un único split, identifique sub/overfitting con learning curves, y elija el candidato más prometedor para pasar a fine-tuning — sin malgastar tiempo afinando un modelo que no tiene techo.",
     "outcomes": [
-      "Entrenar baselines (LinearRegression, DecisionTreeRegressor, RandomForestRegressor) sobre el X_prepared del pipeline de la clase anterior.",
+      "Entrenar baselines (LinearRegression, DecisionTreeRegressor, RandomForestRegressor) sobre X e y de load_diabetes.",
       "Evaluar con cross_val_score usando K-Fold y scoring='neg_root_mean_squared_error' en vez de un solo train/test.",
       "Leer learning curves para diagnosticar bias vs varianza (underfitting vs overfitting).",
       "Comparar modelos con media ± desvío de los folds y decidir cuál merece HPO.",
@@ -2278,13 +2412,38 @@ export const CLASSES = [
       "Material de la clase en el repositorio"
     ],
     "exercises": [
-      "Baseline lineal. Entrená LinearRegression() sobre X_prepared, predecí sobre los primeros 5 ejemplos, compará con los y reales. Calculá RMSE sobre todo el train. Esperá algo en el orden de ~68k USD.",
+      "Baseline lineal. Entrená LinearRegression() sobre X, predecí sobre los primeros 5 ejemplos, compará con los y reales. Calculá RMSE sobre todo el train. Esperá un valor cercano a 53.5 (unidades del target, no dinero).",
       "Árbol que memoriza. Entrená DecisionTreeRegressor(random_state=42) sin restringir profundidad. Calculá RMSE sobre train. Vas a obtener 0 (o casi). Discutí en una celda markdown por qué eso no significa que el modelo sea bueno.",
       "Cross-validation honesto. Corré cross_val_score(tree, X_prepared, y, scoring='neg_root_mean_squared_error', cv=10). Reportá media y desvío del RMSE (recordá negar el signo). Compará con el lineal evaluado con el mismo cv=10.",
-      "Random Forest. Entrená RandomForestRegressor(n_estimators=100, random_state=42) y evaluá con CV de 10 folds. Esperá que la media baje a ~50k USD. Hacé una tabla markdown con los 3 modelos: media ± desvío.",
+      "Random Forest. Entrená RandomForestRegressor(n_estimators=100, random_state=42) y evaluá con CV de 10 folds. Con cv=10 esperá cerca de 58, peor que el lineal (cerca de 54). Hacé una tabla markdown con los 3 modelos: media ± desvío.",
       "Learning curve. Usá sklearn.model_selection.learning_curve sobre el Random Forest con train_sizes=np.linspace(0.1, 1.0, 5). Plotteá train_score y val_score vs tamaño. Diagnosticá: ¿alta varianza, alto bias, o convergencia?"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/056-seleccion-y-entrenamiento-de-modelo-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 22 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.model_selection import KFold, cross_val_score\nfrom sklearn.tree import DecisionTreeRegressor\n\nX, y = load_diabetes(return_X_y=True)\nmodelos = {\"media\": DummyRegressor(),\n           \"lineal\": LinearRegression(),\n           \"árbol\": DecisionTreeRegressor(random_state=42),\n           \"random forest\": RandomForestRegressor(n_estimators=100, random_state=42)}\ncv = KFold(n_splits=10, shuffle=True, random_state=42)   # los mismos folds para todos\n\nresultados = {}\nfor nombre, m in modelos.items():\n    train = root_mean_squared_error(y, m.fit(X, y).predict(X))\n    s = -cross_val_score(m, X, y, cv=cv, scoring=\"neg_root_mean_squared_error\")\n    resultados[nombre] = s\n    print(f\"{nombre:14s} train {train:5.1f}   CV {s.mean():5.1f} ± {s.std():.1f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/056-seleccion-y-entrenamiento-de-modelo-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "dif = resultados[\"random forest\"] - resultados[\"lineal\"]   # fold contra fold\nprint(dif.round(1))\nprint(f\"diferencia media {dif.mean():.1f}; el bosque gana en {(dif < 0).sum()} de 10 folds\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/056-seleccion-y-entrenamiento-de-modelo-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "from sklearn.model_selection import learning_curve\n\nfor nombre in (\"lineal\", \"random forest\"):\n    tam, tr, va = learning_curve(modelos[nombre], X, y, cv=cv, train_sizes=[0.15, 0.4, 1.0],\n                                 scoring=\"neg_root_mean_squared_error\",\n                                 shuffle=True, random_state=42)\n    for n, a, b in zip(tam, -tr.mean(axis=1), -va.mean(axis=1)):\n        print(f\"{nombre:14s} n={n:3d}  train {a:5.1f}  validación {b:5.1f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/056-seleccion-y-entrenamiento-de-modelo/notebook.ipynb"
   },
   {
@@ -2321,9 +2480,34 @@ export const CLASSES = [
       "RandomizedSearchCV con distribuciones. Mismo dataset, ahora con n_estimators=randint(50, 500), max_features=randint(2, 8), min_samples_leaf=randint(1, 20). n_iter=30. Compará tiempo y score vs el grid del ej. 1.",
       "Pipeline + HPO. Construí Pipeline([('scaler', StandardScaler()), ('svr', SVR())]). Tuneá svr__C con loguniform(1e-1, 1e3) y svr__gamma con loguniform(1e-4, 1e-1). Mostrá por qué meter el StandardScaler afuera del CV sería data leakage.",
       "Inspección de cv_results_. Cargá search.cv_results_ en un DataFrame, ordenalo por mean_test_score y plotteá score vs n_estimators. ¿Hay meseta? ¿Vale subir más?",
-      "Optuna sobre el mismo problema. Repetí el ej. 2 pero con Optuna (n_trials=30, TPESampler, MedianPruner). Compará score final y tiempo con RandomizedSearchCV. Mostrá study.best_params y un plot de optuna.visualization.plot_optimization_history."
+      "Optuna sobre el mismo problema. Repetí el ej. 2 pero con Optuna (n_trials=30, TPESampler, MedianPruner). Compará score final y tiempo con RandomizedSearchCV. Mostrá study.best_params y un plot de optuna.visualization.plot_optimization_history. (Optuna se explica en la clase 058; este ejercicio es un adelanto.)"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/057-fine-tuning-grid-search-randomized-search-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, stratify=y, random_state=42)   # el test se aparta ya\n\nmodelo = make_pipeline(StandardScaler(), SVC())          # el escalado viaja con el modelo\ncv = StratifiedKFold(5, shuffle=True, random_state=42)   # mismos folds para comparar\ngrilla = {\"svc__C\": [0.1, 1, 10], \"svc__gamma\": [0.001, 0.01, 0.1]}\n\nbusqueda = GridSearchCV(modelo, grilla, cv=cv).fit(X_train, y_train)\nprint(busqueda.best_params_)\nprint(round(busqueda.best_score_, 4))\nprint(busqueda.cv_results_[\"mean_test_score\"].reshape(3, 3).round(3))\nprint(round(busqueda.cv_results_[\"std_test_score\"][busqueda.best_index_], 4))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/057-fine-tuning-grid-search-randomized-search-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from scipy.stats import loguniform\nfrom sklearn.model_selection import RandomizedSearchCV\n\nrangos = {\"svc__C\": loguniform(1e-2, 1e3),       # uniforme en el exponente\n          \"svc__gamma\": loguniform(1e-4, 1e0)}\nazar = RandomizedSearchCV(modelo, rangos, n_iter=9, cv=cv,\n                          random_state=42).fit(X_train, y_train)\nprint(round(azar.best_params_[\"svc__C\"], 1), round(azar.best_params_[\"svc__gamma\"], 5))\nprint(round(azar.best_score_, 4))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/057-fine-tuning-grid-search-randomized-search-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 1 líneas",
+        "language": "python",
+        "code": "print(round(busqueda.score(X_test, y_test), 4))   # se mira al final, una vez"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/057-fine-tuning-grid-search-randomized-search/notebook.ipynb"
   },
   {
@@ -2335,7 +2519,7 @@ export const CLASSES = [
     "description": "Profundizar en Optuna —el framework de hyperparameter optimization estándar industrial 2026— aplicado a ML clásico (sklearn, XGBoost, LightGBM, CatBoost).",
     "level": "Intermedio",
     "duration": "80 min",
-    "theory": "Profundizar en Optuna —el framework de hyperparameter optimization estándar industrial 2026— aplicado a ML clásico (sklearn, XGBoost, LightGBM, CatBoost). Pasar de Grid/Random Search (clase 052) a TPE (Tree-structured Parzen Estimator) + Hyperband Pruner + persistencia con SQLite. Aprender a interpretar plot_optimization_history, plot_param_importances y plot_slice para entender qué hiperparámetros mueven la aguja.",
+    "theory": "Profundizar en Optuna —el framework de hyperparameter optimization estándar industrial 2026— aplicado a ML clásico (sklearn, XGBoost, LightGBM, CatBoost). Pasar de Grid/Random Search (clase 057) a TPE (Tree-structured Parzen Estimator) + Hyperband Pruner + persistencia con SQLite. Aprender a interpretar plot_optimization_history, plot_param_importances y plot_slice para entender qué hiperparámetros mueven la aguja.",
     "outcomes": [
       "Definir un objective(trial) con suggest_int, suggest_float, suggest_categorical, suggest_float('lr', 1e-5, 1e-1, log=True).",
       "Aplicar TPE (default) vs CmaEs vs NSGAIISampler (multi-objective).",
@@ -2345,7 +2529,7 @@ export const CLASSES = [
       "Comparar costo total: Grid Search (1000 trials) vs Optuna (100 trials) llegan a mismo accuracy."
     ],
     "topics": [
-      "TPE: modela P(x | y < γ) y P(x | y ≥ γ) con KDE; samplea de la primera.",
+      "TPE: separa los trials en buenos y resto según un cuantil, modela cada grupo con KDE, propone candidatos desde los buenos y elige el de mayor cociente de densidades.",
       "Pruning: callback que reporta progreso intermedio; si va mal vs históricos, kill.",
       "Multi-objective: optimizar accuracy AND latencia.",
       "Distributed: varios workers contra el mismo SQLite/PostgreSQL.",
@@ -2362,7 +2546,32 @@ export const CLASSES = [
       "Persistencia: optuna.create_study(study_name='exp1', storage='sqlite:///opt.db', load_if_exists=True). Re-correr y agregar trials.",
       "Multi-objective: maximizar accuracy AND minimizar inference time; obtener Pareto front con optuna.create_study(directions=['maximize', 'minimize'])."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/058-optuna-bayesian-hpo-dedicado-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 44 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, _, y_train, _ = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)\ncv = StratifiedKFold(5, shuffle=True, random_state=42)\nbajo, alto = np.array([-2.0, -5.0]), np.array([3.0, 0.0])    # exponentes de C y gamma\n\ndef objetivo(p):\n    modelo = make_pipeline(StandardScaler(), SVC(C=10 ** p[0], gamma=10 ** p[1]))\n    return cross_val_score(modelo, X_train, y_train, cv=cv).mean()\n\ndef densidad(candidatos, puntos, ancho):      # una campana sobre cada punto ya probado\n    k = np.exp(-0.5 * ((candidatos[:, None] - puntos[None]) / ancho) ** 2) / (ancho * 2.5066)\n    return (k.sum(1) + 1 / (alto - bajo)) / (len(puntos) + 1)   # + un poco de azar uniforme\n\ndef buscar(usar_tpe, semilla=1, n=30):\n    rng = np.random.default_rng(semilla)\n    probados, scores = [], []\n    for i in range(n):\n        if not usar_tpe or i < 10:                          # arranque al azar\n            p = rng.uniform(bajo, alto)\n        else:\n            orden = np.argsort(scores)[::-1]\n            k = max(3, len(scores) // 4)                    # el cuarto mejor\n            A = np.array(probados)\n            buenos, resto = A[orden[:k]], A[orden[k:]]\n            ancho = (alto - bajo) / 8\n            centros = buenos[rng.integers(len(buenos), size=24)]\n            cand = np.clip(centros + rng.normal(0, ancho, (24, 2)), bajo, alto)\n            razon = (np.log(densidad(cand, buenos, ancho))\n                     - np.log(densidad(cand, resto, ancho))).sum(1)\n            p = cand[razon.argmax()]                        # mayor l/g\n        probados.append(p)\n        scores.append(objetivo(p))\n    return np.array(probados), np.array(scores)\n\nfor nombre, usar in [(\"azar\", False), (\"tpe\", True)]:\n    _, s = buscar(usar)\n    print(nombre, round(float(s.max()), 4), int((s[10:] >= 0.96).sum()), \"de 20\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/058-optuna-bayesian-hpo-dedicado-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_digits\nfrom sklearn.linear_model import SGDClassifier\n\nXd, yd = load_digits(return_X_y=True)\nXa, Xv, ya, yv = train_test_split(Xd / 16, yd, test_size=0.3, stratify=yd, random_state=0)\nhistorial, epocas_usadas = [], 0\nfor i, eta in enumerate([0.03, 0.1, 0.3, 0.00001, 0.0001, 0.001, 0.01, 1.0]):\n    m = SGDClassifier(loss=\"log_loss\", learning_rate=\"constant\", eta0=eta, random_state=0)\n    curva = []\n    for epoca in range(15):\n        m.partial_fit(Xa, ya, classes=np.arange(10))      # una etapa más\n        curva.append(m.score(Xv, yv))                     # medir el intermedio\n        epocas_usadas += 1\n        previos = [h[epoca] for h in historial if len(h) > epoca]\n        if i >= 3 and epoca >= 2 and curva[-1] < np.median(previos):\n            break                              # tras 3 intentos completos y 3 épocas\n    historial.append(curva)\n    print(eta, len(curva), round(curva[-1], 3))\nprint(epocas_usadas, \"épocas en lugar de\", 8 * 15)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/058-optuna-bayesian-hpo-dedicado-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 14 líneas",
+        "language": "text",
+        "code": "import optuna\n\ndef objective(trial):\n    C = trial.suggest_float(\"C\", 1e-2, 1e3, log=True)\n    gamma = trial.suggest_float(\"gamma\", 1e-5, 1.0, log=True)\n    modelo = make_pipeline(StandardScaler(), SVC(C=C, gamma=gamma))\n    return cross_val_score(modelo, X_train, y_train, cv=cv).mean()\n\nstudy = optuna.create_study(direction=\"maximize\",\n                            sampler=optuna.samplers.TPESampler(seed=42),\n                            storage=\"sqlite:///study.db\",   # sin storage, queda en memoria\n                            study_name=\"svm\", load_if_exists=True)\nstudy.optimize(objective, n_trials=30)\nprint(study.best_params, study.best_value)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/058-optuna-bayesian-hpo-dedicado/notebook.ipynb"
   },
   {
@@ -2400,9 +2609,42 @@ export const CLASSES = [
       "Detectar data drift con PSI. Calculá Population Stability Index entre dos snapshots de la feature edad. Interpretá: PSI < 0.1 estable, 0.1-0.25 leve, > 0.25 drift significativo.",
       "KS-test para drift. Aplicá scipy.stats.ks_2samp a la feature monto entre snapshot1 y snapshot2. ¿p-valor < 0.05?",
       "Simular shadow deploy. Tenés modelo A (viejo) y B (nuevo). Pasá 1000 requests por ambos, logueá las predicciones y reportá tasa de desacuerdo.",
-      "Redactar una Model Card. Tomá tu mejor modelo de la Parte 1 hasta ahora y completá una model card con las 7 secciones del complemento. Incluí al menos una métrica desagregada por subgrupo."
+      "Redactar una Model Card. Tomá tu mejor modelo de la Parte 1 hasta ahora y completá una model card con las nueve secciones de la clase 060. Incluí al menos una métrica desagregada por subgrupo."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/059-launch-monitoreo-y-mantenimiento-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import io\nimport joblib\nimport numpy as np\nimport sklearn\nfrom sklearn.linear_model import LogisticRegression\n\nrng = np.random.default_rng(42)\nX = rng.normal(0, 1, (4000, 2))\ny = X[:, 0] + X[:, 1] + rng.normal(0, 0.5, 4000) > 0\nmodelo = LogisticRegression().fit(X, y)\n\narchivo = io.BytesIO()                      # en un proyecto real, un archivo versionado\njoblib.dump({\"modelo\": modelo, \"sklearn\": sklearn.__version__}, archivo)\narchivo.seek(0)\nartefacto = joblib.load(archivo)            # cargá solo archivos de origen confiable\nprint(bool((artefacto[\"modelo\"].predict(X) == modelo.predict(X)).all()))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/059-launch-monitoreo-y-mantenimiento-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "from scipy.stats import ks_2samp\n\ndef psi(referencia, actual, bins=10, eps=1e-6):\n    cortes = np.quantile(referencia, np.linspace(0, 1, bins + 1))[1:-1]   # deciles\n    p = np.bincount(np.searchsorted(cortes, referencia), minlength=bins) / len(referencia) + eps\n    q = np.bincount(np.searchsorted(cortes, actual), minlength=bins) / len(actual) + eps\n    return float(np.sum((q - p) * np.log(q / p)))   # eps evita dividir por cero\n\nrng = np.random.default_rng(42)\nreferencia = rng.normal(40, 10, 5000)               # edades al entrenar\nfor mes, media in enumerate([40, 40.5, 42, 44, 46, 48], 1):\n    actual = rng.normal(media, 10, 2000)\n    print(mes, media, round(psi(referencia, actual), 3),\n          f\"{ks_2samp(referencia, actual).pvalue:.1e}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/059-launch-monitoreo-y-mantenimiento-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "a = rng.normal(40, 10, 200_000)\nb = rng.normal(40.2, 10, 200_000)\nprint(round(psi(a, b), 4), f\"{ks_2samp(a, b).pvalue:.1e}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/059-launch-monitoreo-y-mantenimiento-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(7)\nX_nuevo = rng.normal(0, 1, (4000, 2))\ny_nuevo = X_nuevo[:, 0] - X_nuevo[:, 1] + rng.normal(0, 0.5, 4000) > 0   # otra relación\n\nprint(round(modelo.score(X, y), 3), round(modelo.score(X_nuevo, y_nuevo), 3))\nprint([round(psi(X[:, j], X_nuevo[:, j]), 3) for j in range(2)])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/059-launch-monitoreo-y-mantenimiento/notebook.ipynb"
   },
   {
@@ -2414,7 +2656,7 @@ export const CLASSES = [
     "description": "Aprender a documentar modelos para producción y auditoría: el Model Card (Mitchell et al.",
     "level": "Intermedio",
     "duration": "70 min",
-    "theory": "Aprender a documentar modelos para producción y auditoría: el Model Card (Mitchell et al. 2018, adoptado por Google y luego por la industria) — ficha estandarizada con: propósito, métricas, limitaciones, distribución de datos, riesgos. Conocer el EU AI Act (en vigor 2025-2026), NIST AI RMF, y las plantillas modernas (HuggingFace model cards, Datasheets for Datasets).",
+    "theory": "Aprender a documentar modelos para producción y auditoría: el Model Card (Mitchell et al. 2018, adoptado por Google y luego por la industria) — ficha estandarizada con: propósito, métricas, limitaciones, distribución de datos, riesgos. Conocer el EU AI Act (en vigor desde 2024, con aplicación por etapas), NIST AI RMF, y las plantillas modernas (HuggingFace model cards, Datasheets for Datasets).",
     "outcomes": [
       "Escribir un Model Card completo con las 9 secciones de Mitchell et al.",
       "Distinguir un Model Card (sobre el modelo) de un Datasheet (sobre el dataset, Gebru et al. 2018).",
@@ -2431,7 +2673,7 @@ export const CLASSES = [
       "ISO/IEC 42001 — sistema de gestión de IA."
     ],
     "materials": [
-      "Modelo del proyecto end-to-end (clase 050).",
+      "Modelo del proyecto end-to-end (clases 054 a 056).",
       "Plantilla HuggingFace: <https://huggingface.co/docs/hub/model-cards>.",
       "Librerías: model-card-toolkit (Google)."
     ],
@@ -2442,7 +2684,24 @@ export const CLASSES = [
       "HuggingFace Card: usar el template de HF; subirla a un repo público si tenés modelo en Hub.",
       "NIST RMF: para un proyecto propio, llenar las 4 categorías (Map: contexto, Measure: métricas, Manage: mitigaciones, Govern: ownership)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/060-model-cards-y-responsible-ml-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(7)\nn = 6000\ngrupo = rng.choice([\"A\", \"B\"], n, p=[0.85, 0.15])\nsenal = rng.normal(0, 1, n)\nruido = rng.normal(0, np.where(grupo == \"A\", 0.6, 1.8))       # B: señal menos fiable\ny = (senal + ruido + np.where(grupo == \"B\", -0.5, 0) > 0).astype(int)\n\nX_tr, X_te, y_tr, y_te, _, g_te = train_test_split(\n    senal.reshape(-1, 1), y, grupo, test_size=0.4, stratify=grupo, random_state=0)\nmodelo = LogisticRegression().fit(X_tr, y_tr)                 # no recibe el grupo\npred = modelo.predict(X_te)\n\nfilas = {}\nfor nombre in [\"todos\", \"A\", \"B\"]:\n    m = np.ones(len(y_te), bool) if nombre == \"todos\" else g_te == nombre\n    tn, fp, fn, tp = confusion_matrix(y_te[m], pred[m]).ravel()\n    filas[nombre] = (int(m.sum()), float((tp + tn) / m.sum()),\n                     float(tp / (tp + fn)), float(fp / (fp + tn)))\n    print(nombre, filas[nombre][0], [round(v, 3) for v in filas[nombre][1:]])"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/060-model-cards-y-responsible-ml-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "tabla = \"| Grupo | n | accuracy | TPR | FPR |\\n|---|---|---|---|---|\\n\" + \"\\n\".join(\n    f\"| {k} | {v[0]} | {v[1]:.3f} | {v[2]:.3f} | {v[3]:.3f} |\" for k, v in filas.items())\ncontenido = {\n    \"Model details\": \"Regresión logística, versión 1.0, una sola variable.\",\n    \"Intended use\": \"Demostración docente. Fuera de alcance: decisiones sobre personas.\",\n    \"Factors\": \"Grupo A y grupo B (sintéticos).\",\n    \"Metrics\": \"Accuracy, TPR y FPR con umbral 0.5.\",\n    \"Evaluation data\": f\"{len(y_te)} filas sintéticas apartadas.\",\n    \"Training data\": f\"{len(y_tr)} filas sintéticas; B es minoría.\",\n    \"Quantitative analyses\": tabla,\n    \"Ethical considerations\": \"Más falsos positivos en B. Revisar antes de cualquier uso.\",\n    \"Caveats and recommendations\": \"Sin intervalos de confianza ni validación externa.\",\n}\nficha = \"# Model Card\\n\\n\" + \"\\n\\n\".join(f\"## {s}\\n{t}\" for s, t in contenido.items())\nprint(len(contenido), \"secciones\")\nprint(tabla)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/060-model-cards-y-responsible-ml/notebook.ipynb"
   },
   {
@@ -2481,7 +2740,16 @@ export const CLASSES = [
       "Comparar frameworks. Tabla de 3 columnas (CRISP-DM, TDSP, ML lifecycle moderno con MLOps) y 5 filas (origen, fases, foco, herramientas, cuándo usarlo).",
       "Detectar iteración legítima vs retrabajo. Dados 4 escenarios de \"estoy volviendo a una fase anterior\", clasificalos como iteración esperada o como síntoma de mala planificación en la fase anterior."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/061-crisp-dm-como-framework-metodologico-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_classification\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\n# Datos sintéticos con ~20 % de bajas\nX, y = make_classification(n_samples=6000, n_features=10, n_informative=6,\n                           weights=[0.8, 0.2], random_state=42)\nX_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)\nmodelo = LogisticRegression(max_iter=1000).fit(X_tr, y_tr)\nproba = modelo.predict_proba(X_val)[:, 1]\nprint(int(y_val.sum()), len(y_val))\n\ndef evaluar(umbral):\n    elegido = proba >= umbral                       # a quiénes llamaríamos\n    aciertos = int((elegido & (y_val == 1)).sum())\n    precision = float(aciertos / elegido.sum())\n    recall = float(aciertos / y_val.sum())\n    valor = round(aciertos * 0.30 * 200 - int(elegido.sum()) * 20)\n    cumple = precision >= 0.50 and recall >= 0.70   # criterios de la fase 1\n    return int(elegido.sum()), precision, recall, valor, cumple\n\nfor umbral in [0.2, 0.3, 0.4, 0.5, 0.6]:\n    n, p, r, v, ok = evaluar(umbral)\n    print(umbral, n, round(p, 3), round(r, 4), v, ok)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/061-crisp-dm-como-framework-metodologico/notebook.ipynb"
   },
   {
@@ -2523,6 +2791,38 @@ export const CLASSES = [
       {
         "id": "parte-1-machine-learning-clasico/062-clasificacion-binaria-con-mnist-code-1",
         "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.linear_model import SGDClassifier\nfrom sklearn.model_selection import cross_val_predict, cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_digits(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, stratify=y, random_state=42)\nes_5 = y_train == 5                                  # target binario\nprint(len(es_5), int(es_5.sum()), round(float(es_5.mean()), 3))\n\nsgd = make_pipeline(StandardScaler(), SGDClassifier(random_state=42))\nprint(cross_val_score(sgd, X_train, es_5, cv=3).round(3))   # accuracy por fold"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/062-clasificacion-binaria-con-mnist-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "from sklearn.dummy import DummyClassifier\n\nnunca_5 = DummyClassifier(strategy=\"most_frequent\")   # siempre la clase mayoritaria\nprint(cross_val_score(nunca_5, X_train, es_5, cv=3).round(3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/062-clasificacion-binaria-con-mnist-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import confusion_matrix\n\npred = cross_val_predict(sgd, X_train, es_5, cv=3)\nprint(confusion_matrix(es_5, pred))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/062-clasificacion-binaria-con-mnist-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "scores = cross_val_predict(sgd, X_train, es_5, cv=3, method=\"decision_function\")\nprint(bool(((scores > 0) == pred).all()))           # predict equivale a cortar en 0\nprint(round(float(np.median(scores[es_5]))), round(float(np.median(scores[~es_5]))))\nfor umbral in [-5, 0, 5]:\n    elegido = scores > umbral\n    print(umbral, int((elegido & es_5).sum()), int((elegido & ~es_5).sum()))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/062-clasificacion-binaria-con-mnist-code-5",
+        "title": "Bloque 5",
         "explanation": "Código incluido en el material de la clase.",
         "schema": "python · 7 líneas",
         "language": "python",
@@ -2569,7 +2869,24 @@ export const CLASSES = [
       "Class imbalance con class_weight. Generá un dataset con make_classification(n_samples=10000, weights=[0.99, 0.01], random_state=42). Entrená dos LogisticRegression: una sin class_weight y otra con class_weight='balanced'. Compará recall de la clase minoritaria.",
       "SMOTE dentro de Pipeline. Mismo dataset que el ejercicio 4. Armá un imblearn.pipeline.Pipeline con SMOTE + LogisticRegression, evaluá con cross_val_score(scoring='f1') y compará contra class_weight='balanced'. Verificá que SMOTE solo se aplica al train fold (leelo en docs)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/063-metricas-confusion-matrix-precision-recall-f1-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_classification\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import (accuracy_score, confusion_matrix, f1_score, fbeta_score,\n                             precision_score, recall_score)\nfrom sklearn.model_selection import train_test_split\n\nX, y = make_classification(n_samples=20000, n_features=10, n_informative=5,\n                           weights=[0.97, 0.03], class_sep=1.0, random_state=42)\nX_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)\nprint(int(y_val.sum()), len(y_val))\n\nfor peso in [None, \"balanced\"]:                     # \"balanced\": errar un positivo pesa más\n    m = LogisticRegression(max_iter=1000, class_weight=peso).fit(X_tr, y_tr)\n    p = m.predict(X_val)\n    print(peso, confusion_matrix(y_val, p).ravel())         # TN, FP, FN, TP\n    print([round(float(v), 3) for v in (\n        accuracy_score(y_val, p), precision_score(y_val, p), recall_score(y_val, p),\n        f1_score(y_val, p), fbeta_score(y_val, p, beta=2))])"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/063-metricas-confusion-matrix-precision-recall-f1-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import classification_report\n\nprint(classification_report(y_val, p, digits=3))   # p: el último modelo (balanced)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/063-metricas-confusion-matrix-precision-recall-f1/notebook.ipynb"
   },
   {
@@ -2601,7 +2918,7 @@ export const CLASSES = [
       "imbalanced-learn pipelines."
     ],
     "materials": [
-      "fetch_openml('creditcardfraud') (Kaggle, 0.17 % positivo).",
+      "Credit Card Fraud Detection (Kaggle / OpenML, alrededor de 0.17 % positivo). Verificá el nombre o ID exacto antes de usar fetch_openml.",
       "Librerías: imbalanced-learn (pip install imbalanced-learn), scikit-learn."
     ],
     "exercises": [
@@ -2611,7 +2928,40 @@ export const CLASSES = [
       "SMOTE: from imblearn.over_sampling import SMOTE; X_res, y_res = SMOTE().fit_resample(X_train, y_train). Entrenar y evaluar.",
       "Pipeline imblearn: Pipeline([('smote', SMOTE()), ('clf', LogisticRegression())]). Importante: SMOTE solo se aplica en train (imblearn pipeline lo maneja)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/064-class-imbalance-smote-adasyn-class-weight-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 26 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import (average_precision_score, f1_score, matthews_corrcoef,\n                             precision_score, recall_score)\nfrom sklearn.model_selection import train_test_split\n\nX, y = make_classification(n_samples=4000, n_features=2, n_informative=2, n_redundant=0,\n                           n_clusters_per_class=1, weights=[0.95], class_sep=1.0,\n                           flip_y=0.01, random_state=42)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, stratify=y, test_size=0.25, random_state=42)\n\ndef informe(nombre, pred):\n    print(f\"{nombre:9s} acc={np.mean(pred == y_test):.3f} \"\n          f\"P={precision_score(y_test, pred, zero_division=0):.2f} \"\n          f\"R={recall_score(y_test, pred):.2f} F1={f1_score(y_test, pred):.2f} \"\n          f\"MCC={matthews_corrcoef(y_test, pred):.2f}\")\n\nprint(\"positivos en test:\", y_test.sum(), \"de\", len(y_test))\ninforme(\"trivial\", np.zeros_like(y_test))        # la vara mínima a superar\nfor nombre, peso in [(\"base\", None), (\"balanced\", \"balanced\")]:\n    modelo = LogisticRegression(class_weight=peso).fit(X_train, y_train)\n    informe(nombre, modelo.predict(X_test))\n    proba = modelo.predict_proba(X_test)[:, 1]\n    print(\"   PR-AUC (AP) =\", round(average_precision_score(y_test, proba), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/064-class-imbalance-smote-adasyn-class-weight-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "X_fit, X_val, y_fit, y_val = train_test_split(\n    X_train, y_train, stratify=y_train, test_size=0.25, random_state=0)\nmodelo = LogisticRegression().fit(X_fit, y_fit)\np_val = modelo.predict_proba(X_val)[:, 1]\n\numbrales = np.linspace(0.01, 0.99, 99)\nmejor = umbrales[np.argmax([f1_score(y_val, p_val >= t) for t in umbrales])]\nprint(\"umbral elegido:\", round(mejor, 2))\ninforme(\"umbral\", modelo.predict_proba(X_test)[:, 1] >= mejor)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/064-class-imbalance-smote-adasyn-class-weight-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "from imblearn.over_sampling import SMOTE\nfrom imblearn.pipeline import Pipeline\npipe = Pipeline([(\"smote\", SMOTE()), (\"clf\", LogisticRegression())])"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/064-class-imbalance-smote-adasyn-class-weight-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "from sklearn.neighbors import NearestNeighbors\n\ndef smote(X_min, n_nuevos, k=5, seed=0):\n    rng = np.random.default_rng(seed)\n    vecinos = NearestNeighbors(n_neighbors=k + 1).fit(X_min).kneighbors(\n        X_min, return_distance=False)[:, 1:]          # sin contarse a sí mismo\n    i = rng.integers(len(X_min), size=n_nuevos)       # punto de partida\n    j = vecinos[i, rng.integers(k, size=n_nuevos)]    # uno de sus vecinos\n    return X_min[i] + rng.random((n_nuevos, 1)) * (X_min[j] - X_min[i])\n\nX_min = X_train[y_train == 1]\nnuevos = smote(X_min, (y_train == 0).sum() - len(X_min))   # solo con train\nmodelo = LogisticRegression().fit(np.r_[X_train, nuevos],\n                                  np.r_[y_train, np.ones(len(nuevos))])\nprint(len(X_min), \"positivos reales +\", len(nuevos), \"sintéticos\")\ninforme(\"smote\", modelo.predict(X_test))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/064-class-imbalance-smote-adasyn-class-weight/notebook.ipynb"
   },
   {
@@ -2645,11 +2995,36 @@ export const CLASSES = [
     "exercises": [
       "Score crudo. Entrená SGDClassifier sobre MNIST binario \"es 5\". Para una imagen concreta, llamá sgd.decision_function([X[0]]) y compará con sgd.predict([X[0]]). Mostrá que predict es decision_function > 0.",
       "Curva PR. Con cross_val_predict(sgd, X_train, y_train_5, cv=3, method='decision_function') obtené y_scores. Pasalos a precision_recall_curve y graficá precision y recall vs threshold en el mismo eje.",
-      "Threshold para precision ≥ 90%. Encontrá el threshold mínimo que garantice precision >= 0.90. Pista: thresholds[np.argmax(precisions >= 0.90)]. Aplicalo: y_pred_90 = (y_scores >= threshold_90) y verificá precision y recall resultantes.",
+      "Threshold para precision ≥ 90%. Encontrá el threshold mínimo que garantice precision >= 0.90. Pista: ok = precisions[:-1] >= 0.90; comprobá ok.any() y usá thresholds[np.argmax(ok)] (sin la comprobación, argmax devuelve 0 aunque nada cumpla). Aplicalo: y_pred_90 = (y_scores >= threshold_90) y verificá precision y recall resultantes.",
       "Curva precision vs recall. Graficá precision (eje Y) contra recall (eje X) — la forma canónica de la curva PR. Marcá el punto correspondiente al threshold por default (0).",
-      "Average precision. Calculá average_precision_score(y_train_5, y_scores). Compará con el F1 que sacaste en la clase 056. ¿Cuál te parece más informativo?"
+      "Average precision. Calculá average_precision_score(y_train_5, y_scores). Compará con el F1 que sacaste en la clase 063. ¿Cuál te parece más informativo?"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/065-precision-recall-tradeoff-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.metrics import average_precision_score, precision_score, recall_score\n\nscores = np.array([-3, -2, -1, -0.5, 0.2, 0.6, 1, 1.5, 2, 3])\nreal = np.array([0, 0, 0, 1, 0, 1, 0, 1, 1, 1])\n\nfor umbral in [-1, 0, 0.8, 1.2]:\n    pred = scores > umbral\n    print(umbral, round(precision_score(real, pred), 2), round(recall_score(real, pred), 2))\nprint(\"AP =\", round(average_precision_score(real, scores), 3))   # 0.903"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/065-precision-recall-tradeoff-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_digits\nfrom sklearn.linear_model import SGDClassifier\nfrom sklearn.metrics import precision_recall_curve\nfrom sklearn.model_selection import cross_val_predict\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_digits(return_X_y=True)\ny5 = (y == 5)\nmodelo = make_pipeline(StandardScaler(), SGDClassifier(random_state=42))\ns = cross_val_predict(modelo, X, y5, cv=3, method=\"decision_function\")\n\nprecisiones, recalls, umbrales = precision_recall_curve(y5, s)\nprint(\"prevalencia:\", round(y5.mean(), 3))\nprint(\"AP:\", round(average_precision_score(y5, s), 3))\nprint(\"umbral 0 -> P\", round(precision_score(y5, s > 0), 3),\n      \"R\", round(recall_score(y5, s > 0), 3))\nprint(\"largos:\", len(precisiones), len(recalls), len(umbrales))\nprint(\"veces que la precision baja al subir el umbral:\", (np.diff(precisiones) < 0).sum())"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/065-precision-recall-tradeoff-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "cumple = precisiones[:-1] >= 0.95\nassert cumple.any(), \"ningún umbral alcanza la precision pedida\"\ni = np.argmax(cumple)                 # primer True = umbral más bajo\nelegido = umbrales[i]\npred = s >= elegido                   # >= como lo define precision_recall_curve\nprint(round(elegido, 1), round(precision_score(y5, pred), 3),\n      round(recall_score(y5, pred), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/065-precision-recall-tradeoff/notebook.ipynb"
   },
   {
@@ -2658,10 +3033,10 @@ export const CLASSES = [
     "slug": "066-curva-roc-y-auc",
     "partSlug": "parte-1-machine-learning-clasico",
     "title": "Curva ROC y AUC",
-    "description": "Que el alumno entienda qué mide la curva ROC, calcule el AUC con scikit-learn y sepa decidir cuándo ROC es la métrica adecuada y cuándo conviene usar Precision-Recall — sobre todo en datasets desbalanceados, donde ROC t…",
+    "description": "Que el alumno entienda qué mide la curva ROC, calcule el AUC con scikit-learn y sepa decidir cuándo ROC es la métrica adecuada y cuándo conviene usar Precision-Recall — sobre todo en datasets desbalanceados, donde un RO…",
     "level": "Intermedio",
     "duration": "50 min",
-    "theory": "Que el alumno entienda qué mide la curva ROC, calcule el AUC con scikit-learn y sepa decidir cuándo ROC es la métrica adecuada y cuándo conviene usar Precision-Recall — sobre todo en datasets desbalanceados, donde ROC tiende a mentir.",
+    "theory": "Que el alumno entienda qué mide la curva ROC, calcule el AUC con scikit-learn y sepa decidir cuándo ROC es la métrica adecuada y cuándo conviene usar Precision-Recall — sobre todo en datasets desbalanceados, donde un ROC alto puede convivir con una precision baja.",
     "outcomes": [
       "Construir la curva ROC con roc_curve graficando TPR vs FPR a distintos umbrales.",
       "Calcular el AUC con roc_auc_score e interpretar el valor (0.5 = azar, 1.0 = perfecto).",
@@ -2688,7 +3063,32 @@ export const CLASSES = [
       "ROC vs PR en desbalance. Generá make_classification(weights=[0.99, 0.01], n_samples=10_000), entrená un modelo decente y graficá lado a lado curva ROC y curva PR (precision_recall_curve). Mostrá cómo ROC sigue \"linda\" mientras PR revela la pobreza real.",
       "Punto operativo. Sobre la curva ROC del ejercicio 1, encontrá el umbral que maximiza TPR - FPR (índice de Youden) y reportá precision y recall en ese punto."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/066-curva-roc-y-auc-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.metrics import roc_auc_score\n\ns = np.array([3, 2, 1.5, 1, 0.6, 0.2, -0.5, -1, -2, -3])\ny = np.array([1, 1, 1, 0, 1, 0, 1, 0, 0, 0])\n\npares = (s[y == 1][:, None] > s[y == 0][None, :])   # cada positivo contra cada negativo\nprint(pares.sum(), \"de\", pares.size, \"->\", pares.mean())\nprint(\"sklearn:\", round(roc_auc_score(y, s), 2))\nprint(\"scores x100 + 7:\", round(roc_auc_score(y, 100 * s + 7), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/066-curva-roc-y-auc-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import roc_curve\n\nrng = np.random.default_rng(42)\ns_neg = rng.normal(0, 1, 20000)\ns_pos = rng.normal(2, 1, 1000)\ns = np.r_[s_neg, s_pos]\ny = np.r_[np.zeros(20000), np.ones(1000)]\n\nfpr, tpr, umbrales = roc_curve(y, s)\ni = np.argmax(tpr >= 0.80)                  # primer umbral que logra 80 % de recall\nprint(\"AUC:\", round(roc_auc_score(y, s), 3))\nprint(\"umbral\", round(umbrales[i], 2), \"TPR\", round(tpr[i], 3), \"FPR\", round(fpr[i], 3))\n\nj = np.argmax(tpr - fpr)                    # índice de Youden\nprint(\"Youden: umbral\", round(umbrales[j], 2), \"TPR\", round(tpr[j], 2), \"FPR\", round(fpr[j], 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/066-curva-roc-y-auc-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import average_precision_score\n\nfor n_neg in [1000, 20000]:                 # mismos positivos, más negativos\n    s = np.r_[s_neg[:n_neg], s_pos]\n    y = np.r_[np.zeros(n_neg), np.ones(1000)]\n    print(f\"prevalencia {y.mean():.3f}  AUC {roc_auc_score(y, s):.3f}  \"\n          f\"AP {average_precision_score(y, s):.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/066-curva-roc-y-auc/notebook.ipynb"
   },
   {
@@ -2721,12 +3121,37 @@ export const CLASSES = [
     ],
     "exercises": [
       "Multiclase nativo vs OvR. Entrená SGDClassifier en MNIST (10 clases) y comparalo con OneVsRestClassifier(SGDClassifier()). ¿Cuántos clasificadores entrena cada uno? Mirá .estimators_.",
-      "OvO con SVM. Entrená SVC() sobre un subset de 5k muestras de MNIST. Verificá que clf.decision_function(X[:1]) devuelve 45 scores = 10·9/2. Forzá luego OneVsRestClassifier(SVC()) y compará tiempos.",
+      "OvO con SVM. Entrená SVC() sobre un subset de 5k muestras de MNIST. Compará la forma de clf.decision_function(X[:1]) con el valor por defecto (10 columnas) y con SVC(decision_function_shape='ovo') (45 scores = 10·9/2). Forzá luego OneVsRestClassifier(SVC()) y compará tiempos.",
       "Multilabel con KNN. Construí Y_multilabel = np.c_[y >= 7, y % 2 == 1]. Entrená KNeighborsClassifier() con ese Y. Reportá f1_score(Y_test, Y_pred, average='macro') y hamming_loss(Y_test, Y_pred).",
       "Macro vs micro F1. Con el modelo del ejercicio 3, calculá F1 con average='macro' y average='micro'. Si una de las etiquetas estuviera muy desbalanceada (ej.: solo 5% de positivos), ¿cuál cambiaría más y por qué?",
       "Multioutput denoising. Generá X_train_noisy = X_train + np.random.randint(0, 100, X_train.shape). Entrená KNeighborsClassifier() con X_noisy como features y X_clean como target (cada píxel es una salida multiclase 0–255). Predecí y visualizá una imagen denoised."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/067-clasificacion-multiclase-multilabel-multioutput-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.multiclass import OneVsOneClassifier, OneVsRestClassifier\nfrom sklearn.svm import SVC\n\nX, y = load_digits(return_X_y=True)\nX = X / 16                                      # llevar los píxeles a [0, 1]\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=42)\n\nbase = LogisticRegression(max_iter=2000)\nfor estrategia in [OneVsRestClassifier(base), OneVsOneClassifier(base)]:\n    estrategia.fit(X_tr, y_tr)\n    print(type(estrategia).__name__, len(estrategia.estimators_),\n          round(estrategia.score(X_te, y_te), 3))\n\nsvc = SVC().fit(X_tr, y_tr)                     # por dentro entrena OvO\nprint(svc.decision_function(X_te[:1]).shape)    # (1, 10): resumen por clase\nsvc_ovo = SVC(decision_function_shape=\"ovo\").fit(X_tr, y_tr)\nprint(svc_ovo.decision_function(X_te[:1]).shape)   # (1, 45): un score por par"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/067-clasificacion-multiclase-multilabel-multioutput-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import accuracy_score, f1_score, hamming_loss\nfrom sklearn.neighbors import KNeighborsClassifier\n\nY = np.c_[y >= 7, y % 2 == 1].astype(int)       # una columna por etiqueta\nX_tr, X_te, Y_tr, Y_te = train_test_split(X, Y, random_state=42)\nknn = KNeighborsClassifier().fit(X_tr, Y_tr)\npred = knn.predict(X_te)\n\nprint(\"hamming:\", round(hamming_loss(Y_te, pred), 4))\nprint(\"fila completa:\", round(accuracy_score(Y_te, pred), 3))\nfor promedio in [\"macro\", \"micro\"]:\n    print(promedio, round(f1_score(Y_te, pred, average=promedio), 3))\nprint([p.shape for p in knn.predict_proba(X_te)])   # una matriz por etiqueta"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/067-clasificacion-multiclase-multilabel-multioutput-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\nimg = load_digits().data\nlimpio_tr, limpio_te = train_test_split(img, random_state=42)\nsucio_tr = limpio_tr + rng.normal(0, 4, limpio_tr.shape)\nsucio_te = limpio_te + rng.normal(0, 4, limpio_te.shape)\n\nknn = KNeighborsClassifier(n_neighbors=3).fit(sucio_tr, limpio_tr.astype(int))\nreconstruido = knn.predict(sucio_te)\nprint(\"error antes:\", round(np.mean((sucio_te - limpio_te) ** 2), 1))\nprint(\"error después:\", round(np.mean((reconstruido - limpio_te) ** 2), 1))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/067-clasificacion-multiclase-multilabel-multioutput/notebook.ipynb"
   },
   {
@@ -2764,7 +3189,40 @@ export const CLASSES = [
       "Slice por grosor de trazo. Calculá la suma de píxeles por imagen como proxy de \"grosor\". Dividí el test set en terciles y reportá accuracy por tercil. ¿El modelo es peor con dígitos finos o gruesos?",
       "Intervención data-centric. Tomá el par confundido del ejercicio 2. Augmentá el set de entrenamiento solo con esa clase (shifts de 1px) y re-entrená. Reportá el cambio en el recall de esa clase y el accuracy global."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/068-analisis-de-errores-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix\nfrom sklearn.model_selection import cross_val_predict\n\nX, y = load_digits(return_X_y=True)\nX = X / 16\nmodelo = LogisticRegression(C=0.1, max_iter=3000)\nproba = cross_val_predict(modelo, X, y, cv=5, method=\"predict_proba\")\npred = proba.argmax(axis=1)\n\ncm = confusion_matrix(y, pred)\ncm_norm = cm / cm.sum(axis=1, keepdims=True)     # cada fila suma 1\nprint(\"accuracy:\", round(np.mean(pred == y), 3), \"errores:\", np.sum(pred != y))\nprint(\"recall por clase:\", np.diag(cm_norm).round(2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/068-analisis-de-errores-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "errores = cm_norm.copy()\nnp.fill_diagonal(errores, 0)\nfor k in np.argsort(errores, axis=None)[::-1][:5]:\n    i, j = np.unravel_index(k, errores.shape)\n    print(f\"real={i} -> pred={j}: {errores[i, j]:.1%} ({cm[i, j]} de {cm[i].sum()})\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/068-analisis-de-errores-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "for idx in np.where((y == 8) & (pred == 1))[0][:2]:\n    print(f\"fila {idx}: real=8 pred=1 confianza={proba[idx, 1]:.2f}\")\n    for renglon in X[idx].reshape(8, 8):\n        print(\"\".join(\" .:#\"[min(int(v * 4), 3)] for v in renglon))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/068-analisis-de-errores-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "tinta = X.sum(axis=1)\ngrupo = np.digitize(tinta, np.quantile(tinta, [1 / 3, 2 / 3]))\nfor g, nombre in enumerate([\"poca tinta\", \"media\", \"mucha tinta\"]):\n    m = grupo == g\n    print(f\"{nombre:12s} n={m.sum()} accuracy={np.mean(pred[m] == y[m]):.3f}\")\n\nconfianza = proba.max(axis=1)\nprint(\"confianza mediana, aciertos:\", round(np.median(confianza[pred == y]), 2))\nprint(\"confianza mediana, errores: \", round(np.median(confianza[pred != y]), 2))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/068-analisis-de-errores/notebook.ipynb"
   },
   {
@@ -2781,7 +3239,7 @@ export const CLASSES = [
       "Escribir la hipótesis lineal $\\hat{y} = \\theta_0 + \\theta_1 x_1 + \\dots + \\theta_n x_n$ en forma matricial $X\\theta$.",
       "Derivar la ecuación normal $\\theta = (X^T X)^{-1} X^T y$ y resolverla con NumPy.",
       "Usar LinearRegression de sklearn y entender que internamente usa pseudoinversa SVD (más estable que la ecuación normal).",
-      "Comparar complejidad: ecuación normal $O(n^3)$ en features vs gradient descent $O(n)$ por iteración.",
+      "Comparar complejidad: ecuación normal $O(n^3)$ en features vs gradient descent $O(mn)$ por iteración.",
       "Justificar la elección entre forma cerrada y GD según $n$ features y $m$ muestras."
     ],
     "topics": [
@@ -2800,9 +3258,34 @@ export const CLASSES = [
       "Pseudoinversa. Repetí el ejercicio 1 con np.linalg.pinv(X_b) @ y. Compará el resultado con la ecuación normal — deberían dar lo mismo en este caso bien-condicionado.",
       "sklearn. Ajustá LinearRegression al mismo dataset. Verificá que lin_reg.intercept_ ≈ 4 y lin_reg.coef_ ≈ [3]. Predecí en $x = [[0], [2]]$.",
       "Caso singular. Construí $X$ con dos features colineales ($x_2 = 2 x_1$). Intentá la ecuación normal — np.linalg.inv tira LinAlgError o devuelve basura. Usá np.linalg.pinv y observá que sí funciona (distribuye el peso entre las dos features).",
-      "Complejidad empírica. Cronometrá LinearRegression().fit(X, y) con $n = 100, 1000, 10000$ features (y $m$ fijo). Graficá el tiempo — debería crecer cúbicamente."
+      "Complejidad empírica. Cronometrá LinearRegression().fit(X, y) con $n = 100, 1000, 10000$ features (y $m$ fijo). Usá $m$ fijo mayor que el máximo $n$ si la memoria alcanza (o reducí los $n$), graficá el tiempo en escala log-log y compará la pendiente con la teoría: no esperes necesariamente un crecimiento cúbico."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/069-regresion-lineal-ecuacion-normal-vs-gradient-descent-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nx = np.array([1.0, 2.0, 3.0])\ny = np.array([2.0, 3.0, 5.0])\nX = np.c_[np.ones_like(x), x]                  # columna de unos + feature\n\ntheta = np.linalg.solve(X.T @ X, X.T @ y)      # resolver, sin invertir\nprint(\"ecuación normal:\", theta.round(3))\nprint(\"lstsq:          \", np.linalg.lstsq(X, y, rcond=None)[0].round(3))\nskl = LinearRegression().fit(x[:, None], y)    # él maneja el intercepto\nprint(\"sklearn:        \", round(skl.intercept_, 3), skl.coef_.round(3))\nprint(\"MSE:\", round(np.mean((X @ theta - y) ** 2), 4))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/069-regresion-lineal-ecuacion-normal-vs-gradient-descent-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\nx = 2 * rng.random(100)\ny = 4 + 3 * x + rng.standard_normal(100)\nX = np.c_[np.ones(100), x]\n\nexacta = np.linalg.solve(X.T @ X, X.T @ y)\nprint(\"exacta:\", exacta.round(4))\n\ntheta = np.zeros(2)\nfor paso in range(1, 1001):\n    theta -= 0.1 * 2 / len(y) * X.T @ (X @ theta - y)\n    if paso in (10, 100, 500, 1000):\n        print(paso, theta.round(4))\n\nprint(\"condición de X:\", round(np.linalg.cond(X), 1),\n      \" de XᵀX:\", round(np.linalg.cond(X.T @ X), 1))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/069-regresion-lineal-ecuacion-normal-vs-gradient-descent-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "X_col = np.c_[X, 2 * x]                         # tercera columna = 2 * segunda\nprint(\"columnas:\", X_col.shape[1], \"rango:\", np.linalg.matrix_rank(X_col))\ntheta_col = np.linalg.pinv(X_col) @ y\nprint(theta_col.round(3))\nprint(\"pendiente efectiva:\", round(theta_col[1] + 2 * theta_col[2], 4))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/069-regresion-lineal-ecuacion-normal-vs-gradient-descent/notebook.ipynb"
   },
   {
@@ -2912,7 +3395,40 @@ export const CLASSES = [
       "Curva train/test vs grado. Para grado 1 a 20, calcular RMSE en train y en test. Graficar ambas curvas en función del grado. Identificar el punto donde test empieza a subir.",
       "Combinatoria. Con n_features=3 de entrada, contar columnas que devuelve PolynomialFeatures(degree=4, include_bias=False). Verificar con la fórmula C(n+d, d) - 1."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/071-regresion-polinomial-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.preprocessing import PolynomialFeatures\n\nexpansion = PolynomialFeatures(degree=2, include_bias=False)\nprint(expansion.fit_transform([[2, 3]]))\nprint(expansion.get_feature_names_out([\"x1\", \"x2\"]))\nsolo = PolynomialFeatures(degree=2, include_bias=False, interaction_only=True)\nprint(solo.fit_transform([[2, 3]]))            # sin los cuadrados"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/071-regresion-polinomial-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "from sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nrng = np.random.default_rng(42)\nx = rng.uniform(-3, 3, 100)\ny = 0.5 * x**2 + x + 2 + rng.standard_normal(100)\nX = x[:, None]\nX_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.3, random_state=42)\n\nm = make_pipeline(PolynomialFeatures(2, include_bias=False), LinearRegression()).fit(X_tr, y_tr)\nprint(\"coeficientes:\", m[-1].coef_.round(2), \"intercepto:\", round(m[-1].intercept_, 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/071-regresion-polinomial-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "for grado in [1, 2, 3, 5, 8, 10, 15]:\n    m = make_pipeline(PolynomialFeatures(grado, include_bias=False),\n                      StandardScaler(), LinearRegression()).fit(X_tr, y_tr)\n    print(f\"grado {grado:2d}  train {root_mean_squared_error(y_tr, m.predict(X_tr)):.3f}\"\n          f\"  validación {root_mean_squared_error(y_val, m.predict(X_val)):.3f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/071-regresion-polinomial-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "from math import comb\n\nfor n, d in [(2, 2), (3, 4), (10, 5), (100, 3), (50, 10)]:\n    print(f\"n={n:3d} d={d:2d} -> {comb(n + d, d):,}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/071-regresion-polinomial/notebook.ipynb"
   },
   {
@@ -2953,7 +3469,24 @@ export const CLASSES = [
       "Validation curve. Usá validation_curve para barrer degree de 1 a 15 sobre el mismo dataset. Encontrá el",
       "Bias-variance empírico. Entrená 100 modelos degree=10 sobre bootstraps del dataset y calculá, para una grilla"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/072-curvas-de-aprendizaje-bias-variance-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import KFold, learning_curve\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nrng = np.random.default_rng(42)\nX = rng.uniform(-3, 3, (300, 1))\ny = 0.5 * X[:, 0] ** 2 + X[:, 0] + 2 + rng.normal(0, 1, 300)   # ruido con desvío 1\n\ncv = KFold(5, shuffle=True, random_state=0)\nfor grado in (1, 2, 10):\n    modelo = make_pipeline(PolynomialFeatures(grado, include_bias=False),\n                           StandardScaler(), LinearRegression())\n    n, train, val = learning_curve(\n        modelo, X, y, cv=cv, train_sizes=[20, 40, 80, 160, 240],\n        scoring=\"neg_root_mean_squared_error\",   # sklearn maximiza: viene negado\n        shuffle=True, random_state=0)            # mezcla antes de recortar\n    print(\"grado\", grado)\n    print(\"  train\", (-train.mean(axis=1)).round(2))\n    print(\"  val  \", (-val.mean(axis=1)).round(2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/072-curvas-de-aprendizaje-bias-variance-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "def verdad(x):\n    return 0.5 * x**2 + x + 2\n\ngrilla = np.linspace(-2.5, 2.5, 50)\nfor grado in (1, 2, 8):\n    gen = np.random.default_rng(0)               # las mismas muestras para cada grado\n    preds = []\n    for _ in range(300):\n        x = gen.uniform(-3, 3, 40)\n        y_m = verdad(x) + gen.normal(0, 1, 40)\n        modelo = np.polynomial.Polynomial.fit(x, y_m, grado, domain=[-3, 3])\n        preds.append(modelo(grilla))\n    preds = np.array(preds)                      # (300 modelos, 50 puntos)\n    sesgo2 = np.mean((preds.mean(axis=0) - verdad(grilla)) ** 2)\n    varianza = preds.var(axis=0).mean()\n    print(grado, round(float(sesgo2), 3), round(float(varianza), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/072-curvas-de-aprendizaje-bias-variance/notebook.ipynb"
   },
   {
@@ -2994,7 +3527,24 @@ export const CLASSES = [
       "Elastic Net: entrená ElasticNet(alpha=0.1, l1_ratio=0.5). Compará con Ridge y Lasso puros.",
       "Tuning con CV: usá RidgeCV(alphas=np.logspace(-3, 3, 50)) y LassoCV(cv=5) para encontrar el mejor alpha. Graficá el path de coeficientes vs alpha (Lasso path)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/073-regularizacion-ridge-lasso-elastic-net-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import ElasticNet, Lasso, Ridge\n\nx = np.array([[-1.0], [0.0], [1.0]])\ny = np.array([-2.0, 0.0, 2.0])\n\nprint(Ridge(alpha=2).fit(x, y).coef_)                    # 4 / (2 + 2)\nprint(Lasso(alpha=1 / 3).fit(x, y).coef_)                # descuento chico\nprint(Lasso(alpha=1.4).fit(x, y).coef_)                  # el descuento lo anula\nprint(ElasticNet(alpha=1, l1_ratio=0.5).fit(x, y).coef_) # mezcla de ambos"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/073-regularizacion-ridge-lasso-elastic-net-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_regression\nfrom sklearn.linear_model import LassoCV, LinearRegression, RidgeCV\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX, y, verdad = make_regression(n_samples=200, n_features=50, n_informative=10,\n                               noise=10, coef=True, random_state=42)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)\n\nmodelos = {\"OLS\": LinearRegression(),\n           \"Ridge\": RidgeCV(alphas=np.logspace(-3, 3, 50)),   # elige alpha en train\n           \"Lasso\": LassoCV(cv=5, random_state=42)}\nfor nombre, modelo in modelos.items():\n    pipe = make_pipeline(StandardScaler(), modelo).fit(X_tr, y_tr)\n    rmse = root_mean_squared_error(y_te, pipe.predict(X_te))\n    usados = modelo.coef_ != 0\n    print(nombre, \"RMSE\", round(float(rmse), 2), \"| usadas\", int(usados.sum()),\n          \"| informativas halladas\", int((usados & (verdad != 0)).sum()))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/073-regularizacion-ridge-lasso-elastic-net/notebook.ipynb"
   },
   {
@@ -3034,7 +3584,40 @@ export const CLASSES = [
       "Implementación manual: escribir un loop con partial_fit que mantenga best_loss, best_model = deepcopy(sgd) y un contador de paciencia. Devolver el mejor modelo.",
       "Comparación con Ridge: sobre make_regression con ruido, comparar (a) SGD sin regularización + early stopping, (b) Ridge con alpha tuneado por CV. Discutir cuál generaliza mejor y por qué."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/074-early-stopping-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "errores = [10.0, 7.0, 5.0, 5.2, 4.8, 5.0, 5.3]\n\ndef parar(val, paciencia, tol=1e-4):\n    mejor, mejor_epoca, espera = float(\"inf\"), 0, 0\n    for epoca, error in enumerate(val, start=1):\n        if error < mejor - tol:                  # mejora que vale la pena\n            mejor, mejor_epoca, espera = error, epoca, 0\n        else:\n            espera += 1\n        if espera >= paciencia:\n            break\n    return epoca, mejor_epoca                    # dónde corto, qué entrego\n\nprint(parar(errores, 1))   # (4, 3)\nprint(parar(errores, 2))   # (7, 5)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/074-early-stopping-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 36 líneas",
+        "language": "python",
+        "code": "import copy\nimport numpy as np\nfrom sklearn.linear_model import SGDRegressor\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\ndef verdad(x):\n    return 0.5 * x**2 + x + 2\n\nrng = np.random.default_rng(3)\nx_tr = rng.uniform(-3, 3, 30)\ny_tr = verdad(x_tr) + rng.normal(0, 1, 30)\nx_val = rng.uniform(-3, 3, 200)\ny_val = verdad(x_val) + rng.normal(0, 1, 200)\n\nprep = make_pipeline(PolynomialFeatures(15, include_bias=False), StandardScaler())\nA = prep.fit_transform(x_tr[:, None] / 3)        # se ajusta solo con train\nV = prep.transform(x_val[:, None] / 3)\n\nmodelo = SGDRegressor(penalty=None, learning_rate=\"constant\",\n                      eta0=0.02, random_state=0)\nmejor, mejor_modelo = np.inf, None\ncurva_tr, curva_val = [], []\nfor epoca in range(1, 5001):\n    modelo.partial_fit(A, y_tr)\n    curva_tr.append(root_mean_squared_error(y_tr, modelo.predict(A)))\n    curva_val.append(root_mean_squared_error(y_val, modelo.predict(V)))\n    if curva_val[-1] < mejor:\n        mejor, mejor_epoca = curva_val[-1], epoca\n        mejor_modelo = copy.deepcopy(modelo)     # copia, no una referencia\n\nprint(\"mejor época\", mejor_epoca, \"val\", round(float(mejor), 3),\n      \"train\", round(float(curva_tr[mejor_epoca - 1]), 3))\nprint(\"época 5000: val\", round(float(curva_val[-1]), 3),\n      \"train\", round(float(curva_tr[-1]), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/074-early-stopping-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "for paciencia in (5, 20, 100):\n    corte, elegida = parar(curva_val, paciencia)\n    print(paciencia, \"corta en\", corte, \"entrega la época\", elegida,\n          \"val\", round(float(curva_val[elegida - 1]), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/074-early-stopping-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_regression\n\nX, y = make_regression(n_samples=1000, n_features=20, noise=20, random_state=0)\nX = StandardScaler().fit_transform(X)\nbase = dict(early_stopping=True, validation_fraction=0.2, random_state=42)\n\ncon_corte = SGDRegressor(n_iter_no_change=10, **base).fit(X, y)\nmismas = SGDRegressor(max_iter=con_corte.n_iter_, tol=None, **base).fit(X, y)\nprint(con_corte.n_iter_, np.allclose(con_corte.coef_, mismas.coef_))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/074-early-stopping/notebook.ipynb"
   },
   {
@@ -3050,7 +3633,7 @@ export const CLASSES = [
     "outcomes": [
       "Derivar la sigmoide σ(z) = 1/(1+e^-z) como puente entre score lineal y probabilidad, y explicar por qué no se usa MSE en clasificación.",
       "Entrenar LogisticRegression binaria de sklearn, interpretar coeficientes como log-odds y la frontera de decisión.",
-      "Extender a multiclase con multi_class='multinomial' (softmax) y diferenciar de 'ovr' (one-vs-rest).",
+      "Extender a multiclase con softmax (el comportamiento de LogisticRegression con lbfgs) y diferenciarlo de one-vs-rest (OneVsRestClassifier).",
       "Evaluar con log-loss y Brier score, no solo accuracy.",
       "Diagnosticar y corregir calibración con calibration_curve y CalibratedClassifierCV (Platt / isotonic)."
     ],
@@ -3059,7 +3642,7 @@ export const CLASSES = [
       "Log-loss (cross-entropy binaria)",
       "Regularización (C, penalty)",
       "Softmax para multiclase",
-      "multinomial vs ovr",
+      "Softmax vs one-vs-rest",
       "Predict_proba y calibración"
     ],
     "materials": [
@@ -3070,11 +3653,36 @@ export const CLASSES = [
     "exercises": [
       "Logística binaria desde cero. Entrená LogisticRegression() sobre breast cancer. Reportá accuracy, log-loss y matriz de confusión. Imprimí los 5 coeficientes con mayor |w| e interpretá uno como odds-ratio (exp(w)).",
       "Frontera de decisión. Con 2 features de iris (solo 2 clases primero), graficá la frontera lineal de la logística y los puntos. Cambiá C entre 0.01 y 100 y observá cómo la frontera se vuelve más/menos rígida.",
-      "Softmax sobre iris. LogisticRegression(multi_class='multinomial', solver='lbfgs'). Comparalo con multi_class='ovr' en log_loss y accuracy. Imprimí predict_proba de 3 muestras y verificá que sumen 1.",
+      "Softmax sobre iris. LogisticRegression(solver='lbfgs'). Comparalo con OneVsRestClassifier(LogisticRegression()) en log_loss y accuracy. Imprimí predict_proba de 3 muestras y verificá que sumen 1.",
       "Reliability diagram de un RandomForest. Entrená RandomForestClassifier(n_estimators=100) sobre el dataset sintético desbalanceado. Computá calibration_curve con n_bins=10 y graficá vs diagonal. Reportá Brier score.",
       "Calibrar con CalibratedClassifierCV. Sobre el mismo RF: aplicá method='sigmoid' y method='isotonic' (cv=5). Re-graficá los tres reliability diagrams (RF crudo, +Platt, +isotonic) y compará Brier scores. Reportá cuál calibra mejor y por qué te parece."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/075-regresion-logistica-binaria-y-softmax-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef sigmoide(z):\n    return 1 / (1 + np.exp(-z))\n\nx = np.array([0.0, 1.0, 1.5, 2.5, 3.0, 4.0])\ny = np.array([0, 0, 1, 0, 1, 1])           # clases mezcladas en el medio\nX = np.c_[np.ones_like(x), x]              # columna de unos para el intercepto\n\nw = np.zeros(2)\nfor paso in range(5000):\n    p = sigmoide(X @ w)\n    w -= 0.2 * X.T @ (p - y) / len(y)      # mismo patrón que en regresión\n\np = sigmoide(X @ w)\nperdida = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))\nprint(\"w =\", w.round(2), \"frontera en x =\", round(float(-w[0] / w[1]), 2))\nprint(\"log-loss =\", round(float(perdida), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/075-regresion-logistica-binaria-y-softmax-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import accuracy_score, log_loss\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ndatos = load_breast_cancer()\nX_tr, X_te, y_tr, y_te = train_test_split(\n    datos.data, datos.target, test_size=0.25, random_state=42,\n    stratify=datos.target)\n\nfor C in (0.001, 1, 100):                       # C chico = más regularización\n    modelo = make_pipeline(StandardScaler(),\n                           LogisticRegression(C=C, max_iter=10_000))\n    p = modelo.fit(X_tr, y_tr).predict_proba(X_te)\n    print(C, \"accuracy\", round(float(accuracy_score(y_te, modelo.predict(X_te))), 3),\n          \"log-loss\", round(float(log_loss(y_te, p)), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/075-regresion-logistica-binaria-y-softmax-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_iris\nfrom sklearn.multiclass import OneVsRestClassifier\n\nz = np.array([2.0, 1.0, 0.0])\ne = np.exp(z - z.max())                     # restar el máximo evita desbordes\nprint((e / e.sum()).round(3))\n\nX_i, y_i = load_iris(return_X_y=True)\nsoftmax = LogisticRegression(max_iter=1000).fit(X_i, y_i)   # multinomial\novr = OneVsRestClassifier(LogisticRegression(max_iter=1000)).fit(X_i, y_i)\nprint(softmax.predict_proba(X_i[[70]]).round(3))\nprint(ovr.predict_proba(X_i[[70]]).round(3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/075-regresion-logistica-binaria-y-softmax/notebook.ipynb"
   },
   {
@@ -3089,7 +3697,7 @@ export const CLASSES = [
     "theory": "Saber cuándo las probabilidades que devuelve predict_proba son calibradas — es decir, si el modelo dice \"70 %\" para un grupo, ¿realmente el 70 % es positivo? Modelos como Random Forest y SVM suelen estar mal calibrados; XGBoost mejor. Aplicar Platt scaling (sigmoid) y isotonic regression para corregir. Evaluar con Brier score, ECE (Expected Calibration Error) y reliability diagrams.",
     "outcomes": [
       "Generar un reliability diagram: agrupar predicciones por bin de probabilidad y plotear \"predicho vs real\".",
-      "Calcular Brier score = mean((p - y)²). Más bajo = mejor calibración.",
+      "Calcular Brier score = mean((p - y)²). Más bajo = mejor; mezcla calibración y discriminación.",
       "Calcular ECE: Σ (n_b/N) · |acc_b - conf_b|.",
       "Aplicar sklearn.calibration.CalibratedClassifierCV(estimator, method='sigmoid' | 'isotonic', cv=5).",
       "Decidir: Platt cuando muestra chica (n < 1000), isotonic cuando hay datos."
@@ -3110,10 +3718,35 @@ export const CLASSES = [
       "Reliability diagram: entrenar RandomForest, generar predict_proba, bin en 10 grupos, plotear curva calibration vs y=x. Suele desviar.",
       "Brier + ECE: implementar ambas y comparar entre RF (mala calibración) y LogReg (buena).",
       "CalibratedClassifierCV: CalibratedClassifierCV(RF, method='sigmoid', cv=5).fit(X, y). Re-evaluar Brier.",
-      "Isotonic vs Platt: comparar ambos sobre el mismo modelo. Con n=10_000 ambos similares; con n=300 Platt mejor.",
+      "Isotonic vs Platt: comparar ambos sobre el mismo modelo. Probá con n=10_000 y con n=300, y compará: con pocos datos la isotónica tiene más riesgo de sobreajustar.",
       "Threshold tuning post-calibración: con probs calibradas, F1 vs threshold es más interpretable."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/076-calibracion-de-probabilidades-platt-isotonic-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.metrics import brier_score_loss, log_loss, roc_auc_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.naive_bayes import GaussianNB\n\nX, y = make_classification(n_samples=20_000, n_features=20, n_informative=2,\n                           n_redundant=10, random_state=42)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, train_size=4000, random_state=42)\n\ndef ece(y_real, p, bins=10):\n    grupo = np.minimum((p * bins).astype(int), bins - 1)   # p = 1 va al último\n    total = 0.0\n    for k in np.unique(grupo):\n        m = grupo == k\n        total += m.mean() * abs(y_real[m].mean() - p[m].mean())\n    return float(total)\n\ndef informe(nombre, modelo):\n    p = modelo.fit(X_tr, y_tr).predict_proba(X_te)[:, 1]\n    print(f\"{nombre:12s} Brier {brier_score_loss(y_te, p):.4f}  ECE {ece(y_te, p):.4f}  \"\n          f\"log-loss {log_loss(y_te, p):.3f}  AUC {roc_auc_score(y_te, p):.4f}\")\n\ninforme(\"NB crudo\", GaussianNB())"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/076-calibracion-de-probabilidades-platt-isotonic-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "from sklearn.calibration import CalibratedClassifierCV\n\nfor metodo in (\"sigmoid\", \"isotonic\", \"temperature\"):\n    informe(metodo, CalibratedClassifierCV(GaussianNB(), method=metodo, cv=5))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/076-calibracion-de-probabilidades-platt-isotonic-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "from sklearn.ensemble import RandomForestClassifier\n\nbosque = RandomForestClassifier(random_state=42)\ninforme(\"RF crudo\", bosque)\ninforme(\"RF sigmoid\", CalibratedClassifierCV(bosque, method=\"sigmoid\", cv=5))\ninforme(\"RF isotonic\", CalibratedClassifierCV(bosque, method=\"isotonic\", cv=5))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/076-calibracion-de-probabilidades-platt-isotonic/notebook.ipynb"
   },
   {
@@ -3148,12 +3781,29 @@ export const CLASSES = [
     ],
     "exercises": [
       "Cargá Iris, quedate con dos features (petal length, petal width) y la clase Virginica como problema binario. Entrená un Pipeline([StandardScaler, LinearSVC(C=1, loss=\"hinge\")]) y reportá accuracy sobre un split train/test.",
-      "Repetí el entrenamiento con C=0.1, C=1, C=100. Compará accuracy, número de vectores soporte estimados y ancho del margen. ¿Qué pasa en los extremos?",
+      "Repetí el entrenamiento con C=0.1, C=1, C=100. Compará accuracy, cantidad de puntos en o dentro del margen (LinearSVC no expone support_) y ancho del margen. ¿Qué pasa en los extremos?",
       "Graficá la frontera de decisión y el margen para los tres valores de C del ejercicio anterior (scatter de los datos + línea + márgenes punteados).",
       "Agregá un outlier artificial a la clase minoritaria y volvé a entrenar con C alto y C bajo. Mostrá cómo C bajo absorbe mejor el outlier.",
       "Compará tiempo de entrenamiento de LinearSVC vs. SVC(kernel=\"linear\") sobre un dataset de ~10.000 muestras (make_classification). Confirmá que LinearSVC es más rápido."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/077-svm-lineal-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nx = np.array([1.0, 2.0, 4.0, 5.0, 2.5])\nt = np.array([-1, -1, 1, 1, 1])          # el último es el intruso\n\nfor w, b in [(1.0, -3.0), (4.0, -9.0)]:\n    hinge = np.maximum(0, 1 - t * (w * x + b))\n    for C in (1, 100):\n        print(w, b, \"C =\", C, \"costo =\", 0.5 * w**2 + C * hinge.sum())"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/077-svm-lineal-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 22 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import LinearSVC\n\niris = load_iris()\nX = iris.data[:, 2:]                      # pétalo: largo y ancho\ny = (iris.target == 2).astype(int)\nX_tr, X_te, y_tr, y_te = train_test_split(\n    X, y, test_size=0.2, random_state=42, stratify=y)\n\nfor C in (0.01, 1, 100):\n    modelo = make_pipeline(StandardScaler(),     # imprescindible en SVM\n                           LinearSVC(C=C, loss=\"hinge\", max_iter=100_000,\n                                     random_state=42))\n    modelo.fit(X_tr, y_tr)\n    w = modelo[-1].coef_[0]\n    en_margen = (2 * y_tr - 1) * modelo.decision_function(X_tr) <= 1 + 1e-3\n    print(C, \"ancho\", round(float(2 / np.linalg.norm(w)), 2),\n          \"puntos en o dentro del margen\", int(en_margen.sum()),\n          \"test\", round(float(modelo.score(X_te, y_te)), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/077-svm-lineal/notebook.ipynb"
   },
   {
@@ -3192,7 +3842,40 @@ export const CLASSES = [
       "Grid search 2D. GridSearchCV sobre gamma ∈ {0.01, 0.1, 1, 10} × C ∈ {0.1, 1, 10, 100} con cv=5 sobre moons. Reportar el mejor par y matriz de scores como heatmap.",
       "Pipeline con StandardScaler. SVMs son sensibles a escala. Armá Pipeline([('sc', StandardScaler()), ('svc', SVC(kernel='rbf'))]) y comparar accuracy con y sin scaler en un dataset con features de magnitudes muy distintas."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/078-svm-no-lineal-kernel-polinomial-rbf-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nx, z = np.array([1.0, 2.0]), np.array([3.0, 1.0])\n\ndef phi(a):\n    return np.array([a[0]**2, np.sqrt(2) * a[0] * a[1], a[1]**2])\n\nprint(round(float(phi(x) @ phi(z)), 6), (x @ z) ** 2)   # los dos dan 25\nfor distancia in (0, 1, 2, 3):\n    print(distancia, round(float(np.exp(-0.5 * distancia**2)), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/078-svm-no-lineal-kernel-polinomial-rbf-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nX, y = make_moons(n_samples=1000, noise=0.2, random_state=42)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)\n\ndef probar(nombre, **parametros):\n    modelo = make_pipeline(StandardScaler(), SVC(**parametros)).fit(X_tr, y_tr)\n    print(f\"{nombre:16s} train {modelo.score(X_tr, y_tr):.3f}  \"\n          f\"test {modelo.score(X_te, y_te):.3f}  \"\n          f\"soportes {modelo[-1].n_support_.sum()}\")\n\nprobar(\"lineal\", kernel=\"linear\")\nprobar(\"polinomial 3\", kernel=\"poly\", degree=3, coef0=1)\nprobar(\"rbf\", kernel=\"rbf\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/078-svm-no-lineal-kernel-polinomial-rbf-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "for gamma, C in [(0.01, 1), (1, 1), (100, 1), (1, 0.01), (1, 100)]:\n    probar(f\"g={gamma} C={C}\", gamma=gamma, C=C)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/078-svm-no-lineal-kernel-polinomial-rbf-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "from sklearn.model_selection import GridSearchCV\n\nbusqueda = GridSearchCV(\n    make_pipeline(StandardScaler(), SVC()),\n    {\"svc__C\": [0.1, 1, 10, 100], \"svc__gamma\": [0.01, 0.1, 1, 10]},\n    cv=5).fit(X_tr, y_tr)                     # el test no participa\nprint(busqueda.best_params_, round(float(busqueda.best_score_), 4))\nprint(round(float(busqueda.score(X_te, y_te)), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/078-svm-no-lineal-kernel-polinomial-rbf/notebook.ipynb"
   },
   {
@@ -3206,7 +3889,7 @@ export const CLASSES = [
     "duration": "50 min",
     "theory": "Aplicar Support Vector Machines al problema de regresión: entender el truco del epsilon-insensitive loss (ajustar dentro de un tubo de tolerancia en vez de minimizar el error puntual), entrenar LinearSVR y SVR con kernel, y elegir cuándo conviene SVR sobre regresión lineal clásica.",
     "outcomes": [
-      "Explicar la lógica de SVR: maximizar el ancho del tubo ε mientras se contienen la mayoría de los puntos dentro.",
+      "Explicar la lógica de SVR: con un tubo de ancho fijo por ε, buscar una función lo más plana posible que deje la mayoría de los puntos dentro.",
       "Entrenar un LinearSVR y un SVR(kernel=\"rbf\") de scikit-learn con sus hiperparámetros (epsilon, C, gamma).",
       "Interpretar el efecto de epsilon (ancho del tubo) y C (penalización por puntos fuera del tubo) en el bias-variance trade-off.",
       "Comparar SVR vs LinearRegression / Ridge en un dataset con outliers.",
@@ -3226,13 +3909,30 @@ export const CLASSES = [
       "Géron, Hands-On ML (3ª ed.), cap. 5, sección \"SVM Regression\"."
     ],
     "exercises": [
-      "Tubo ε en 2D. Generá y = 0.5x + ruido, entrená LinearSVR(epsilon=0.5) y graficá la recta junto al tubo ±ε. Marcá los vectores de soporte (puntos fuera del tubo).",
-      "Efecto de epsilon. Repetí el ejercicio 1 con ε ∈ {0.1, 0.5, 1.5}. ¿Cómo cambia la cantidad de vectores de soporte y el MSE en test?",
+      "Tubo ε en 2D. Generá y = 0.5x + ruido, entrená LinearSVR(epsilon=0.5) y graficá la recta junto al tubo ±ε. Marcá los puntos que quedan sobre el borde o fuera del tubo (LinearSVR no expone support_: calculalos con los residuos).",
+      "Efecto de epsilon. Repetí el ejercicio 1 con ε ∈ {0.1, 0.5, 1.5}. ¿Cómo cambia la cantidad de puntos sobre el borde o fuera del tubo y el MSE en test?",
       "Kernel RBF. En un dataset no lineal (y = sin(x) + ruido), compará LinearSVR vs SVR(kernel=\"rbf\", gamma=\"scale\"). Reportá MAE y graficá ambas curvas.",
       "Grid search. Sobre California Housing, hacé GridSearchCV con SVR variando C ∈ {0.1, 1, 10} y gamma ∈ {\"scale\", 0.01, 0.1}. No uses más de 5 000 muestras (cuidado con el costo cuadrático).",
       "Robustez vs OLS. Inyectá 5% de outliers en un dataset lineal y compará LinearRegression, Ridge y LinearSVR. ¿Cuál degrada menos?"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/079-svm-para-regresion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.svm import LinearSVR\n\nrng = np.random.default_rng(42)\nx = rng.uniform(0, 10, 100)\ny = 2 * x + 1 + rng.normal(0, 1, 100)\ny_sucio = y.copy()\ny_sucio[np.argsort(x)[-8:]] += 25        # 8 % de filas contaminadas\nX = x.reshape(-1, 1)\n\nfor nombre, objetivo in [(\"limpio\", y), (\"con outliers\", y_sucio)]:\n    ols = LinearRegression().fit(X, objetivo)\n    svr = LinearSVR(epsilon=1.0, C=1.0, max_iter=100_000, random_state=42).fit(X, objetivo)\n    print(nombre, \"pendiente OLS:\", round(ols.coef_[0], 2), \"SVR:\", round(svr.coef_[0], 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/079-svm-para-regresion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "from sklearn.model_selection import train_test_split\nfrom sklearn.svm import SVR\n\nrng = np.random.default_rng(7)\nx = np.sort(rng.uniform(-3, 3, 300))\ny = np.sin(x) + rng.normal(0, 0.2, 300)\nX_train, X_test, y_train, y_test = train_test_split(\n    x.reshape(-1, 1), y, test_size=0.3, random_state=42)\n\nfor eps in [0.01, 0.1, 0.3, 0.6, 1.5]:\n    m = SVR(kernel=\"rbf\", C=10, gamma=0.5, epsilon=eps).fit(X_train, y_train)\n    mae = np.mean(np.abs(m.predict(X_test) - y_test))\n    print(f\"eps={eps:<5} soportes={len(m.support_):>3}  MAE test={mae:.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/079-svm-para-regresion/notebook.ipynb"
   },
   {
@@ -3271,7 +3971,24 @@ export const CLASSES = [
       "plot_tree. Renderizá el árbol del ejercicio 1 con sklearn.tree.plot_tree(clf, feature_names=..., class_names=..., filled=True). Identificá: feature del root split, threshold, y la clase predicha por cada hoja.",
       "Boundary axis-aligned. Entrená un árbol max_depth=4 sobre make_moons(n_samples=300, noise=0.2). Graficá la decision boundary con un meshgrid. Observá los rectángulos."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/080-arboles-de-decision-entrenamiento-visualizacion-cart-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier, export_text\n\niris = load_iris()\nX = iris.data[:, 2:]                         # largo y ancho del pétalo\nX_train, X_test, y_train, y_test = train_test_split(\n    X, iris.target, test_size=0.3, random_state=42, stratify=iris.target)\n\narbol = DecisionTreeClassifier(max_depth=2, random_state=42).fit(X_train, y_train)\nprint(export_text(arbol, feature_names=[\"largo\", \"ancho\"], show_weights=True))\nprint(\"train:\", round(arbol.score(X_train, y_train), 3))\nprint(\"test :\", round(arbol.score(X_test, y_test), 3))\nprint(\"proba de [5, 1.5]:\", arbol.predict_proba([[5, 1.5]]).round(3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/080-arboles-de-decision-entrenamiento-visualizacion-cart-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nZ = rng.uniform(-1, 1, (1000, 2))\nclase = (Z[:, 1] > Z[:, 0]).astype(int)                # frontera diagonal\ngirado = np.c_[Z[:, 0] + Z[:, 1], Z[:, 1] - Z[:, 0]]   # mismos puntos, girados 45°\n\nfor nombre, datos in [(\"diagonal\", Z), (\"girado\", girado)]:\n    a, b, c, d = train_test_split(datos, clase, random_state=42)\n    t = DecisionTreeClassifier(random_state=42).fit(a, c)\n    print(nombre, \"profundidad:\", t.get_depth(), \"hojas:\", t.get_n_leaves(),\n          \"test:\", round(t.score(b, d), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/080-arboles-de-decision-entrenamiento-visualizacion-cart/notebook.ipynb"
   },
   {
@@ -3309,7 +4026,32 @@ export const CLASSES = [
       "Cost-complexity path. Llamá tree.cost_complexity_pruning_path(X_train, y_train) para obtener ccp_alphas. Entrená un árbol por cada α y graficá test accuracy vs α. Elegí el óptimo.",
       "Visualización de fronteras. Plotteá la decision boundary de (a) árbol sin regularizar y (b) árbol con max_depth=4. Compará overfit visual."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/081-regularizacion-de-arboles-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_moons\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = make_moons(n_samples=1000, noise=0.4, random_state=42)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)\n\ndef resumen(**frenos):\n    t = DecisionTreeClassifier(random_state=42, **frenos)\n    cv = cross_val_score(t, X_train, y_train, cv=5).mean()\n    t.fit(X_train, y_train)\n    print(f\"{frenos} hojas={t.get_n_leaves():>3} train={t.score(X_train, y_train):.3f} \"\n          f\"cv={cv:.3f} test={t.score(X_test, y_test):.3f}\")\n\nfor d in [1, 3, 6, 10, None]:\n    resumen(max_depth=d)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/081-regularizacion-de-arboles-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "for hoja in [1, 5, 20, 50, 200]:\n    resumen(min_samples_leaf=hoja)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/081-regularizacion-de-arboles-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ncamino = DecisionTreeClassifier(random_state=42).cost_complexity_pruning_path(X_train, y_train)\nalfas = np.unique(np.clip(camino.ccp_alphas, 0, None))   # evita negativos por redondeo\npuntajes = [cross_val_score(DecisionTreeClassifier(ccp_alpha=a, random_state=42),\n                            X_train, y_train, cv=5).mean() for a in alfas]\nmejor = float(alfas[int(np.argmax(puntajes))])\nprint(\"alfa elegido:\", round(mejor, 4))\nresumen(ccp_alpha=mejor)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/081-regularizacion-de-arboles/notebook.ipynb"
   },
   {
@@ -3349,7 +4091,24 @@ export const CLASSES = [
       "Árbol vs lineal: entrená LinearRegression sobre los mismos datos. Comparalo con el árbol fuera del rango de entrenamiento. ¿Cuál extrapola \"bien\" y por qué?",
       "California Housing: corré cross_val_score(DecisionTreeRegressor(max_depth=6), X, y, scoring='neg_mean_squared_error', cv=5) y compará contra max_depth=None."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/082-regresion-con-arboles-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nrng = np.random.default_rng(42)\nx = np.sort(rng.uniform(-3, 3, 200))\ny = np.sin(x) + rng.normal(0, 0.2, 200)      # ruido con varianza 0.04\nX_train, X_test, y_train, y_test = train_test_split(\n    x.reshape(-1, 1), y, test_size=0.3, random_state=42)\n\nfor d in [1, 2, 4, 8, None]:\n    t = DecisionTreeRegressor(max_depth=d, random_state=42).fit(X_train, y_train)\n    mse_train = np.mean((t.predict(X_train) - y_train) ** 2)\n    mse_test = np.mean((t.predict(X_test) - y_test) ** 2)\n    print(f\"depth={d} hojas={t.get_n_leaves():>3} train={mse_train:.3f} test={mse_test:.3f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/082-regresion-con-arboles-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "from sklearn.linear_model import LinearRegression\n\nrng = np.random.default_rng(0)\nx2 = rng.uniform(0, 10, 200).reshape(-1, 1)\ny2 = 3 * x2[:, 0] + rng.normal(0, 1, 200)\narbol = DecisionTreeRegressor(max_depth=4, random_state=42).fit(x2, y2)\nrecta = LinearRegression().fit(x2, y2)\n\nconsulta = [[5], [10], [15], [20]]\nprint(\"árbol:\", arbol.predict(consulta).round(1))\nprint(\"recta:\", recta.predict(consulta).round(1))\nprint(\"máximo de y en train:\", y2.max().round(1))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/082-regresion-con-arboles/notebook.ipynb"
   },
   {
@@ -3390,7 +4149,24 @@ export const CLASSES = [
       "Probar weights=[1, 2, 1] favoreciendo al Random Forest. ¿Cómo cambia la performance? Justificar.",
       "Reemplazar uno de los modelos por una copia casi idéntica de otro (ej.: dos regresiones logísticas con C muy parecido). Observar y explicar por qué el ensemble deja de ganar."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/083-voting-classifiers-hard-soft-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nfor copia in [0.0, 0.5, 1.0]:\n    comun = rng.random((100_000, 1))\n    propio = rng.random((100_000, 11))\n    usa_comun = rng.random((100_000, 11)) < copia\n    acierta = np.where(usa_comun, comun, propio) < 0.6      # cada uno: 60 %\n    print(copia, round(np.mean(acierta.sum(axis=1) > 5), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/083-voting-classifiers-hard-soft-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_moons\nfrom sklearn.ensemble import RandomForestClassifier, VotingClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.svm import SVC\n\nX, y = make_moons(n_samples=500, noise=0.30, random_state=42)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\nbase = [(\"log\", LogisticRegression()),\n        (\"rf\", RandomForestClassifier(random_state=42)),\n        (\"svc\", SVC(probability=True, random_state=42))]   # necesario para soft\n\nmodelos = dict(base)\nmodelos[\"hard\"] = VotingClassifier(base, voting=\"hard\")\nmodelos[\"soft\"] = VotingClassifier(base, voting=\"soft\")\n\nfor nombre, m in modelos.items():\n    cv = cross_val_score(m, X_train, y_train, cv=5).mean()\n    test = m.fit(X_train, y_train).score(X_test, y_test)\n    print(f\"{nombre:5} cv={cv:.3f} test={test:.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/083-voting-classifiers-hard-soft/notebook.ipynb"
   },
   {
@@ -3437,6 +4213,14 @@ export const CLASSES = [
         "schema": "python · 20 líneas",
         "language": "python",
         "code": "from sklearn.datasets import make_moons\nfrom sklearn.ensemble import BaggingClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = make_moons(n_samples=500, noise=0.30, random_state=42)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\narbol = DecisionTreeClassifier(random_state=42).fit(X_train, y_train)\nbag = BaggingClassifier(\n    DecisionTreeClassifier(),\n    n_estimators=500,    # cuántos árboles\n    max_samples=100,     # filas que ve cada árbol\n    oob_score=True,      # evaluar con las filas que no vio\n    random_state=42,\n).fit(X_train, y_train)\n\nprint(\"árbol  test:\", arbol.score(X_test, y_test))   # 0.82\nprint(\"bag    test:\", bag.score(X_test, y_test))     # 0.90\nprint(\"bag    OOB :\", round(bag.oob_score_, 3))      # 0.915"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/084-bagging-y-pasting-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "for n in [1, 10, 100, 500]:\n    m = BaggingClassifier(DecisionTreeClassifier(), n_estimators=n,\n                          max_samples=100, random_state=42).fit(X_train, y_train)\n    print(n, \"árboles, test:\", m.score(X_test, y_test))"
       }
     ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/084-bagging-y-pasting/notebook.ipynb"
@@ -3479,7 +4263,32 @@ export const CLASSES = [
       "OOB: entrená un RF con oob_score=True, bootstrap=True y compará oob_score_ contra el accuracy de test; ¿se parecen?",
       "Sensibilidad a max_features: variá max_features en [1, 'sqrt', 'log2', 0.5, 1.0] y graficá accuracy de CV; identificá el óptimo."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/085-random-forests-y-extra-trees-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.ensemble import BaggingClassifier, ExtraTreesClassifier, RandomForestClassifier\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42, stratify=y)\n\nmodelos = {\n    \"árbol\": DecisionTreeClassifier(random_state=42),\n    \"bagging\": BaggingClassifier(DecisionTreeClassifier(), n_estimators=200, random_state=42),\n    \"random forest\": RandomForestClassifier(n_estimators=200, random_state=42),\n    \"extra trees\": ExtraTreesClassifier(n_estimators=200, random_state=42),\n}\nfor nombre, m in modelos.items():\n    cv = cross_val_score(m, X_train, y_train, cv=5).mean()\n    test = m.fit(X_train, y_train).score(X_test, y_test)\n    print(f\"{nombre:14} cv={cv:.3f} test={test:.3f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/085-random-forests-y-extra-trees-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nfor mf in [1, \"sqrt\", 1.0]:      # 1 columna, raíz de 30, todas\n    rf = RandomForestClassifier(n_estimators=200, max_features=mf, random_state=42)\n    rf.fit(X_train, y_train)\n    probas = np.array([t.predict_proba(X_test)[:, 1] for t in rf.estimators_])\n    corr = np.corrcoef(probas - y_test)[np.triu_indices(200, 1)].mean()\n    solo = np.mean((probas > 0.5) == y_test)\n    print(f\"{str(mf):5} correlación={corr:.3f} árbol promedio={solo:.3f} \"\n          f\"bosque={rf.score(X_test, y_test):.3f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/085-random-forests-y-extra-trees-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "for n in [25, 50, 100, 200, 500]:\n    rf = RandomForestClassifier(n_estimators=n, oob_score=True, random_state=42)\n    rf.fit(X_train, y_train)\n    print(n, \"OOB:\", round(rf.oob_score_, 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/085-random-forests-y-extra-trees/notebook.ipynb"
   },
   {
@@ -3520,7 +4329,24 @@ export const CLASSES = [
       "Generá shap.summary_plot con TreeExplainer y explicá la diferencia entre el plot tipo beeswarm (impacto + dirección) y un bar plot de MDI.",
       "Elegí una instancia mal clasificada (o con error grande en regresión) y explicala con shap.waterfall_plot. Anotá las 3 features que más empujaron la predicción."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/086-feature-importance-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(42)\nx1 = rng.normal(size=1000)\nx2 = rng.integers(0, 2, 1000)\nruido = rng.normal(size=1000)                      # no influye en y\ny = (x1 + 1.5 * x2 + rng.normal(size=1000) > 0.75).astype(int)\nX = np.c_[x1, x2, ruido]\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=42)\n\nmodelo = RandomForestClassifier(n_estimators=200, random_state=42).fit(X_tr, y_tr)\nprint(\"accuracy train y test:\", modelo.score(X_tr, y_tr), modelo.score(X_te, y_te))\nprint(\"MDI:\", modelo.feature_importances_.round(3))\n\nfor nombre, datos, resp in [(\"test\", X_te, y_te), (\"train\", X_tr, y_tr)]:\n    r = permutation_importance(modelo, datos, resp, n_repeats=20, random_state=42)\n    print(\"permutación en\", nombre, r.importances_mean.round(3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/086-feature-importance-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "X2 = np.c_[X, x1]                                  # la cuarta columna repite x1\nX_tr, X_te, y_tr, y_te = train_test_split(X2, y, random_state=42)\nmodelo2 = RandomForestClassifier(n_estimators=200, random_state=42).fit(X_tr, y_tr)\n\nr = permutation_importance(modelo2, X_te, y_te, n_repeats=20, random_state=42)\nprint(\"accuracy:\", modelo2.score(X_te, y_te))\nprint(\"permutación:\", r.importances_mean.round(3))\n\n# permutar las dos copias juntas, con el mismo desorden\nroto = X_te.copy()\norden = np.random.default_rng(0).permutation(len(X_te))\nroto[:, [0, 3]] = X_te[orden][:, [0, 3]]\nprint(\"caída del grupo:\", round(modelo2.score(X_te, y_te) - modelo2.score(roto, y_te), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/086-feature-importance/notebook.ipynb"
   },
   {
@@ -3559,7 +4385,40 @@ export const CLASSES = [
       "Dependence plot: shap.dependence_plot('MedInc', shap_values.values, X_test). Detectar non-linearity.",
       "Interaction values: shap_interaction = explainer.shap_interaction_values(X_test). Identificar par de features con mayor interacción."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/087-shap-en-profundidad-treeexplainer-deepexplainer-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "from itertools import permutations\n\nvalor = {frozenset(): 100, frozenset({\"superficie\"}): 130,\n         frozenset({\"barrio\"}): 110, frozenset({\"superficie\", \"barrio\"}): 160}\ncolumnas = [\"superficie\", \"barrio\"]\nordenes = list(permutations(columnas))\nphi = dict.fromkeys(columnas, 0.0)\n\nfor orden in ordenes:\n    conocidas = set()\n    for c in orden:\n        antes = valor[frozenset(conocidas)]\n        conocidas.add(c)\n        phi[c] += (valor[frozenset(conocidas)] - antes) / len(ordenes)\n\nprint(phi)                      # superficie 40, barrio 20\nprint(100 + sum(phi.values()))  # 160"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/087-shap-en-profundidad-treeexplainer-deepexplainer-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 22 líneas",
+        "language": "python",
+        "code": "import numpy as np\nimport xgboost as xgb\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.model_selection import train_test_split\n\ndatos = load_diabetes()\nX_tr, X_te, y_tr, y_te = train_test_split(datos.data, datos.target, random_state=42)\nmodelo = xgb.XGBRegressor(n_estimators=100, max_depth=3, learning_rate=0.05,\n                          random_state=42, n_jobs=1).fit(X_tr, y_tr)\n\ncontrib = modelo.get_booster().predict(xgb.DMatrix(X_te), pred_contribs=True)\nphi, base = contrib[:, :-1], contrib[0, -1]\n\nprint(\"base:\", round(float(base), 2))\nfor nombre, v in zip(datos.feature_names, phi[0]):\n    print(f\"{nombre:4s} {v:7.2f}\")\nprint(\"base + suma:\", round(float(base + phi[0].sum()), 2))\nprint(\"predicción:\", round(float(modelo.predict(X_te[:1])[0]), 2))\n\nmedia_abs = np.abs(phi).mean(axis=0)           # resumen global\nfor i in np.argsort(media_abs)[::-1][:3]:\n    print(datos.feature_names[i], round(float(media_abs[i]), 1))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/087-shap-en-profundidad-treeexplainer-deepexplainer-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "import shap\nexplainer = shap.TreeExplainer(modelo)\nexplicacion = explainer(X_te)\nshap.plots.beeswarm(explicacion)       # global\nshap.plots.waterfall(explicacion[0])   # una fila\nshap.plots.scatter(explicacion[:, 2])  # una columna contra su phi"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/087-shap-en-profundidad-treeexplainer-deepexplainer-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_breast_cancer\n\nb = load_breast_cancer()\nX_tr, X_te, y_tr, y_te = train_test_split(b.data, b.target, random_state=42, stratify=b.target)\nclf = xgb.XGBClassifier(n_estimators=100, max_depth=3, random_state=42, n_jobs=1).fit(X_tr, y_tr)\n\nmargen = clf.get_booster().predict(xgb.DMatrix(X_te[:1]), pred_contribs=True)[0].sum()\nprint(\"suma en log-odds:\", round(float(margen), 2))\nprint(\"convertida:\", round(float(1 / (1 + np.exp(-margen))), 4))\nprint(\"predict_proba:\", round(float(clf.predict_proba(X_te[:1])[0, 1]), 4))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/087-shap-en-profundidad-treeexplainer-deepexplainer/notebook.ipynb"
   },
   {
@@ -3577,11 +4436,11 @@ export const CLASSES = [
       "Entrenar un AdaBoostClassifier y un GradientBoostingClassifier de scikit-learn, leyendo correctamente sus hiperparámetros.",
       "Entender por qué learning_rate y n_estimators se mueven en sentidos opuestos (shrinkage).",
       "Implementar early stopping en boosting usando staged_predict sobre un set de validación.",
-      "Decidir cuándo conviene AdaBoost, cuándo Gradient Boosting clásico y cuándo saltar directo a las librerías de la 079."
+      "Decidir cuándo conviene AdaBoost, cuándo Gradient Boosting clásico y cuándo saltar directo a las librerías de la 089."
     ],
     "topics": [
       "Intuición: muchos clasificadores débiles → uno fuerte.",
-      "AdaBoost: peso a las muestras mal clasificadas; SAMME y SAMME.R.",
+      "AdaBoost: peso a las muestras mal clasificadas; SAMME (la variante SAMME.R fue retirada de las versiones recientes de scikit-learn).",
       "Gradient Boosting: cada árbol ajusta el residuo (gradiente de la loss) del ensemble previo.",
       "Hiperparámetros clave: n_estimators, learning_rate, max_depth, subsample (stochastic gradient boosting).",
       "staged_predict / staged_predict_proba: predicciones intermedias para early stopping.",
@@ -3597,11 +4456,28 @@ export const CLASSES = [
     "exercises": [
       "AdaBoost desde cero conceptual: entrená un AdaBoostClassifier(n_estimators=200, learning_rate=0.5) sobre make_moons. Graficá la frontera de decisión con 1, 10, 50 y 200 estimadores.",
       "Gradient Boosting paso a paso: usá GradientBoostingRegressor(max_depth=2, n_estimators=3, learning_rate=1.0) sobre datos sintéticos y = x² + ruido. Mostrá las predicciones intermedias entrenando 3 árboles a mano sobre residuos sucesivos y verificá que coinciden con el ensemble.",
-      "Trade-off learning_rate ↔ n_estimators: comparé (lr=1.0, n=50) vs. (lr=0.1, n=500) vs. (lr=0.01, n=5000) en breast_cancer. Reportá accuracy y tiempo de fit.",
-      "Early stopping con staged_predict: entrené GradientBoostingClassifier(n_estimators=500, learning_rate=0.05) y, usando staged_predict sobre validación, encontrá el n_estimators óptimo. Re-entrené con ese valor.",
+      "Trade-off learning_rate ↔ n_estimators: compará (lr=1.0, n=50) vs. (lr=0.1, n=500) vs. (lr=0.01, n=5000) en breast_cancer. Reportá accuracy y tiempo de fit.",
+      "Early stopping con staged_predict: entrená GradientBoostingClassifier(n_estimators=500, learning_rate=0.05) y, usando staged_predict sobre validación, encontrá el n_estimators óptimo. Reentrená con ese valor.",
       "Stochastic Gradient Boosting: agregale subsample=0.5 al modelo de (4). ¿Mejora la generalización? ¿Por qué?"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/088-boosting-adaboost-gradient-boosting-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\nfrom sklearn.tree import DecisionTreeRegressor\n\nX = np.array([[1.0], [2.0], [3.0], [4.0]])\ny = np.array([2.0, 4.0, 9.0, 13.0])\n\npred = np.full(4, y.mean())                      # arranque: el promedio\nfor ronda in range(1, 4):\n    residuo = y - pred                           # lo que falta explicar\n    arbol = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, residuo)\n    pred += 0.5 * arbol.predict(X)               # aplicar solo una parte\n    print(ronda, pred.round(3), \"MSE:\", round(float(np.mean((y - pred) ** 2)), 3))\n\ngb = GradientBoostingRegressor(n_estimators=3, learning_rate=0.5,\n                               max_depth=1, random_state=0).fit(X, y)\nprint(\"sklearn:\", gb.predict(X).round(3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/088-boosting-adaboost-gradient-boosting-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_moons\nfrom sklearn.ensemble import GradientBoostingClassifier\nfrom sklearn.metrics import log_loss\nfrom sklearn.model_selection import train_test_split\n\nX, y = make_moons(600, noise=0.3, random_state=42)\nX_resto, X_test, y_resto, y_test = train_test_split(X, y, test_size=1 / 3, random_state=42)\nX_tr, X_val, y_tr, y_val = train_test_split(X_resto, y_resto, test_size=0.25, random_state=42)\n\nfor lr in (1.0, 0.1):\n    m = GradientBoostingClassifier(n_estimators=500, learning_rate=lr,\n                                   random_state=42).fit(X_tr, y_tr)\n    perdida = [log_loss(y_val, p) for p in m.staged_predict_proba(X_val)]\n    mejor = int(np.argmin(perdida)) + 1\n    print(f\"lr={lr}: mejor n={mejor}, val={perdida[mejor - 1]:.3f}, con 500={perdida[-1]:.3f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/088-boosting-adaboost-gradient-boosting/notebook.ipynb"
   },
   {
@@ -3613,12 +4489,12 @@ export const CLASSES = [
     "description": "Conocer las tres librerías de gradient boosting moderno que dominan tabular ML —XGBoost, LightGBM y CatBoost—, entender sus diferencias algorítmicas (level-wise vs leaf-wise, manejo de categóricas, regularización) y sab…",
     "level": "Intermedio",
     "duration": "80 min",
-    "theory": "Conocer las tres librerías de gradient boosting moderno que dominan tabular ML —XGBoost, LightGBM y CatBoost—, entender sus diferencias algorítmicas (level-wise vs leaf-wise, manejo de categóricas, regularización) y saber elegir la adecuada según el problema, usando sus APIs sklearn-compatibles con early_stopping_rounds.",
+    "theory": "Conocer las tres librerías de gradient boosting moderno que dominan tabular ML —XGBoost, LightGBM y CatBoost—, entender sus diferencias algorítmicas (level-wise vs leaf-wise, manejo de categóricas, regularización) y saber elegir la adecuada según el problema, usando sus APIs sklearn-compatibles con early stopping.",
     "outcomes": [
       "Instalar y usar xgboost, lightgbm y catboost con la API sklearn (fit/predict/predict_proba).",
       "Explicar la diferencia entre crecimiento level-wise (XGBoost por defecto) y leaf-wise (LightGBM) y sus implicancias en velocidad y overfitting.",
-      "Configurar early stopping con eval_set y early_stopping_rounds para evitar overfitting y ahorrar tiempo.",
-      "Manejar features categóricas: encoding manual para XGBoost, categorical_feature en LightGBM, cat_features nativo en CatBoost con ordered boosting.",
+      "Configurar early stopping con eval_set y early_stopping_rounds (en LightGBM 4, el callback lgb.early_stopping) para evitar overfitting y ahorrar tiempo.",
+      "Manejar features categóricas: enable_categorical=True o encoding en XGBoost, categorical_feature en LightGBM, cat_features nativo en CatBoost con ordered target statistics.",
       "Elegir la librería apropiada según tamaño de dataset, presencia de categóricas y necesidad de velocidad de entrenamiento o inferencia."
     ],
     "topics": [
@@ -3626,7 +4502,7 @@ export const CLASSES = [
       "Level-wise (default)",
       "Media",
       "Rápida",
-      "❌ (requiere encoding)",
+      "✅ (enable_categorical)",
       "✅",
       "Bajo",
       "max_depth",
@@ -3639,12 +4515,29 @@ export const CLASSES = [
     ],
     "exercises": [
       "Instalación y smoke test: instalar las 3 librerías, importarlas e imprimir versiones. Confirmar que cargan sin error.",
-      "XGBoost básico: entrenar XGBClassifier sobre adult (con OneHotEncoder para categóricas), usar eval_set y early_stopping_rounds=20, reportar accuracy en test y la mejor iteración.",
+      "XGBoost básico: entrenar XGBClassifier sobre adult (con OneHotEncoder para categóricas), usar eval_set y early_stopping_rounds=20 (en el constructor), reportar accuracy en test y la mejor iteración.",
       "LightGBM con leaf-wise: entrenar LGBMClassifier pasando categorical_feature con los índices de columnas categóricas (encoding ordinal previo). Comparar tiempo de entrenamiento vs XGBoost.",
       "CatBoost nativo: entrenar CatBoostClassifier pasando cat_features con los nombres de columnas — sin encoding manual. Verificar que la accuracy se mantiene o mejora respecto a 2 y 3.",
       "Comparativa final: entrenar los 3 modelos sobre el mismo dataset con los mismos splits, reportar en una tabla: accuracy test, tiempo de fit, tiempo de predict y mejor iteración. Concluir cuál elegirías."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/089-xgboost-lightgbm-catboost-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "import lightgbm as lgb\nimport xgboost as xgb\nfrom sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split\n\nX, y = make_classification(5000, 20, n_informative=8, flip_y=0.05, random_state=42)\nX_resto, X_te, y_resto, y_te = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)\nX_tr, X_va, y_tr, y_va = train_test_split(X_resto, y_resto, test_size=0.25,\n                                          random_state=42, stratify=y_resto)\n\nm_xgb = xgb.XGBClassifier(n_estimators=1000, learning_rate=0.05, max_depth=4,\n                          early_stopping_rounds=30, eval_metric=\"logloss\",\n                          random_state=42, n_jobs=1)\nm_xgb.fit(X_tr, y_tr, eval_set=[(X_va, y_va)], verbose=False)\n\nm_lgb = lgb.LGBMClassifier(n_estimators=1000, learning_rate=0.05, num_leaves=15,\n                           random_state=42, n_jobs=1, verbose=-1)\n# LightGBM 4.7 avisa que eval_set está obsoleto y propone eval_X / eval_y\nm_lgb.fit(X_tr, y_tr, eval_set=[(X_va, y_va)],\n          callbacks=[lgb.early_stopping(30, verbose=False)])\n\nprint(\"XGBoost :\", m_xgb.best_iteration + 1, \"árboles, test\", m_xgb.score(X_te, y_te))\nprint(\"LightGBM:\", m_lgb.best_iteration_, \"árboles, test\", m_lgb.score(X_te, y_te))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/089-xgboost-lightgbm-catboost-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "from catboost import CatBoostClassifier\nmodelo = CatBoostClassifier(iterations=1000, cat_features=[\"ciudad\"], verbose=False)\nmodelo.fit(X_tr, y_tr, eval_set=(X_va, y_va), early_stopping_rounds=50)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/089-xgboost-lightgbm-catboost/notebook.ipynb"
   },
   {
@@ -3683,7 +4576,24 @@ export const CLASSES = [
       "Variando cv. Probá cv=3, cv=5, cv=10 en el stacking. Mirá accuracy y tiempo de entrenamiento. Trade-off típico.",
       "Stacking vs Voting. Entrená un VotingClassifier(voting='soft') con los mismos tres base. Compará accuracy contra stacking. Discutí costo computacional."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/090-stacking-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_predict, train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = make_classification(3000, 20, n_informative=10, random_state=42)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=42)\nbases = [DecisionTreeClassifier(random_state=42), LogisticRegression()]\n\ndentro = np.column_stack([m.fit(X_tr, y_tr).predict_proba(X_tr)[:, 1] for m in bases])\noof = np.column_stack([cross_val_predict(m, X_tr, y_tr, cv=5, method=\"predict_proba\")[:, 1]\n                       for m in bases])\ntest = np.column_stack([m.fit(X_tr, y_tr).predict_proba(X_te)[:, 1] for m in bases])\n\nfor nombre, Z in [(\"in-sample\", dentro), (\"out-of-fold\", oof)]:\n    meta = LogisticRegression().fit(Z, y_tr)\n    print(nombre, \"coef:\", meta.coef_[0].round(2),\n          \"train:\", round(meta.score(Z, y_tr), 3), \"test:\", round(meta.score(test, y_te), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/090-stacking-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "from sklearn.ensemble import RandomForestClassifier, StackingClassifier, VotingClassifier\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nestimadores = [\n    (\"rf\", RandomForestClassifier(n_estimators=100, random_state=42)),\n    (\"svc\", make_pipeline(StandardScaler(), SVC(random_state=42))),\n    (\"knn\", make_pipeline(StandardScaler(), KNeighborsClassifier(15))),\n]\nstack = StackingClassifier(estimadores, final_estimator=LogisticRegression(), cv=5)\nvoto = VotingClassifier(estimadores, voting=\"hard\")\n\nfor nombre, modelo in estimadores + [(\"voting\", voto), (\"stacking\", stack)]:\n    print(nombre, round(modelo.fit(X_tr, y_tr).score(X_te, y_te), 3))\nprint(stack.stack_method_)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/090-stacking/notebook.ipynb"
   },
   {
@@ -3698,7 +4608,7 @@ export const CLASSES = [
     "theory": "Que el alumno entienda por qué los algoritmos basados en distancia (kNN, k-means, SVM-RBF) degradan en alta dimensión: el espacio se vuelve mayormente vacío, las distancias entre puntos colapsan a un mismo valor, y los modelos overfittean. Esto motiva la reducción de dimensionalidad (PCA, manifold learning) que viene en las próximas clases.",
     "outcomes": [
       "Explicar la sparsity exponencial: por qué llenar uniformemente un hipercubo unitario requiere n^d puntos.",
-      "Calcular numéricamente que en d=100 la razón (d_max - d_min) / d_min entre distancias euclidianas tiende a 0.",
+      "Calcular numéricamente que la razón (d_max - d_min) / d_min entre distancias euclidianas disminuye al crecer d (tiende a 0 en el límite).",
       "Identificar qué algoritmos sufren la maldición (basados en distancia/densidad) y cuáles menos (árboles, modelos lineales con regularización).",
       "Reconocer la manifold hypothesis como justificación de PCA, t-SNE, UMAP: los datos reales viven en un subespacio de baja dimensión.",
       "Decidir cuándo reducir dimensionalidad vs. cuándo regularizar o usar otro modelo."
@@ -3717,12 +4627,45 @@ export const CLASSES = [
     ],
     "exercises": [
       "Volumen del borde. Calculá la fracción de volumen del hipercubo [0,1]^d que está a menos de 0.01 del borde, para d=2, 10, 100. Fórmula: 1 - 0.98^d.",
-      "Concentración de distancias. Sampleá 1000 puntos uniformes en [0,1]^d. Para d ∈ {2, 10, 100, 1000}, calculá (d_max - d_min) / d_min sobre todas las distancias pairwise. Verificá que tiende a 0.",
+      "Concentración de distancias. Sampleá 1000 puntos uniformes en [0,1]^d. Para d ∈ {2, 10, 100, 1000}, calculá (d_max - d_min) / d_min sobre todas las distancias pairwise. Verificá que disminuye al crecer d.",
       "Distancia al vecino más cercano. Con n=1000 puntos uniformes y d variable, graficá la distancia media al 1-NN. Mostrá que crece con d (el \"vecino\" está cada vez más lejos).",
       "kNN degrada. Generá clasificación sintética con n=500, agregando d features de ruido puro (irrelevantes). Evaluá accuracy de KNeighborsClassifier para d = 2, 10, 50, 200. Curva debería caer.",
       "Manifold hipótesis empírica. Cargá sklearn.datasets.load_digits. Calculá cuántos componentes PCA explican el 95% de la varianza vs. d=64 originales — estimación grosera de dimensión intrínseca."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/091-maldicion-de-la-dimensionalidad-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy.spatial.distance import pdist\n\nfor d in (2, 10, 100, 1000):\n    P = np.random.default_rng(42).random((1000, d))\n    D = pdist(P)                                  # todas las distancias entre pares\n    desde_uno = np.linalg.norm(P[1:] - P[0], axis=1)\n    contraste = (desde_uno.max() - desde_uno.min()) / desde_uno.min()\n    print(f\"d={d:4d} media={D.mean():.2f} desvío/media={D.std() / D.mean():.3f} \"\n          f\"contraste={contraste:.2f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/091-maldicion-de-la-dimensionalidad-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "from sklearn.neighbors import NearestNeighbors\n\nfor d in (2, 100):\n    P = np.random.default_rng(42).random((1000, d))\n    indices = NearestNeighbors(n_neighbors=11).fit(P).kneighbors(P)[1][:, 1:]\n    veces = np.bincount(indices.ravel(), minlength=1000)\n    print(f\"d={d}: máximo {veces.max()} apariciones, {(veces == 0).sum()} puntos nunca son vecinos\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/091-maldicion-de-la-dimensionalidad-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_classification\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.neighbors import KNeighborsClassifier\n\nutiles, y = make_classification(1000, 2, n_informative=2, n_redundant=0,\n                                class_sep=1.5, random_state=42)\nruido = np.random.default_rng(0).normal(size=(1000, 198))\n\nfor extra in (0, 8, 48, 198):\n    X = np.c_[utiles, ruido[:, :extra]]\n    knn = cross_val_score(KNeighborsClassifier(5), X, y, cv=5).mean()\n    rf = cross_val_score(RandomForestClassifier(50, random_state=42), X, y, cv=5).mean()\n    print(f\"d={extra + 2:3d} kNN={knn:.3f} bosque={rf:.3f}\")"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/091-maldicion-de-la-dimensionalidad-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_digits\nfrom sklearn.decomposition import PCA\n\nacumulada = np.cumsum(PCA().fit(load_digits().data).explained_variance_ratio_)\nfor meta in (0.90, 0.95, 0.99):\n    print(meta, \"->\", int(np.searchsorted(acumulada, meta) + 1), \"componentes\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/091-maldicion-de-la-dimensionalidad/notebook.ipynb"
   },
   {
@@ -3758,13 +4701,46 @@ export const CLASSES = [
       "Géron, Hands-On ML, cap. 8 — Dimensionality Reduction, sección \"PCA\"."
     ],
     "exercises": [
-      "Cargá MNIST, aplicá StandardScaler + PCA(n_components=0.95) y reportá cuántos componentes quedaron.",
+      "Cargá MNIST, aplicá StandardScaler + PCA(n_components=0.95) y reportá cuántos componentes quedaron. Compará con el resultado sin escalar.",
       "Graficá la curva de varianza acumulada (cumsum(explained_variance_ratio_)) y marcá el codo.",
       "Compará tiempos de PCA(svd_solver=\"full\") vs \"randomized\" sobre MNIST con %timeit.",
       "Usá IncrementalPCA con n_batches=100 y verificá que el resultado se aproxima al PCA full (cosine similarity entre componentes > 0.99).",
       "Sobre make_swiss_roll(n_samples=1000), aplicá KernelPCA(kernel=\"rbf\", gamma=0.04, n_components=2) y comparalo con PCA lineal en un scatter 2D."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/092-pca-proyeccion-varianza-explicada-incremental-randomized-kernel-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.decomposition import PCA\n\nA = np.array([[-2, -1], [-1, -1], [0, 0], [1, 1], [2, 1]], dtype=float)\npca = PCA().fit(A)\nprint(pca.components_.round(3))                 # direcciones (una por fila)\nprint(pca.explained_variance_.round(3))\nprint(pca.explained_variance_ratio_.round(3))\n\nU, S, Vt = np.linalg.svd(A - A.mean(axis=0))    # PCA es una SVD de los datos centrados\nprint((S ** 2 / (len(A) - 1)).round(3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/092-pca-proyeccion-varianza-explicada-incremental-randomized-kernel-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_digits\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\ndigitos = load_digits()\nX_tr, X_te, y_tr, y_te = train_test_split(digitos.data, digitos.target,\n                                          random_state=42, stratify=digitos.target)\nfor k in (2, 10, 20, 30):\n    p = PCA(n_components=k, svd_solver=\"full\").fit(X_tr)       # fit solo con train\n    clf = LogisticRegression(max_iter=5000).fit(p.transform(X_tr), y_tr)\n    error = np.mean((X_te - p.inverse_transform(p.transform(X_te))) ** 2)\n    print(k, \"varianza:\", round(float(p.explained_variance_ratio_.sum()), 3),\n          \"accuracy:\", round(clf.score(p.transform(X_te), y_te), 3),\n          \"error reconstrucción:\", round(float(error), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/092-pca-proyeccion-varianza-explicada-incremental-randomized-kernel-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from sklearn.decomposition import IncrementalPCA\n\ncompleto = PCA(10, svd_solver=\"full\").fit(X_tr)\notros = {\"randomized\": PCA(10, svd_solver=\"randomized\", random_state=42),\n         \"incremental\": IncrementalPCA(10, batch_size=200)}\nfor nombre, m in otros.items():\n    m.fit(X_tr)\n    parecido = np.abs((completo.components_ * m.components_).sum(axis=1))\n    print(nombre, \"parecido mínimo:\", round(float(parecido.min()), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/092-pca-proyeccion-varianza-explicada-incremental-randomized-kernel-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_circles\nfrom sklearn.decomposition import KernelPCA\nfrom sklearn.model_selection import cross_val_score\n\nC, anillo = make_circles(400, factor=0.3, noise=0.05, random_state=42)\nfor nombre, m in [(\"lineal\", PCA(2)),\n                  (\"rbf gamma=2\", KernelPCA(2, kernel=\"rbf\", gamma=2)),\n                  (\"rbf gamma=15\", KernelPCA(2, kernel=\"rbf\", gamma=15))]:\n    Z = m.fit_transform(C)\n    nota = cross_val_score(LogisticRegression(), Z, anillo, cv=5).mean()\n    print(nombre, round(float(nota), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/092-pca-proyeccion-varianza-explicada-incremental-randomized-kernel/notebook.ipynb"
   },
   {
@@ -3790,7 +4766,7 @@ export const CLASSES = [
       "Hiperparámetros: n_neighbors, n_components, method (standard, modified, hessian, ltsa).",
       "Variantes: Modified LLE (MLLE), Hessian LLE, LTSA.",
       "Visualización del Swiss roll antes y después.",
-      "Limitaciones: costo computacional O(m log(m) · n · k³ + m · n · k²) y sensibilidad al ruido."
+      "Limitaciones: costo computacional que crece con la cantidad de puntos y de vecinos, y sensibilidad al ruido."
     ],
     "materials": [
       "sklearn.datasets.make_swiss_roll(n_samples=1000, noise=0.2) — dataset clásico para visualizar reducción no lineal.",
@@ -3805,7 +4781,40 @@ export const CLASSES = [
       "Modified LLE: repetí el ejercicio 1 con method='modified' y n_neighbors=12. Compará con el LLE estándar — ¿qué embedding se ve más limpio?",
       "LLE sobre datos reales: cargá load_digits() (64 dimensiones) y proyectá a 2D con LLE. Coloreá por dígito. ¿Se separan las clases?"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/093-lle-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nvecinos = np.array([1.0, 4.0])\npunto = 3.0\n\n# Dos ecuaciones: los pesos reconstruyen el punto y además suman 1\nA = np.vstack([vecinos, np.ones(2)])\nw = np.linalg.solve(A, [punto, 1.0])\nprint(\"pesos:\", w.round(3))\n\n# Mismo vecindario trasladado y escalado: los pesos siguen sirviendo\nprint(\"reconstrucción:\", round(float(w @ (10 + 5 * vecinos)), 3), \"esperado:\", 10 + 5 * punto)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/093-lle-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "from scipy.stats import spearmanr\nfrom sklearn.datasets import make_swiss_roll\nfrom sklearn.decomposition import PCA\nfrom sklearn.manifold import LocallyLinearEmbedding\n\nX, t = make_swiss_roll(n_samples=1000, noise=0.05, random_state=42)\n\ndef orden_conservado(Z):\n    # El signo y el orden de los ejes son arbitrarios: miramos el mejor eje en valor absoluto\n    return max(abs(spearmanr(Z[:, i], t)[0]) for i in range(Z.shape[1]))\n\nprint(\"PCA:\", round(float(orden_conservado(PCA(n_components=2).fit_transform(X))), 3))\n\nlle = LocallyLinearEmbedding(n_neighbors=10, n_components=2, eigen_solver=\"dense\")\nprint(\"LLE:\", round(float(orden_conservado(lle.fit_transform(X))), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/093-lle-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "for k in (5, 8, 10, 12, 15, 30):\n    modelo = LocallyLinearEmbedding(n_neighbors=k, n_components=2, eigen_solver=\"dense\")\n    print(k, round(float(orden_conservado(modelo.fit_transform(X))), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/093-lle-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "nuevos, _ = make_swiss_roll(n_samples=5, noise=0.05, random_state=7)\nlle.fit(X)\nprint(lle.transform(nuevos).shape)     # (5, 2)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/093-lle/notebook.ipynb"
   },
   {
@@ -3823,7 +4832,7 @@ export const CLASSES = [
       "Aplicás MDS, Isomap, TSNE, umap.UMAP y LinearDiscriminantAnalysis de scikit-learn / umap-learn sobre datasets reales.",
       "Configurás los hiperparámetros clave: perplexity (t-SNE), n_neighbors y min_dist (UMAP), n_neighbors (Isomap).",
       "Interpretás correctamente embeddings 2D: qué significan los clusters, qué NO significan las distancias entre clusters en t-SNE.",
-      "Justificás por qué UMAP suele ser preferible a t-SNE: más rápido, preserva mejor la estructura global y es determinista con random_state."
+      "Comparás t-SNE y UMAP según velocidad, estructura que conservan y soporte de transform; ambos admiten random_state."
     ],
     "topics": [
       "Tipo",
@@ -3846,7 +4855,40 @@ export const CLASSES = [
       "Aplicá LDA a load_digits reduciendo a 2D y a 9D. Entrená un LogisticRegression sobre cada versión y compará accuracy con el original (64 dims).",
       "Con UMAP sobre load_digits, probá n_neighbors ∈ {2, 15, 100} con min_dist=0.1. Graficá los tres y explicá el trade-off local vs global."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/094-mds-isomap-t-sne-umap-lda-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy.sparse.csgraph import shortest_path\nfrom sklearn.neighbors import kneighbors_graph\n\nU = np.array([[0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [2, 1], [2, 2]], dtype=float)\n\ngrafo = kneighbors_graph(U, n_neighbors=2, mode=\"distance\")   # unir vecinos cercanos\ncaminos = shortest_path(grafo, directed=False)                # camino más corto en el grafo\n\nprint(\"recta:\", np.linalg.norm(U[0] - U[-1]))\nprint(\"geodésica:\", caminos[0, -1])"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/094-mds-isomap-t-sne-umap-lda-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "import umap\nZ = umap.UMAP(n_neighbors=15, min_dist=0.1, random_state=42).fit_transform(X)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/094-mds-isomap-t-sne-umap-lda-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import load_digits\nfrom sklearn.decomposition import PCA\nfrom sklearn.manifold import MDS, TSNE, Isomap\nfrom sklearn.neighbors import NearestNeighbors\n\ndigitos, etiquetas = load_digits(return_X_y=True)\nX = digitos[:600]                      # 600 filas para que corra en segundos\n\ndef vecinos_conservados(A, B, k=10):\n    a = NearestNeighbors(n_neighbors=k).fit(A).kneighbors()[1]\n    b = NearestNeighbors(n_neighbors=k).fit(B).kneighbors()[1]\n    return np.mean([len(set(i) & set(j)) / k for i, j in zip(a, b)])\n\nmetodos = {\n    \"PCA\": PCA(n_components=2),\n    \"MDS\": MDS(n_components=2, n_init=1, init=\"classical_mds\", random_state=42),\n    \"Isomap\": Isomap(n_neighbors=10, n_components=2),\n    \"t-SNE\": TSNE(perplexity=30, random_state=42),\n}\nfor nombre, metodo in metodos.items():\n    print(nombre, round(float(vecinos_conservados(X, metodo.fit_transform(X))), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/094-mds-isomap-t-sne-umap-lda-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "from sklearn.discriminant_analysis import LinearDiscriminantAnalysis\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\n\nXtr, Xte, ytr, yte = train_test_split(digitos, etiquetas, test_size=0.3,\n                                      random_state=42, stratify=etiquetas)\n\nfor n in (2, 9):\n    for reductor in (PCA(n_components=n), LinearDiscriminantAnalysis(n_components=n)):\n        modelo = make_pipeline(reductor, LogisticRegression(max_iter=5000))\n        acierto = modelo.fit(Xtr, ytr).score(Xte, yte)\n        print(n, type(reductor).__name__, round(acierto, 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/094-mds-isomap-t-sne-umap-lda/notebook.ipynb"
   },
   {
@@ -3887,7 +4929,48 @@ export const CLASSES = [
       "Sobre load_digits(), ajustá KMeans(n_clusters=10) y MiniBatchKMeans(n_clusters=10, batch_size=256). Cronometrá ambos con %timeit y compará inercias.",
       "Probá K-Means sobre make_moons(noise=0.05). Mostrá visualmente por qué falla y proponé qué algoritmo usarías en su lugar (te lo vamos a contestar en la clase 096)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/095-clustering-k-means-seleccion-de-k-mini-batch-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\npuntos = np.array([1, 2, 3, 8, 9, 10], dtype=float)\ncentros = np.array([1.0, 2.0])\n\nfor paso in range(1, 4):\n    grupo = np.argmin(np.abs(puntos[:, None] - centros), axis=1)             # asignar\n    centros = np.array([puntos[grupo == j].mean() for j in range(2)])        # promediar\n    inercia = ((puntos - centros[grupo]) ** 2).sum()\n    print(paso, grupo, centros, inercia)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/095-clustering-k-means-seleccion-de-k-mini-batch-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import KMeans\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=2000, centers=5, cluster_std=0.8, random_state=42)\n\nfor init in (\"random\", \"k-means++\"):\n    inercias = [KMeans(5, init=init, n_init=1, random_state=s).fit(X).inertia_\n                for s in range(50)]\n    malas = sum(v > 1.05 * min(inercias) for v in inercias)\n    print(init, round(min(inercias)), round(max(inercias)), \"corridas malas:\", malas)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/095-clustering-k-means-seleccion-de-k-mini-batch-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "from sklearn.metrics import silhouette_score\n\nfor k in range(2, 10):\n    modelo = KMeans(k, n_init=10, random_state=42).fit(X)\n    print(k, round(modelo.inertia_), round(float(silhouette_score(X, modelo.labels_)), 3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/095-clustering-k-means-seleccion-de-k-mini-batch-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_moons\nfrom sklearn.metrics import adjusted_rand_score\nfrom sklearn.preprocessing import StandardScaler\n\nrng = np.random.default_rng(0)\nreal = np.repeat([0, 1], 200)\nS = np.c_[rng.normal(real * 4, 0.6), rng.normal(0, 100, 400)]\n\nfor nombre, datos in [(\"crudo\", S), (\"escalado\", StandardScaler().fit_transform(S))]:\n    pred = KMeans(2, n_init=10, random_state=0).fit_predict(datos)\n    print(nombre, round(adjusted_rand_score(real, pred), 2))\n\nlunas, y_lunas = make_moons(300, noise=0.05, random_state=42)\npred = KMeans(2, n_init=10, random_state=0).fit_predict(lunas)\nprint(\"lunas\", round(adjusted_rand_score(y_lunas, pred), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/095-clustering-k-means-seleccion-de-k-mini-batch-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import MiniBatchKMeans\n\ncompleto = KMeans(5, n_init=10, random_state=42).fit(X)\nmini = MiniBatchKMeans(5, batch_size=256, n_init=10, random_state=42).fit(X)\nprint(round(completo.inertia_, 1), round(mini.inertia_, 1))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/095-clustering-k-means-seleccion-de-k-mini-batch/notebook.ipynb"
   },
   {
@@ -3925,9 +5008,42 @@ export const CLASSES = [
       "K-distance plot. Calculá la distancia al k-ésimo vecino más cercano (k=min_samples) para todos los puntos, ordenala y graficala. Identificá el codo y usalo como eps.",
       "Sensibilidad a eps. Probá eps ∈ {0.05, 0.1, 0.2, 0.5} y reportá número de clusters y % de ruido en cada caso. Mostrá cómo eps chico = todo ruido y eps grande = un cluster.",
       "DBSCAN vs K-Means. Sobre el mismo make_moons, corré ambos con k=2. Mostrá visualmente que K-Means parte las lunas por la mitad y DBSCAN las separa bien.",
-      "HDBSCAN sobre densidades mixtas. Generá blobs con cluster_std distinto por blob. Mostrá que un eps único en DBSCAN no puede capturar ambos, y que HDBSCAN(min_cluster_size=20) sí."
+      "HDBSCAN sobre densidades mixtas. Generá dos blobs apretados y cercanos (desvío 0.15, centros en x = 0 y 1.2) y uno disperso (desvío 1.2, centro en x = 6), 200 puntos cada uno. Probá eps ∈ {0.2, 0.3, 0.4, 0.8} en DBSCAN y compará con HDBSCAN(min_cluster_size=20)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/096-dbscan-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.cluster import DBSCAN\n\nP = np.array([1, 1.5, 2, 2.5, 5]).reshape(-1, 1)\nmodelo = DBSCAN(eps=0.6, min_samples=3).fit(P)\n\nprint(\"etiquetas:\", modelo.labels_)                # -1 es ruido\nprint(\"índices core:\", modelo.core_sample_indices_)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/096-dbscan-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from sklearn.datasets import make_moons\nfrom sklearn.metrics import adjusted_rand_score\n\nX, y = make_moons(300, noise=0.05, random_state=42)\n\nfor eps in (0.05, 0.1, 0.2, 0.3, 0.5):\n    pred = DBSCAN(eps=eps, min_samples=5).fit_predict(X)\n    print(eps, \"clusters:\", pred.max() + 1, \"ruido:\", (pred == -1).sum(),\n          \"ARI:\", round(adjusted_rand_score(y, pred), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/096-dbscan-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "from sklearn.neighbors import NearestNeighbors\n\ndistancias, _ = NearestNeighbors(n_neighbors=5).fit(X).kneighbors(X)   # incluye al propio punto\nk_dist = np.sort(distancias[:, -1])\n\nprint(np.percentile(k_dist, [50, 90, 95, 99, 100]).round(3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/096-dbscan-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import HDBSCAN\n\nrng = np.random.default_rng(42)\nM = np.vstack([rng.normal([0, 0], 0.15, (200, 2)),\n               rng.normal([1.2, 0], 0.15, (200, 2)),\n               rng.normal([6, 0], 1.2, (200, 2))])\nreal = np.repeat([0, 1, 2], 200)\n\nfor eps in (0.2, 0.3, 0.4, 0.8):\n    pred = DBSCAN(eps=eps, min_samples=5).fit_predict(M)\n    print(eps, pred.max() + 1, (pred == -1).sum(), round(adjusted_rand_score(real, pred), 2))\n\npred = HDBSCAN(min_cluster_size=20, copy=True).fit_predict(M)\nprint(\"HDBSCAN\", pred.max() + 1, (pred == -1).sum(), round(adjusted_rand_score(real, pred), 2))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/096-dbscan/notebook.ipynb"
   },
   {
@@ -3966,7 +5082,48 @@ export const CLASSES = [
       "Mean Shift sin saber k. Sobre 3 blobs claros, corré MeanShift(bandwidth=estimate_bandwidth(X, quantile=0.2)). Verificá que recupera 3 clusters automáticamente. Después poné quantile=0.5 y observá cómo colapsa a menos clusters.",
       "Spectral vs K-Means en make_circles. Generá dos círculos concéntricos con make_circles(n_samples=500, factor=0.5, noise=0.05). Ajustá KMeans(n_clusters=2) y SpectralClustering(n_clusters=2, affinity='nearest_neighbors'). Graficá ambos. Documentá por qué Spectral funciona y K-Means no."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/097-clustering-agglomerative-birch-mean-shift-affinity-propagation-spectra-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy.cluster.hierarchy import fcluster, linkage\n\nP = np.array([[0], [1], [4], [6], [13]], dtype=float)\n\nfor metodo in (\"single\", \"complete\", \"average\", \"ward\"):\n    Z = linkage(P, method=metodo)                 # cada fila: grupo, grupo, altura, tamaño\n    print(metodo, Z[:, 2].round(2))\n\nZ = linkage(P, method=\"single\")\nprint(fcluster(Z, t=2.5, criterion=\"distance\"))   # cortar a altura 2.5"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/097-clustering-agglomerative-birch-mean-shift-affinity-propagation-spectra-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import AgglomerativeClustering\nfrom sklearn.datasets import make_moons\nfrom sklearn.metrics import adjusted_rand_score\n\nX, y = make_moons(300, noise=0.05, random_state=42)\n\nfor metodo in (\"ward\", \"complete\", \"average\", \"single\"):\n    pred = AgglomerativeClustering(n_clusters=2, linkage=metodo).fit_predict(X)\n    print(metodo, round(adjusted_rand_score(y, pred), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/097-clustering-agglomerative-birch-mean-shift-affinity-propagation-spectra-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import Birch\nfrom sklearn.datasets import make_blobs\n\nB, yb = make_blobs(600, centers=3, cluster_std=0.7, random_state=42)\n\nfor umbral in (0.1, 0.5, 1.0):\n    modelo = Birch(threshold=umbral, n_clusters=3).fit(B)\n    print(umbral, len(modelo.subcluster_centers_),\n          round(adjusted_rand_score(yb, modelo.labels_), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/097-clustering-agglomerative-birch-mean-shift-affinity-propagation-spectra-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import AffinityPropagation, MeanShift, estimate_bandwidth\n\nfor q in (0.1, 0.3, 0.5):\n    ancho = estimate_bandwidth(B, quantile=q)\n    etiquetas = MeanShift(bandwidth=ancho).fit_predict(B)\n    print(\"quantile\", q, \"ancho\", round(float(ancho), 2), \"grupos\", len(set(etiquetas)))\n\nfor preferencia in (None, -20):\n    ap = AffinityPropagation(preference=preferencia, damping=0.9,\n                             max_iter=1000, random_state=0).fit(B)\n    print(\"preference\", preferencia, \"exemplars\", len(ap.cluster_centers_indices_))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/097-clustering-agglomerative-birch-mean-shift-affinity-propagation-spectra-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import KMeans, SpectralClustering\nfrom sklearn.datasets import make_circles\n\nC, yc = make_circles(500, factor=0.5, noise=0.05, random_state=42)\nkm = KMeans(2, n_init=10, random_state=0).fit_predict(C)\nsp = SpectralClustering(2, affinity=\"nearest_neighbors\", random_state=42).fit_predict(C)\nprint(round(adjusted_rand_score(yc, km), 2), round(adjusted_rand_score(yc, sp), 2))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/097-clustering-agglomerative-birch-mean-shift-affinity-propagation-spectra/notebook.ipynb"
   },
   {
@@ -4008,7 +5165,48 @@ export const CLASSES = [
       "covariance_type: repetí el ajuste con los 4 tipos sobre un dataset con clusters elípticos rotados. Compará BIC y visualizá las elipses de covarianza.",
       "Bayesian GMM: ajustá BayesianGaussianMixture(n_components=10, weight_concentration_prior=0.01) sobre datos con 3 clusters reales y mostrá que los pesos efectivos son ≈ 3."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/098-gaussian-mixture-models-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom scipy.stats import norm\n\nx = 3.0\naportes = np.array([0.5 * norm.pdf(x, loc=2, scale=1),     # componente A\n                    0.5 * norm.pdf(x, loc=6, scale=2)])    # componente B\nprint(\"aportes:\", aportes.round(4))\nprint(\"responsabilidades:\", (aportes / aportes.sum()).round(2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/098-gaussian-mixture-models-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "from sklearn.cluster import KMeans\nfrom sklearn.metrics import adjusted_rand_score\nfrom sklearn.mixture import GaussianMixture\n\nrng = np.random.default_rng(42)\nG = np.vstack([rng.multivariate_normal([0, 0], [[3, 2.6], [2.6, 3]], 300),\n               rng.multivariate_normal([2.5, -1.5], [[0.4, 0], [0, 0.4]], 200)])\nreal = np.repeat([0, 1], [300, 200])\n\nkm = KMeans(2, n_init=10, random_state=42).fit_predict(G)\nprint(\"K-Means\", round(adjusted_rand_score(real, km), 2))\n\nfor tipo in (\"spherical\", \"diag\", \"tied\", \"full\"):\n    m = GaussianMixture(2, covariance_type=tipo, n_init=5, random_state=42).fit(G)\n    print(tipo, round(m.bic(G)), round(adjusted_rand_score(real, m.predict(G)), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/098-gaussian-mixture-models-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "for k in range(1, 7):\n    m = GaussianMixture(k, n_init=5, random_state=42).fit(G)\n    print(k, round(float(m.bic(G)), 1), round(float(m.aic(G)), 1), round(float(m.score(G)), 4))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/098-gaussian-mixture-models-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "from sklearn.mixture import BayesianGaussianMixture\n\nbayes = BayesianGaussianMixture(n_components=8, weight_concentration_prior=0.01,\n                                max_iter=1000, random_state=42).fit(G)\nprint(bayes.weights_.round(3))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/098-gaussian-mixture-models-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "modelo = GaussianMixture(2, n_init=5, random_state=42).fit(G)\nproba = modelo.predict_proba(G)\nprint(\"puntos dudosos:\", (proba.max(axis=1) < 0.9).sum())\n\nlog_densidad = modelo.score_samples(G)\numbral = np.percentile(log_densidad, 2)\nprint(\"marcados como raros:\", (log_densidad < umbral).sum())"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/098-gaussian-mixture-models/notebook.ipynb"
   },
   {
@@ -4047,7 +5245,40 @@ export const CLASSES = [
       "Top-k con score_samples. Usá score_samples de Isolation Forest, ordená ascendente, y devolvé los 10 puntos más anómalos. Inspeccionálos visualmente.",
       "Evaluación con labels. Sobre fetch_kddcup99 (subset), entrená Isolation Forest sin usar labels. Después calculá ROC-AUC contra las labels reales (normal. vs ataque). Reportá AUC."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-1-machine-learning-clasico/099-deteccion-de-anomalias-isolation-forest-lof-one-class-svm-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nvalores = np.array([1, 2, 3, 4, 20])\ncortes = rng.uniform(valores.min(), valores.max(), 100_000)\n\naisla_20 = np.mean(cortes > 4)     # el 20 queda solo a la derecha\naisla_1 = np.mean(cortes < 2)      # el 1 queda solo a la izquierda\nprint(round(float(aisla_20), 2), round(float(aisla_1), 2))"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/099-deteccion-de-anomalias-isolation-forest-lof-one-class-svm-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 28 líneas",
+        "language": "python",
+        "code": "from sklearn.covariance import EllipticEnvelope\nfrom sklearn.ensemble import IsolationForest\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.neighbors import LocalOutlierFactor\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import OneClassSVM\n\nrng = np.random.default_rng(42)\nnormales = np.vstack([rng.normal([0, 0], 0.3, (200, 2)),\n                      rng.normal([6, 6], 1.5, (200, 2))])\ndispersas = rng.uniform(-4, 11, (20, 2))\nlocal = np.array([[1.4, 1.4]])\nX = np.vstack([normales, dispersas, local])\ny = np.r_[np.zeros(400), np.ones(21)]          # solo para evaluar, no para ajustar\nZ = StandardScaler().fit_transform(X)\n\n# En todos los casos dejamos: puntaje más alto = más anómalo\npuntajes = {\n    \"Isolation Forest\": -IsolationForest(random_state=42).fit(X).score_samples(X),\n    \"LOF\": -LocalOutlierFactor(n_neighbors=20).fit(X).negative_outlier_factor_,\n    \"One-Class SVM\": -OneClassSVM(nu=0.05).fit(Z).score_samples(Z),\n    \"Elliptic Envelope\": -EllipticEnvelope(random_state=42).fit(X).score_samples(X),\n}\nfor nombre, s in puntajes.items():\n    orden = np.argsort(-s)\n    print(nombre, \"AUC\", round(float(roc_auc_score(y, s)), 2),\n          \"precision@21\", round(float(y[orden[:21]].mean()), 2),\n          \"puesto del local\", list(orden).index(420) + 1)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/099-deteccion-de-anomalias-isolation-forest-lof-one-class-svm-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "for c in (0.02, 0.05, 0.10):\n    marcas = IsolationForest(contamination=c, random_state=42).fit_predict(X)\n    detectadas = int(((marcas == -1) & (y == 1)).sum())\n    print(c, \"marcadas:\", int((marcas == -1).sum()), \"anomalías reales:\", detectadas)"
+      },
+      {
+        "id": "parte-1-machine-learning-clasico/099-deteccion-de-anomalias-isolation-forest-lof-one-class-svm-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "detector = LocalOutlierFactor(n_neighbors=20, novelty=True).fit(normales)\nnuevos = np.array([[0.1, -0.1], [1.6, 1.6]])\nprint(detector.predict(nuevos))        # 1 normal, -1 novedad"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-1-machine-learning-clasico/099-deteccion-de-anomalias-isolation-forest-lof-one-class-svm/notebook.ipynb"
   },
   {

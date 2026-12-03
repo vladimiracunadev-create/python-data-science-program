@@ -34,6 +34,155 @@ El tema moderno que antes vivía como complemento dentro de esta clase ahora tie
 
 - 👉 [Clase 087 — SHAP en profundidad: TreeExplainer, KernelExplainer, DeepExplainer](../087-shap-en-profundidad-treeexplainer-deepexplainer/README.md)
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Feature | Una columna de entrada del modelo. |
+| Importancia | Un número que resume cuánto **usa** o **necesita** el modelo una columna. |
+| Impureza (Gini) | Cuán mezcladas están las clases en un nodo: 0 es un nodo puro. |
+| MDI | Importancia calculada con las bajadas de impureza durante el entrenamiento. |
+| Permutación | Desordenar los valores de una columna y medir cuánto empeora el modelo. |
+
+**Recorrido de la lección:** la pregunta → la intuición → MDI a mano → permutación a mano → un experimento con ruido → columnas correlacionadas → diagnóstico y práctica.
+
+### 1. El problema
+
+Entrenaste un random forest y funciona. Alguien pregunta: "¿en qué se fija?". Un bosque tiene cientos de árboles y miles de preguntas encadenadas, así que no se puede leer. Necesitamos un resumen por columna. El detalle es que "importante" admite dos sentidos distintos:
+
+- ¿Cuánto usó el modelo esta columna **mientras aprendía**? Eso mide MDI.
+- ¿Cuánto **empeoran las predicciones** sobre datos nuevos si la pierdo? Eso mide la permutación.
+
+### 2. La intuición
+
+Pensá en un equipo de trabajo. Una forma de medir a cada persona es contar cuántas veces intervino en las reuniones (MDI). Otra es pedirle que falte una semana y ver cuánto se resiente el resultado (permutación). Alguien puede hablar muchísimo sin aportar nada. Y si dos personas saben exactamente lo mismo, la falta de una casi no se nota.
+
+### 3. MDI en un ejemplo a mano
+
+Un nodo tiene 10 filas: 5 de clase A y 5 de clase B. Su Gini es `1 − 0.5² − 0.5² = 0.5`. El árbol pregunta por la columna `x1` y separa:
+
+| Hijo | Filas | A / B | Gini |
+|---|---|---|---|
+| Izquierdo | 6 | 5 / 1 | `1 − (5/6)² − (1/6)² = 0.278` |
+| Derecho | 4 | 0 / 4 | 0 |
+
+La impureza promedio después del corte es `0.6·0.278 + 0.4·0 = 0.167`. La bajada es `0.5 − 0.167 = 0.333`, y se anota a favor de `x1`. MDI suma todas las bajadas de cada columna (ponderadas por cuántas filas pasan por el nodo), las promedia entre árboles y las normaliza para que sumen 1.
+
+Fijate qué **no** aparece en la cuenta: datos nuevos. Si un árbol corta por una columna de puro ruido para memorizar filas, esa bajada también suma.
+
+### 4. Permutación en un ejemplo a mano
+
+Un modelo predice "aprueba" si `horas > 5`. Con cuatro alumnos:
+
+| horas | real | predicción | horas permutadas | predicción |
+|---|---|---|---|---|
+| 2 | no | no | 8 | sí |
+| 3 | no | no | 3 | no |
+| 8 | sí | sí | 2 | no |
+| 9 | sí | sí | 9 | sí |
+
+La accuracy original es 4/4 = 1.00 y la permutada es 2/4 = 0.50. La importancia de `horas` es `1.00 − 0.50 = 0.50`. Como el resultado depende del azar del desorden, se repite varias veces (`n_repeats`) y se informa el promedio. No se reentrena nada: solo se vuelve a predecir.
+
+### 5. El experimento: una columna que es puro ruido
+
+Creamos datos donde sabemos la verdad: `x1` (continua) y `x2` (0 o 1) determinan la respuesta; `ruido` (continua) no interviene.
+
+```python
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(42)
+x1 = rng.normal(size=1000)
+x2 = rng.integers(0, 2, 1000)
+ruido = rng.normal(size=1000)                      # no influye en y
+y = (x1 + 1.5 * x2 + rng.normal(size=1000) > 0.75).astype(int)
+X = np.c_[x1, x2, ruido]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=42)
+
+modelo = RandomForestClassifier(n_estimators=200, random_state=42).fit(X_tr, y_tr)
+print("accuracy train y test:", modelo.score(X_tr, y_tr), modelo.score(X_te, y_te))
+print("MDI:", modelo.feature_importances_.round(3))
+
+for nombre, datos, resp in [("test", X_te, y_te), ("train", X_tr, y_tr)]:
+    r = permutation_importance(modelo, datos, resp, n_repeats=20, random_state=42)
+    print("permutación en", nombre, r.importances_mean.round(3))
+```
+
+![Comparación de MDI y permutación en test para dos columnas útiles y una de ruido](img/mdi-vs-permutacion.svg)
+
+El bosque acierta 1.00 en train y 0.79 en test: memorizó parte del ruido. Mirá las consecuencias:
+
+- **MDI** da 0.571 a `x1`, 0.132 a `x2` y **0.297 a `ruido`**. El ruido queda por encima de `x2`, que sí importa: una columna continua ofrece muchísimos puntos de corte, y una binaria solo uno.
+- **Permutación en test** da 0.188, 0.146 y 0.002. El ruido queda en cero, como corresponde.
+- **Permutación en train** da 0.204 al ruido: el modelo lo usa para memorizar. Por eso se mide sobre datos no vistos.
+
+Las dos escalas no se comparan entre sí: MDI son proporciones que suman 1; permutación son puntos de accuracy perdidos.
+
+### 6. La trampa de las columnas correlacionadas
+
+Ahora agregamos una copia exacta de `x1`.
+
+```python
+X2 = np.c_[X, x1]                                  # la cuarta columna repite x1
+X_tr, X_te, y_tr, y_te = train_test_split(X2, y, random_state=42)
+modelo2 = RandomForestClassifier(n_estimators=200, random_state=42).fit(X_tr, y_tr)
+
+r = permutation_importance(modelo2, X_te, y_te, n_repeats=20, random_state=42)
+print("accuracy:", modelo2.score(X_te, y_te))
+print("permutación:", r.importances_mean.round(3))
+
+# permutar las dos copias juntas, con el mismo desorden
+roto = X_te.copy()
+orden = np.random.default_rng(0).permutation(len(X_te))
+roto[:, [0, 3]] = X_te[orden][:, [0, 3]]
+print("caída del grupo:", round(modelo2.score(X_te, y_te) - modelo2.score(roto, y_te), 3))
+```
+
+![Importancia por permutación de x1 sola, con una copia y permutando el grupo](img/correlacionadas.svg)
+
+La información es la misma y la accuracy se mantiene (0.804), pero `x1` baja de 0.188 a 0.089 y su copia muestra 0.058: al romper una, el modelo se apoya en la otra. Permutando **las dos a la vez**, la caída es 0.172. La lectura correcta es sobre el grupo, no sobre cada columna.
+
+### 7. Diagnóstico, cuándo usarlo y qué sigue
+
+| Síntoma | Qué revisar |
+|---|---|
+| Un ID o una columna al azar aparece arriba en MDI | Sesgo por cardinalidad: confirmá con permutación en test. |
+| Todas las permutaciones dan casi cero, pero el modelo acierta | Columnas redundantes: agrupalas y permutá juntas. |
+| Importancias negativas pequeñas | La columna no aporta; la diferencia es azar. Mirá `importances_std`. |
+| El ranking cambia mucho al cambiar la semilla | Pocos datos o pocas repeticiones: informá la dispersión. |
+
+- **MDI** sirve como primera mirada rápida y gratuita durante la exploración.
+- **Permutación** es la opción para decidir o informar, siempre que el modelo ya prediga bien: la importancia de un modelo malo no dice nada del problema.
+- Ninguna de las dos indica la **dirección** del efecto ni demuestra **causalidad**.
+- Ninguna explica una predicción en particular. Para eso está la **clase 087**, sobre SHAP, que reparte cada predicción entre las columnas.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Un nodo con Gini 0.5 se divide en dos hijos puros. ¿Cuánto baja la impureza?
+2. ¿Por qué `id_cliente` puede salir alto en MDI?
+3. Permutar una columna deja la accuracy igual. ¿Significa que la columna no se relaciona con la respuesta?
+4. ¿La permutación requiere reentrenar el modelo?
+
+**Respuestas**
+
+1. 0.5, porque los hijos tienen impureza cero.
+2. Tiene muchos valores distintos y permite cortes que memorizan filas de train.
+3. No. Puede haber otra columna con la misma información, o el modelo puede no haberla aprovechado.
+4. No. Se desordena la columna y se vuelve a predecir con el mismo modelo.
+
+### Ideas para llevarte
+
+- La importancia describe al **modelo**, no al mundo.
+- MDI es rápida, usa train y favorece columnas con muchos valores.
+- La permutación se mide en datos no vistos y habla el idioma de tu métrica.
+- Con columnas redundantes, evaluá grupos.
+
 ## 📖 Definiciones y características
 
 - **`feature_importances_`**: atributo de los estimadores tree-based de sklearn que devuelve un array normalizado (suma 1) con la importancia MDI de cada feature.

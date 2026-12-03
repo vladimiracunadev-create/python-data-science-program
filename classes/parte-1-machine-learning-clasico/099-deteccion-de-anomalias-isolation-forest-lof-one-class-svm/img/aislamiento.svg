@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="196" viewBox="0 0 720 196">
+<title>Aislamiento con un corte al azar</title>
+<rect x="0.0" y="0.0" width="720.0" height="196.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">¿Dónde cae un corte al azar entre 1 y 20?</text>
+<rect x="154.7" y="80.0" width="505.3" height="50.0" fill="#ddf4ff" stroke="none"/>
+<rect x="60.0" y="80.0" width="31.6" height="50.0" fill="#fff1e5" stroke="none"/>
+<line x1="60.0" y1="105.0" x2="660.0" y2="105.0" stroke="#57606a" stroke-width="1.5"/>
+<circle cx="60.0" cy="105.0" r="6" fill="#1f2328"/>
+<text x="60.0" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<circle cx="91.6" cy="105.0" r="6" fill="#1f2328"/>
+<text x="91.6" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<circle cx="123.2" cy="105.0" r="6" fill="#1f2328"/>
+<text x="123.2" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<circle cx="154.7" cy="105.0" r="6" fill="#1f2328"/>
+<text x="154.7" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<circle cx="660.0" cy="105.0" r="6" fill="#c93c37"/>
+<text x="660.0" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">20</text>
+<text x="407.4" y="70.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">aísla al 20: probabilidad 16/19 = 0.84</text>
+<text x="40.0" y="62.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="start" font-weight="bold">aísla al 1: 1/19 = 0.05</text>
+<line x1="60.0" y1="66.0" x2="75.8" y2="86.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="74.1,78.2 75.8,86.0 68.6,82.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="182.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Un punto alejado suele quedar solo con muy pocos cortes.</text>
+</svg>

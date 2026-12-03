@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350">
+<title>Precision y recall por umbral</title>
+<rect x="0.0" y="0.0" width="720.0" height="350.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Detector de cincos: precision y recall según el umbral</text>
+<rect x="60.0" y="60.0" width="630.0" height="220.0" fill="none" stroke="#d0d7de"/>
+<text x="60.0" y="295.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">-40</text>
+<text x="165.0" y="295.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">-30</text>
+<text x="270.0" y="295.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">-20</text>
+<text x="375.0" y="295.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">-10</text>
+<text x="480.0" y="295.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<text x="585.0" y="295.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="690.0" y="295.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="54.0" y="284.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0</text>
+<text x="54.0" y="174.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.5</text>
+<text x="54.0" y="64.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1</text>
+<text x="375.0" y="312.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">umbral sobre el score</text>
+<polyline points="61.3,89.6 67.8,88.6 69.4,87.6 74.5,86.7 75.0,85.7 84.7,85.8 84.9,84.8 85.0,83.8 86.9,82.8 109.2,81.8 111.3,81.9 112.0,80.8 115.2,81.0 146.6,81.1 151.8,81.2 160.7,80.1 165.0,79.0 166.2,77.9 179.6,76.8 188.5,76.9 198.6,77.0 204.3,75.9 223.3,74.7 245.5,73.6 255.5,73.7 261.1,72.5 267.1,71.3 292.0,71.4 293.5,71.4 298.1,71.5 307.1,70.3 314.6,70.4 321.0,70.4 323.2,70.5 330.3,70.5 333.0,69.3 361.1,69.3 373.6,69.4 381.1,69.4 408.2,69.5 410.4,69.6 417.3,68.2 448.4,66.9 477.4,67.0 480.1,67.0 493.1,67.1 528.3,67.1 535.5,65.7 539.7,65.8 602.8,65.8 603.9,64.4 604.7,64.4 610.5,64.4 628.4,64.5 656.3,63.0 666.6,63.0 667.8,63.0 687.4,63.1 688.5,63.1 688.9,63.1" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<polyline points="61.3,69.7 67.8,69.7 69.4,69.7 74.5,69.7 75.0,69.7 84.7,70.9 84.9,70.9 85.0,70.9 86.9,70.9 109.2,70.9 111.3,72.1 112.0,72.1 115.2,73.3 146.6,74.5 151.8,75.7 160.7,75.7 165.0,75.7 166.2,75.7 179.6,75.7 188.5,76.9 198.6,78.1 204.3,78.1 223.3,78.1 245.5,78.1 255.5,79.3 261.1,79.3 267.1,79.3 292.0,80.5 293.5,81.8 298.1,83.0 307.1,83.0 314.6,84.2 321.0,85.4 323.2,86.6 330.3,87.8 333.0,87.8 361.1,89.0 373.6,90.2 381.1,91.4 408.2,92.6 410.4,93.8 417.3,93.8 448.4,93.8 477.4,95.1 480.1,96.3 493.1,97.5 528.3,98.7 535.5,98.7 539.7,99.9 602.8,101.1 603.9,101.1 604.7,102.3 610.5,103.5 628.4,104.7 656.3,104.7 666.6,105.9 667.8,107.1 687.4,108.4 688.5,109.6 688.9,110.8" fill="none" stroke="#d9730d" stroke-width="2.0"/>
+<line x1="307.1" y1="60.0" x2="307.1" y2="280.0" stroke="#0f766e" stroke-width="1.0"/>
+<text x="301.1" y="262.0" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="end">precision ≥ 0.95: -16.5</text>
+<line x1="480.0" y1="60.0" x2="480.0" y2="280.0" stroke="#c93c37" stroke-width="1.0"/>
+<text x="486.0" y="262.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="start">por defecto: 0</text>
+<line x1="240.0" y1="331.0" x2="262.0" y2="331.0" stroke="#0969da" stroke-width="3"/>
+<text x="268.0" y="335.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">precision</text>
+<line x1="390.0" y1="331.0" x2="412.0" y2="331.0" stroke="#d9730d" stroke-width="3"/>
+<text x="418.0" y="335.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">recall</text>
+</svg>

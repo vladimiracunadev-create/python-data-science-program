@@ -29,6 +29,158 @@ Al finalizar la clase, el estudiante podrá:
 7. `KernelPCA` con kernels RBF, polinómico y sigmoide; tuning de `gamma`.
 8. Pipeline completo: `StandardScaler` → PCA → modelo.
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Varianza | Cuánto se dispersan los valores alrededor de su media. |
+| Componente principal | Una dirección nueva, mezcla de las columnas originales. |
+| Proyectar | Quedarse con la sombra de cada punto sobre esas direcciones. |
+| Varianza explicada | Fracción de la dispersión total que conserva un componente. |
+| Reconstrucción | Volver a las columnas originales desde la versión comprimida. |
+| Kernel | Función que mide similitud y permite proyecciones curvas. |
+
+**Recorrido de la lección:** la idea → un ejemplo a mano → código → cuántos componentes → variantes para datos grandes → kernel PCA → diagnóstico y práctica.
+
+### 1. El problema y la intuición
+
+Muchas columnas se mueven juntas: estatura y largo de pierna, por ejemplo. Guardar las dos es en buena parte repetir información.
+
+Pensá en fotografiar una tetera. Desde arriba parece un círculo; de perfil se reconocen asa y pico. PCA elige el **ángulo de foto** donde los datos se ven más extendidos. Después elige otra dirección perpendicular a la primera, y así sucesivamente.
+
+### 2. Un ejemplo a mano
+
+Cinco puntos, ya centrados (media cero): `(−2, −1), (−1, −1), (0, 0), (1, 1), (2, 1)`.
+
+1. **Varianzas** (dividiendo por `n − 1 = 4`): la de `x` es `10/4 = 2.5`; la de `y`, `4/4 = 1.0`.
+2. **Covarianza:** `(2 + 1 + 0 + 1 + 2)/4 = 1.5`. Positiva: suben juntas.
+3. **Autovalores** de la matriz `[[2.5, 1.5], [1.5, 1.0]]`: `3.427` y `0.073`.
+4. **Varianza explicada:** `3.427 / 3.5 = 97.9 %` para el primero.
+5. **Dirección:** `(0.851, 0.526)`. La coordenada nueva del punto `(2, 1)` es `0.851·2 + 0.526·1 = 2.23`.
+
+![Los cinco puntos, el primer componente principal y sus proyecciones](img/proyeccion.svg)
+
+Cambiamos dos números por uno perdiendo el 2.1 % de la varianza. Las líneas cortas del gráfico son esa pérdida: maximizar la dispersión de las sombras equivale a minimizar esas distancias perpendiculares.
+
+### 3. El ejemplo en código
+
+```python
+import numpy as np
+from sklearn.decomposition import PCA
+
+A = np.array([[-2, -1], [-1, -1], [0, 0], [1, 1], [2, 1]], dtype=float)
+pca = PCA().fit(A)
+print(pca.components_.round(3))                 # direcciones (una por fila)
+print(pca.explained_variance_.round(3))
+print(pca.explained_variance_ratio_.round(3))
+
+U, S, Vt = np.linalg.svd(A - A.mean(axis=0))    # PCA es una SVD de los datos centrados
+print((S ** 2 / (len(A) - 1)).round(3))
+```
+
+El **signo** de un componente es arbitrario: la misma recta puede apuntar para cualquiera de los dos lados.
+
+`PCA` centra los datos, pero **no los escala**. Si una columna está en metros y otra en milímetros, la segunda domina: estandarizá cuando las unidades no sean comparables.
+
+### 4. Cuántos componentes
+
+Con los dígitos (64 píxeles en la misma unidad, por eso acá no se escalan):
+
+```python
+from sklearn.datasets import load_digits
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+digitos = load_digits()
+X_tr, X_te, y_tr, y_te = train_test_split(digitos.data, digitos.target,
+                                          random_state=42, stratify=digitos.target)
+for k in (2, 10, 20, 30):
+    p = PCA(n_components=k, svd_solver="full").fit(X_tr)       # fit solo con train
+    clf = LogisticRegression(max_iter=5000).fit(p.transform(X_tr), y_tr)
+    error = np.mean((X_te - p.inverse_transform(p.transform(X_te))) ** 2)
+    print(k, "varianza:", round(float(p.explained_variance_ratio_.sum()), 3),
+          "accuracy:", round(clf.score(p.transform(X_te), y_te), 3),
+          "error reconstrucción:", round(float(error), 2))
+```
+
+![Varianza explicada acumulada de load_digits según la cantidad de componentes](img/varianza-acumulada.svg)
+
+La accuracy pasa de alrededor de 0.59 con 2 componentes a 0.92 con 10 y 0.96 con 30, mientras el error de reconstrucción baja. El 95 % es una convención, no una garantía: PCA no mira `y`, y una dirección de poca varianza puede ser la que separa las clases. Elegí `k` con validación cuando el objetivo es predecir.
+
+### 5. Cuando los datos son grandes
+
+```python
+from sklearn.decomposition import IncrementalPCA
+
+completo = PCA(10, svd_solver="full").fit(X_tr)
+otros = {"randomized": PCA(10, svd_solver="randomized", random_state=42),
+         "incremental": IncrementalPCA(10, batch_size=200)}
+for nombre, m in otros.items():
+    m.fit(X_tr)
+    parecido = np.abs((completo.components_ * m.components_).sum(axis=1))
+    print(nombre, "parecido mínimo:", round(float(parecido.min()), 3))
+```
+
+El parecido es el valor absoluto del coseno entre direcciones (1 es idéntica). `randomized` coincide en las diez; la versión incremental coincide muy bien en las primeras y se aparta algo en las últimas, con un mínimo cercano a 0.92.
+
+- **Randomized:** los datos entran en memoria y querés pocos componentes de muchos.
+- **Incremental:** no entran; se procesan por lotes con `partial_fit`. Cada lote necesita al menos tantas filas como componentes.
+
+### 6. Kernel PCA: cuando ninguna recta sirve
+
+```python
+from sklearn.datasets import make_circles
+from sklearn.decomposition import KernelPCA
+from sklearn.model_selection import cross_val_score
+
+C, anillo = make_circles(400, factor=0.3, noise=0.05, random_state=42)
+for nombre, m in [("lineal", PCA(2)),
+                  ("rbf gamma=2", KernelPCA(2, kernel="rbf", gamma=2)),
+                  ("rbf gamma=15", KernelPCA(2, kernel="rbf", gamma=15))]:
+    Z = m.fit_transform(C)
+    nota = cross_val_score(LogisticRegression(), Z, anillo, cv=5).mean()
+    print(nombre, round(float(nota), 3))
+```
+
+![Círculos concéntricos con PCA lineal y con kernel PCA RBF](img/kernel-pca.svg)
+
+PCA lineal solo rota los círculos y una regresión logística queda cerca del azar. Con `gamma=2` las clases se separan por completo; con `gamma=15` vuelve a empeorar. `gamma` se elige validando. (Acá la proyección se ajustó con todos los puntos para ilustrar; en una evaluación real va dentro de un `Pipeline`.) Kernel PCA además compara cada fila con todas, así que se vuelve caro con muchas filas.
+
+### 7. Diagnóstico, cuándo usarlo y qué sigue
+
+| Síntoma | Qué revisar |
+|---|---|
+| Un componente es casi una sola columna | Diferencia de escalas. |
+| La accuracy cae al reducir | Pocos componentes, o la señal está en direcciones de baja varianza. |
+| Resultados optimistas | El `fit` incluyó validación o test. |
+| Un punto extremo define el primer componente | Outliers: investigalos antes de proyectar. |
+
+Usalo para comprimir, visualizar o quitar redundancia. No lo uses si necesitás conservar columnas interpretables. Cuando la estructura es curva, la **clase 093** presenta LLE, que aprende a partir de los vecinos de cada punto.
+
+### Practicá antes de los ejercicios
+
+1. Varianzas explicadas `6, 3, 1`: ¿qué fracción conservan dos componentes?
+2. ¿PCA usa la etiqueta `y`?
+3. ¿Por qué se llama `transform` sobre test sin volver a hacer `fit`?
+4. ¿Los componentes son columnas originales seleccionadas?
+
+**Respuestas**
+
+1. `9/10 = 90 %`.
+2. No.
+3. Para usar las mismas direcciones y medias aprendidas en train, sin fuga.
+4. No: son combinaciones lineales de ellas.
+
+### Ideas para llevarte
+
+- PCA rota los ejes y los ordena por varianza.
+- Mucha varianza no equivale a mucha utilidad para predecir.
+- Escalar depende de las unidades.
+- Randomized acelera; incremental ahorra memoria.
+- Kernel PCA capta curvas, a cambio de ajustar `gamma`.
+
 ## 📖 Definiciones y características
 
 - **PCA (Principal Component Analysis):** técnica lineal que proyecta los datos sobre los ejes ortogonales que capturan máxima varianza.
@@ -49,7 +201,7 @@ Al finalizar la clase, el estudiante podrá:
 
 ## 🧪 Ejercicios
 
-1. Cargá MNIST, aplicá `StandardScaler` + `PCA(n_components=0.95)` y reportá cuántos componentes quedaron.
+1. Cargá MNIST, aplicá `StandardScaler` + `PCA(n_components=0.95)` y reportá cuántos componentes quedaron. Compará con el resultado sin escalar.
 2. Graficá la **curva de varianza acumulada** (`cumsum(explained_variance_ratio_)`) y marcá el codo.
 3. Compará tiempos de `PCA(svd_solver="full")` vs `"randomized"` sobre MNIST con `%timeit`.
 4. Usá `IncrementalPCA` con `n_batches=100` y verificá que el resultado se aproxima al PCA full (cosine similarity entre componentes > 0.99).
@@ -59,7 +211,7 @@ Al finalizar la clase, el estudiante podrá:
 
 Construí un pipeline `StandardScaler → PCA → LogisticRegression` sobre MNIST (subset 10k) y:
 
-1. Reportá accuracy con `n_components=50, 100, 154` (154 ≈ 95% varianza).
+1. Reportá accuracy con `n_components=50, 100, 154` (154 ≈ 95% de varianza sin escalar; con `StandardScaler` la cifra cambia).
 2. Mostrá la matriz `pipe.named_steps["pca"].components_.shape` y el `explained_variance_ratio_.sum()`.
 3. Entregá notebook + un párrafo explicando el trade-off accuracy vs nº de componentes.
 
@@ -68,7 +220,7 @@ Construí un pipeline `StandardScaler → PCA → LogisticRegression` sobre MNIS
 ## ⚠️ Errores comunes
 
 1. **No escalar antes de PCA** — variables con varianza grande (por unidad, no por información) dominan los componentes. Siempre `StandardScaler` primero.
-2. Usar PCA para reducir dimensionalidad **antes** de un modelo basado en árboles (RF, XGBoost) — no aporta, los árboles son invariantes a rotaciones de features.
+2. Usar PCA para reducir dimensionalidad **antes** de un modelo basado en árboles (RF, XGBoost) — no aporta, suele no aportar a la accuracy y se pierde interpretabilidad. Ojo: los árboles **no** son invariantes a rotaciones (sí a cambios monótonos de escala por feature), así que validá con y sin PCA.
 3. Interpretar los componentes como "features originales seleccionadas" — son **combinaciones lineales**, no subconjuntos.
 4. Aplicar `PCA().fit(X_train_and_test)` — fuga de datos. Hacer `fit` solo sobre train y `transform` sobre test.
 5. Olvidar que `KernelPCA` **no tiene `inverse_transform`** por default — hay que pasar `fit_inverse_transform=True`.
@@ -78,8 +230,8 @@ Construí un pipeline `StandardScaler → PCA → LogisticRegression` sobre MNIS
 1. **¿Cuántos componentes elegir?** Regla práctica: el menor `d` tal que `cumsum(explained_variance_ratio_) ≥ 0.95`. También se puede usar `n_components="mle"` (Minka) o ver el codo del scree plot.
 2. **¿PCA mejora siempre la accuracy?** No. Reduce ruido y acelera el entrenamiento, pero puede perder información discriminativa. Validá con CV.
 3. **¿Cuándo usar Incremental vs Randomized?** Incremental si `X` no entra en RAM; Randomized si entra pero querés velocidad y `n_components` es chico vs dimensión original.
-4. **¿KernelPCA reemplaza a t-SNE/UMAP?** No. KernelPCA preserva varianza global en el espacio kernel; t-SNE/UMAP preservan estructura local. Son herramientas distintas (ver clases 083-084).
-5. **¿Por qué PCA es sensible a outliers?** Porque maximiza varianza y los outliers tienen varianza desproporcionada. Considerá `RobustScaler` o `TruncatedSVD` si hay sparse + outliers.
+4. **¿KernelPCA reemplaza a t-SNE/UMAP?** No. KernelPCA preserva varianza global en el espacio kernel; t-SNE/UMAP preservan estructura local. Son herramientas distintas (ver clases 093-094).
+5. **¿Por qué PCA es sensible a outliers?** Porque maximiza varianza y los outliers tienen varianza desproporcionada. Investigalos antes de proyectar; `RobustScaler` reduce su efecto en el escalado, pero no vuelve robusto a PCA.
 
 ## 🔗 Referencias
 

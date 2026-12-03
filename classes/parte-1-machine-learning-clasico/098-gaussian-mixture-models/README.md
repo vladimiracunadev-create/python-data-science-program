@@ -29,6 +29,162 @@ Al finalizar la clase vas a poder:
 - **Bayesian GMM** con prior de Dirichlet: aprende cuántos componentes hacen falta.
 - Detección de anomalías por umbral sobre densidad.
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Componente | Una de las campanas gaussianas de la mezcla. |
+| Peso (`π`) | Qué proporción de los datos explica cada componente. |
+| Covarianza | Tamaño, estiramiento e inclinación de una componente. |
+| Responsabilidad | Probabilidad de que un punto venga de cada componente, según el modelo. |
+| BIC / AIC | Puntajes que premian el ajuste y castigan la complejidad; menor es mejor. |
+
+**Recorrido de la lección:** el problema → mezcla de campanas → responsabilidad a mano → EM → forma de la covarianza → elegir `K` → anomalías → práctica.
+
+### 1. El problema
+
+K-Means dice "este punto es del grupo 2" aunque esté justo en la frontera, y tiende a suponer grupos redondos. Muchas veces los grupos se solapan, son alargados o tienen tamaños distintos, y te interesa saber **cuán segura** es la asignación.
+
+### 2. La intuición
+
+Las alturas de una multitud mezclan niñas, niños y personas adultas. Cada subpoblación tiene su campana, y lo que observás es la suma. Un GMM intenta recuperar las campanas sin que nadie te diga quién es quién.
+
+### 3. Un ejemplo para hacer a mano
+
+Dos componentes en una dimensión, ambas con peso 0.5: A con media 2 y desvío 1; B con media 6 y desvío 2. ¿De quién es `x = 3`?
+
+1. `peso × densidad` en A: `0.121`.
+2. `peso × densidad` en B: `0.0324`.
+3. Normalizar: A = `0.121 / (0.121 + 0.0324) = 0.79`; B = `0.21`.
+
+```python
+import numpy as np
+from scipy.stats import norm
+
+x = 3.0
+aportes = np.array([0.5 * norm.pdf(x, loc=2, scale=1),     # componente A
+                    0.5 * norm.pdf(x, loc=6, scale=2)])    # componente B
+print("aportes:", aportes.round(4))
+print("responsabilidades:", (aportes / aportes.sum()).round(2))
+```
+
+![Dos campanas ponderadas y la responsabilidad de cada una en x igual a 3](img/responsabilidades.svg)
+
+Eso es el **paso E** de EM. El **paso M** actualiza cada componente usando esas fracciones como pesos: este punto cuenta 0.79 para la media de A y 0.21 para la de B. Se alternan hasta que la verosimilitud casi no mejora. Como en K-Means, el resultado es un óptimo local: usá varios `n_init`.
+
+### 4. La forma importa
+
+Generamos una nube alargada e inclinada y otra redonda y chica, cercanas entre sí.
+
+```python
+from sklearn.cluster import KMeans
+from sklearn.metrics import adjusted_rand_score
+from sklearn.mixture import GaussianMixture
+
+rng = np.random.default_rng(42)
+G = np.vstack([rng.multivariate_normal([0, 0], [[3, 2.6], [2.6, 3]], 300),
+               rng.multivariate_normal([2.5, -1.5], [[0.4, 0], [0, 0.4]], 200)])
+real = np.repeat([0, 1], [300, 200])
+
+km = KMeans(2, n_init=10, random_state=42).fit_predict(G)
+print("K-Means", round(adjusted_rand_score(real, km), 2))
+
+for tipo in ("spherical", "diag", "tied", "full"):
+    m = GaussianMixture(2, covariance_type=tipo, n_init=5, random_state=42).fit(G)
+    print(tipo, round(m.bic(G)), round(adjusted_rand_score(real, m.predict(G)), 2))
+```
+
+| Modelo | Supuesto | BIC | ARI |
+|---|---|---|---|
+| K-Means | cercanía a un centro | — | 0.29 |
+| `spherical` | círculos | 3863 | 0.01 |
+| `diag` | elipses sin inclinar | 3842 | 0.38 |
+| `tied` | una misma elipse para todos | 3654 | 0.98 |
+| `full` | cada una su elipse | 3414 | 1.0 |
+
+![Grupos recuperados por K-Means y por un GMM con covarianza completa, con sus elipses](img/formas.svg)
+
+`full` gana porque coincide con cómo se generaron los datos. La flexibilidad cuesta parámetros: con muchas columnas y pocas filas, una covarianza más restringida puede ser mejor.
+
+### 5. Elegir `K`
+
+El ajuste casi siempre mejora al sumar componentes. BIC y AIC le restan una penalización por la cantidad de **parámetros** libres (no de componentes).
+
+```python
+for k in range(1, 7):
+    m = GaussianMixture(k, n_init=5, random_state=42).fit(G)
+    print(k, round(float(m.bic(G)), 1), round(float(m.aic(G)), 1), round(float(m.score(G)), 4))
+```
+
+| `K` | BIC | AIC | Log-verosimilitud media |
+|---|---|---|---|
+| 1 | 3904.1 | 3883.0 | −3.873 |
+| 2 | 3414.2 | 3367.8 | −3.3458 |
+| 3 | 3442.4 | 3370.8 | −3.3368 |
+| 6 | 3538.4 | 3390.9 | −3.3209 |
+
+![BIC y AIC en función de la cantidad de componentes](img/bic-aic.svg)
+
+Ambos tienen su mínimo en 2. La última columna sigue subiendo: por sí sola te haría elegir 6.
+
+El modelo bayesiano permite pedir componentes de sobra y deja casi en cero los que no usa:
+
+```python
+from sklearn.mixture import BayesianGaussianMixture
+
+bayes = BayesianGaussianMixture(n_components=8, weight_concentration_prior=0.01,
+                                max_iter=1000, random_state=42).fit(G)
+print(bayes.weights_.round(3))
+```
+
+Los pesos son aproximadamente `0.601`, `0.399` y el resto cero. Depende del *prior* y de que los grupos sean razonablemente gaussianos.
+
+### 6. Probabilidades y rarezas
+
+```python
+modelo = GaussianMixture(2, n_init=5, random_state=42).fit(G)
+proba = modelo.predict_proba(G)
+print("puntos dudosos:", (proba.max(axis=1) < 0.9).sum())
+
+log_densidad = modelo.score_samples(G)
+umbral = np.percentile(log_densidad, 2)
+print("marcados como raros:", (log_densidad < umbral).sum())
+```
+
+Hay `7` puntos cuya asignación no llega al 90 %. Son dos preguntas distintas: `predict_proba` dice **de cuál** componente es; `score_samples` dice **cuán plausible** es el punto bajo toda la mezcla. Un punto lejanísimo puede tener responsabilidad 1.0 y densidad bajísima. El umbral del 2 % marca 10 filas porque lo decidiste, no porque el modelo haya descubierto que hay 10 anomalías.
+
+### Diagnóstico y puente
+
+- **No converge o cambia entre semillas:** más `n_init` e iteraciones.
+- **Una componente colapsa sobre pocos puntos:** subí `reg_covar` o reducí `K`.
+- **Grupos curvos:** una gaussiana no los representa; harán falta varias, o DBSCAN.
+- **Probabilidades muy seguras:** son seguridad *dentro del modelo*, no garantía.
+
+Usalo cuando los grupos son aproximadamente elípticos y te sirve la incertidumbre. En la **clase 099** la detección de anomalías pasa a ser el objetivo principal.
+
+### Practicá antes de los ejercicios
+
+1. Los aportes de dos componentes a un punto son 0.3 y 0.1. ¿Responsabilidades?
+2. ¿Qué `covariance_type` permite elipses inclinadas y distintas entre sí?
+3. ¿Por qué no elegir `K` por máxima verosimilitud?
+4. ¿`predict_proba = [0.99, 0.01]` significa que el punto es normal?
+
+**Respuestas**
+
+1. 0.75 y 0.25.
+2. `full`.
+3. Porque tiende a crecer al agregar componentes.
+4. No: solo compara componentes entre sí; para rareza mirá `score_samples`.
+
+### Ideas para llevarte
+
+- Un GMM describe los datos como una suma de campanas.
+- EM alterna repartir responsabilidades y actualizar parámetros.
+- La covarianza es una decisión sobre la forma de los grupos.
+- BIC y AIC orientan; no reemplazan revisar el resultado.
+
 ## 📖 Definiciones y características
 
 - **Gaussian Mixture Model (GMM):** modelo generativo que asume que los datos provienen de una mezcla ponderada de *K* distribuciones gaussianas multivariadas. Cada punto tiene probabilidad de pertenecer a cada componente.
@@ -67,7 +223,7 @@ Sobre `load_iris` (sin usar la etiqueta para entrenar):
 3. Elegí el `(n_components, covariance_type)` con BIC mínimo.
 4. Calculá el **Adjusted Rand Index** entre `predict` del mejor modelo y `y` real.
 
-**Criterio:** ARI ≥ 0.85 y el mejor modelo elegido por BIC tiene `n_components ∈ {2, 3}`.
+**Criterio:** usando `n_init=10` y `random_state=42`, el modelo con BIC mínimo tiene `n_components ∈ {2, 3}`; además, el GMM `full` de 3 componentes logra ARI ≥ 0.85. Explicá por qué el BIC y el ARI pueden preferir modelos distintos.
 
 ## ⚠️ Errores comunes
 

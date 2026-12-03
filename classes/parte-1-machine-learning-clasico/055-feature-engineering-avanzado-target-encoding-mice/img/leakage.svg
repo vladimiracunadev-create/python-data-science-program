@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="322" viewBox="0 0 720 322">
+<title>Leakage en target encoding</title>
+<rect x="0.0" y="0.0" width="720.0" height="322.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Predecir azar puro: AUC en train y en test</text>
+<line x1="70.0" y1="260.0" x2="690.0" y2="260.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="264.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.00</text>
+<line x1="70.0" y1="211.2" x2="690.0" y2="211.2" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="215.2" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.25</text>
+<line x1="70.0" y1="162.5" x2="690.0" y2="162.5" stroke="#57606a" stroke-width="1.0"/>
+<text x="62.0" y="166.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.50</text>
+<line x1="70.0" y1="113.8" x2="690.0" y2="113.8" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="117.8" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.75</text>
+<line x1="70.0" y1="65.0" x2="690.0" y2="65.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="69.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1.00</text>
+<rect x="150.0" y="91.4" width="66.0" height="168.6" fill="#0969da" stroke="none"/>
+<text x="183.0" y="85.4" font-family="Arial" font-size="12" fill="#0969da" text-anchor="middle" font-weight="bold">0.864</text>
+<rect x="224.0" y="158.7" width="66.0" height="101.3" fill="#d9730d" stroke="none"/>
+<text x="257.0" y="152.7" font-family="Arial" font-size="12" fill="#d9730d" text-anchor="middle" font-weight="bold">0.519</text>
+<text x="220.0" y="280.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">fit + transform</text>
+<rect x="450.0" y="161.7" width="66.0" height="98.3" fill="#0969da" stroke="none"/>
+<text x="483.0" y="155.7" font-family="Arial" font-size="12" fill="#0969da" text-anchor="middle" font-weight="bold">0.504</text>
+<rect x="524.0" y="158.7" width="66.0" height="101.3" fill="#d9730d" stroke="none"/>
+<text x="557.0" y="152.7" font-family="Arial" font-size="12" fill="#d9730d" text-anchor="middle" font-weight="bold">0.519</text>
+<text x="520.0" y="280.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">fit_transform</text>
+<line x1="540.0" y1="56.0" x2="562.0" y2="56.0" stroke="#0969da" stroke-width="3"/>
+<text x="568.0" y="60.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">train</text>
+<line x1="619.0" y1="56.0" x2="641.0" y2="56.0" stroke="#d9730d" stroke-width="3"/>
+<text x="647.0" y="60.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">test</text>
+<text x="380.0" y="308.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La línea oscura en 0.50 es el azar.</text>
+</svg>

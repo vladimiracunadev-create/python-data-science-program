@@ -27,6 +27,184 @@ Al finalizar, el estudiante podrá:
 - Implementación manual con `partial_fit` + `copy.deepcopy` del mejor estimador.
 - Relación con otras regularizaciones (L1, L2, dropout en deep learning).
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Época | Una pasada completa por los datos de entrenamiento. |
+| Validación | Datos que no entrenan y sirven para decidir cuándo parar. |
+| Mejor época | La época con menor error de validación vista. |
+| Paciencia | Cuántas épocas seguidas sin mejora tolerás antes de cortar. |
+| `tol` | Mejora mínima para que cuente como mejora. |
+| *Snapshot* | Copia del modelo guardada en la mejor época. |
+
+**Recorrido de la lección:** el problema → la analogía → la regla a mano → un caso con sobreajuste → paciencia → la API de scikit-learn → diagnóstico → práctica.
+
+### 1. El problema
+
+Gradient descent (**clase 070**) ajusta el modelo época tras época. Con un modelo flexible y pocos datos, las primeras épocas aprenden el patrón general y las siguientes empiezan a ajustar el ruido de esa muestra. El error de entrenamiento sigue bajando mientras el de datos nuevos deja de bajar o sube. ¿Cuántas épocas conviene entrenar?
+
+### 2. La intuición
+
+Es como estudiar con exámenes viejos. Al principio aprendés los temas; después de muchas vueltas empezás a memorizar las respuestas exactas. Si cada tanto te tomás un simulacro con preguntas que no practicaste, podés ver cuándo dejaste de mejorar. El simulacro es el conjunto de **validación**.
+
+### 3. La regla, a mano
+
+Estos son los errores de validación de siete épocas, con paciencia `2`:
+
+| Época | Validación | ¿Mejora? | Mejor hasta ahora | Contador |
+|---|---|---|---|---|
+| 1 | 10.0 | sí | 10.0 (época 1) | 0 |
+| 2 | 7.0 | sí | 7.0 (época 2) | 0 |
+| 3 | 5.0 | sí | 5.0 (época 3) | 0 |
+| 4 | 5.2 | no | 5.0 (época 3) | 1 |
+| 5 | 4.8 | sí | 4.8 (época 5) | 0 |
+| 6 | 5.0 | no | 4.8 (época 5) | 1 |
+| 7 | 5.3 | no | 4.8 (época 5) | 2: cortar |
+
+![Siete errores de validación con el contador de paciencia y la época elegida](img/paciencia.svg)
+
+Se **detiene** en la época 7 y se **entrega** el modelo de la época 5. Son dos cosas distintas. Con paciencia `1` habrías cortado en la 4 y entregado la época 3, sin llegar a ver la mejora.
+
+```python
+errores = [10.0, 7.0, 5.0, 5.2, 4.8, 5.0, 5.3]
+
+def parar(val, paciencia, tol=1e-4):
+    mejor, mejor_epoca, espera = float("inf"), 0, 0
+    for epoca, error in enumerate(val, start=1):
+        if error < mejor - tol:                  # mejora que vale la pena
+            mejor, mejor_epoca, espera = error, epoca, 0
+        else:
+            espera += 1
+        if espera >= paciencia:
+            break
+    return epoca, mejor_epoca                    # dónde corto, qué entrego
+
+print(parar(errores, 1))   # (4, 3)
+print(parar(errores, 2))   # (7, 5)
+```
+
+### 4. Un caso con sobreajuste de verdad
+
+Usamos 30 puntos de una parábola ruidosa y un polinomio de grado 15: capacidad de sobra. Entrenamos con `partial_fit`, que hace una época por llamada, y guardamos una copia cada vez que mejora.
+
+```python
+import copy
+import numpy as np
+from sklearn.linear_model import SGDRegressor
+from sklearn.metrics import root_mean_squared_error
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+def verdad(x):
+    return 0.5 * x**2 + x + 2
+
+rng = np.random.default_rng(3)
+x_tr = rng.uniform(-3, 3, 30)
+y_tr = verdad(x_tr) + rng.normal(0, 1, 30)
+x_val = rng.uniform(-3, 3, 200)
+y_val = verdad(x_val) + rng.normal(0, 1, 200)
+
+prep = make_pipeline(PolynomialFeatures(15, include_bias=False), StandardScaler())
+A = prep.fit_transform(x_tr[:, None] / 3)        # se ajusta solo con train
+V = prep.transform(x_val[:, None] / 3)
+
+modelo = SGDRegressor(penalty=None, learning_rate="constant",
+                      eta0=0.02, random_state=0)
+mejor, mejor_modelo = np.inf, None
+curva_tr, curva_val = [], []
+for epoca in range(1, 5001):
+    modelo.partial_fit(A, y_tr)
+    curva_tr.append(root_mean_squared_error(y_tr, modelo.predict(A)))
+    curva_val.append(root_mean_squared_error(y_val, modelo.predict(V)))
+    if curva_val[-1] < mejor:
+        mejor, mejor_epoca = curva_val[-1], epoca
+        mejor_modelo = copy.deepcopy(modelo)     # copia, no una referencia
+
+print("mejor época", mejor_epoca, "val", round(float(mejor), 3),
+      "train", round(float(curva_tr[mejor_epoca - 1]), 3))
+print("época 5000: val", round(float(curva_val[-1]), 3),
+      "train", round(float(curva_tr[-1]), 3))
+```
+
+![Error de entrenamiento y validación por época, con la mejor época marcada](img/curva-epocas.svg)
+
+La mejor época es la `236`, con validación `1.062`. Si seguís hasta la `5000`, train baja de `0.952` a `0.883`, pero validación **sube** a `1.161`. Esa divergencia es el sobreajuste. Sin `deepcopy`, `mejor_modelo` apuntaría al mismo objeto que sigue cambiando.
+
+### 5. Cuánta paciencia
+
+Reutilizamos la función `parar` sobre la curva real:
+
+```python
+for paciencia in (5, 20, 100):
+    corte, elegida = parar(curva_val, paciencia)
+    print(paciencia, "corta en", corte, "entrega la época", elegida,
+          "val", round(float(curva_val[elegida - 1]), 3))
+```
+
+Con paciencia `5` corta en la época `174` y entrega la `169`. Con `20` corta en la `229` y entrega la `209`. Con `100` corta en la `309` y también entrega la `209`: la regla con `tol` no considera mejora los avances menores que `0.0001`, así que puede no coincidir con el mínimo absoluto (`236`). La diferencia de error es mínima.
+
+La paciencia protege contra los altibajos. Poca paciencia ahorra cómputo pero puede cortar antes de tiempo; mucha paciencia gasta más y, mientras guardes el mejor *snapshot*, no empeora tu error de validación.
+
+### 6. La opción integrada de scikit-learn
+
+`SGDRegressor(early_stopping=True)` separa una fracción `validation_fraction` del entrenamiento y corta tras `n_iter_no_change` épocas sin mejorar más que `tol`. Dos diferencias importantes con el bucle anterior:
+
+- La métrica que mira es el **score** (`R²` en regresión, accuracy en clasificación), no la pérdida.
+- **No restaura los pesos de la mejor época:** `coef_` queda como estaba en la última época ejecutada.
+
+El segundo punto se puede comprobar: un entrenamiento limitado a la misma cantidad de épocas, sin corte anticipado, termina con los mismos coeficientes.
+
+```python
+from sklearn.datasets import make_regression
+
+X, y = make_regression(n_samples=1000, n_features=20, noise=20, random_state=0)
+X = StandardScaler().fit_transform(X)
+base = dict(early_stopping=True, validation_fraction=0.2, random_state=42)
+
+con_corte = SGDRegressor(n_iter_no_change=10, **base).fit(X, y)
+mismas = SGDRegressor(max_iter=con_corte.n_iter_, tol=None, **base).fit(X, y)
+print(con_corte.n_iter_, np.allclose(con_corte.coef_, mismas.coef_))
+```
+
+Imprime `13 True`: devolvió el modelo de la época 13, la última. Si necesitás el mejor *snapshot*, usá el bucle manual.
+
+### Diagnóstico y límites
+
+- **Validación sube desde la primera época:** revisá `eta0` y el escalado.
+- **Validación sigue bajando al terminar:** no hubo sobreajuste todavía; subí `max_iter`.
+- **Curva muy ruidosa:** el conjunto de validación puede ser chico; agrandalo o subí la paciencia.
+- **Cortes muy distintos según la semilla:** la decisión es inestable; promediá varios splits.
+
+Usalo en métodos iterativos (SGD, boosting, redes). No tiene sentido en una solución directa como `LinearRegression`. Cuesta datos: los de validación no entrenan. Y como elegiste la época mirándolos, su error es optimista; el **test** sigue reservado para el final. En series de tiempo, el split de validación debe respetar el orden.
+
+En la **clase 075** pasás de predecir números a predecir probabilidades de clase, también con un entrenamiento iterativo.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Validación: `9, 8, 8.5, 8.6, 7`. Con paciencia `2`, ¿dónde corta y qué entrega?
+2. ¿Por qué no sirve mirar el error de entrenamiento para cortar?
+3. ¿Qué pasa si guardás `mejor_modelo = modelo` sin copiar?
+4. ¿Podés informar el error de validación de la mejor época como desempeño final?
+
+**Respuestas**
+
+1. Corta en la época 4 y entrega la 2. Nunca ve el `7`.
+2. Suele seguir bajando aunque el modelo empeore en datos nuevos.
+3. Quedan dos nombres para el mismo objeto y terminás con la última época.
+4. No: se usó para elegir. Informá el del test.
+
+### Ideas para llevarte
+
+- La cantidad de épocas también controla la capacidad.
+- Cortar y recuperar el mejor modelo son pasos distintos.
+- La paciencia equilibra cómputo y riesgo de cortar pronto.
+- `SGDRegressor` corta, pero no vuelve atrás.
+
 ## 📖 Definiciones y características
 
 - **Early stopping**: detener el entrenamiento iterativo cuando una métrica de validación deja de mejorar durante un número fijo de iteraciones, devolviendo los parámetros del mejor punto observado.
@@ -58,12 +236,12 @@ Sobre California Housing (split 60/20/20 train/val/test, features escaladas con 
 2. Guardar la curva de `loss_curve` reconstruida con `partial_fit` (paralela, sin early stopping, 1000 épocas) en `curva_val.png`.
 3. Reportar: épocas usadas por el modelo con early stopping (`n_iter_`), RMSE en test, y época óptima vista en la curva manual.
 
-**Criterio de aceptación**: RMSE_test ≤ **0.75** (en variable target sin escalar, en cientos de miles de USD), y la época con early stopping debe estar dentro de ±10 % de la best epoch detectada manualmente.
+**Criterio de aceptación**: el informe compara las épocas y el RMSE de ambos procedimientos y explica las diferencias. No se exige que coincidan: usan splits y reglas de corte distintos. Si el RMSE de test sale desproporcionado, revisá los valores extremos de las features.
 
 ## ⚠️ Errores comunes
 
 - **Monitorear train loss en vez de val loss**: train siempre baja; nunca dispara el corte. Hay que usar un split de validación interno.
-- **No guardar el snapshot del mejor modelo**: si cortás en la época *k* después de *patience* épocas malas, los pesos finales no son los mejores. `SGDRegressor` lo hace por dentro; en implementación manual hay que hacerlo explícito.
+- **No guardar el snapshot del mejor modelo**: si cortás en la época *k* después de *patience* épocas malas, los pesos finales no son los mejores. `SGDRegressor(early_stopping=True)` no restaura la mejor época: si la necesitás, guardala vos en un loop manual.
 - **Confundir validación con test**: usar el test set para decidir el corte filtra información y arruina la estimación de generalización. El test se toca una sola vez al final.
 - **Patience demasiado baja**: con ruido en val loss, `n_iter_no_change=1` corta prematuro por fluctuaciones aleatorias. Subir a 5–20.
 - **Olvidar escalar features**: SGD es muy sensible a la escala; sin `StandardScaler` el descenso oscila y la curva de validación no muestra la "U" clara.

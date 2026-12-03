@@ -28,6 +28,146 @@ Al finalizar la clase, el estudiante podrá:
 - `VotingClassifier(estimators=[...], voting=..., weights=...)`.
 - Limitaciones: si los modelos se equivocan en los mismos ejemplos, el ensemble no ayuda.
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Ensemble | Varios modelos que responden juntos. |
+| Modelo base | Cada integrante del ensemble. |
+| Voto *hard* | Cada modelo elige una clase y gana la mayoría. |
+| Voto *soft* | Se promedian las probabilidades y gana la mayor. |
+| Diversidad | Que los modelos no se equivoquen en las mismas filas. |
+| Calibración | Que un 80 % anunciado se cumpla cerca de 8 de cada 10 veces. |
+
+**Recorrido de la lección:** el problema → hard contra soft → cuánto ayuda la mayoría → errores compartidos → código → diagnóstico → práctica.
+
+### 1. El problema
+
+Entrenaste una regresión logística, un bosque y una SVM. Cada uno acierta bastante y falla en lugares algo distintos. En vez de descartar dos, ¿se puede aprovechar a los tres?
+
+### 2. La intuición
+
+Una junta médica con especialidades distintas puede corregir el error de una persona. Pero si todos estudiaron del mismo libro equivocado, votar solo confirma el error.
+
+### 3. Hard y soft, a mano
+
+Tres modelos estiman la probabilidad de la clase 1 para una fila:
+
+| Modelo | `P(clase 1)` | Voto |
+|---|---|---|
+| A | 0.45 | 0 |
+| B | 0.45 | 0 |
+| C | 0.90 | 1 |
+
+- **Hard:** dos votos contra uno, gana la clase **0**.
+- **Soft:** `(0.45 + 0.45 + 0.90) / 3 = 0.60`, gana la clase **1**.
+
+Soft escucha cuán seguro está cada modelo. Eso ayuda si las probabilidades son confiables (clase 076) y perjudica si un modelo exagera.
+
+![El mismo caso resuelto por voto hard y por voto soft con resultados opuestos](img/hard-soft.svg)
+
+### 4. Cuánto ayuda una mayoría
+
+Supongamos que cada votante acierta con probabilidad 0.6 y que sus errores son **independientes**. Con tres, la mayoría acierta si aciertan los tres (`0.6³ = 0.216`) o exactamente dos (`3·0.6²·0.4 = 0.432`): total **0.648**.
+
+| Votantes | Acierto de la mayoría |
+|---|---|
+| 1 | 0.600 |
+| 3 | 0.648 |
+| 11 | 0.753 |
+| 101 | 0.979 |
+
+La independencia es la condición fuerte. Simulemos 11 votantes que, con cierta frecuencia, copian una señal común:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+for copia in [0.0, 0.5, 1.0]:
+    comun = rng.random((100_000, 1))
+    propio = rng.random((100_000, 11))
+    usa_comun = rng.random((100_000, 11)) < copia
+    acierta = np.where(usa_comun, comun, propio) < 0.6      # cada uno: 60 %
+    print(copia, round(np.mean(acierta.sum(axis=1) > 5), 3))
+```
+
+Sin copiar, la mayoría llega a 0.753; si cada uno copia la mitad de las veces, baja a 0.624; copiando siempre queda en 0.600, como un solo votante.
+
+![Acierto de la mayoría según la cantidad de votantes y cuánto se copian](img/mayoria.svg)
+
+### 5. En scikit-learn
+
+```python
+from sklearn.datasets import make_moons
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score, train_test_split
+from sklearn.svm import SVC
+
+X, y = make_moons(n_samples=500, noise=0.30, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+base = [("log", LogisticRegression()),
+        ("rf", RandomForestClassifier(random_state=42)),
+        ("svc", SVC(probability=True, random_state=42))]   # necesario para soft
+
+modelos = dict(base)
+modelos["hard"] = VotingClassifier(base, voting="hard")
+modelos["soft"] = VotingClassifier(base, voting="soft")
+
+for nombre, m in modelos.items():
+    cv = cross_val_score(m, X_train, y_train, cv=5).mean()
+    test = m.fit(X_train, y_train).score(X_test, y_test)
+    print(f"{nombre:5} cv={cv:.3f} test={test:.3f}")
+```
+
+| Modelo | CV | Test |
+|---|---|---|
+| Logística | 0.843 | 0.850 |
+| Random Forest | 0.910 | 0.880 |
+| SVC | 0.920 | 0.870 |
+| Voto hard | 0.915 | 0.870 |
+| Voto soft | 0.915 | 0.890 |
+
+Soft gana en test por una fila sobre el bosque, pero en validación cruzada queda apenas debajo de la SVC. La conclusión honesta es que acá el ensemble **no demuestra** una mejora. Combinar no garantiza ganar.
+
+**Para mirar la diversidad,** no alcanza con comparar los aciertos globales. Dos modelos con 88 % de acierto pueden fallar exactamente en las mismas filas, o en filas casi distintas. Armá una tabla con una columna por modelo que marque dónde se equivocó cada uno, y contá cuántas filas fallan todos a la vez: en esas, ningún voto puede rescatar la respuesta.
+
+### 6. Diagnóstico y cuándo usarlo
+
+- **El ensemble iguala al mejor base:** compará en qué filas falla cada uno. Si coinciden, falta diversidad.
+- **Queda peor:** quizás hay un integrante flojo o con probabilidades exageradas; sacalo, calibralo o usá hard.
+- **Los pesos mejoran solo en test:** los ajustaste al test; elegí `weights` con validación cruzada.
+- **Es demasiado lento:** cada predicción consulta a todos los modelos.
+
+Usalo cuando tenés modelos de calidad parecida y construidos de maneras distintas. No conviene si uno domina claramente, o si necesitás una explicación simple.
+
+Acá la diversidad vino de usar algoritmos distintos. En la **clase 084** se consigue con un solo algoritmo entrenado sobre muestras distintas.
+
+### Practicá antes de los ejercicios
+
+1. Probabilidades 0.9, 0.4 y 0.4 para la clase 1: ¿qué dan hard y soft?
+2. ¿Qué aporta tener tres copias idénticas de un modelo?
+3. ¿Qué método necesita cada modelo base para el voto soft?
+4. Con pesos `[2, 1, 1]` y las probabilidades de la pregunta 1, ¿cuánto da el promedio?
+
+**Respuestas**
+
+1. Hard: clase 0. Soft: promedio 0.567, clase 1.
+2. Nada: votan siempre igual.
+3. `predict_proba`.
+4. `(2·0.9 + 0.4 + 0.4) / 4 = 0.65`.
+
+### Ideas para llevarte
+
+- Hard cuenta votos; soft promedia confianzas.
+- La mayoría mejora cuando los errores no coinciden.
+- Soft depende de probabilidades confiables.
+- Comparalo siempre contra el mejor modelo individual.
+- Una diferencia de una fila no es una victoria.
+
 ## 📖 Definiciones y características
 
 - **Hard voting**: cada clasificador del ensemble emite una predicción discreta y se elige la clase con más votos (moda). No requiere `predict_proba`.
@@ -75,7 +215,7 @@ Entregar un script `voting.py` que:
 - **¿Soft voting es siempre mejor que hard?** No. Es mejor *si* los modelos base están bien calibrados. Con modelos mal calibrados, hard voting puede ganarle.
 - **¿Cuántos modelos conviene meter?** Géron muestra que con 3-5 modelos diversos ya hay ganancia notoria. Más allá, los rendimientos decrecen.
 - **¿Puedo mezclar modelos lineales y no lineales?** Sí, y es lo recomendado: la diversidad de sesgos inductivos es justo lo que hace funcionar al ensemble.
-- **¿Diferencia con bagging?** Bagging usa el **mismo algoritmo** entrenado en distintos bootstraps. Voting usa **algoritmos distintos** sobre el mismo dataset. Se cubre en la clase 075.
+- **¿Diferencia con bagging?** Bagging usa el **mismo algoritmo** entrenado en distintos bootstraps. Voting usa **algoritmos distintos** sobre el mismo dataset. Se cubre en la clase 084.
 - **¿Y si un modelo base es mucho peor que los demás?** Suele convenir sacarlo o bajarle el peso; arrastra al ensemble, sobre todo en hard voting.
 
 ## 🔗 Referencias

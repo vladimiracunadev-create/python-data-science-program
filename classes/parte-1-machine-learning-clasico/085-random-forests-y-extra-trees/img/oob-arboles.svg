@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="337" viewBox="0 0 720 337">
+<title>OOB según número de árboles</title>
+<rect x="0.0" y="0.0" width="720.0" height="337.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Score OOB según la cantidad de árboles</text>
+<line x1="70.0" y1="280.0" x2="670.0" y2="280.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="50.0" x2="70.0" y2="280.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="70.0" y1="280.0" x2="670.0" y2="280.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="64.0" y="284.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.93</text>
+<line x1="70.0" y1="222.5" x2="670.0" y2="222.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="64.0" y="226.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.94</text>
+<line x1="70.0" y1="165.0" x2="670.0" y2="165.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="64.0" y="169.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.95</text>
+<line x1="70.0" y1="107.5" x2="670.0" y2="107.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="64.0" y="111.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.96</text>
+<line x1="70.0" y1="50.0" x2="670.0" y2="50.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="64.0" y="54.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.97</text>
+<polyline points="70.0,180.8 220.0,193.4 370.0,142.9 520.0,105.0 670.0,105.0" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<circle cx="70.0" cy="180.8" r="5" fill="#0969da"/>
+<text x="74.0" y="168.8" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.947</text>
+<text x="70.0" y="298.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">25</text>
+<circle cx="220.0" cy="193.4" r="5" fill="#0969da"/>
+<text x="224.0" y="181.4" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.945</text>
+<text x="220.0" y="298.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<circle cx="370.0" cy="142.9" r="5" fill="#0969da"/>
+<text x="374.0" y="130.9" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.954</text>
+<text x="370.0" y="298.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">100</text>
+<circle cx="520.0" cy="105.0" r="5" fill="#0969da"/>
+<text x="524.0" y="93.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.960</text>
+<text x="520.0" y="298.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">200</text>
+<circle cx="670.0" cy="105.0" r="5" fill="#0969da"/>
+<text x="674.0" y="93.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.960</text>
+<text x="670.0" y="298.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">500</text>
+<text x="360.0" y="322.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: n_estimators (posiciones equiespaciadas). Eje vertical recortado: de 0.93 a 0.97.</text>
+</svg>

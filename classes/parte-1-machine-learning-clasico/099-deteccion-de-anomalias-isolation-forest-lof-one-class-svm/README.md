@@ -32,6 +32,161 @@ Al finalizar la clase, el alumno podrá:
 | 6 | `score_samples` y umbrales | Salida continua > etiqueta binaria. |
 | 7 | Evaluación sin labels | Top-k, inspección manual, ROC si hay ground truth parcial. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Outlier detection | Buscar raros dentro de los mismos datos con los que ajustás. |
+| Novelty detection | Aprender de datos limpios y juzgar datos nuevos. |
+| Puntaje de anomalía | Número que ordena las filas de más a menos sospechosas. |
+| `contamination` | Fracción de filas que decidís marcar. |
+| Precision@k | De las `k` primeras de la lista, qué fracción eran anomalías. |
+
+**Recorrido de la lección:** el problema → aislar con cortes → cuatro ideas de rareza → comparación → umbral → *novelty* → práctica.
+
+### 1. El problema
+
+Fraudes, fallas de sensores o intrusiones son pocos, cambian con el tiempo y muchas veces no vienen etiquetados. En lugar de aprender "cómo es un fraude", se aprende cómo se ve lo habitual y se ordena lo que se aparta.
+
+### 2. La intuición: el juego de las preguntas
+
+Para identificar a una persona muy distinta del resto alcanza una pregunta ("¿mide más de 2 metros?"). Para separar a una persona común hacen falta muchas. **Isolation Forest** hace cortes al azar y cuenta cuántos necesita para dejar solo a cada punto: pocos cortes, sospechoso.
+
+### 3. Un ejemplo para hacer a mano
+
+Valores `1, 2, 3, 4, 20`. Un corte se elige al azar entre el mínimo (1) y el máximo (20), un tramo de largo 19.
+
+- Para aislar `20` en el primer corte, este debe caer entre 4 y 20: probabilidad `16/19 = 0.84`.
+- Para aislar `1`, debe caer entre 1 y 2: `1/19 = 0.05`.
+
+![En una recta, la mayoría de los cortes al azar separa el valor 20 del resto](img/aislamiento.svg)
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+valores = np.array([1, 2, 3, 4, 20])
+cortes = rng.uniform(valores.min(), valores.max(), 100_000)
+
+aisla_20 = np.mean(cortes > 4)     # el 20 queda solo a la derecha
+aisla_1 = np.mean(cortes < 2)      # el 1 queda solo a la izquierda
+print(round(float(aisla_20), 2), round(float(aisla_1), 2))
+```
+
+Un bosque repite esto con muchos árboles y promedia la profundidad.
+
+### 4. Cuatro formas de decir "raro"
+
+| Método | Raro es... |
+|---|---|
+| Isolation Forest | lo que se aísla con pocos cortes |
+| LOF | lo que está en un lugar mucho menos denso que sus vecinos |
+| One-Class SVM | lo que cae fuera de una frontera aprendida |
+| Elliptic Envelope | lo que está lejos del centro de una gran elipse |
+
+Armamos un caso con dos grupos normales de densidad distinta, 20 puntos dispersos al azar que etiquetamos como anomalías y **una anomalía local**: un punto cerca del grupo apretado, pero fuera de él.
+
+```python
+from sklearn.covariance import EllipticEnvelope
+from sklearn.ensemble import IsolationForest
+from sklearn.metrics import roc_auc_score
+from sklearn.neighbors import LocalOutlierFactor
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import OneClassSVM
+
+rng = np.random.default_rng(42)
+normales = np.vstack([rng.normal([0, 0], 0.3, (200, 2)),
+                      rng.normal([6, 6], 1.5, (200, 2))])
+dispersas = rng.uniform(-4, 11, (20, 2))
+local = np.array([[1.4, 1.4]])
+X = np.vstack([normales, dispersas, local])
+y = np.r_[np.zeros(400), np.ones(21)]          # solo para evaluar, no para ajustar
+Z = StandardScaler().fit_transform(X)
+
+# En todos los casos dejamos: puntaje más alto = más anómalo
+puntajes = {
+    "Isolation Forest": -IsolationForest(random_state=42).fit(X).score_samples(X),
+    "LOF": -LocalOutlierFactor(n_neighbors=20).fit(X).negative_outlier_factor_,
+    "One-Class SVM": -OneClassSVM(nu=0.05).fit(Z).score_samples(Z),
+    "Elliptic Envelope": -EllipticEnvelope(random_state=42).fit(X).score_samples(X),
+}
+for nombre, s in puntajes.items():
+    orden = np.argsort(-s)
+    print(nombre, "AUC", round(float(roc_auc_score(y, s)), 2),
+          "precision@21", round(float(y[orden[:21]].mean()), 2),
+          "puesto del local", list(orden).index(420) + 1)
+```
+
+| Método | AUC | Precision@21 | Puesto de la anomalía local |
+|---|---|---|---|
+| Isolation Forest | 0.93 | 0.57 | 16 |
+| LOF | 0.87 | 0.43 | 3 |
+| One-Class SVM | 0.73 | 0.52 | 251 |
+| Elliptic Envelope | 0.77 | 0.33 | 221 |
+
+![Los 21 puntos más sospechosos según Isolation Forest y según LOF](img/quien-marca-que.svg)
+
+No hay ganador absoluto: Isolation Forest ordena mejor el conjunto, LOF destaca la anomalía local y la elipse única no representa dos grupos. Algunos puntos "dispersos" pueden caer por azar cerca de zonas normales, donde ningún detector tiene cómo distinguirlos. Estos números son de **este** ejemplo y con parámetros casi por defecto, no un ranking de algoritmos.
+
+### 5. El umbral es una decisión
+
+El puntaje ordena; `contamination` decide dónde cortar.
+
+```python
+for c in (0.02, 0.05, 0.10):
+    marcas = IsolationForest(contamination=c, random_state=42).fit_predict(X)
+    detectadas = int(((marcas == -1) & (y == 1)).sum())
+    print(c, "marcadas:", int((marcas == -1).sum()), "anomalías reales:", detectadas)
+```
+
+Subir `contamination` marca más filas: puede recuperar más anomalías y también genera más falsas alarmas. El valor depende de cuántos casos puede revisar tu equipo y de cuánto cuesta cada error.
+
+![Distribución de puntajes de Isolation Forest y umbral para marcar el 5 por ciento](img/umbral.svg)
+
+Cuidado con los signos en scikit-learn: en `score_samples`, **más bajo es más anómalo**; por eso arriba los negamos.
+
+### 6. Novelty: entrenar limpio
+
+```python
+detector = LocalOutlierFactor(n_neighbors=20, novelty=True).fit(normales)
+nuevos = np.array([[0.1, -0.1], [1.6, 1.6]])
+print(detector.predict(nuevos))        # 1 normal, -1 novedad
+```
+
+La salida es `[ 1 -1]`. Con `novelty=True` aplicá `predict` a datos **nuevos**, no a los de entrenamiento. Si tu conjunto "limpio" trae fraudes, el detector puede aprenderlos como normales.
+
+### Diagnóstico y cuándo usar cada uno
+
+- **Marca un grupo legítimo entero:** es minoritario, no necesariamente anómalo; revisá segmentos.
+- **One-Class SVM inestable:** escalá y ajustá `nu` y `gamma`.
+- **LOF cambia mucho:** probá varios `n_neighbors`.
+- **Las alertas crecen con el tiempo:** puede haber cambiado la distribución normal.
+
+Empezá con Isolation Forest, sumá LOF si la rareza depende del contexto local y usá Elliptic Envelope solo con una nube aproximadamente elíptica. Sin etiquetas, revisá a mano la parte alta de la lista. Acá cierra la Parte 1; la **clase 100** abre deep learning con el perceptrón y la retropropagación.
+
+### Practicá antes de los ejercicios
+
+1. ¿Un camino corto en Isolation Forest indica rareza o normalidad?
+2. Con 10.000 filas y `contamination=0.01`, ¿cuántas se marcan aproximadamente?
+3. De las 20 primeras alertas, 8 son reales. ¿Cuál es la precision@20?
+4. ¿Por qué un punto puede ser raro localmente y no globalmente?
+
+**Respuestas**
+
+1. Rareza.
+2. Unas 100.
+3. `8/20 = 0.40`.
+4. Porque está lejos respecto de la densidad de sus vecinos, aunque no lo esté respecto del dataset entero.
+
+### Ideas para llevarte
+
+- "Anómalo" depende de la definición que use el detector.
+- Separá el puntaje (orden) del umbral (decisión).
+- *Outlier* y *novelty* son problemas distintos.
+- Una alerta es una pista para investigar, no una prueba.
+
 ## 📖 Definiciones y características
 
 **Anomaly / outlier detection**

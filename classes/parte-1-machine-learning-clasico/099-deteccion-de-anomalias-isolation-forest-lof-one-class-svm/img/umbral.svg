@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="314" viewBox="0 0 720 314">
+<title>Distribución de puntajes y umbral</title>
+<rect x="0.0" y="0.0" width="720.0" height="314.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Puntajes de Isolation Forest y umbral del 5 %</text>
+<line x1="60.0" y1="260.0" x2="660.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="60.0" y="77.2" width="18.0" height="182.8" fill="#0969da" stroke="none"/>
+<rect x="80.0" y="77.2" width="18.0" height="182.8" fill="#0969da" stroke="none"/>
+<rect x="100.0" y="134.5" width="18.0" height="125.5" fill="#0969da" stroke="none"/>
+<rect x="120.0" y="98.7" width="18.0" height="161.3" fill="#0969da" stroke="none"/>
+<rect x="140.0" y="70.0" width="18.0" height="190.0" fill="#0969da" stroke="none"/>
+<rect x="160.0" y="152.5" width="18.0" height="107.5" fill="#0969da" stroke="none"/>
+<rect x="180.0" y="166.8" width="18.0" height="93.2" fill="#0969da" stroke="none"/>
+<rect x="200.0" y="191.9" width="18.0" height="68.1" fill="#0969da" stroke="none"/>
+<rect x="220.0" y="181.1" width="18.0" height="78.9" fill="#0969da" stroke="none"/>
+<rect x="240.0" y="184.7" width="18.0" height="75.3" fill="#0969da" stroke="none"/>
+<rect x="260.0" y="217.0" width="18.0" height="43.0" fill="#0969da" stroke="none"/>
+<rect x="280.0" y="242.1" width="18.0" height="17.9" fill="#0969da" stroke="none"/>
+<rect x="300.0" y="238.5" width="18.0" height="21.5" fill="#0969da" stroke="none"/>
+<rect x="320.0" y="231.3" width="18.0" height="28.7" fill="#0969da" stroke="none"/>
+<rect x="340.0" y="231.3" width="18.0" height="28.7" fill="#0969da" stroke="none"/>
+<rect x="360.0" y="249.2" width="18.0" height="10.8" fill="#0969da" stroke="none"/>
+<rect x="380.0" y="242.1" width="18.0" height="17.9" fill="#0969da" stroke="none"/>
+<rect x="400.0" y="245.7" width="18.0" height="14.3" fill="#c93c37" stroke="none"/>
+<rect x="420.0" y="256.4" width="18.0" height="3.6" fill="#c93c37" stroke="none"/>
+<rect x="440.0" y="249.2" width="18.0" height="10.8" fill="#c93c37" stroke="none"/>
+<rect x="460.0" y="245.7" width="18.0" height="14.3" fill="#c93c37" stroke="none"/>
+<rect x="480.0" y="252.8" width="18.0" height="7.2" fill="#c93c37" stroke="none"/>
+<rect x="500.0" y="260.0" width="18.0" height="0.0" fill="#c93c37" stroke="none"/>
+<rect x="520.0" y="260.0" width="18.0" height="0.0" fill="#c93c37" stroke="none"/>
+<rect x="540.0" y="260.0" width="18.0" height="0.0" fill="#c93c37" stroke="none"/>
+<rect x="560.0" y="252.8" width="18.0" height="7.2" fill="#c93c37" stroke="none"/>
+<rect x="580.0" y="260.0" width="18.0" height="0.0" fill="#c93c37" stroke="none"/>
+<rect x="600.0" y="260.0" width="18.0" height="0.0" fill="#c93c37" stroke="none"/>
+<rect x="620.0" y="249.2" width="18.0" height="10.8" fill="#c93c37" stroke="none"/>
+<rect x="640.0" y="252.8" width="18.0" height="7.2" fill="#c93c37" stroke="none"/>
+<line x1="398.2" y1="55.0" x2="398.2" y2="260.0" stroke="#1f2328" stroke-width="1.5"/>
+<text x="406.2" y="70.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold">umbral 0.59</text>
+<text x="60.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.38</text>
+<text x="398.2" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.59</text>
+<text x="660.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.75</text>
+<text x="360.0" y="300.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: puntaje (más alto, más anómalo). Vertical: cantidad de filas.</text>
+</svg>

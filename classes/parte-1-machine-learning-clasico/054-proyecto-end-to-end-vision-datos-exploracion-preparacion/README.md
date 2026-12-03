@@ -37,7 +37,172 @@ Al finalizar la clase, el alumno podrá:
 
 El tema moderno que vivía como complemento dentro de esta clase ahora tiene clase propia dedicada con patrón completo, ejercicios y homework:
 
-- 👉 [Clase 050b — Feature Engineering avanzado + MICE imputation](../055-feature-engineering-avanzado-target-encoding-mice/README.md)
+- 👉 [Clase 055 — Feature Engineering avanzado + MICE imputation](../055-feature-engineering-avanzado-target-encoding-mice/README.md)
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Framing | Traducir la necesidad a una tarea: qué predecir, con qué y cómo medir. |
+| EDA | Exploración de los datos para conocerlos antes de modelar. |
+| Imputar | Rellenar un valor faltante. |
+| Estratificar | Separar conservando las proporciones de un grupo. |
+| One-hot | Convertir una categoría en columnas de 0 y 1. |
+| `fit` / `transform` | Aprender un estadístico / aplicarlo. |
+
+**Recorrido de la lección:** framing → datos y exploración → split estratificado → preparación a mano → pipeline → diagnóstico → práctica.
+
+**Sobre los datos de esta explicación:** para no descargar nada usamos datos **sintéticos** de viviendas, inspirados en California Housing. Las cifras no describen California.
+
+### 1. El problema: primero las preguntas
+
+Antes de escribir código, respondé:
+
+- **¿Qué se predice?** El precio de un distrito: es una **regresión**.
+- **¿Para qué?** Para tomar una decisión concreta, por ejemplo dónde estudiar una inversión.
+- **¿Cómo se mide?** RMSE, en la moneda del precio.
+- **¿Contra qué se compara?** Contra un **baseline**: predecir siempre el promedio.
+
+La preparación se parece a una receta escrita: si cocinás "a ojo" cada vez, el plato de producción no sale igual que el de entrenamiento.
+
+![Flujo del proyecto: separar train y test, aprender la preparación solo en train y aplicarla igual en ambos](img/flujo.svg)
+
+### 2. Conocer los datos
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(42)
+n = 2000
+ingreso = rng.gamma(4.0, 1.0, n)                       # ingreso medio del distrito
+hogares = rng.integers(100, 1500, n)
+habitaciones = hogares * rng.uniform(3, 8, n)
+zona = rng.choice(["interior", "costa", "bahia"], n, p=[0.5, 0.35, 0.15])
+precio = (40_000 * ingreso + 8_000 * habitaciones / hogares
+          + np.select([zona == "costa", zona == "bahia"], [50_000, 80_000], 0)
+          + rng.normal(0, 30_000, n))
+df = pd.DataFrame({"ingreso": ingreso, "hogares": hogares, "habitaciones": habitaciones,
+                   "zona": zona, "precio": precio})
+df.loc[rng.random(n) < 0.05, "habitaciones"] = np.nan  # faltantes inyectados a propósito
+
+print(df.shape, "faltantes:", int(df["habitaciones"].isna().sum()))
+df["hab_por_hogar"] = df["habitaciones"] / df["hogares"]   # ratio por fila
+print(df.select_dtypes("number").corr()["precio"].round(2))
+```
+
+Qué mirar y qué decisión dispara cada cosa:
+
+- Hay 84 faltantes en `habitaciones` (los pusimos nosotros): hay que decidir cómo imputar.
+- `habitaciones` casi no correlaciona con el precio (0.06): el total depende del tamaño del distrito. El cociente `hab_por_hogar` es algo más informativo (0.10), aunque la señal sigue siendo débil.
+- `ingreso` correlaciona 0.87: es la variable que más conviene representar bien en el test.
+- `zona` es texto: hay que codificarla.
+
+La correlación solo mide relación lineal: complementala con histogramas y gráficos de dispersión. En un proyecto real, si la exploración va a guiar decisiones, hacela sobre el train.
+
+### 3. Separar antes de aprender
+
+```python
+from sklearn.model_selection import train_test_split
+
+estrato = pd.cut(df["ingreso"], bins=[0, 2, 3, 4.5, 6, np.inf], labels=[1, 2, 3, 4, 5])
+X, y = df.drop(columns="precio"), df["precio"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=estrato, random_state=42)
+
+print(pd.DataFrame({"total": estrato.value_counts(normalize=True),
+                    "test": estrato.loc[X_test.index].value_counts(normalize=True)})
+      .sort_index().round(3))
+```
+
+![Proporción de cada estrato de ingreso en el total y en el test estratificado](img/estratos.svg)
+
+Cortamos el ingreso en cinco tramos y pedimos que el test los respete: las proporciones coinciden con una diferencia de 0.001 como máximo. Sin estratificar también pueden salir parecidas con 2.000 filas; la diferencia importa sobre todo cuando un grupo es chico.
+
+### 4. La preparación, a mano
+
+Train: `[2, 4, faltante, 6]`. Test: `[10, faltante]`.
+
+1. **Aprender en train:** la mediana de `2, 4, 6` es **4**.
+2. Train imputado: `[2, 4, 4, 6]`; media **4**, desvío `√((4 + 0 + 0 + 4) / 4) = 1.41`.
+3. **Aplicar a test:** el faltante se rellena con 4 (la mediana de train) y el 10 se convierte en `(10 − 4) / 1.41 = 4.24`.
+
+Un 4.24 indica que el valor está muy lejos de lo visto. Si hubieras calculado la media incluyendo el 10, esa señal se habría diluido y el test habría influido en la preparación.
+
+Para `zona`, one-hot crea una columna por categoría: con el orden `bahia, costa, interior`, `costa` es `[0, 1, 0]`. Una zona desconocida queda `[0, 0, 0]` gracias a `handle_unknown="ignore"`. No asignes 1, 2, 3 a categorías sin orden: lo estarías inventando.
+
+### 5. Todo en un pipeline
+
+```python
+from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyRegressor
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+numericas = ["ingreso", "hogares", "habitaciones", "hab_por_hogar"]
+preparar = ColumnTransformer([
+    ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), numericas),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), ["zona"]),   # no falla ante zonas nuevas
+])
+for nombre, estimador in [("baseline (media)", DummyRegressor()), ("lineal", LinearRegression())]:
+    pipe = make_pipeline(preparar, estimador)
+    rmse = -cross_val_score(pipe, X_train, y_train, cv=5,
+                            scoring="neg_root_mean_squared_error")
+    print(f"{nombre:17s} RMSE CV {rmse.mean():,.0f}")
+
+pipe.fit(X_train, y_train)
+print("mediana aprendida en train:", round(float(
+    pipe[0].named_transformers_["num"][0].statistics_[2]), 1))
+print("columnas que entran al modelo:", pipe[0].transform(X_train).shape[1])
+```
+
+El `ColumnTransformer` manda cada grupo de columnas por su camino y une los resultados: 4 numéricas más 3 columnas de zona son las 7 que entran al modelo. En cada fold de la CV, la mediana, la escala y las categorías se aprenden de nuevo solo con la parte de entrenamiento.
+
+La regresión lineal logra un RMSE de 30.695 contra 93.398 del baseline (la salida del código usa la coma como separador de miles). El ruido que pusimos al generar los datos tiene desvío 30.000, así que casi no queda margen. Con datos reales no conocés ese piso. El test sigue sin usarse: se mide al final.
+
+`hab_por_hogar` se calcula fila por fila, sin mirar otras filas, así que hacerlo antes del split no filtra información. En producción tenés que calcularla igual; conviene incorporarla al pipeline con un `FunctionTransformer`.
+
+### 6. Diagnóstico y límites
+
+| Síntoma | Revisá |
+|---|---|
+| No le gana al baseline | Las features, la definición del objetivo, errores de carga |
+| Resultado casi perfecto | Alguna columna que contiene la respuesta (*target leakage*) |
+| Error al predecir una categoría nueva | `handle_unknown` |
+| Falla porque hay `NaN` | Columnas que no pasan por el imputador |
+| Bien en CV, mal después | Si cambió la población o la forma de capturar los datos |
+
+Imputar con la mediana es un punto de partida razonable, no una verdad: reduce la dispersión y oculta que el dato faltaba. `SimpleImputer(add_indicator=True)` conserva esa pista. Los árboles no necesitan escalado; los modelos lineales regularizados, KNN y SVM sí se ven afectados por la escala.
+
+La siguiente clase, la **055**, presenta alternativas a estas dos decisiones simples (one-hot y mediana): codificación por objetivo e imputación multivariada.
+
+### Practicá antes de los ejercicios
+
+1. En el ejemplo a mano, ¿con qué número se rellena un faltante del test?
+2. ¿Por qué `train_test_split` va antes del `fit` del imputador?
+3. Tenés 200 códigos postales. ¿Cuántas columnas crea one-hot sin agrupar?
+4. ¿Para qué sirve el `DummyRegressor`?
+
+**Respuestas**
+
+1. Con 4, la mediana del train.
+2. Para que ningún estadístico del test participe en la preparación.
+3. 200 (una menos si usás `drop="first"`).
+4. Muestra el error de no usar ninguna feature: el piso que hay que superar.
+
+### Ideas para llevarte
+
+- Definí objetivo, métrica y baseline antes de modelar.
+- La exploración sirve si termina en decisiones.
+- Lo que se aprende de los datos, se aprende solo en train.
+- El pipeline es la receta completa: preparación más modelo.
+- El test se reserva para el final.
 
 ## 📖 Definiciones y características
 
@@ -67,7 +232,7 @@ El tema moderno que vivía como complemento dentro de esta clase ahora tiene cla
 
 ## 📂 Dataset / recursos
 
-**California Housing** (Géron cap. 2). 20 640 filas, 10 columnas, target = `median_house_value`. Disponible vía `sklearn.datasets.fetch_california_housing()` o el CSV del repo de Géron. Contiene una categórica (`ocean_proximity`) y una columna con NaN (`total_bedrooms`) — perfecta para practicar pipeline completo.
+**California Housing** (Géron cap. 2), en la versión CSV (`housing.csv`) del repositorio del libro: es la que usan estos ejercicios, con la categórica `ocean_proximity`, faltantes en `total_bedrooms` y target `median_house_value`. Ojo: `sklearn.datasets.fetch_california_housing()` es otra versión, con 20 640 filas, 8 features numéricas ya agregadas, sin esa categórica y con otros nombres de columna. El notebook de la clase usa datos sintéticos.
 
 ## 🧪 Ejercicios
 

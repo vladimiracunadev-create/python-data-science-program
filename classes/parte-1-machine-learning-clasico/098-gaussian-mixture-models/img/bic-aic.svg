@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="312" viewBox="0 0 720 312">
+<title>BIC y AIC según componentes</title>
+<rect x="0.0" y="0.0" width="720.0" height="312.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">BIC y AIC: el mínimo está en 2 componentes</text>
+<line x1="80.0" y1="258.0" x2="650.0" y2="258.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="55.0" x2="80.0" y2="258.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="110.0,65.0 210.0,229.4 310.0,220.0 410.0,209.1 510.0,199.7 610.0,187.7" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<circle cx="110.0" cy="65.0" r="4.0" fill="#0969da"/>
+<circle cx="210.0" cy="229.4" r="4.0" fill="#0969da"/>
+<circle cx="310.0" cy="220.0" r="4.0" fill="#0969da"/>
+<circle cx="410.0" cy="209.1" r="4.0" fill="#0969da"/>
+<circle cx="510.0" cy="199.7" r="4.0" fill="#0969da"/>
+<circle cx="610.0" cy="187.7" r="4.0" fill="#0969da"/>
+<polyline points="110.0,72.1 210.0,245.0 310.0,244.0 410.0,241.6 510.0,240.7 610.0,237.3" fill="none" stroke="#d9730d" stroke-width="2.0"/>
+<circle cx="110.0" cy="72.1" r="4.0" fill="#d9730d"/>
+<circle cx="210.0" cy="245.0" r="4.0" fill="#d9730d"/>
+<circle cx="310.0" cy="244.0" r="4.0" fill="#d9730d"/>
+<circle cx="410.0" cy="241.6" r="4.0" fill="#d9730d"/>
+<circle cx="510.0" cy="240.7" r="4.0" fill="#d9730d"/>
+<circle cx="610.0" cy="237.3" r="4.0" fill="#d9730d"/>
+<text x="110.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">1</text>
+<text x="210.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">2</text>
+<text x="310.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">3</text>
+<text x="410.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">4</text>
+<text x="510.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">5</text>
+<text x="610.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">6</text>
+<text x="72.0" y="249.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">3368</text>
+<text x="72.0" y="69.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">3904</text>
+<text x="450.0" y="80.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="start" font-weight="bold">BIC</text>
+<text x="510.0" y="80.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="start" font-weight="bold">AIC</text>
+<text x="360.0" y="298.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: cantidad de componentes. Menor es mejor.</text>
+</svg>

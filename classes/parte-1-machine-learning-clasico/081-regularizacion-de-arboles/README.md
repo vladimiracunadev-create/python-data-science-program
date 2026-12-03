@@ -31,6 +31,142 @@ Al finalizar la clase, el alumno podrá:
 | 5 | `ccp_alpha` (cost-complexity pruning) | Post-pruning principled, basado en `α`. |
 | 6 | Pre-pruning vs post-pruning | Trade-off: rapidez vs óptimo bias-variance. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Sobreajuste | Aprender el ruido del entrenamiento como si fuera señal. |
+| Regularizar | Limitar el modelo para que generalice mejor. |
+| Pre-poda | Frenar el árbol mientras crece. |
+| Post-poda | Dejarlo crecer y después cortar ramas. |
+| `ccp_alpha` | Precio que se cobra por cada hoja al podar. |
+| Validación cruzada (CV) | Evaluar varias veces dentro del entrenamiento (clase 052). |
+
+**Recorrido de la lección:** el problema → profundidad → tamaño de hoja → poda por costo → elegir sin mirar el test → diagnóstico → práctica.
+
+### 1. El problema
+
+Un árbol sin límites sigue preguntando hasta que cada hoja es pura. Si una fila tiene una etiqueta rara por azar, el árbol le construye un rincón propio. En `make_moons` con mucho ruido acierta 1.000 en entrenamiento y 0.807 en test.
+
+### 2. La intuición
+
+Es como estudiar memorizando las respuestas de exámenes viejos. Sacás un diez en esos mismos exámenes y fallás cuando cambian las preguntas. Regularizar es obligarte a resumir: con menos reglas, tenés que quedarte con las que se repiten.
+
+### 3. Frenar por profundidad
+
+```python
+from sklearn.datasets import make_moons
+from sklearn.model_selection import cross_val_score, train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = make_moons(n_samples=1000, noise=0.4, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+def resumen(**frenos):
+    t = DecisionTreeClassifier(random_state=42, **frenos)
+    cv = cross_val_score(t, X_train, y_train, cv=5).mean()
+    t.fit(X_train, y_train)
+    print(f"{frenos} hojas={t.get_n_leaves():>3} train={t.score(X_train, y_train):.3f} "
+          f"cv={cv:.3f} test={t.score(X_test, y_test):.3f}")
+
+for d in [1, 3, 6, 10, None]:
+    resumen(max_depth=d)
+```
+
+| `max_depth` | Hojas | Train | CV | Test |
+|---|---|---|---|---|
+| 1 | 2 | 0.777 | 0.761 | 0.800 |
+| 3 | 7 | 0.871 | 0.856 | 0.857 |
+| 6 | 32 | 0.907 | 0.849 | 0.847 |
+| 10 | 83 | 0.960 | 0.807 | 0.823 |
+| sin límite | 116 | 1.000 | 0.791 | 0.807 |
+
+El entrenamiento sube siempre. La validación sube, alcanza un máximo y baja: esa caída es el sobreajuste.
+
+![Accuracy de entrenamiento y validación cruzada según la profundidad máxima](img/profundidad.svg)
+
+### 4. Frenar por tamaño de hoja
+
+`min_samples_leaf` exige que cada hoja conserve una cantidad mínima de filas. Hay 700 filas de entrenamiento:
+
+```python
+for hoja in [1, 5, 20, 50, 200]:
+    resumen(min_samples_leaf=hoja)
+```
+
+Con 1 fila por hoja se memoriza; con 20, la validación llega a 0.864; con 200 quedan 3 hojas y la validación cae a 0.761.
+
+![Fronteras de un árbol sin límites y de otro con al menos veinte filas por hoja](img/fronteras-hoja.svg)
+
+`max_depth`, `min_samples_split` y `max_leaf_nodes` son otros frenos. Se pueden combinar, pero conviene empezar buscando dos para entender qué hace cada uno.
+
+### 5. Poda por costo-complejidad, a mano
+
+La post-poda compara subárboles con `costo = R(T) + α·hojas`, donde `R(T)` mide el error o la impureza total de las hojas. Con valores inventados:
+
+| Subárbol | `R(T)` | Hojas | `α = 0.005` | `α = 0.02` | `α = 0.2` |
+|---|---|---|---|---|---|
+| Grande | 0.10 | 8 | **0.140** | 0.26 | 1.70 |
+| Mediano | 0.15 | 3 | 0.165 | **0.21** | 0.75 |
+| Raíz sola | 0.40 | 1 | 0.405 | 0.42 | **0.60** |
+
+Cuanto más caro es tener hojas, más chico es el árbol que gana. `scikit-learn` calcula los valores de `α` donde cambia el árbol:
+
+```python
+import numpy as np
+
+camino = DecisionTreeClassifier(random_state=42).cost_complexity_pruning_path(X_train, y_train)
+alfas = np.unique(np.clip(camino.ccp_alphas, 0, None))   # evita negativos por redondeo
+puntajes = [cross_val_score(DecisionTreeClassifier(ccp_alpha=a, random_state=42),
+                            X_train, y_train, cv=5).mean() for a in alfas]
+mejor = float(alfas[int(np.argmax(puntajes))])
+print("alfa elegido:", round(mejor, 4))
+resumen(ccp_alpha=mejor)
+```
+
+El valor elegido es 0.004: deja 7 hojas y acierta 0.857 en test.
+
+![Accuracy de validación cruzada para cada alfa de poda](img/poda-alfa.svg)
+
+El `α` se elige con validación **dentro del entrenamiento**. Si lo elegís mirando el test, ese número deja de ser una estimación honesta.
+
+### 6. Diagnóstico y cuándo usarlo
+
+| Lo que ves | Lectura | Acción |
+|---|---|---|
+| Train alto, CV bajo | Sobreajuste | Más frenos. |
+| Train y CV bajos | Subajuste | Aflojar frenos o mejorar columnas. |
+| CV casi igual para varios valores | Meseta | Elegir el árbol más simple. |
+| El mejor valor está en el borde | Rango corto | Ampliar la búsqueda. |
+
+Usá estos frenos cuando el árbol es el modelo final. En bosques (clase 085) es habitual dejar árboles profundos, porque promediar ya reduce la varianza. Regularizar tampoco arregla etiquetas mal puestas ni columnas sin información.
+
+En la **clase 082** los mismos frenos controlan árboles que predicen números.
+
+### Practicá antes de los ejercicios
+
+1. ¿Subir `min_samples_leaf` tiende a agrandar o a achicar el árbol?
+2. Con `α = 0`, ¿qué subárbol de la tabla gana?
+3. Train 0.99 y validación 0.78: ¿qué problema es?
+4. ¿Por qué un árbol de profundidad 3 puede tener menos de 8 hojas?
+
+**Respuestas**
+
+1. A achicarlo.
+2. El grande: solo cuenta `R(T)`.
+3. Sobreajuste.
+4. Porque algún nodo ya no se divide, por ejemplo si es puro; el máximo es `2³ = 8`.
+
+### Ideas para llevarte
+
+- Un árbol sin límites puede memorizar el entrenamiento.
+- La pre-poda frena; la post-poda recorta.
+- `ccp_alpha` pone precio a cada hoja.
+- Los hiperparámetros se eligen con validación, no con el test.
+- Entre resultados parecidos, preferí el árbol más simple.
+
 ## 📖 Definiciones y características
 
 **`max_depth`**
@@ -86,7 +222,7 @@ Notebook con `moons` (noise=0.4, 1000 samples, split 70/30): (a) baseline sin re
 | Train accuracy = 1.0, test = 0.75 | Árbol sin regularizar memorizó train. **Fix**: bajá `max_depth` (3–10) o subí `min_samples_leaf` (≥5). |
 | `GridSearchCV` tarda eternamente | Grilla enorme sobre 4+ hiperparámetros. **Fix**: empezá con 2 (`max_depth`, `min_samples_leaf`) y refiná después. |
 | `ccp_alpha` no hace nada | Default es `0.0` (sin pruning). **Fix**: corré `cost_complexity_pruning_path` primero para ver el rango de `α` útil. |
-| `min_samples_split=2` "no es default" — sí lo es | Confusión típica: 2 es el default y significa "casi nunca frena". **Fix**: subilo a 10–20 para que tenga efecto regularizador real. |
+| `min_samples_split=2` no parece frenar nada | 2 es el default y permite dividir cualquier nodo con al menos dos muestras. **Fix**: subilo a 10–20 para que tenga efecto regularizador real. |
 | Tuneás `max_features=sqrt` y los resultados son inestables corrida a corrida | `max_features < n_features` introduce aleatoriedad. **Fix**: fijá `random_state` y promediá con CV. |
 
 ## ❓ Preguntas frecuentes

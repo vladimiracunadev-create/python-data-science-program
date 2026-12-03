@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="272" viewBox="0 0 720 272">
+<title>Resultados de la grilla de C y gamma</title>
+<rect x="0.0" y="0.0" width="720.0" height="272.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Accuracy media de CV (5 folds) en la grilla 3 × 3</text>
+<text x="235.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">gamma = 0.001</text>
+<text x="385.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">gamma = 0.01</text>
+<text x="535.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">gamma = 0.1</text>
+<text x="150.0" y="100.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">C = 0.1</text>
+<rect x="162.0" y="68.0" width="146.0" height="51.0" fill="#f0f6ff" stroke="none"/>
+<text x="235.0" y="99.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle">0.706</text>
+<rect x="312.0" y="68.0" width="146.0" height="51.0" fill="#1f77de" stroke="none"/>
+<text x="385.0" y="99.0" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle">0.948</text>
+<rect x="462.0" y="68.0" width="146.0" height="51.0" fill="#2379de" stroke="none"/>
+<text x="535.0" y="99.0" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle">0.944</text>
+<text x="150.0" y="155.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">C = 1</text>
+<rect x="162.0" y="123.0" width="146.0" height="51.0" fill="#2178de" stroke="none"/>
+<text x="235.0" y="154.0" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle">0.946</text>
+<rect x="312.0" y="123.0" width="146.0" height="51.0" fill="#116edb" stroke="none"/>
+<text x="385.0" y="154.0" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle">0.965</text>
+<rect x="462.0" y="123.0" width="146.0" height="51.0" fill="#1570dc" stroke="none"/>
+<text x="535.0" y="154.0" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle">0.960</text>
+<text x="150.0" y="210.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">C = 10</text>
+<rect x="162.0" y="178.0" width="146.0" height="51.0" fill="#0969da" stroke="#1f2328"/>
+<text x="235.0" y="209.0" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">0.974 (mejor)</text>
+<rect x="312.0" y="178.0" width="146.0" height="51.0" fill="#0b6ada" stroke="none"/>
+<text x="385.0" y="209.0" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle">0.972</text>
+<rect x="462.0" y="178.0" width="146.0" height="51.0" fill="#2178de" stroke="none"/>
+<text x="535.0" y="209.0" font-family="Arial" font-size="14" fill="#ffffff" text-anchor="middle">0.946</text>
+<text x="360.0" y="255.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Azul más intenso: mayor accuracy. El ganador queda en un borde de la grilla.</text>
+</svg>

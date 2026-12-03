@@ -30,6 +30,169 @@ Al finalizar la clase, el alumno podrá:
 | 4 | **Affinity Propagation** | `damping`, `preference` | No | O(n²·T) | Pocos puntos, querés *exemplars* reales del dataset. |
 | 5 | **Spectral** | `n_clusters`, `affinity` (rbf/knn) | Sí | O(n³) (eigen) | Clusters no convexos, manifolds, grafos. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| *Linkage* | Regla para medir la distancia entre dos grupos. |
+| Dendrograma | Árbol que muestra qué se fusionó y a qué altura. |
+| *Exemplar* | Fila real elegida como representante de su grupo. |
+| *Bandwidth* | Radio de la ventana con la que Mean Shift mira la densidad. |
+| Grafo de similitud | Puntos unidos con los que se les parecen. |
+
+**Recorrido de la lección:** cinco ideas de "grupo" → fusiones a mano → linkage → BIRCH → Mean Shift y Affinity Propagation → Spectral → práctica.
+
+### 1. El problema: no hay una sola definición de grupo
+
+K-Means entiende "cercano a un centro" y DBSCAN "zona densa conectada". Según la forma de los datos, el tamaño y lo que necesitás entregar, conviene otra definición:
+
+| Algoritmo | Su idea, en criollo |
+|---|---|
+| Agglomerative | Voy juntando los dos grupos más parecidos. |
+| BIRCH | Primero resumo los datos y agrupo los resúmenes. |
+| Mean Shift | Cada punto sube hacia la zona más poblada. |
+| Affinity Propagation | Los puntos votan quién los representa. |
+| Spectral | Corto el grafo por donde las conexiones son débiles. |
+
+### 2. Intuición de la jerarquía: un árbol familiar
+
+En lugar de pedir "dame 3 grupos", registrás toda la historia de fusiones. Después decidís a qué altura cortar, como quien elige entre ver familias, ramas o clanes.
+
+### 3. Un ejemplo para hacer a mano
+
+Puntos `0, 1, 4, 6, 13`, con **single linkage** (distancia entre los dos más cercanos):
+
+1. `0` y `1` están a 1: se fusionan.
+2. `4` y `6` están a 2: se fusionan.
+3. Entre `{0,1}` y `{4,6}` la mínima es `4 − 1 = 3`: se fusionan.
+4. Falta `13`, a `13 − 6 = 7`.
+
+Con **complete linkage** (los dos más lejanos) las alturas son 1, 2, 6 y 13; con **average**, 1, 2, 4.5 y 10.25.
+
+![Dendrograma de cinco puntos con single linkage y un corte que deja tres grupos](img/dendrograma.svg)
+
+```python
+import numpy as np
+from scipy.cluster.hierarchy import fcluster, linkage
+
+P = np.array([[0], [1], [4], [6], [13]], dtype=float)
+
+for metodo in ("single", "complete", "average", "ward"):
+    Z = linkage(P, method=metodo)                 # cada fila: grupo, grupo, altura, tamaño
+    print(metodo, Z[:, 2].round(2))
+
+Z = linkage(P, method="single")
+print(fcluster(Z, t=2.5, criterion="distance"))   # cortar a altura 2.5
+```
+
+Cortar a 2.5 aplica las dos primeras fusiones y deja `{0,1}`, `{4,6}` y `{13}`. Las alturas de `ward` miden cuánto crece la dispersión interna y no se comparan directamente con las de los otros métodos. Una fusión hecha **nunca se deshace**: un error temprano se arrastra.
+
+### 4. El linkage cambia la forma que podés encontrar
+
+```python
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.datasets import make_moons
+from sklearn.metrics import adjusted_rand_score
+
+X, y = make_moons(300, noise=0.05, random_state=42)
+
+for metodo in ("ward", "complete", "average", "single"):
+    pred = AgglomerativeClustering(n_clusters=2, linkage=metodo).fit_predict(X)
+    print(metodo, round(adjusted_rand_score(y, pred), 2))
+```
+
+ARI: ward `0.52`, complete `0.40`, average `0.31`, single `1.0`. El **encadenamiento**, que suele ser el defecto de `single`, aquí es la virtud: sigue la curva de cada luna. Con ruido que forme un puente entre ambas, ese mismo comportamiento las uniría.
+
+![Las dos lunas agrupadas con ward linkage y con single linkage](img/lunas-linkage.svg)
+
+Para otra métrica se usa el parámetro `metric` (por ejemplo `metric="manhattan"` con `linkage="average"`).
+
+### 5. BIRCH: resumir antes de agrupar
+
+BIRCH lee los datos y mantiene un árbol de resúmenes (cantidad, suma y suma de cuadrados). `threshold` limita el radio de cada resumen.
+
+```python
+from sklearn.cluster import Birch
+from sklearn.datasets import make_blobs
+
+B, yb = make_blobs(600, centers=3, cluster_std=0.7, random_state=42)
+
+for umbral in (0.1, 0.5, 1.0):
+    modelo = Birch(threshold=umbral, n_clusters=3).fit(B)
+    print(umbral, len(modelo.subcluster_centers_),
+          round(adjusted_rand_score(yb, modelo.labels_), 2))
+```
+
+Los 600 puntos se resumen en 259, 32 o 7 subgrupos, y en los tres casos el ARI final es `1.0`. En datos más difíciles, resumir demasiado puede costar calidad. Sirve para muchas filas con pocas columnas y admite `partial_fit`.
+
+### 6. Mean Shift y Affinity Propagation: `K` sale solo, pero no gratis
+
+Mean Shift mueve una ventana hacia el promedio de los puntos que contiene hasta que se detiene. La implementación de scikit-learn usa una ventana **plana** (todos los puntos dentro del radio pesan igual).
+
+```python
+from sklearn.cluster import AffinityPropagation, MeanShift, estimate_bandwidth
+
+for q in (0.1, 0.3, 0.5):
+    ancho = estimate_bandwidth(B, quantile=q)
+    etiquetas = MeanShift(bandwidth=ancho).fit_predict(B)
+    print("quantile", q, "ancho", round(float(ancho), 2), "grupos", len(set(etiquetas)))
+
+for preferencia in (None, -20):
+    ap = AffinityPropagation(preference=preferencia, damping=0.9,
+                             max_iter=1000, random_state=0).fit(B)
+    print("preference", preferencia, "exemplars", len(ap.cluster_centers_indices_))
+```
+
+Con `quantile` 0.1, 0.3 y 0.5, Mean Shift entrega 5, 3 y 2 grupos. Affinity Propagation da 3 exemplars con la preferencia por defecto (la mediana de las similitudes) y 9 con `-20`. No elegiste `K`, pero elegiste otro control que lo determina.
+
+### 7. Spectral: cambiar de espacio antes de agrupar
+
+Construye un grafo de similitud, calcula autovectores de su Laplaciano y agrupa en esas coordenadas. Dos anillos concéntricos, imposibles para un centro por grupo, quedan separados porque no hay conexiones fuertes entre ellos.
+
+```python
+from sklearn.cluster import KMeans, SpectralClustering
+from sklearn.datasets import make_circles
+
+C, yc = make_circles(500, factor=0.5, noise=0.05, random_state=42)
+km = KMeans(2, n_init=10, random_state=0).fit_predict(C)
+sp = SpectralClustering(2, affinity="nearest_neighbors", random_state=42).fit_predict(C)
+print(round(adjusted_rand_score(yc, km), 2), round(adjusted_rand_score(yc, sp), 2))
+```
+
+K-Means queda en `-0.0` (azar); Spectral en `1.0`.
+
+### Diagnóstico, elección y puente
+
+- ¿Necesitás la jerarquía? Agglomerative, con un tamaño moderado.
+- ¿Muchísimas filas y pocas columnas? BIRCH.
+- ¿Querés modos de densidad o representantes reales en datos chicos? Mean Shift o Affinity Propagation.
+- ¿Estructuras no convexas y bien conectadas? Spectral, eligiendo `K`.
+
+Si el resultado cambia mucho al mover poco el hiperparámetro, todavía no tenés una conclusión. La **clase 098** agrega algo que ninguno de los usos de arriba entrega: probabilidades de pertenencia.
+
+### Practicá antes de los ejercicios
+
+1. Entre `{0,1}` y `{4,6}`, ¿cuánto vale la distancia con complete linkage?
+2. ¿Qué riesgo tiene `single`?
+3. ¿Un `threshold` menor en BIRCH produce más o menos subgrupos?
+4. ¿En qué se diferencia un exemplar de un centroide?
+
+**Respuestas**
+
+1. `6 − 0 = 6`.
+2. Unir grupos distintos a través de un puente de puntos.
+3. Más.
+4. El exemplar es una fila real; el centroide es un promedio.
+
+### Ideas para llevarte
+
+- Cada algoritmo trae su propia definición de grupo.
+- El dendrograma guarda la historia; el corte la convierte en etiquetas.
+- No pedir `K` no significa no tener hiperparámetros.
+- La forma de los datos pesa más que la fama del algoritmo.
+
 ## 📖 Definiciones y características
 
 **Clustering aglomerativo (jerárquico)**
@@ -49,10 +212,10 @@ Al finalizar la clase, el alumno podrá:
 : Algoritmo de dos pasos para datasets enormes. (1) Recorre los datos una sola vez construyendo un **CF-tree** (Clustering Feature tree) que comprime puntos en sub-clusters compactos. (2) Aplica un clustering tradicional sobre los sub-clusters. Streaming-friendly (online). Hiperparámetros: `threshold` (radio máximo de un sub-cluster — más chico, más sub-clusters) y `branching_factor` (hijos máximos por nodo).
 
 **Mean Shift**
-: Algoritmo basado en densidad. Cada punto "trepa" iterativamente hacia el modo (máximo local) de la densidad estimada con un kernel gaussiano de ancho `bandwidth`. Puntos que convergen al mismo modo forman un cluster. No requiere k. Sensible al `bandwidth`: chico → muchos clusters chiquitos; grande → todo un cluster. `sklearn.cluster.estimate_bandwidth(X)` da un valor de arranque razonable.
+: Algoritmo basado en densidad. Cada punto "trepa" iterativamente hacia el modo (máximo local) de la densidad estimada con una ventana plana (en scikit-learn) de radio `bandwidth`. Puntos que convergen al mismo modo forman un cluster. No requiere k. Sensible al `bandwidth`: chico → muchos clusters chiquitos; grande → todo un cluster. `sklearn.cluster.estimate_bandwidth(X)` da un valor de arranque razonable.
 
 **Bandwidth**
-: Ancho del kernel en Mean Shift. Análogo conceptual al `eps` de DBSCAN — define qué tan "lejos" mira cada punto para estimar densidad.
+: Radio de la ventana en Mean Shift. Análogo conceptual al `eps` de DBSCAN — define qué tan "lejos" mira cada punto para estimar densidad.
 
 **Affinity Propagation**
 : Algoritmo de *message passing* entre puntos. Cada punto manda dos tipos de mensajes (*responsibility* y *availability*) a los demás hasta que emerge un subconjunto de **exemplars** (puntos representativos reales del dataset) y cada otro punto se asigna al exemplar más afín. No requiere k. **Caro**: O(n²) en memoria y O(n²·T) en tiempo — no escala más allá de unos miles de puntos. Hiperparámetros: `damping` (entre 0.5 y 1, para evitar oscilaciones) y `preference` (controla cuántos exemplars emergen).
@@ -85,13 +248,13 @@ Al finalizar la clase, el alumno podrá:
 
 Notebook con: (a) dendrograma de `load_iris().data` usando `ward` linkage, cortado para obtener 3 clusters; (b) tabla comparativa de **Adjusted Rand Index** entre las labels verdaderas y las predichas por Agglomerative, BIRCH, Mean Shift, Affinity Propagation y Spectral — corriendo los 5 sobre el mismo Iris; (c) gráfico 2D (con las 2 primeras PCs) coloreado por las labels de cada método; (d) párrafo justificando qué método ganó y por qué.
 
-**Criterio de aceptación:** el dendrograma se visualiza correctamente con eje y = distancia. La tabla muestra ARI ∈ [-1, 1] para los 5 métodos. Spectral y Agglomerative-ward deberían superar 0.7 en Iris.
+**Criterio de aceptación:** el dendrograma se visualiza correctamente con eje y = distancia. La tabla muestra ARI ∈ [-1, 1] para los 5 métodos. Con las features de Iris **sin escalar** y `random_state=42` en Spectral, Spectral y Agglomerative-ward deben superar 0.7.
 
 ## ⚠️ Errores comunes
 
 | Síntoma / mensaje | Causa y cómo arreglar |
 |---|---|
-| `AgglomerativeClustering` con `linkage='ward'` tira `ValueError: ward must use euclidean` | `ward` solo soporta distancia euclidiana. **Fix**: cambiá a `linkage='average'` o `'complete'` si necesitás otra métrica (`affinity='manhattan'` o `'cosine'`). |
+| `AgglomerativeClustering` con `linkage='ward'` y otra métrica tira `ValueError` | `ward` solo soporta distancia euclidiana. **Fix**: cambiá a `linkage='average'` o `'complete'` si necesitás otra métrica (`metric='manhattan'` o `'cosine'`). |
 | Dendrograma con miles de hojas, ilegible | Demasiados puntos. **Fix**: pasale `truncate_mode='lastp', p=30` a `scipy...dendrogram` para mostrar solo los últimos 30 merges. |
 | `MeanShift` corre eterno o devuelve 1 solo cluster | `bandwidth` mal calibrado (default = `estimate_bandwidth` con quantile=0.3 que suele ser grande). **Fix**: probá `quantile` ∈ {0.1, 0.2}; si igual va lento, submuestreá con `n_samples` en `estimate_bandwidth`. |
 | `AffinityPropagation` no converge — warning `Did not converge` | `damping` muy bajo (oscilaciones). **Fix**: subí `damping` a 0.9 o más, y aumentá `max_iter`. Si el dataset es > 5k puntos, **no uses AP** — usa Spectral o Agglomerative. |
@@ -109,7 +272,7 @@ Casi. Ambos son escalables. **BIRCH** gana cuando los datos llegan en streaming 
 
 **❓ ¿Cómo elijo el `bandwidth` de Mean Shift sin probar a mano?**
 
-Usá `sklearn.cluster.estimate_bandwidth(X, quantile=0.2, n_samples=500)`. El `quantile` controla el ancho del kernel basado en distancias entre pares de puntos muestreados. Empezá con 0.2 y bajá si querés clusters más finos.
+Usá `sklearn.cluster.estimate_bandwidth(X, quantile=0.2, n_samples=500)`. El `quantile` controla el ancho de la ventana basado en distancias entre pares de puntos muestreados. Empezá con 0.2 y bajá si querés clusters más finos.
 
 **❓ ¿Affinity Propagation sirve para algo en la práctica?**
 

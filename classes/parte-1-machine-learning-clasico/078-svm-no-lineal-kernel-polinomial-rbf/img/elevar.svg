@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="298" viewBox="0 0 720 298">
+<title>Elevar a una dimensión más</title>
+<rect x="0.0" y="0.0" width="720.0" height="298.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Agregar la columna x² vuelve separables los datos</text>
+<rect x="30.0" y="60.0" width="300.0" height="200.0" fill="none" stroke="#d0d7de"/>
+<rect x="390.0" y="60.0" width="300.0" height="200.0" fill="none" stroke="#d0d7de"/>
+<text x="180.0" y="50.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Solo x</text>
+<text x="540.0" y="50.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">x y x²</text>
+<line x1="30.0" y1="226.7" x2="330.0" y2="226.7" stroke="#57606a" stroke-width="1.0"/>
+<line x1="390.0" y1="143.3" x2="690.0" y2="143.3" stroke="#0f766e" stroke-width="2"/>
+<text x="540.0" y="135.3" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="middle">frontera: x² = 2.5</text>
+<polyline points="408.0,65.3 410.7,71.8 413.3,78.1 416.0,84.3 418.7,90.4 421.3,96.3 424.0,102.1 426.7,107.7 429.3,113.3 432.0,118.7 434.7,123.9 437.3,129.1 440.0,134.1 442.7,138.9 445.3,143.7 448.0,148.3 450.7,152.8 453.3,157.1 456.0,161.3 458.7,165.4 461.3,169.4 464.0,173.2 466.7,176.9 469.3,180.4 472.0,183.9 474.7,187.1 477.3,190.3 480.0,193.3 482.7,196.2 485.3,199.0 488.0,201.6 490.7,204.1 493.3,206.5 496.0,208.7 498.7,210.8 501.3,212.8 504.0,214.7 506.7,216.4 509.3,218.0 512.0,219.4 514.7,220.7 517.3,221.9 520.0,223.0 522.7,223.9 525.3,224.7 528.0,225.3 530.7,225.9 533.3,226.3 536.0,226.5 538.7,226.7 541.3,226.7 544.0,226.5 546.7,226.3 549.3,225.9 552.0,225.3 554.7,224.7 557.3,223.9 560.0,223.0 562.7,221.9 565.3,220.7 568.0,219.4 570.7,218.0 573.3,216.4 576.0,214.7 578.7,212.8 581.3,210.8 584.0,208.7 586.7,206.5 589.3,204.1 592.0,201.6 594.7,199.0 597.3,196.2 600.0,193.3 602.7,190.3 605.3,187.1 608.0,183.9 610.7,180.4 613.3,176.9 616.0,173.2 618.7,169.4 621.3,165.4 624.0,161.3 626.7,157.1 629.3,152.8 632.0,148.3 634.7,143.7 637.3,138.9 640.0,134.1 642.7,129.1 645.3,123.9 648.0,118.7 650.7,113.3 653.3,107.7 656.0,102.1 658.7,96.3 661.3,90.4 664.0,84.3 666.7,78.1 669.3,71.8 672.0,65.3" fill="none" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="60.0" cy="226.7" r="6" fill="#c93c37"/>
+<circle cx="420.0" cy="93.3" r="6" fill="#c93c37"/>
+<text x="60.0" y="248.7" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">-2</text>
+<circle cx="120.0" cy="226.7" r="6" fill="#0969da"/>
+<circle cx="480.0" cy="193.3" r="6" fill="#0969da"/>
+<text x="120.0" y="248.7" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">-1</text>
+<circle cx="180.0" cy="226.7" r="6" fill="#0969da"/>
+<circle cx="540.0" cy="226.7" r="6" fill="#0969da"/>
+<text x="180.0" y="248.7" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+<circle cx="240.0" cy="226.7" r="6" fill="#0969da"/>
+<circle cx="600.0" cy="193.3" r="6" fill="#0969da"/>
+<text x="240.0" y="248.7" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">1</text>
+<circle cx="300.0" cy="226.7" r="6" fill="#c93c37"/>
+<circle cx="660.0" cy="93.3" r="6" fill="#c93c37"/>
+<text x="300.0" y="248.7" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">2</text>
+<text x="360.0" y="284.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Rojo: una clase. Azul: la otra. A la derecha, el eje vertical es x².</text>
+</svg>

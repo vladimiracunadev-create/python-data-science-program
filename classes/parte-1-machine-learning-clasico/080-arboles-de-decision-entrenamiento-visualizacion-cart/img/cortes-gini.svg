@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="280" viewBox="0 0 720 280">
+<title>Costo Gini de tres cortes</title>
+<rect x="0.0" y="0.0" width="720.0" height="280.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres cortes candidatos para las mismas seis filas</text>
+<text x="130.0" y="80.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold">x ≤ 2.5</text>
+<rect x="150.0" y="55.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="172.0" y="80.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="202.0" y="55.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="224.0" y="80.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="278.0" y="55.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="300.0" y="80.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="330.0" y="55.0" width="44.0" height="38.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="352.0" y="80.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="382.0" y="55.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="404.0" y="80.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="434.0" y="55.0" width="44.0" height="38.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="456.0" y="80.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">B</text>
+<text x="520.0" y="80.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="start">Gini ponderado = 0.333</text>
+<text x="130.0" y="145.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold">x ≤ 3.5</text>
+<rect x="150.0" y="120.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="172.0" y="145.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="202.0" y="120.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="224.0" y="145.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="254.0" y="120.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="276.0" y="145.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="330.0" y="120.0" width="44.0" height="38.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="352.0" y="145.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="382.0" y="120.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="404.0" y="145.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="434.0" y="120.0" width="44.0" height="38.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="456.0" y="145.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">B</text>
+<text x="520.0" y="145.0" font-family="Arial" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold">Gini ponderado = 0.222</text>
+<text x="130.0" y="210.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="end" font-weight="bold">x ≤ 4.5</text>
+<rect x="150.0" y="185.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="172.0" y="210.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="202.0" y="185.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="224.0" y="210.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="254.0" y="185.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="276.0" y="210.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="306.0" y="185.0" width="44.0" height="38.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="328.0" y="210.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="382.0" y="185.0" width="44.0" height="38.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="404.0" y="210.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="434.0" y="185.0" width="44.0" height="38.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="456.0" y="210.0" font-family="Arial" font-size="15" fill="#1f2328" text-anchor="middle">B</text>
+<text x="520.0" y="210.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="start">Gini ponderado = 0.417</text>
+<text x="360.0" y="265.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El hueco marca el corte. Cuanto menor el valor, menos mezclados quedan los hijos.</text>
+</svg>

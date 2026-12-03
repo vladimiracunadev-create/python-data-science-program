@@ -31,6 +31,165 @@ Al finalizar la clase, el alumno podrá:
 | 5 | `C` (regularización) × `gamma` (forma) | Grid 2D clásico. |
 | 6 | Complejidad O(n²)–O(n³) y `LinearSVC` / `SGDClassifier` para N grande | Cuándo NO usar `SVC`. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Feature map `φ` | Transformación que crea columnas nuevas a partir de las originales. |
+| Kernel `K(x, z)` | Número que equivale al producto interno de `φ(x)` y `φ(z)`. |
+| RBF | Similitud que cae con la distancia. |
+| `gamma` | Qué tan rápido cae esa similitud. |
+| `C` | Precio de violar el margen (**clase 077**). |
+| Vector soporte | Ejemplo de entrenamiento que participa en la predicción. |
+
+**Recorrido de la lección:** el problema → la analogía → agregar una columna → el truco a mano → RBF → `gamma` y `C` en código → búsqueda → diagnóstico → práctica.
+
+### 1. El problema
+
+Hay datos que ninguna recta separa: dos medias lunas encajadas, o una clase rodeando a la otra. La SVM lineal de la clase anterior queda limitada aunque ajustes `C`.
+
+### 2. La intuición
+
+Dibujá puntos sobre una línea: rojos en `−2` y `2`, azules en `−1`, `0` y `1`. Ningún corte único los separa. Ahora levantá cada punto hasta la altura `x²`: los rojos quedan en altura `4` y los azules en `0` o `1`. Una recta horizontal en `2.5` los separa.
+
+![Puntos inseparables en una dimensión que se separan al agregar la columna x al cuadrado](img/elevar.svg)
+
+La frontera es **recta en el espacio nuevo** y **no lineal en el original**: acá equivale a decidir por `|x| > 1.58`.
+
+### 3. El truco del kernel, a mano
+
+Crear todas las columnas polinómicas se vuelve caro con muchas features. Pero la SVM, en su formulación dual, solo necesita **productos internos** entre ejemplos.
+
+Con `x = (1, 2)` y `z = (3, 1)`, el mapa de grado 2 es `φ(a) = (a₁², √2·a₁·a₂, a₂²)`.
+
+1. **Camino largo:** `φ(x) = (1, 2.83, 4)` y `φ(z) = (9, 4.24, 1)`. Producto: `9 + 12 + 4 = 25`.
+2. **Atajo:** `x·z = 1·3 + 2·1 = 5`, y `5² = 25`.
+
+Mismo resultado sin construir `φ`. Eso es el **kernel trick**. El kernel polinomial general es `(γ·x·z + coef0)^degree`.
+
+El **RBF** es `K(x, z) = exp(−γ·‖x − z‖²)`. Con `γ = 0.5`:
+
+| Distancia | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Similitud | 1.000 | 0.607 | 0.135 | 0.011 |
+
+Se puede leer así: cada vector soporte emite una influencia a su alrededor, positiva o negativa según su clase. La predicción suma esas influencias, ponderadas por lo que aprendió, más un intercepto. `gamma` fija el alcance.
+
+```python
+import numpy as np
+
+x, z = np.array([1.0, 2.0]), np.array([3.0, 1.0])
+
+def phi(a):
+    return np.array([a[0]**2, np.sqrt(2) * a[0] * a[1], a[1]**2])
+
+print(round(float(phi(x) @ phi(z)), 6), (x @ z) ** 2)   # los dos dan 25
+for distancia in (0, 1, 2, 3):
+    print(distancia, round(float(np.exp(-0.5 * distancia**2)), 3))
+```
+
+### 4. Tres kernels sobre las medias lunas
+
+```python
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = make_moons(n_samples=1000, noise=0.2, random_state=42)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)
+
+def probar(nombre, **parametros):
+    modelo = make_pipeline(StandardScaler(), SVC(**parametros)).fit(X_tr, y_tr)
+    print(f"{nombre:16s} train {modelo.score(X_tr, y_tr):.3f}  "
+          f"test {modelo.score(X_te, y_te):.3f}  "
+          f"soportes {modelo[-1].n_support_.sum()}")
+
+probar("lineal", kernel="linear")
+probar("polinomial 3", kernel="poly", degree=3, coef0=1)
+probar("rbf", kernel="rbf")
+```
+
+El lineal queda en `0.855` de test; polinomial y RBF llegan a `0.980`. La diferencia con el lineal es de 12.5 puntos en este caso.
+
+### 5. `gamma` y `C`
+
+```python
+for gamma, C in [(0.01, 1), (1, 1), (100, 1), (1, 0.01), (1, 100)]:
+    probar(f"g={gamma} C={C}", gamma=gamma, C=C)
+```
+
+| `gamma` | `C` | Train | Test | Vectores soporte (de 800) |
+|---|---|---|---|---|
+| 0.01 | 1 | 0.865 | 0.845 | 320 |
+| 1 | 1 | 0.971 | 0.990 | 110 |
+| 100 | 1 | 0.984 | 0.970 | 632 |
+| 1 | 0.01 | 0.911 | 0.920 | 687 |
+| 1 | 100 | 0.976 | 0.985 | 64 |
+
+![Fronteras de SVM RBF sobre medias lunas con gamma bajo, medio y alto](img/gamma.svg)
+
+- **`gamma` bajo:** influencias amplias, frontera casi recta, subajuste.
+- **`gamma` alto:** cada soporte influye solo muy cerca; la frontera se ciñe a los puntos y aparecen islas.
+- **`C` bajo:** muchas violaciones permitidas, por eso muchos soportes.
+
+Fijate en la columna de soportes: hay muchos tanto con `gamma` alto como con `C` bajo. «Muchos vectores soporte» no diagnostica por sí solo sobreajuste.
+
+Los dos parámetros interactúan, así que se buscan **juntos**, en escala logarítmica y con el escalador dentro del pipeline:
+
+```python
+from sklearn.model_selection import GridSearchCV
+
+busqueda = GridSearchCV(
+    make_pipeline(StandardScaler(), SVC()),
+    {"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.01, 0.1, 1, 10]},
+    cv=5).fit(X_tr, y_tr)                     # el test no participa
+print(busqueda.best_params_, round(float(busqueda.best_score_), 4))
+print(round(float(busqueda.score(X_te, y_te)), 3))
+```
+
+Elige `C = 0.1` y `gamma = 10`, con `0.9675` en validación cruzada y `0.980` en test. Es menos que el `0.990` de `gamma = 1, C = 1`, pero no cambies la elección por eso: sería ajustar mirando el test, y un punto de 200 ejemplos son dos casos. En cambio, sí hay algo para revisar: el ganador cae en **los bordes** de la grilla (el menor `C` y el mayor `gamma`), así que conviene ampliarla.
+
+### Diagnóstico y cuándo usarlo
+
+| Síntoma | Qué probar |
+|---|---|
+| Train y validación bajos | Subir `gamma` o `C` |
+| Train mucho mayor que validación | Bajar `gamma` o `C` |
+| Resultado pobre con columnas de escalas distintas | Escalar dentro del pipeline |
+| Mejor valor en un borde de la grilla | Ampliar la grilla |
+| `fit` demasiado lento | Menos filas, o aproximar el kernel con `Nystroem` |
+
+**Cuándo sí:** datasets chicos o medianos, con fronteras curvas y features numéricas. **Cuándo no:** cientos de miles de filas, porque el costo de entrenamiento crece más que linealmente y predecir exige comparar con todos los soportes. Si una recta funciona igual de bien, quedate con el modelo lineal. Para probabilidades, calibrá (**clase 076**).
+
+En la **clase 079** el margen se usa para regresión: se busca un tubo que contenga la mayoría de los puntos.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Con `x = (1, 1)` y `z = (2, 0)`, ¿cuánto da `(x·z)²`?
+2. ¿Cuánto vale el RBF de un punto consigo mismo?
+3. Train `1.00` y validación `0.70`. ¿Hacia dónde movés `gamma`?
+4. ¿Por qué escalar antes del kernel RBF?
+
+**Respuestas**
+
+1. `x·z = 2`, así que `4`.
+2. `1`, para cualquier `gamma`.
+3. Hacia abajo; revisá también un `C` menor.
+4. Porque usa distancias: la columna de mayor escala las dominaría.
+
+### Ideas para llevarte
+
+- Una frontera lineal en otro espacio puede ser curva en el tuyo.
+- El kernel calcula productos internos sin crear las columnas.
+- `gamma` fija el alcance; `C`, la tolerancia a violaciones.
+- Se ajustan juntos y con validación cruzada.
+
 ## 📖 Definiciones y características
 
 **Kernel trick**
@@ -78,7 +237,7 @@ Al finalizar la clase, el alumno podrá:
 
 Notebook con `make_moons(n_samples=1000, noise=0.2)`. Train/test split 80/20. Entrenar tres modelos: (a) `SVC(kernel='linear')`, (b) `SVC(kernel='poly', degree=3)`, (c) `SVC(kernel='rbf')` con `gamma` y `C` tuneados vía `GridSearchCV(cv=5)`. Reportar accuracy en test de los tres y graficar las tres fronteras de decisión en una grilla 1×3.
 
-**Criterio de aceptación:** El modelo RBF tuneado supera al lineal en al menos **+15 puntos** de accuracy. El notebook incluye el heatmap de `GridSearchCV` y las tres fronteras visualizadas.
+**Criterio de aceptación:** El modelo RBF tuneado supera al lineal en al menos **+10 puntos** de accuracy. El notebook incluye el heatmap de `GridSearchCV` y las tres fronteras visualizadas.
 
 ## ⚠️ Errores comunes
 
@@ -88,7 +247,7 @@ Notebook con `make_moons(n_samples=1000, noise=0.2)`. Train/test split 80/20. En
 | Accuracy pésima sin escalar features | RBF y polinomial dependen de distancias. Una feature de magnitud 1000 domina. **Fix**: siempre `StandardScaler` antes de `SVC`. |
 | `gamma` alto da 100% en train y 60% en test | Overfitting clásico: γ alto = frontera ondulada que memoriza. **Fix**: bajar `gamma`, usar `GridSearchCV` con `cv`. |
 | `SVC(kernel='poly', degree=10)` tarda eternidades | Polinomios de alto grado explotan numéricamente y agregan support vectors. **Fix**: rara vez `degree > 3` ayuda; preferir RBF. |
-| No setear `random_state` y resultados irreproducibles | `SVC` con `probability=True` o algunos solvers usan RNG. **Fix**: `random_state=42` en `SVC` y en el split. |
+| No setear `random_state` y resultados irreproducibles | Suele ser el split o el orden de los folds; en `SVC`, `random_state` solo influye con `probability=True`. **Fix**: fijá `random_state=42` en el split. |
 
 ## ❓ Preguntas frecuentes
 
@@ -98,11 +257,11 @@ Si no sabés nada del problema: **RBF** (default robusto, un solo hiperparámetr
 
 **❓ ¿Qué pasa si γ → 0 en RBF?**
 
-El kernel tiende a constante → todos los puntos parecen iguales → modelo equivale a clasificar por mayoría. Frontera trivial (clase mayoritaria en todo el espacio).
+El kernel tiende a constante y todos los puntos parecen casi iguales. Con `C` fijo, el modelo subajusta y tiende a predecir la clase mayoritaria.
 
 **❓ ¿Cuántos support vectors es "muchos"?**
 
-Si `len(svm.support_) > 0.5 · n_train`, el modelo está overfitteando o `C` es muy alto. SVMs eficientes tienen pocos SVs (los del borde).
+No hay un umbral universal. Muchos vectores soporte pueden venir de clases solapadas, de un `C` bajo (subajuste) o de un `gamma` muy alto; diagnosticá comparando train y validación. Más soportes hacen más lenta la predicción.
 
 **❓ ¿Por qué `gamma='scale'` y no `'auto'`?**
 

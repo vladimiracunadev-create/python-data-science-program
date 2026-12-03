@@ -32,6 +32,144 @@ Al finalizar la clase, el alumno podrá:
 | 6 | `passthrough` | Concatenar features originales al input del blender. |
 | 7 | Costo y cuándo conviene | N entrenamientos × K folds — caro, no siempre paga. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Modelo base | Uno de los modelos que opinan sobre los datos originales. |
+| Meta-modelo | El que aprende a combinar esas opiniones. |
+| Meta-feature | La predicción de un modelo base usada como columna. |
+| Fold | Una de las partes en que se divide el entrenamiento. |
+| Out-of-fold (OOF) | Predicción hecha por un modelo que no vio esa fila. |
+| Leakage | Usar en el entrenamiento información que no vas a tener al predecir. |
+
+**Recorrido de la lección:** la idea → un ejemplo a mano → por qué OOF → comprobar la fuga → la API de sklearn → diagnóstico y práctica.
+
+### 1. El problema y la intuición
+
+Tenés un random forest, una SVM y un kNN con resultados parecidos, pero se equivocan en filas distintas. El voting de la clase 083 les da el mismo peso a todos, o pesos que elegís vos.
+
+Stacking nombra un **director** que escucha a los especialistas y aprende, mirando casos resueltos, a quién creerle más. En su versión básica, el director no vuelve a estudiar el caso desde cero: recibe las opiniones.
+
+### 2. Un ejemplo a mano
+
+Dos modelos base dan la probabilidad de la clase 1. Un meta-modelo logístico ya entrenado usa `z = −3 + 4·p_A + 2·p_B` y `p = 1 / (1 + e^−z)`.
+
+| Caso | `p_A` | `p_B` | Promedio | `z` | Stacking |
+|---|---|---|---|---|---|
+| 1 | 0.9 | 0.3 | 0.60 | 1.2 | 0.77 |
+| 2 | 0.3 | 0.9 | 0.60 | 0.0 | 0.50 |
+
+El promedio no distingue los casos. El meta-modelo sí, porque le da a A el doble de peso. Los coeficientes de este ejemplo son inventados para hacer la cuenta; en la práctica se aprenden de los datos.
+
+### 3. De dónde salen las meta-features
+
+El meta-modelo necesita ejemplos de "esto dijeron los modelos y esto pasó". Si les preguntamos sobre filas que ya estudiaron, responden de memoria. La solución es rotar:
+
+![Cinco folds: cada fila es predicha por un modelo que no la usó para entrenar](img/oof.svg)
+
+1. Dividí train en 5 partes.
+2. Entrená cada modelo base con 4 y predecí la restante.
+3. Repetí hasta que cada fila tenga una predicción OOF.
+4. Entrená el meta-modelo con esas predicciones.
+5. Reentrená cada base con **todo** train, para usarlos al predecir datos nuevos.
+
+### 4. La fuga, comprobada
+
+Combinamos un árbol sin límite (memoriza) con una regresión logística. Construimos el meta-modelo de las dos maneras.
+
+```python
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_predict, train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = make_classification(3000, 20, n_informative=10, random_state=42)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=42)
+bases = [DecisionTreeClassifier(random_state=42), LogisticRegression()]
+
+dentro = np.column_stack([m.fit(X_tr, y_tr).predict_proba(X_tr)[:, 1] for m in bases])
+oof = np.column_stack([cross_val_predict(m, X_tr, y_tr, cv=5, method="predict_proba")[:, 1]
+                       for m in bases])
+test = np.column_stack([m.fit(X_tr, y_tr).predict_proba(X_te)[:, 1] for m in bases])
+
+for nombre, Z in [("in-sample", dentro), ("out-of-fold", oof)]:
+    meta = LogisticRegression().fit(Z, y_tr)
+    print(nombre, "coef:", meta.coef_[0].round(2),
+          "train:", round(meta.score(Z, y_tr), 3), "test:", round(meta.score(test, y_te), 3))
+```
+
+![Coeficientes del meta-modelo entrenado con predicciones in-sample y out-of-fold](img/fuga.svg)
+
+Con predicciones in-sample, el árbol parece perfecto: recibe coeficiente 8.84 contra 2.04, el meta-modelo marca 1.0 en train y cae a 0.837 en test. Con OOF, el orden se invierte (2.07 el árbol, 4.75 la logística) y el test sube a 0.869. El 1.0 era una ilusión.
+
+### 5. La API de sklearn
+
+`StackingClassifier` hace los cinco pasos. Los modelos sensibles a la escala van dentro de un pipeline, así el escalador se ajusta en cada fold.
+
+```python
+from sklearn.ensemble import RandomForestClassifier, StackingClassifier, VotingClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+estimadores = [
+    ("rf", RandomForestClassifier(n_estimators=100, random_state=42)),
+    ("svc", make_pipeline(StandardScaler(), SVC(random_state=42))),
+    ("knn", make_pipeline(StandardScaler(), KNeighborsClassifier(15))),
+]
+stack = StackingClassifier(estimadores, final_estimator=LogisticRegression(), cv=5)
+voto = VotingClassifier(estimadores, voting="hard")
+
+for nombre, modelo in estimadores + [("voting", voto), ("stacking", stack)]:
+    print(nombre, round(modelo.fit(X_tr, y_tr).score(X_te, y_te), 3))
+print(stack.stack_method_)
+```
+
+`stack_method_` muestra qué usa de cada base: `predict_proba` si existe y, si no, `decision_function`. Por eso la SVM funciona acá sin `probability=True`.
+
+En esta corrida stacking y voting empatan en 0.933, apenas por encima de la SVM (0.931). Mirá la tabla con criterio: es **una sola partición**. Diferencias de pocas milésimas pueden cambiar de signo con otra semilla; para decidir, usá validación cruzada por fuera del stacking e informá la dispersión.
+
+Con `passthrough=True` el meta-modelo recibe además las columnas originales. Gana información, pero también más formas de sobreajustar y sensibilidad a la escala de esas columnas.
+
+El costo es real: con `cv=5`, cada base se entrena 6 veces (5 para OOF y 1 final).
+
+### 6. Diagnóstico, cuándo usarlo y qué sigue
+
+| Síntoma | Qué revisar |
+|---|---|
+| Train casi perfecto y test mucho peor | Meta-features in-sample o preprocesamiento ajustado fuera del fold. |
+| No mejora al mejor modelo base | Los modelos se equivocan igual; sumá diversidad o quedate con el mejor. |
+| Datos temporales con resultados demasiado buenos | La validación mezcla pasado y futuro; hace falta un esquema temporal propio. |
+| Predicción demasiado lenta | Quitá bases que aportan poco. |
+
+Usalo cuando una mejora pequeña vale el costo y la complejidad. No lo uses si tenés que explicar el modelo en dos frases o hay muy pocos datos. En la **clase 091** cambiamos de problema: qué pasa cuando el número de columnas crece demasiado.
+
+### Practicá antes de los ejercicios
+
+1. Con 3 modelos base y problema binario, ¿cuántas meta-features hay sin `passthrough`?
+2. Con `cv=10`, ¿cuántas veces se entrena cada base?
+3. ¿Por qué las predicciones OOF son más honestas?
+4. ¿Para qué se reentrenan las bases con todo train?
+
+**Respuestas**
+
+1. Tres: una columna por modelo.
+2. Once: diez para OOF y una final.
+3. Porque cada fila la predice un modelo que no la vio.
+4. Para que al predecir datos nuevos aprovechen todos los ejemplos disponibles.
+
+### Ideas para llevarte
+
+- Stacking aprende la regla de combinación.
+- El meta-modelo debe entrenarse con predicciones OOF.
+- La diversidad de errores importa más que la cantidad de modelos.
+- Un meta-modelo simple es un buen punto de partida.
+
 ## 📖 Definiciones y características
 
 **Stacking (stacked generalization)**
@@ -86,7 +224,7 @@ Notebook con `make_classification(n_samples=3000, n_features=20, n_informative=1
 |---|---|
 | El stacking da peor que el mejor base learner solo | Base learners poco diversos (todos árboles, p. ej.) o blender overfitea. **Fix**: usá modelos heterogéneos y un blender simple (logística con regularización). |
 | Blender entrenado sobre las mismas predicciones que vio el base → **leakage** | Pasaste predicciones in-sample al blender en vez de OOF. **Fix**: usá `StackingClassifier` (hace el CV interno) o, si lo armás manual, `cross_val_predict` para generar las predicciones del blender. |
-| `SVC` no se puede usar en `StackingClassifier` con `final_estimator` que pide `predict_proba` | SVC por default no expone probas. **Fix**: `SVC(probability=True)` — pero ojo, calibra con CV interna y es lento. |
+| `SVC` sin `predict_proba` dentro de `StackingClassifier` | No es un error: con `stack_method='auto'` usa `decision_function`. `SVC(probability=True)` solo hace falta si querés probabilidades, y es más lento. |
 | Stacking tarda 10× más que un solo modelo | Es esperable: `M base × K folds + 1 blender`. **Fix**: bajá `cv`, usá `n_jobs=-1`, o evaluá si el upside en accuracy justifica el costo. |
 | `passthrough=True` empeora el resultado | El blender se confunde con muchas features irrelevantes. **Fix**: dejá `passthrough=False` (default) o usá un blender con regularización fuerte (Ridge, Lasso). |
 
@@ -94,7 +232,7 @@ Notebook con `make_classification(n_samples=3000, n_features=20, n_informative=1
 
 **❓ ¿Stacking vs voting — cuándo cuál?**
 
-**Voting** si querés algo rápido, simple y los base learners son razonablemente parejos: promedia probas (soft) o vota clases (hard) con pesos fijos. **Stacking** si tenés tiempo de CV y los base learners cometen errores **distintos** — el blender aprende a explotar esa diversidad. Stacking suele ganar ~1-3 pp de accuracy a costa de 5-10× más cómputo.
+**Voting** si querés algo rápido, simple y los base learners son razonablemente parejos: promedia probas (soft) o vota clases (hard) con pesos fijos. **Stacking** si tenés tiempo de CV y los base learners cometen errores **distintos** — el blender aprende a explotar esa diversidad. La mejora de accuracy, si aparece, suele ser modesta y cuesta bastante más cómputo: medila en tus datos.
 
 **❓ ¿Qué modelo conviene como blender?**
 

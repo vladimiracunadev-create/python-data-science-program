@@ -28,6 +28,154 @@ Al finalizar, el estudiante podrá:
 - **Scaling obligatorio** (`StandardScaler`) antes de regularizar.
 - Selección de α con CV: `RidgeCV`, `LassoCV`, `ElasticNetCV`.
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Coeficiente | Cuánto cambia la predicción al subir una feature en una unidad. |
+| Regularizar | Penalizar al modelo por usar coeficientes grandes. |
+| `alpha` | Cuánto pesa esa penalización; lo elegís vos. |
+| L2 (Ridge) | Penaliza la suma de los coeficientes al cuadrado. |
+| L1 (Lasso) | Penaliza la suma de los valores absolutos. |
+| *Sparse* | Con muchos coeficientes exactamente en cero. |
+
+**Recorrido de la lección:** el problema → la analogía → un coeficiente a mano → geometría → código → elegir `alpha` → diagnóstico → práctica.
+
+### 1. El problema
+
+Una regresión lineal con muchas columnas y pocas filas tiene libertad de sobra. Puede asignar coeficientes grandes a columnas que solo se parecen a la señal por casualidad, o repartir pesos enormes y opuestos entre dos columnas casi iguales. Ajusta bien el entrenamiento y cambia muchísimo con otra muestra: es la varianza de la **clase 072**.
+
+### 2. La intuición
+
+Imaginá que cada coeficiente se paga. Solo conviene agrandar un coeficiente si la mejora en el error compensa su precio. `alpha` es la tarifa.
+
+- Ridge cobra según el **cuadrado**: reducir un coeficiente grande ahorra mucho; reducir uno diminuto, casi nada. Por eso achica todo, pero en general no llega a cero.
+- Lasso cobra una tarifa **pareja por unidad**: si una columna aporta menos que esa tarifa, lo mejor es dejarla en cero.
+
+### 3. Un ejemplo que se puede hacer a mano
+
+Datos: `x = [−1, 0, 1]`, `y = [−2, 0, 2]`. El modelo es `ŷ = θ·x`, y sin penalización la respuesta es `θ = 2`. Necesitás dos sumas: `Σx² = 2` y `Σxy = 4`.
+
+**Ridge** minimiza `Σ(y − θx)² + α·θ²`. Derivando e igualando a cero sale `θ = Σxy / (Σx² + α) = 4 / (2 + α)`.
+
+| `α` | 0 | 2 | 18 |
+|---|---|---|---|
+| `θ` | 2 | 1 | 0.2 |
+
+Se acerca a cero, pero nunca llega.
+
+**Lasso** en scikit-learn minimiza `(1/(2m))·Σ(y − θx)² + α·|θ|`, con `m = 3` filas. Para un solo coeficiente positivo: `θ = (Σxy/m − α) / (Σx²/m) = (1.333 − α) / 0.667`, y se queda en cero si la resta no es positiva.
+
+| `α` | 0 | 0.333 | 1 | 1.333 o más |
+|---|---|---|---|---|
+| `θ` | 2 | 1.5 | 0.5 | 0 |
+
+Esa resta es la clave: Lasso descuenta una cantidad fija, y puede agotar el coeficiente.
+
+**Cuidado al comparar:** Ridge **no** divide el error por `m` y Lasso sí (por `2m`). Un mismo `alpha` no significa lo mismo en los dos.
+
+**Elastic Net** mezcla las dos tarifas: `l1_ratio` dice qué proporción es L1. En este ejemplo, `α = 1` y `l1_ratio = 0.5` dan `θ ≈ 0.714`.
+
+```python
+import numpy as np
+from sklearn.linear_model import ElasticNet, Lasso, Ridge
+
+x = np.array([[-1.0], [0.0], [1.0]])
+y = np.array([-2.0, 0.0, 2.0])
+
+print(Ridge(alpha=2).fit(x, y).coef_)                    # 4 / (2 + 2)
+print(Lasso(alpha=1 / 3).fit(x, y).coef_)                # descuento chico
+print(Lasso(alpha=1.4).fit(x, y).coef_)                  # el descuento lo anula
+print(ElasticNet(alpha=1, l1_ratio=0.5).fit(x, y).coef_) # mezcla de ambos
+```
+
+### 4. Por qué una anula y la otra no
+
+![Región permitida circular de Ridge y en forma de rombo de Lasso tocando las curvas de nivel del error](img/geometria.svg)
+
+Otra forma de verlo: la penalización limita el modelo a una región alrededor de cero. Las elipses unen coeficientes con igual error, y buscamos la primera elipse que toca la región permitida. El círculo de Ridge es liso: el contacto suele caer con ambos coeficientes distintos de cero. El rombo de Lasso tiene puntas sobre los ejes, y es frecuente tocar justo ahí, donde un coeficiente vale cero. «Frecuente», no «siempre».
+
+### 5. En un problema con 50 columnas
+
+Generamos 200 filas y 50 columnas, de las cuales solo 10 influyen de verdad.
+
+```python
+from sklearn.datasets import make_regression
+from sklearn.linear_model import LassoCV, LinearRegression, RidgeCV
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y, verdad = make_regression(n_samples=200, n_features=50, n_informative=10,
+                               noise=10, coef=True, random_state=42)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)
+
+modelos = {"OLS": LinearRegression(),
+           "Ridge": RidgeCV(alphas=np.logspace(-3, 3, 50)),   # elige alpha en train
+           "Lasso": LassoCV(cv=5, random_state=42)}
+for nombre, modelo in modelos.items():
+    pipe = make_pipeline(StandardScaler(), modelo).fit(X_tr, y_tr)
+    rmse = root_mean_squared_error(y_te, pipe.predict(X_te))
+    usados = modelo.coef_ != 0
+    print(nombre, "RMSE", round(float(rmse), 2), "| usadas", int(usados.sum()),
+          "| informativas halladas", int((usados & (verdad != 0)).sum()))
+```
+
+| Modelo | RMSE test | Columnas usadas |
+|---|---|---|
+| OLS | 12.62 | 50 |
+| Ridge | 12.59 | 50 |
+| Lasso | 11.10 | 30 |
+
+Lasso conserva las 10 informativas, pero también 20 de ruido: descartar columnas no equivale a encontrar «las verdaderas». Ridge casi no mejora sobre OLS: cuando 40 columnas no aportan nada, encoger todas por igual ayuda poco.
+
+![Coeficientes de Ridge y de Lasso a medida que crece alpha](img/caminos.svg)
+
+El gráfico es el **camino de regularización**: a la izquierda, casi sin penalización; a la derecha, todo encogido.
+
+### 6. Elegir `alpha`, diagnosticar y decidir
+
+**Escalá antes.** Si una columna está en metros y la pasás a milímetros, su coeficiente se vuelve mil veces más chico y paga mucho menos, aunque la información sea la misma. `StandardScaler` dentro del `Pipeline` evita esa injusticia. El intercepto no se penaliza.
+
+Un detalle: el `Pipeline` de arriba ajusta el escalador con todo `X_tr` antes de que `RidgeCV` o `LassoCV` hagan sus folds. El test queda limpio; para una validación estricta dentro de cada fold, usá `GridSearchCV` sobre el pipeline completo.
+
+**Elegí por validación cruzada**, con una grilla logarítmica. Después diagnosticá:
+
+- Si el `alpha` elegido cae en un extremo de la grilla, ampliala.
+- Si train y validación son malos, `alpha` puede ser demasiado grande.
+- Si la brecha es grande, probá un `alpha` mayor.
+- Si Lasso cambia de columnas al cambiar la muestra, revisá si hay columnas correlacionadas: no leas la selección como una verdad causal.
+
+**Cuándo usar cada uno.** Ridge es un buen punto de partida si creés que casi todo aporta algo o hay columnas correlacionadas. Lasso sirve si buscás un modelo corto. Elastic Net es útil con grupos correlacionados o más columnas que filas. Ninguno arregla una relación no lineal mal representada.
+
+En la **clase 074** vas a frenar el sobreajuste sin tocar la función de costo: cortando el entrenamiento a tiempo.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. En el ejemplo a mano, ¿cuánto vale `θ` de Ridge con `α = 6`?
+2. ¿Y el de Lasso con `α = 2`?
+3. ¿Por qué `alpha=1` de Ridge no equivale a `alpha=1` de Lasso?
+4. Lasso dejó en cero una columna. ¿Prueba eso que no tiene relación con `y`?
+
+**Respuestas**
+
+1. `4 / (2 + 6) = 0.5`.
+2. `0`: el descuento supera a `1.333`.
+3. Las penalizaciones son distintas y, además, el término de error está normalizado de otra forma.
+4. No. Puede aportar lo mismo que otra columna correlacionada que ya quedó, o muy poco para esa tarifa.
+
+### Ideas para llevarte
+
+- Regularizar acepta un poco de sesgo para ganar estabilidad.
+- Ridge encoge; Lasso encoge y puede anular.
+- Sin escalado, la penalización depende de las unidades.
+- `alpha` se elige con validación, nunca con el test.
+
 ## 📖 Definiciones y características
 
 - **Ridge (regresión L2)**: añade `α · Σβ²` a la función de costo. Tiene solución cerrada. No anula coeficientes; los acerca a cero proporcionalmente. Robusto frente a multicolinealidad.
@@ -61,13 +209,13 @@ Sobre `make_regression(n_samples=200, n_features=50, n_informative=10, noise=10,
 2. Tuneá `alpha` con la variante `*CV` correspondiente.
 3. Reportá: RMSE en test (split 80/20, `random_state=42`), número de coeficientes ≠ 0, y top-5 features por |coef| en Lasso.
 
-**Criterio de verificación**: Lasso debe identificar **al menos 8 de las 10 features informativas** (coef ≠ 0) y dejar en 0 al menos 30 de las 40 ruidosas. RMSE de Ridge y Elastic Net dentro de ±10% del de Lasso.
+**Criterio de verificación**: Lasso debe identificar **al menos 8 de las 10 features informativas** (coef ≠ 0) y dejar en 0 al menos 15 de las 40 ruidosas. Compará el RMSE de Ridge y Elastic Net con el de Lasso y explicá las diferencias.
 
 ## ⚠️ Errores comunes
 
 1. **No escalar features antes de Ridge/Lasso/Elastic Net**: la penalización castiga a las features de mayor escala. Siempre `StandardScaler` (o equivalente) en un `Pipeline`.
 2. **Usar `alpha=0`**: equivale a OLS y además dispara warnings/inestabilidad numérica en Lasso. Si querés OLS, usá `LinearRegression`.
-3. **Confundir `alpha` de sklearn con `λ` de la teoría**: en sklearn `alpha` ya incluye el factor 1/(2n) o 1/n según el modelo. No es directamente comparable entre Ridge y Lasso.
+3. **Confundir `alpha` de sklearn con `λ` de la teoría**: cada estimador normaliza distinto el término de error (`Lasso` lo divide por `2n`; `Ridge` no lo divide), así que el mismo `alpha` no es comparable entre Ridge y Lasso.
 4. **Tunear `alpha` sobre el test set**: usá CV (`RidgeCV`, `LassoCV`) o `GridSearchCV` sobre train. El test se toca **una sola vez** al final.
 5. **Esperar que Ridge haga selección de features**: no las anula, solo las encoge. Si querés sparsity, usá Lasso o Elastic Net.
 

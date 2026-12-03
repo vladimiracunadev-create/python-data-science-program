@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="322" viewBox="0 0 720 322">
+<title>Split estratificado</title>
+<rect x="0.0" y="0.0" width="720.0" height="322.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Proporción de cada tramo de ingreso</text>
+<line x1="70.0" y1="260.0" x2="690.0" y2="260.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="264.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0%</text>
+<line x1="70.0" y1="211.2" x2="690.0" y2="211.2" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="215.2" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">10%</text>
+<line x1="70.0" y1="162.5" x2="690.0" y2="162.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="166.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">20%</text>
+<line x1="70.0" y1="113.8" x2="690.0" y2="113.8" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="117.8" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">30%</text>
+<line x1="70.0" y1="65.0" x2="690.0" y2="65.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="69.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">40%</text>
+<rect x="90.0" y="191.3" width="40.0" height="68.7" fill="#0969da" stroke="none"/>
+<text x="110.0" y="185.3" font-family="Arial" font-size="11" fill="#0969da" text-anchor="middle">14.1</text>
+<rect x="134.0" y="190.5" width="40.0" height="69.5" fill="#d9730d" stroke="none"/>
+<text x="154.0" y="184.5" font-family="Arial" font-size="11" fill="#d9730d" text-anchor="middle">14.2</text>
+<text x="132.0" y="280.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">hasta 2</text>
+<rect x="210.0" y="163.2" width="40.0" height="96.8" fill="#0969da" stroke="none"/>
+<text x="230.0" y="157.2" font-family="Arial" font-size="11" fill="#0969da" text-anchor="middle">19.9</text>
+<rect x="254.0" y="163.7" width="40.0" height="96.3" fill="#d9730d" stroke="none"/>
+<text x="274.0" y="157.7" font-family="Arial" font-size="11" fill="#d9730d" text-anchor="middle">19.8</text>
+<text x="252.0" y="280.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2 a 3</text>
+<rect x="330.0" y="104.0" width="40.0" height="156.0" fill="#0969da" stroke="none"/>
+<text x="350.0" y="98.0" font-family="Arial" font-size="11" fill="#0969da" text-anchor="middle">32.0</text>
+<rect x="374.0" y="104.0" width="40.0" height="156.0" fill="#d9730d" stroke="none"/>
+<text x="394.0" y="98.0" font-family="Arial" font-size="11" fill="#d9730d" text-anchor="middle">32.0</text>
+<text x="372.0" y="280.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3 a 4.5</text>
+<rect x="450.0" y="166.4" width="40.0" height="93.6" fill="#0969da" stroke="none"/>
+<text x="470.0" y="160.4" font-family="Arial" font-size="11" fill="#0969da" text-anchor="middle">19.2</text>
+<rect x="494.0" y="166.2" width="40.0" height="93.8" fill="#d9730d" stroke="none"/>
+<text x="514.0" y="160.2" font-family="Arial" font-size="11" fill="#d9730d" text-anchor="middle">19.2</text>
+<text x="492.0" y="280.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4.5 a 6</text>
+<rect x="570.0" y="187.6" width="40.0" height="72.4" fill="#0969da" stroke="none"/>
+<text x="590.0" y="181.6" font-family="Arial" font-size="11" fill="#0969da" text-anchor="middle">14.8</text>
+<rect x="614.0" y="188.1" width="40.0" height="71.9" fill="#d9730d" stroke="none"/>
+<text x="634.0" y="182.1" font-family="Arial" font-size="11" fill="#d9730d" text-anchor="middle">14.8</text>
+<text x="612.0" y="280.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">más de 6</text>
+<line x1="480.0" y1="56.0" x2="502.0" y2="56.0" stroke="#0969da" stroke-width="3"/>
+<text x="508.0" y="60.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">total</text>
+<line x1="559.0" y1="56.0" x2="581.0" y2="56.0" stroke="#d9730d" stroke-width="3"/>
+<text x="587.0" y="60.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">test</text>
+<text x="380.0" y="308.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cifras sobre las barras en %. Datos sintéticos.</text>
+</svg>

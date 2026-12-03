@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="312" viewBox="0 0 720 312">
+<title>Inercia y silhouette según K</title>
+<rect x="0.0" y="0.0" width="720.0" height="312.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Dos pistas para elegir K</text>
+<text x="180.0" y="52.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Inercia (buscar el codo)</text>
+<line x1="25.0" y1="255.0" x2="335.0" y2="255.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="45.0,80.0 83.0,206.2 121.0,231.2 159.0,238.0 197.0,238.5 235.0,239.1 273.0,239.5 311.0,240.0" fill="none" stroke="#0969da" stroke-width="2"/>
+<circle cx="45.0" cy="80.0" r="4.0" fill="#0969da"/>
+<circle cx="83.0" cy="206.2" r="4.0" fill="#0969da"/>
+<circle cx="121.0" cy="231.2" r="4.0" fill="#0969da"/>
+<circle cx="159.0" cy="238.0" r="4.0" fill="#0969da"/>
+<circle cx="197.0" cy="238.5" r="4.0" fill="#0969da"/>
+<circle cx="235.0" cy="239.1" r="4.0" fill="#0969da"/>
+<circle cx="273.0" cy="239.5" r="4.0" fill="#0969da"/>
+<circle cx="311.0" cy="240.0" r="4.0" fill="#0969da"/>
+<text x="45.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">2</text>
+<text x="83.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">3</text>
+<text x="121.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">4</text>
+<text x="159.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">5</text>
+<text x="197.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">6</text>
+<text x="235.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">7</text>
+<text x="273.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">8</text>
+<text x="311.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">9</text>
+<text x="165.0" y="229.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="start">K=5: 2513</text>
+<text x="540.0" y="52.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Silhouette (más alto es mejor)</text>
+<line x1="385.0" y1="255.0" x2="695.0" y2="255.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="405.0,159.2 443.0,100.2 481.0,80.0 519.0,100.1 557.0,130.6 595.0,150.9 633.0,196.2 671.0,240.0" fill="none" stroke="#0f766e" stroke-width="2"/>
+<circle cx="405.0" cy="159.2" r="4.0" fill="#0f766e"/>
+<circle cx="443.0" cy="100.2" r="4.0" fill="#0f766e"/>
+<circle cx="481.0" cy="80.0" r="4.0" fill="#0f766e"/>
+<circle cx="519.0" cy="100.1" r="4.0" fill="#0f766e"/>
+<circle cx="557.0" cy="130.6" r="4.0" fill="#0f766e"/>
+<circle cx="595.0" cy="150.9" r="4.0" fill="#0f766e"/>
+<circle cx="633.0" cy="196.2" r="4.0" fill="#0f766e"/>
+<circle cx="671.0" cy="240.0" r="4.0" fill="#0f766e"/>
+<text x="405.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">2</text>
+<text x="443.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">3</text>
+<text x="481.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">4</text>
+<text x="519.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">5</text>
+<text x="557.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">6</text>
+<text x="595.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">7</text>
+<text x="633.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">8</text>
+<text x="671.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">9</text>
+<text x="487.0" y="71.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="start">K=4: 0.768</text>
+<text x="525.0" y="91.1" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="start">K=5: 0.726</text>
+<text x="360.0" y="298.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Horizontal: cantidad de clusters K. Cada panel tiene su escala.</text>
+</svg>

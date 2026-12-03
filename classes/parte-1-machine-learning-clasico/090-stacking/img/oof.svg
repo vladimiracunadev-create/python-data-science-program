@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="382" viewBox="0 0 720 382">
+<title>Esquema out-of-fold</title>
+<rect x="0.0" y="0.0" width="720.0" height="382.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Predicciones out-of-fold con 5 folds</text>
+<text x="175.0" y="55.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">parte 1</text>
+<text x="259.0" y="55.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">parte 2</text>
+<text x="343.0" y="55.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">parte 3</text>
+<text x="427.0" y="55.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">parte 4</text>
+<text x="511.0" y="55.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">parte 5</text>
+<text x="120.0" y="86.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">vuelta 1</text>
+<rect x="135.0" y="66.0" width="80.0" height="30.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="175.0" y="86.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">predice</text>
+<rect x="219.0" y="66.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="259.0" y="86.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="303.0" y="66.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="343.0" y="86.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="387.0" y="66.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="427.0" y="86.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="471.0" y="66.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="511.0" y="86.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<text x="120.0" y="124.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">vuelta 2</text>
+<rect x="135.0" y="104.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="175.0" y="124.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="219.0" y="104.0" width="80.0" height="30.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="259.0" y="124.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">predice</text>
+<rect x="303.0" y="104.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="343.0" y="124.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="387.0" y="104.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="427.0" y="124.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="471.0" y="104.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="511.0" y="124.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<text x="120.0" y="162.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">vuelta 3</text>
+<rect x="135.0" y="142.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="175.0" y="162.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="219.0" y="142.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="259.0" y="162.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="303.0" y="142.0" width="80.0" height="30.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="343.0" y="162.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">predice</text>
+<rect x="387.0" y="142.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="427.0" y="162.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="471.0" y="142.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="511.0" y="162.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<text x="120.0" y="200.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">vuelta 4</text>
+<rect x="135.0" y="180.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="175.0" y="200.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="219.0" y="180.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="259.0" y="200.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="303.0" y="180.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="343.0" y="200.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="387.0" y="180.0" width="80.0" height="30.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="427.0" y="200.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">predice</text>
+<rect x="471.0" y="180.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="511.0" y="200.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<text x="120.0" y="238.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">vuelta 5</text>
+<rect x="135.0" y="218.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="175.0" y="238.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="219.0" y="218.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="259.0" y="238.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="303.0" y="218.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="343.0" y="238.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="387.0" y="218.0" width="80.0" height="30.0" fill="#cfe8ff" stroke="#57606a"/>
+<text x="427.0" y="238.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">entrena</text>
+<rect x="471.0" y="218.0" width="80.0" height="30.0" fill="#ffe3c2" stroke="#57606a"/>
+<text x="511.0" y="238.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">predice</text>
+<line x1="345.0" y1="258.0" x2="345.0" y2="285.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="348.5,277.8 345.0,285.0 341.5,277.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="185.0" y="288.0" width="320.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="345.0" y="311.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Una predicción OOF por fila</text>
+<text x="345.0" y="330.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">entrada del meta-modelo</text>
+<text x="360.0" y="366.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Esto se hace para cada modelo base. Ninguna fila se predice con un modelo que la haya visto.</text>
+</svg>

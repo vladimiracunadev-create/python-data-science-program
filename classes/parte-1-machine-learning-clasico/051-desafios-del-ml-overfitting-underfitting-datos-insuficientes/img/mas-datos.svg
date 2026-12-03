@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="332" viewBox="0 0 720 332">
+<title>Más datos reducen el overfitting</title>
+<rect x="0.0" y="0.0" width="720.0" height="332.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Grado 15: qué pasa al agregar filas</text>
+<line x1="70.0" y1="270.0" x2="690.0" y2="270.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="274.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.1</text>
+<line x1="70.0" y1="227.5" x2="690.0" y2="227.5" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="231.5" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">0.3</text>
+<line x1="70.0" y1="180.9" x2="690.0" y2="180.9" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="184.9" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1</text>
+<line x1="70.0" y1="138.4" x2="690.0" y2="138.4" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="142.4" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">3</text>
+<line x1="70.0" y1="91.8" x2="690.0" y2="91.8" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="62.0" y="95.8" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">10</text>
+<polyline points="110.0,91.1 290.0,212.6 470.0,226.7 650.0,227.6" fill="none" stroke="#c93c37" stroke-width="2"/>
+<circle cx="110.0" cy="91.1" r="4.0" fill="#c93c37"/>
+<text x="110.0" y="81.1" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">10.19</text>
+<circle cx="290.0" cy="212.6" r="4.0" fill="#c93c37"/>
+<text x="290.0" y="202.6" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">0.44</text>
+<circle cx="470.0" cy="226.7" r="4.0" fill="#c93c37"/>
+<text x="470.0" y="216.7" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">0.31</text>
+<circle cx="650.0" cy="227.6" r="4.0" fill="#c93c37"/>
+<text x="650.0" y="217.6" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle" font-weight="bold">0.30</text>
+<polyline points="110.0,245.2 290.0,231.8 470.0,230.0 650.0,226.8" fill="none" stroke="#0969da" stroke-width="2"/>
+<circle cx="110.0" cy="245.2" r="4.0" fill="#0969da"/>
+<text x="110.0" y="265.2" font-family="Arial" font-size="12" fill="#0969da" text-anchor="middle" font-weight="bold">0.19</text>
+<circle cx="290.0" cy="231.8" r="4.0" fill="#0969da"/>
+<text x="290.0" y="251.8" font-family="Arial" font-size="12" fill="#0969da" text-anchor="middle" font-weight="bold">0.27</text>
+<circle cx="470.0" cy="230.0" r="4.0" fill="#0969da"/>
+<text x="470.0" y="250.0" font-family="Arial" font-size="12" fill="#0969da" text-anchor="middle" font-weight="bold">0.28</text>
+<circle cx="650.0" cy="226.8" r="4.0" fill="#0969da"/>
+<text x="650.0" y="246.8" font-family="Arial" font-size="12" fill="#0969da" text-anchor="middle" font-weight="bold">0.31</text>
+<text x="110.0" y="292.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">n = 30</text>
+<text x="290.0" y="292.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">n = 100</text>
+<text x="470.0" y="292.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">n = 300</text>
+<text x="650.0" y="292.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">n = 1000</text>
+<line x1="430.0" y1="56.0" x2="452.0" y2="56.0" stroke="#c93c37" stroke-width="3"/>
+<text x="458.0" y="60.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">validación</text>
+<line x1="544.0" y1="56.0" x2="566.0" y2="56.0" stroke="#0969da" stroke-width="3"/>
+<text x="572.0" y="60.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">train</text>
+<text x="380.0" y="318.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Vertical: RMSE en escala logarítmica. Horizontal: filas de train.</text>
+</svg>
