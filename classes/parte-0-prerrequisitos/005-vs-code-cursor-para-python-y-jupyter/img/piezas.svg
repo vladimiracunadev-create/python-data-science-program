@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="225" viewBox="0 0 720 225">
+<title>El editor delega cada tarea</title>
+<rect x="0.0" y="0.0" width="720.0" height="225.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El editor delega cada tarea</text>
+<rect x="260.0" y="45.0" width="200.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Editor</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">muestra y coordina</text>
+<rect x="20.0" y="150.0" width="200.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="120.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Intérprete</text>
+<text x="120.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ejecuta el código</text>
+<line x1="360.0" y1="100.0" x2="120.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="127.8,151.9 120.0,150.0 126.3,145.1" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="260.0" y="150.0" width="200.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="360.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Ruff</text>
+<text x="360.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">revisa y formatea</text>
+<line x1="360.0" y1="100.0" x2="360.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,142.8 360.0,150.0 356.5,142.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="500.0" y="150.0" width="200.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="600.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Depurador</text>
+<text x="600.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">pausa e inspecciona</text>
+<line x1="360.0" y1="100.0" x2="600.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="593.7,145.1 600.0,150.0 592.2,151.9" fill="none" stroke="#57606a" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220">
+<title>Tramos de searchsorted</title>
+<rect x="0.0" y="0.0" width="720.0" height="220.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">searchsorted dice en qué tramo cae cada valor</text>
+<line x1="60.0" y1="110.0" x2="660.0" y2="110.0" stroke="#57606a" stroke-width="2"/>
+<line x1="300.0" y1="90.0" x2="300.0" y2="130.0" stroke="#1f2328" stroke-width="2"/>
+<text x="300.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">40</text>
+<line x1="420.0" y1="90.0" x2="420.0" y2="130.0" stroke="#1f2328" stroke-width="2"/>
+<text x="420.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">60</text>
+<line x1="540.0" y1="90.0" x2="540.0" y2="130.0" stroke="#1f2328" stroke-width="2"/>
+<text x="540.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">80</text>
+<text x="180.0" y="175.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">índice 0</text>
+<text x="360.0" y="175.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">índice 1</text>
+<text x="480.0" y="175.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">índice 2</text>
+<text x="600.0" y="175.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">índice 3</text>
+<circle cx="270.0" cy="110.0" r="7" fill="#d9730d"/>
+<text x="270.0" y="78.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle" font-weight="bold">35 → 0</text>
+<circle cx="492.0" cy="110.0" r="7" fill="#d9730d"/>
+<text x="492.0" y="78.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle" font-weight="bold">72 → 2</text>
+<circle cx="630.0" cy="110.0" r="7" fill="#d9730d"/>
+<text x="630.0" y="78.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle" font-weight="bold">95 → 3</text>
+<text x="360.0" y="205.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cortes ordenados: [40, 60, 80]. Hay un tramo más que cortes.</text>
+</svg>

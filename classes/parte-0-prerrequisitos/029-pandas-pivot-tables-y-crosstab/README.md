@@ -31,6 +31,161 @@ Al finalizar la clase, el alumno podrá:
 | 5 | `normalize` en crosstab | Proporciones por fila/col/total. |
 | 6 | Pivot → heatmap | Detectar patrones visualmente. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Formato largo | Una fila por cada hecho: cada venta, cada medición. |
+| Formato ancho | Una tabla resumen donde las categorías pasan a ser columnas. |
+| Agregar | Convertir muchos valores en uno: sumar, promediar, contar. |
+| `aggfunc` | La función que hace esa agregación. |
+| Contingencia | Cuántas veces aparece cada combinación de dos categorías. |
+
+**Recorrido de la lección:** el problema → una pivot calculada a mano → totales → `pivot` frente a `pivot_table` → `crosstab` → diagnóstico → práctica.
+
+### 1. El problema y la intuición
+
+Tenés un registro de ventas, una por fila, y alguien pregunta: «¿cuánto vende en promedio cada tienda en cada mes?». Leer la lista entera no sirve. Necesitás una grilla: tiendas hacia abajo, meses hacia la derecha y un número en cada cruce.
+
+Pensá en ordenar boletas en un casillero. Cada casilla corresponde a una tienda y un mes. Primero repartís las boletas en su casilla y después resumís lo que quedó adentro. Eso es una tabla pivot.
+
+### 2. El mecanismo, a mano
+
+| tienda | mes | monto |
+|---|---|---|
+| Norte | ene | 10 |
+| Norte | ene | 20 |
+| Norte | feb | 30 |
+| Sur | ene | 40 |
+| Sur | feb | 50 |
+| Sur | feb | 70 |
+
+Hay que decidir cuatro cosas:
+
+1. `index`: qué va en las filas (`tienda`).
+2. `columns`: qué va en las columnas (`mes`).
+3. `values`: qué número se resume (`monto`).
+4. `aggfunc`: cómo se resume (`"mean"`).
+
+La casilla (Norte, ene) recibe 10 y 20, así que vale `(10 + 20) / 2 = 15`. La casilla (Sur, feb) recibe 50 y 70: vale 60.
+
+![Seis ventas en formato largo convertidas en una tabla pivot de dos por dos](img/pivot-anatomia.svg)
+
+### 3. El mismo ejemplo en código
+
+```python
+import pandas as pd
+
+ventas = pd.DataFrame({
+    "tienda": ["Norte", "Norte", "Norte", "Sur", "Sur", "Sur"],
+    "mes":    ["ene", "ene", "feb", "ene", "feb", "feb"],
+    "monto":  [10, 20, 30, 40, 50, 70],
+})
+
+# El orden alfabético pondría feb antes que ene: fijamos el orden real
+ventas["mes"] = pd.Categorical(ventas["mes"], categories=["ene", "feb"], ordered=True)
+
+promedio = ventas.pivot_table(index="tienda", columns="mes", values="monto",
+                              aggfunc="mean", observed=True)
+print(promedio)
+```
+
+La salida muestra 15 y 30 para Norte, y 40 y 60 para Sur. Escribí siempre `aggfunc`: si lo omitís, pandas promedia, y quien lea el código puede creer que son totales.
+
+La misma tabla sale de `groupby`, que ya conocés de la clase 028:
+
+```python
+con_groupby = ventas.groupby(["tienda", "mes"], observed=True)["monto"].mean().unstack()
+print(con_groupby)
+```
+
+`groupby` arma las casillas y `unstack` sube los meses a las columnas.
+
+### 4. Totales con `margins`
+
+```python
+totales = ventas.pivot_table(index="tienda", columns="mes", values="monto",
+                             aggfunc="sum", margins=True, margins_name="Total",
+                             observed=True)
+print(totales)
+```
+
+Aparecen una fila y una columna `Total` (sin `margins_name` se llaman `All`). Con suma, los márgenes son 60 para Norte, 160 para Sur, 70 para enero, 150 para febrero y 220 en total. Sirven para controlar: 220 tiene que coincidir con `ventas["monto"].sum()`.
+
+Con `aggfunc="mean"`, el margen **no** es el promedio de las celdas: se calcula sobre las filas originales. En Norte da `(10 + 20 + 30) / 3 = 20`, y no `(15 + 30) / 2 = 22.5`.
+
+### 5. `pivot` no agrega
+
+`pivot` solo reacomoda. Si dos filas van a la misma casilla, no sabe cuál elegir y falla:
+
+```python
+try:
+    ventas.pivot(index="tienda", columns="mes", values="monto")
+except ValueError as error:
+    print("Falló:", error)
+```
+
+Ese error es útil: avisa que había duplicados. Si esperabas una sola fila por combinación, investigá antes de promediar.
+
+### 6. `crosstab`: contar combinaciones
+
+Cuando no hay nada que sumar y solo querés saber cuántos casos hay en cada cruce, usá `crosstab`:
+
+```python
+conteo = pd.crosstab(ventas["tienda"], ventas["mes"])
+print(conteo)
+
+por_fila = pd.crosstab(ventas["tienda"], ventas["mes"], normalize="index")
+print(por_fila.round(3))
+```
+
+Norte tiene 2 ventas en enero y 1 en febrero; Sur, al revés. Con `normalize="index"` cada fila suma 1: en Norte el 66,7 % de las ventas fue en enero.
+
+| `normalize` | Pregunta que responde |
+|---|---|
+| `"index"` | Dentro de cada tienda, ¿cómo se reparten los meses? |
+| `"columns"` | Dentro de cada mes, ¿cómo se reparten las tiendas? |
+| `"all"` | ¿Qué parte del total es cada cruce? |
+
+![Mapa de calor de las proporciones por fila de ventas por tienda y mes](img/crosstab-calor.svg)
+
+Un mapa de calor pinta cada celda según su valor. Con dos filas casi no hace falta; con veinte, permite ver patrones de un vistazo. Acompañá siempre las proporciones con los conteos: un 100 % puede salir de un solo caso.
+
+### 7. Diagnóstico, cuándo usarlo y qué sigue
+
+1. **¿Aparece `NaN`?** No hubo filas para ese cruce. Usá `fill_value=0` si ausencia significa cero, como en una suma de ventas. En un promedio, un cero inventaría un dato.
+2. **¿Los números parecen chicos o grandes?** Revisá `aggfunc`: `mean`, `sum` y `count` dan tablas muy distintas.
+3. **¿Los totales no cierran?** Buscá faltantes en las columnas usadas como `index` o `columns`.
+4. **¿La tabla es enorme?** Estás cruzando una columna con demasiados valores distintos; agrupala antes.
+
+Usá una pivot para **leer y comparar**. Para seguir transformando los datos, el formato largo suele ser más cómodo. En la **clase 030** vas a limpiar texto: si «Norte» y «norte » no se unifican antes, la pivot los trata como tiendas distintas.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. En el ejemplo, ¿cuánto vale la casilla (Sur, ene) con `aggfunc="count"`?
+2. ¿Por qué `pivot` falló con estos datos?
+3. ¿Qué opción de `normalize` hace que cada columna sume 1?
+4. Querés el total vendido por tienda y mes, y un cruce no tuvo ventas. ¿Qué agregás?
+
+**Respuestas**
+
+1. 1: hay una sola venta de Sur en enero.
+2. Porque (Norte, ene) y (Sur, feb) tienen dos filas cada una.
+3. `normalize="columns"`.
+4. `aggfunc="sum"` y `fill_value=0`.
+
+### Ideas para llevarte
+
+- Una pivot reparte filas en casillas y resume cada una.
+- `pivot_table` agrega; `pivot` solo reacomoda y rechaza duplicados.
+- Elegí `aggfunc` de forma explícita.
+- `crosstab` cuenta combinaciones; `normalize` define sobre qué total.
+- Los márgenes sirven para comprobar que no se perdieron datos.
+
 ## 📖 Definiciones y características
 
 **`pivot_table`**
@@ -43,14 +198,14 @@ Al finalizar la clase, el alumno podrá:
 : Tabla de contingencia entre 2 categóricas: counts cruzados. Con `normalize='index'`/`'columns'`/`'all'` muestra proporciones.
 
 **`margins=True`**
-: Añade fila/columna "Total" al pivot. Útil para verificar manualmente y para reportes ejecutivos.
+: Añade fila/columna de totales al pivot (se llama "All"; se cambia con `margins_name`). Útil para verificar manualmente y para reportes ejecutivos.
 
 **Heatmap de pivot**
 : Renderizar el pivot como matriz coloreada (`plt.imshow` o `seaborn.heatmap`) — patrones visuales saltan a la vista.
 
 ## 📂 Dataset / recursos
 
-Palmer Penguins. Sin descarga adicional.
+Palmer Penguins. Con `seaborn.load_dataset("penguins")` se descarga la primera vez.
 
 ## 🧪 Ejercicios
 
@@ -77,7 +232,7 @@ Notebook con penguins: (a) pivot_table (species × island, mean body_mass); (b) 
 | `pivot()` lanza `ValueError: Index contains duplicate entries` | Hay duplicados en (index, columns). **Fix**: usa `pivot_table()` con `aggfunc='sum'`/'mean' que agrega los duplicados, o agrega antes con groupby. |
 | `pivot_table` da NaN donde no hay datos | Combinaciones (index × columns) sin filas. **Fix**: `fill_value=0` (o el default que tenga sentido). |
 | `crosstab` cuenta cosas raras con muchos NaN | Crosstab cuenta filas no-NaN por default. **Fix**: filtra previamente o pasa `dropna=False`. |
-| Pivot con cols numéricas float queda feo | Sin `aggfunc` explícito, pandas usa mean. Si querías sum, espécifica: `aggfunc='sum'`. |
+| Pivot con cols numéricas float queda feo | Sin `aggfunc` explícito, pandas usa mean. Si querías sum, especificá: `aggfunc='sum'`. |
 | Plot del pivot rompe por MultiIndex | Pivot con múltiples niveles de columnas → MultiIndex. **Fix**: aplana con `pivot.columns = ['_'.join(c) for c in pivot.columns]` antes del plot. |
 
 ## ❓ Preguntas frecuentes

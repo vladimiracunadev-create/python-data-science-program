@@ -31,6 +31,162 @@ Al finalizar la clase, el alumno podrá:
 | 5 | `itertools` — la caja de herramientas | `chain`, `islice`, `groupby`, `accumulate`, `combinations`. |
 | 6 | Comprehension vs loop: cuándo NO | Lógica >2 líneas, side effects, debug. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Comprehension | Forma corta de construir una colección a partir de un iterable. |
+| Iterable | Algo que se puede recorrer. |
+| Iterador | El objeto que entrega los valores de a uno y recuerda dónde va. |
+| Generador | Iterador creado con `yield` o con una expresión entre paréntesis. |
+| Perezoso | Calcula un valor recién cuando se lo piden. |
+
+**Recorrido de la lección:** el problema → del bucle a la comprehension → `yield` → memoria → encadenar → diagnóstico → práctica.
+
+### 1. El problema
+
+Transformar y filtrar son tareas constantes con datos. Con bucles se escriben varias líneas para una idea, y si guardás cada resultado intermedio, la memoria se llena aunque solo querías un total.
+
+### 2. La intuición
+
+Una **lista** es cocinar todas las empanadas y apilarlas. Un **generador** es cocinar una cuando alguien la pide: ocupa poco, pero la que ya se comió no vuelve.
+
+![Una lista guarda todos los valores y un generador entrega de a uno](img/lista-generador.svg)
+
+### 3. Del bucle a la comprehension
+
+Queremos los cuadrados de los pares de `1` a `6`. A mano: los pares son `2, 4, 6`; sus cuadrados, `4, 16, 36`.
+
+```python
+numeros = [1, 2, 3, 4, 5, 6]
+
+con_bucle = []
+for n in numeros:
+    if n % 2 == 0:
+        con_bucle.append(n * n)
+
+compacta = [n * n for n in numeros if n % 2 == 0]
+print(compacta, compacta == con_bucle)    # [4, 16, 36] True
+```
+
+Se lee en este orden: el `for` (de dónde salen), el `if` (cuáles pasan) y la expresión del principio (qué se guarda).
+
+```python
+print({n: n * n for n in numeros[:3]})        # {1: 1, 2: 4, 3: 9}
+print({n % 3 for n in numeros})               # {0, 1, 2}
+print([n if n % 2 == 0 else 0 for n in numeros])   # [0, 2, 0, 4, 0, 6]
+```
+
+El `if` del **final** filtra (puede cambiar cuántos hay). El `if ... else` del **principio** elige un valor (la cantidad no cambia).
+
+### 4. `yield`: una función que se pausa
+
+```python
+def contar(hasta):
+    n = 1
+    while n <= hasta:
+        print("  calculando", n)
+        yield n                  # entrega y queda en pausa
+        n += 1
+
+g = contar(2)                    # todavía no se ejecutó nada del cuerpo
+print("creado")
+print(next(g))
+print(next(g))
+print(list(g))                   # []: ya no queda nada
+```
+
+Fijate que `creado` aparece **antes** de cualquier `calculando`. Llamar a la función solo crea el generador; cada `next` avanza hasta el siguiente `yield`. Cuando no quedan valores, `next` lanza `StopIteration`, que el `for` maneja solo.
+
+![Secuencia de llamadas a next y pausas en yield](img/yield.svg)
+
+### 5. La diferencia de memoria
+
+```python
+import sys
+import tracemalloc
+
+lista = [n * n for n in range(100_000)]
+perezoso = (n * n for n in range(100_000))
+print(sys.getsizeof(perezoso) < 1000 < sys.getsizeof(lista))   # True
+print(sum(perezoso) == sum(lista))                             # True
+print(sum(perezoso))                  # 0: ya estaba agotado
+del lista
+
+def pico(calcular):
+    tracemalloc.start()
+    calcular()
+    _, maximo = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return maximo
+
+con_lista = pico(lambda: sum([n * n for n in range(100_000)]))
+con_generador = pico(lambda: sum(n * n for n in range(100_000)))
+print(con_lista > 100 * con_generador)     # True
+```
+
+`sys.getsizeof` mide solo el contenedor, no los objetos que referencia; `tracemalloc` registra el pico de memoria pedida por Python. Usar menos memoria **no** significa ser más rápido.
+
+### 6. Encadenar pasos
+
+Los generadores se conectan como una cinta transportadora: cada dato recorre todos los pasos antes de que entre el siguiente.
+
+```python
+from itertools import groupby, islice
+
+lineas = ["ana,8", "beto,3", "", "caro,6"]
+no_vacias = (t for t in lineas if t)
+pares = (t.split(",") for t in no_vacias)
+aprobadas = (nombre for nombre, nota in pares if int(nota) >= 4)
+print(list(aprobadas))                    # ['ana', 'caro']
+
+def naturales():
+    n = 0
+    while True:
+        yield n
+        n += 1
+
+print(list(islice(naturales(), 5)))       # [0, 1, 2, 3, 4]
+
+datos = ["a", "b", "a"]
+print([k for k, _ in groupby(datos)])          # ['a', 'b', 'a']
+print([k for k, _ in groupby(sorted(datos))])  # ['a', 'b']
+```
+
+`groupby` solo agrupa vecinos iguales; por eso se ordena antes.
+
+### 7. Diagnóstico, uso y puente
+
+1. **La segunda pasada sale vacía:** el generador se agotó; creá otro.
+2. **El error aparece lejos de donde lo creaste:** se calcula al consumir.
+3. **`len(g)` o `g[0]` fallan:** un generador no tiene largo ni índices.
+4. **No se entiende en una lectura:** volvé al `for`.
+
+Usá una lista si vas a recorrer varias veces o necesitás índices; un generador si vas a consumir una sola vez. `sorted` necesita juntar todos los datos, así que corta la ventaja de memoria. En la **clase 008** vas a profundizar en funciones, y vas a ver `lambda` y closures.
+
+### Practicá antes de los ejercicios
+
+1. ¿Qué da `[x for x in range(5) if x > 2]`?
+2. ¿Cuándo se ejecuta el cuerpo de una función generadora?
+3. Si hacés `list(g)` dos veces, ¿qué sale la segunda?
+4. ¿Por qué `list(naturales())` no es una buena idea?
+
+**Respuestas**
+
+1. `[3, 4]`.
+2. Cuando se le pide un valor, no al llamarla.
+3. Una lista vacía.
+4. Porque el generador es infinito; hay que cortarlo, por ejemplo con `islice`.
+
+### Ideas para llevarte
+
+- Comprehension para una transformación clara.
+- Paréntesis: perezoso; corchetes: todo en memoria.
+- Un generador se recorre una sola vez.
+- Memoria y velocidad son preguntas distintas.
+
 ## 📖 Definiciones y características
 
 **List comprehension**
@@ -40,7 +196,7 @@ Al finalizar la clase, el alumno podrá:
 : Lo mismo pero con paréntesis `(expr for x in iterable if cond)`. Devuelve un **generador perezoso**: produce cada valor on-demand, memoria O(1). Solo puedes recorrerlo una vez.
 
 **Iterador**
-: Objeto con método `__next__()` que devuelve el siguiente valor o lanza `StopIteration`. Es lo que está *detrás* de un for. Características: lazy, single-pass, memoria O(1).
+: Objeto con métodos `__iter__()` y `__next__()`; este último devuelve el siguiente valor o lanza `StopIteration`. Es lo que está *detrás* de un for. Características: lazy, single-pass, memoria O(1).
 
 **Generador**
 : Función con `yield` (o generator expression) que produce un iterador. Cada `yield` pausa la función y emite un valor; al siguiente next() retoma desde ahí. Mantiene el estado local entre llamadas.

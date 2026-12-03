@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="298" viewBox="0 0 720 298">
+<title>Total acumulado por partición</title>
+<rect x="0.0" y="0.0" width="720.0" height="298.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">SUM(monto) OVER (PARTITION BY cliente ORDER BY fecha)</text>
+<rect x="100.0" y="48.0" width="130.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="165.0" y="66.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">cliente</text>
+<rect x="230.0" y="48.0" width="150.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="305.0" y="66.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">fecha</text>
+<rect x="380.0" y="48.0" width="100.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="430.0" y="66.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">monto</text>
+<rect x="480.0" y="48.0" width="140.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="550.0" y="66.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">acumulado</text>
+<rect x="100.0" y="76.0" width="130.0" height="28.0" fill="#ddf4ff" stroke="#d0d7de"/>
+<text x="165.0" y="94.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">Ana</text>
+<rect x="230.0" y="76.0" width="150.0" height="28.0" fill="#ddf4ff" stroke="#d0d7de"/>
+<text x="305.0" y="94.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2024-01-05</text>
+<rect x="380.0" y="76.0" width="100.0" height="28.0" fill="#ddf4ff" stroke="#d0d7de"/>
+<text x="430.0" y="94.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">120</text>
+<rect x="480.0" y="76.0" width="140.0" height="28.0" fill="#ddf4ff" stroke="#d0d7de"/>
+<text x="550.0" y="94.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">120</text>
+<rect x="100.0" y="104.0" width="130.0" height="28.0" fill="#ddf4ff" stroke="#d0d7de"/>
+<text x="165.0" y="122.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">Ana</text>
+<rect x="230.0" y="104.0" width="150.0" height="28.0" fill="#ddf4ff" stroke="#d0d7de"/>
+<text x="305.0" y="122.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2024-01-15</text>
+<rect x="380.0" y="104.0" width="100.0" height="28.0" fill="#ddf4ff" stroke="#d0d7de"/>
+<text x="430.0" y="122.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">80</text>
+<rect x="480.0" y="104.0" width="140.0" height="28.0" fill="#ddf4ff" stroke="#d0d7de"/>
+<text x="550.0" y="122.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">200</text>
+<rect x="100.0" y="132.0" width="130.0" height="28.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="165.0" y="150.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">Beto</text>
+<rect x="230.0" y="132.0" width="150.0" height="28.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="305.0" y="150.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2024-01-08</text>
+<rect x="380.0" y="132.0" width="100.0" height="28.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="430.0" y="150.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">50</text>
+<rect x="480.0" y="132.0" width="140.0" height="28.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="550.0" y="150.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">50</text>
+<rect x="100.0" y="160.0" width="130.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="165.0" y="178.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="230.0" y="160.0" width="150.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="305.0" y="178.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2024-01-03</text>
+<rect x="380.0" y="160.0" width="100.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="430.0" y="178.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">200</text>
+<rect x="480.0" y="160.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="550.0" y="178.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">200</text>
+<rect x="100.0" y="188.0" width="130.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="165.0" y="206.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="230.0" y="188.0" width="150.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="305.0" y="206.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2024-01-10</text>
+<rect x="380.0" y="188.0" width="100.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="430.0" y="206.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">40</text>
+<rect x="480.0" y="188.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="550.0" y="206.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">240</text>
+<rect x="100.0" y="216.0" width="130.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="165.0" y="234.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="230.0" y="216.0" width="150.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="305.0" y="234.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2024-01-20</text>
+<rect x="380.0" y="216.0" width="100.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="430.0" y="234.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">60</text>
+<rect x="480.0" y="216.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="550.0" y="234.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">300</text>
+<text x="360.0" y="264.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada color es una partición: el acumulado vuelve a empezar en cada una.</text>
+<text x="360.0" y="282.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Entran 6 filas y salen 6 filas.</text>
+</svg>

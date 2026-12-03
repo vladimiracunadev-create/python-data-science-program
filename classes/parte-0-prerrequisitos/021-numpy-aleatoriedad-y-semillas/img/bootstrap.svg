@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+<title>Distribución bootstrap de la media</title>
+<rect x="0.0" y="0.0" width="720.0" height="300.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Bootstrap: 5000 medias remuestreadas</text>
+<line x1="60.0" y1="240.0" x2="660.0" y2="240.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="60.0" y="239.7" width="19.0" height="0.3" fill="#d0d7de" stroke="none"/>
+<rect x="80.0" y="239.0" width="19.0" height="1.0" fill="#d0d7de" stroke="none"/>
+<rect x="100.0" y="239.0" width="19.0" height="1.0" fill="#d0d7de" stroke="none"/>
+<rect x="120.0" y="238.0" width="19.0" height="2.0" fill="#d0d7de" stroke="none"/>
+<rect x="140.0" y="237.3" width="19.0" height="2.7" fill="#d0d7de" stroke="none"/>
+<rect x="160.0" y="230.9" width="19.0" height="9.1" fill="#d0d7de" stroke="none"/>
+<rect x="180.0" y="225.2" width="19.0" height="14.8" fill="#d0d7de" stroke="none"/>
+<rect x="200.0" y="217.5" width="19.0" height="22.5" fill="#d0d7de" stroke="none"/>
+<rect x="220.0" y="201.7" width="19.0" height="38.3" fill="#0969da" stroke="none"/>
+<rect x="240.0" y="186.9" width="19.0" height="53.1" fill="#0969da" stroke="none"/>
+<rect x="260.0" y="163.1" width="19.0" height="76.9" fill="#0969da" stroke="none"/>
+<rect x="280.0" y="134.2" width="19.0" height="105.8" fill="#0969da" stroke="none"/>
+<rect x="300.0" y="110.7" width="19.0" height="129.3" fill="#0969da" stroke="none"/>
+<rect x="320.0" y="73.4" width="19.0" height="166.6" fill="#0969da" stroke="none"/>
+<rect x="340.0" y="71.7" width="19.0" height="168.3" fill="#0969da" stroke="none"/>
+<rect x="360.0" y="70.0" width="19.0" height="170.0" fill="#0969da" stroke="none"/>
+<rect x="380.0" y="89.2" width="19.0" height="150.8" fill="#0969da" stroke="none"/>
+<rect x="400.0" y="88.8" width="19.0" height="151.2" fill="#0969da" stroke="none"/>
+<rect x="420.0" y="114.3" width="19.0" height="125.7" fill="#0969da" stroke="none"/>
+<rect x="440.0" y="139.2" width="19.0" height="100.8" fill="#0969da" stroke="none"/>
+<rect x="460.0" y="164.4" width="19.0" height="75.6" fill="#0969da" stroke="none"/>
+<rect x="480.0" y="186.2" width="19.0" height="53.8" fill="#0969da" stroke="none"/>
+<rect x="500.0" y="209.4" width="19.0" height="30.6" fill="#0969da" stroke="none"/>
+<rect x="520.0" y="224.5" width="19.0" height="15.5" fill="#d0d7de" stroke="none"/>
+<rect x="540.0" y="233.6" width="19.0" height="6.4" fill="#d0d7de" stroke="none"/>
+<rect x="560.0" y="235.0" width="19.0" height="5.0" fill="#d0d7de" stroke="none"/>
+<rect x="580.0" y="238.3" width="19.0" height="1.7" fill="#d0d7de" stroke="none"/>
+<rect x="600.0" y="239.7" width="19.0" height="0.3" fill="#d0d7de" stroke="none"/>
+<rect x="620.0" y="239.7" width="19.0" height="0.3" fill="#d0d7de" stroke="none"/>
+<rect x="640.0" y="239.7" width="19.0" height="0.3" fill="#d0d7de" stroke="none"/>
+<line x1="211.8" y1="55.0" x2="211.8" y2="240.0" stroke="#c93c37" stroke-width="1.5"/>
+<text x="206.8" y="62.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="end" font-weight="bold">47.4</text>
+<line x1="511.6" y1="55.0" x2="511.6" y2="240.0" stroke="#c93c37" stroke-width="1.5"/>
+<text x="516.6" y="62.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="start" font-weight="bold">52.8</text>
+<text x="60.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">44.6</text>
+<text x="210.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">47.3</text>
+<text x="360.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50.1</text>
+<text x="510.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">52.8</text>
+<text x="660.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">55.5</text>
+<text x="360.0" y="285.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">En azul, la zona central: el intervalo del 95 % va entre las líneas rojas.</text>
+</svg>

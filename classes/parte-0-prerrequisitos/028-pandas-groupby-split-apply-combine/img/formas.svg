@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="268" viewBox="0 0 720 268">
+<title>Formas de salida de agg, transform y filter</title>
+<rect x="0.0" y="0.0" width="720.0" height="268.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">La forma del resultado distingue a cada método</text>
+<text x="115.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">agg: 2 filas</text>
+<rect x="40.0" y="68.0" width="75.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="77.5" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">índice</text>
+<rect x="115.0" y="68.0" width="75.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="152.5" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">media</text>
+<rect x="40.0" y="94.0" width="75.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="77.5" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="115.0" y="94.0" width="75.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="152.5" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="40.0" y="120.0" width="75.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="77.5" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="115.0" y="120.0" width="75.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="152.5" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">50</text>
+<text x="355.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">transform: 5 filas</text>
+<rect x="280.0" y="68.0" width="50.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="305.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">fila</text>
+<rect x="330.0" y="68.0" width="50.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="355.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">tienda</text>
+<rect x="380.0" y="68.0" width="50.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="405.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">media</text>
+<rect x="280.0" y="94.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="305.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="330.0" y="94.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="355.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="380.0" y="94.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="405.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="280.0" y="120.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="305.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="330.0" y="120.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="355.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="380.0" y="120.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="405.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">50</text>
+<rect x="280.0" y="146.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="305.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="330.0" y="146.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="355.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="380.0" y="146.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="405.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="280.0" y="172.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="305.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="330.0" y="172.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="355.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="380.0" y="172.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="405.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">50</text>
+<rect x="280.0" y="198.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="305.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="330.0" y="198.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="355.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="380.0" y="198.0" width="50.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="405.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">20</text>
+<text x="590.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">filter: 2 filas</text>
+<rect x="495.0" y="68.0" width="63.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="526.5" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">fila</text>
+<rect x="558.0" y="68.0" width="63.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="589.5" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">tienda</text>
+<rect x="621.0" y="68.0" width="63.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="652.5" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">venta</text>
+<rect x="495.0" y="94.0" width="63.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="526.5" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="558.0" y="94.0" width="63.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="589.5" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="621.0" y="94.0" width="63.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="652.5" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">40</text>
+<rect x="495.0" y="120.0" width="63.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="526.5" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="558.0" y="120.0" width="63.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="589.5" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="621.0" y="120.0" width="63.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="652.5" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">60</text>
+<text x="360.0" y="250.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">filter conserva las tiendas cuya venta media supera 30.</text>
+</svg>

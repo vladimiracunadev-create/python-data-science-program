@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250">
+<title>Petición y respuesta HTTP</title>
+<rect x="0.0" y="0.0" width="720.0" height="250.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Anatomía de una petición y su respuesta</text>
+<rect x="30.0" y="46.0" width="240.0" height="32.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="150.0" y="66.9" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Request (tu programa)</text>
+<rect x="30.0" y="86.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="150.0" y="103.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">método: GET</text>
+<rect x="30.0" y="116.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="150.0" y="133.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ruta: /productos</text>
+<rect x="30.0" y="146.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="150.0" y="163.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">query: ?page=1</text>
+<rect x="30.0" y="176.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="150.0" y="193.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">headers: Authorization</text>
+<rect x="30.0" y="206.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="150.0" y="223.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">body: vacío en un GET</text>
+<rect x="450.0" y="46.0" width="240.0" height="32.0" fill="#dcf5ee" stroke="#0f766e"/>
+<text x="570.0" y="66.9" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Response (el servidor)</text>
+<rect x="450.0" y="86.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="570.0" y="103.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">status: 200</text>
+<rect x="450.0" y="116.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="570.0" y="133.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">headers: Content-Type</text>
+<rect x="450.0" y="146.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="570.0" y="163.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">body: {"data": [...],</text>
+<rect x="450.0" y="176.0" width="240.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="570.0" y="193.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">"next": 2}</text>
+<line x1="275.0" y1="110.0" x2="445.0" y2="110.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="437.8,106.5 445.0,110.0 437.8,113.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="102.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">pedido</text>
+<line x1="445.0" y1="170.0" x2="275.0" y2="170.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="282.2,173.5 275.0,170.0 282.2,166.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="162.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">respuesta</text>
+</svg>

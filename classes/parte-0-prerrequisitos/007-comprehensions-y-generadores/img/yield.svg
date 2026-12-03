@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160">
+<title>yield pausa la función</title>
+<rect x="0.0" y="0.0" width="720.0" height="160.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">yield pausa la función</text>
+<rect x="20.0" y="55.0" width="149.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="94.5" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">contar(2)</text>
+<text x="94.5" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">solo crea</text>
+<line x1="169.0" y1="82.0" x2="197.0" y2="82.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="189.8,78.5 197.0,82.0 189.8,85.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="197.0" y="55.0" width="149.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="271.5" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">next(g)</text>
+<text x="271.5" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">entrega 1</text>
+<line x1="346.0" y1="82.0" x2="374.0" y2="82.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="366.8,78.5 374.0,82.0 366.8,85.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="374.0" y="55.0" width="149.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="448.5" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">next(g)</text>
+<text x="448.5" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">entrega 2</text>
+<line x1="523.0" y1="82.0" x2="551.0" y2="82.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="543.8,78.5 551.0,82.0 543.8,85.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="551.0" y="55.0" width="149.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="625.5" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">next(g)</text>
+<text x="625.5" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">StopIteration</text>
+<text x="360.0" y="140.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Entre pedidos, la función conserva sus variables.</text>
+</svg>

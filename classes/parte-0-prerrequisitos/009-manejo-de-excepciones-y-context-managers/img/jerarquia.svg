@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="332" viewBox="0 0 720 332">
+<title>Familia de excepciones</title>
+<rect x="0.0" y="0.0" width="720.0" height="332.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Familia de excepciones</text>
+<rect x="270.0" y="45.0" width="180.0" height="55.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">BaseException</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">raíz de todas</text>
+<line x1="360.0" y1="100.0" x2="130.0" y2="138.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="137.7,140.3 130.0,138.0 136.5,133.4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="40.0" y="140.0" width="180.0" height="55.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="130.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">KeyboardInterrupt</text>
+<text x="130.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">Ctrl+C</text>
+<line x1="360.0" y1="100.0" x2="360.0" y2="138.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,130.8 360.0,138.0 356.5,130.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="270.0" y="140.0" width="180.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Exception</text>
+<text x="360.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">errores comunes</text>
+<line x1="360.0" y1="100.0" x2="590.0" y2="138.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="583.5,133.4 590.0,138.0 582.3,140.3" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="500.0" y="140.0" width="180.0" height="55.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="590.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">SystemExit</text>
+<text x="590.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">sys.exit()</text>
+<line x1="360.0" y1="195.0" x2="95.0" y2="238.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="102.7,240.3 95.0,238.0 101.6,233.4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="15.0" y="240.0" width="160.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="95.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ValueError</text>
+<text x="95.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">valor inválido</text>
+<line x1="360.0" y1="195.0" x2="272.0" y2="238.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="280.0,238.0 272.0,238.0 276.9,231.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="192.0" y="240.0" width="160.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="272.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">TypeError</text>
+<text x="272.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">tipo inválido</text>
+<line x1="360.0" y1="195.0" x2="449.0" y2="238.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="444.0,231.7 449.0,238.0 441.0,238.0" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="369.0" y="240.0" width="160.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="449.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LookupError</text>
+<text x="449.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">KeyError, IndexError</text>
+<line x1="360.0" y1="195.0" x2="626.0" y2="238.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="619.4,233.4 626.0,238.0 618.3,240.3" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="546.0" y="240.0" width="160.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="626.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">OSError</text>
+<text x="626.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">FileNotFoundError</text>
+<text x="360.0" y="318.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">except atrapa la clase nombrada y sus descendientes (árbol parcial).</text>
+</svg>

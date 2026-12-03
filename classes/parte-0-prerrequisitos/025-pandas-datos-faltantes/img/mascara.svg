@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="238" viewBox="0 0 720 238">
+<title>Tabla con faltantes y su máscara booleana</title>
+<rect x="0.0" y="0.0" width="720.0" height="238.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">De los datos a la máscara de faltantes</text>
+<rect x="30.0" y="62.0" width="96.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="78.0" y="79.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">edad</text>
+<rect x="126.0" y="62.0" width="96.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="174.0" y="79.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">ciudad</text>
+<rect x="222.0" y="62.0" width="96.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="270.0" y="79.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">ingreso</text>
+<rect x="30.0" y="88.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="78.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">25</text>
+<rect x="126.0" y="88.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="174.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Lima</text>
+<rect x="222.0" y="88.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="270.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">900</text>
+<rect x="30.0" y="114.0" width="96.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="78.0" y="131.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">NaN</text>
+<rect x="126.0" y="114.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="174.0" y="131.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Quito</text>
+<rect x="222.0" y="114.0" width="96.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="270.0" y="131.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">NaN</text>
+<rect x="30.0" y="140.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="78.0" y="157.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">40</text>
+<rect x="126.0" y="140.0" width="96.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="174.0" y="157.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">NaN</text>
+<rect x="222.0" y="140.0" width="96.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="270.0" y="157.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">NaN</text>
+<rect x="30.0" y="166.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="78.0" y="183.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">31</text>
+<rect x="126.0" y="166.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="174.0" y="183.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Cali</text>
+<rect x="222.0" y="166.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="270.0" y="183.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1200</text>
+<rect x="400.0" y="62.0" width="96.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="448.0" y="79.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">edad</text>
+<rect x="496.0" y="62.0" width="96.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="544.0" y="79.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">ciudad</text>
+<rect x="592.0" y="62.0" width="96.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="640.0" y="79.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">ingreso</text>
+<rect x="400.0" y="88.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="448.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="496.0" y="88.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="544.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="592.0" y="88.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="640.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="400.0" y="114.0" width="96.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="448.0" y="131.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="496.0" y="114.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="544.0" y="131.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="592.0" y="114.0" width="96.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="640.0" y="131.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="400.0" y="140.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="448.0" y="157.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="496.0" y="140.0" width="96.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="544.0" y="157.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="592.0" y="140.0" width="96.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="640.0" y="157.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="400.0" y="166.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="448.0" y="183.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="496.0" y="166.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="544.0" y="183.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="592.0" y="166.0" width="96.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="640.0" y="183.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<text x="174.0" y="50.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">df</text>
+<text x="544.0" y="50.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">df.isna()</text>
+<line x1="325.0" y1="127.0" x2="395.0" y2="127.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="387.8,123.5 395.0,127.0 387.8,130.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="220.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Faltantes por columna: edad 1, ciudad 1, ingreso 2</text>
+</svg>

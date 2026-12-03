@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245">
+<title>Activar antepone una carpeta al PATH</title>
+<rect x="0.0" y="0.0" width="720.0" height="245.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Activar antepone una carpeta al PATH</text>
+<text x="20.0" y="62.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Antes de activar (se busca de izquierda a derecha)</text>
+<rect x="20.0" y="72.0" width="326.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="183.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">C:\Python312</text>
+<text x="183.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">primera coincidencia: gana</text>
+<line x1="346.0" y1="99.0" x2="374.0" y2="99.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="366.8,95.5 374.0,99.0 366.8,102.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="374.0" y="72.0" width="326.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="537.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">C:\Windows</text>
+<text x="537.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">resto</text>
+<text x="20.0" y="162.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Después de activar</text>
+<rect x="20.0" y="172.0" width="208.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="124.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">.venv\Scripts</text>
+<text x="124.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">gana ahora</text>
+<line x1="228.0" y1="199.0" x2="256.0" y2="199.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="248.8,195.5 256.0,199.0 248.8,202.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="256.0" y="172.0" width="208.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="360.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">C:\Python312</text>
+<text x="360.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">queda detrás</text>
+<line x1="464.0" y1="199.0" x2="492.0" y2="199.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="484.8,195.5 492.0,199.0 484.8,202.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="492.0" y="172.0" width="208.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="596.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">C:\Windows</text>
+<text x="596.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">resto</text>
+</svg>

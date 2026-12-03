@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250">
+<title>Un Python base, dos entornos aislados</title>
+<rect x="0.0" y="0.0" width="720.0" height="250.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Un Python base, dos entornos aislados</text>
+<rect x="260.0" y="45.0" width="200.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Python 3.12 base</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">el intérprete instalado</text>
+<line x1="310.0" y1="100.0" x2="180.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="188.0,150.7 180.0,150.0 185.5,144.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="410.0" y1="100.0" x2="540.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="534.5,144.2 540.0,150.0 532.0,150.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="60.0" y="150.0" width="240.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="180.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">proyecto_viejo/.venv</text>
+<text x="180.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">pandas 1.5</text>
+<rect x="420.0" y="150.0" width="240.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="540.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">proyecto_nuevo/.venv</text>
+<text x="540.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">pandas 2.2</text>
+<text x="360.0" y="235.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada entorno guarda sus propios paquetes.</text>
+</svg>

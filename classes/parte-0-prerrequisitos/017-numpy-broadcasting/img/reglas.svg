@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="232" viewBox="0 0 720 232">
+<title>Reglas de alineación de shapes</title>
+<rect x="0.0" y="0.0" width="720.0" height="232.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Alineá las shapes por la derecha</text>
+<text x="180.0" y="55.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">(3, 4) y (4,)</text>
+<rect x="110.0" y="70.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="145.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="180.0" y="70.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="215.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="110.0" y="100.0" width="70.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="145.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="180.0" y="100.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="215.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="110.0" y="130.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="145.0" y="150.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="180.0" y="130.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="215.0" y="150.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<text x="75.0" y="90.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">A</text>
+<text x="75.0" y="120.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">B</text>
+<text x="75.0" y="150.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">res.</text>
+<text x="540.0" y="55.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">(3, 4) y (3,)</text>
+<rect x="470.0" y="70.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="505.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="540.0" y="70.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="575.0" y="90.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="470.0" y="100.0" width="70.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="505.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="540.0" y="100.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="575.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="470.0" y="130.0" width="70.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="505.0" y="150.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">-</text>
+<rect x="540.0" y="130.0" width="70.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="575.0" y="150.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">error</text>
+<text x="435.0" y="90.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">A</text>
+<text x="435.0" y="120.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">B</text>
+<text x="435.0" y="150.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">res.</text>
+<text x="180.0" y="188.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">4 con 4 coincide; 1 se estira a 3</text>
+<text x="540.0" y="188.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">4 contra 3 y ninguno es 1</text>
+<text x="360.0" y="218.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La celda azul es el 1 que NumPy agrega a la izquierda de la shape más corta.</text>
+</svg>

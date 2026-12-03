@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="208" viewBox="0 0 720 208">
+<title>Cómo se reparten los argumentos</title>
+<rect x="0.0" y="0.0" width="720.0" height="208.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cómo se reparten los argumentos</text>
+<text x="360.0" y="54.0" font-family="Arial" font-size="14" fill="#0969da" text-anchor="middle">total(100, 2, 5, 10, iva=0.19, cliente="Ana")</text>
+<line x1="80.0" y1="70.0" x2="80.0" y2="105.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="83.5,97.8 80.0,105.0 76.5,97.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="15.0" y="110.0" width="130.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="80.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">precio</text>
+<text x="80.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">100</text>
+<line x1="220.0" y1="70.0" x2="220.0" y2="105.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="223.5,97.8 220.0,105.0 216.5,97.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="155.0" y="110.0" width="130.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="220.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">cantidad</text>
+<text x="220.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">2</text>
+<line x1="360.0" y1="70.0" x2="360.0" y2="105.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,97.8 360.0,105.0 356.5,97.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="295.0" y="110.0" width="130.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">*extras</text>
+<text x="360.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">(5, 10)</text>
+<line x1="500.0" y1="70.0" x2="500.0" y2="105.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="503.5,97.8 500.0,105.0 496.5,97.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="435.0" y="110.0" width="130.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="500.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">iva</text>
+<text x="500.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.19</text>
+<line x1="640.0" y1="70.0" x2="640.0" y2="105.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="643.5,97.8 640.0,105.0 636.5,97.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="575.0" y="110.0" width="130.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="640.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">**datos</text>
+<text x="640.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">{'cliente': 'Ana'}</text>
+<text x="360.0" y="192.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Celeste: llegaron por posición. Verde: llegaron por nombre.</text>
+</svg>

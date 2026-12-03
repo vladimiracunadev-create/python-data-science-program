@@ -31,6 +31,174 @@ Al finalizar la clase, el alumno podrá:
 | 5 | Formatters | Timestamp + nivel + módulo + mensaje. |
 | 6 | `logging.basicConfig` y sus límites | Solo afecta el primero; preferir config explícita. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Log | Un mensaje que registra qué hizo el programa. |
+| Nivel | La gravedad del mensaje. |
+| Logger | El objeto al que le pedís registrar mensajes. |
+| Handler | El que decide a dónde va el mensaje: pantalla, archivo. |
+| Formatter | La plantilla que define cómo se ve. |
+
+**Recorrido de la lección:** el problema → niveles → el recorrido de un mensaje → dos destinos → un logger por módulo → errores con traceback → diagnóstico y práctica.
+
+### 1. El problema
+
+Tu proceso corrió de noche y a la mañana el resultado está mal. Con `print` tenés un montón de líneas sin hora, sin origen y sin forma de separar lo urgente de lo trivial; y si querés menos ruido, hay que borrar líneas del código. `logging` permite **escribir los mensajes una vez y decidir después cuáles ver y dónde**.
+
+Es como el cuaderno de bitácora de un barco: cada anotación tiene hora, autor y gravedad.
+
+### 2. Los cinco niveles
+
+![Los cinco niveles de logging y el filtro del umbral](img/niveles.svg)
+
+| Nivel | Número | Ejemplo |
+|---|---|---|
+| DEBUG | 10 | "fila 3: monto = 80" |
+| INFO | 20 | "se leyeron 100 filas" |
+| WARNING | 30 | "2 filas sin monto, se descartan" |
+| ERROR | 40 | "no se pudo guardar el reporte" |
+| CRITICAL | 50 | "no hay base de datos, se detiene todo" |
+
+El **umbral** deja pasar su nivel y los superiores. Con umbral `WARNING` (30) se ven 30, 40 y 50; no se ven 10 ni 20.
+
+```python
+import logging
+import sys
+
+log = logging.getLogger("ventas")
+log.handlers.clear()                 # evita duplicar al re-ejecutar la celda
+log.propagate = False                # no reenviar al logger raíz
+log.setLevel(logging.WARNING)
+
+consola = logging.StreamHandler(sys.stdout)
+consola.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+log.addHandler(consola)
+
+log.info("esto no se ve")
+log.warning("%d filas sin monto", 2)
+log.error("no se pudo guardar")
+```
+
+Salen dos líneas. El mensaje `info` quedó descartado sin que hayas borrado nada.
+
+### 3. El recorrido de un mensaje
+
+![Un mensaje pasa por el nivel del logger y luego por el de cada handler](img/recorrido-log.svg)
+
+Hay **dos filtros en serie**. Primero el nivel del logger; después, el de cada handler. Un mensaje DEBUG llega al archivo solo si el logger lo admite **y** el handler del archivo también.
+
+### 4. Consola corta, archivo detallado
+
+```python
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as carpeta:
+    ruta = Path(carpeta) / "app.log"
+    log.handlers.clear()
+    log.setLevel(logging.DEBUG)          # el logger deja pasar todo
+
+    consola = logging.StreamHandler(sys.stdout)
+    consola.setLevel(logging.INFO)       # pantalla: INFO o más
+    archivo = logging.FileHandler(ruta, encoding="utf-8")
+    archivo.setLevel(logging.DEBUG)      # archivo: todo
+    archivo.setFormatter(logging.Formatter(
+        "%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
+    log.addHandler(consola)
+    log.addHandler(archivo)
+
+    log.debug("fila 1: monto=30")
+    log.info("se leyeron 3 filas")
+    log.warning("1 fila sin monto")
+
+    archivo.close()                      # liberar el archivo antes de borrarlo
+    log.removeHandler(archivo)
+    print("líneas en el archivo:", len(ruta.read_text(encoding="utf-8").splitlines()))
+```
+
+En pantalla aparecen dos mensajes; en el archivo hay tres. La fecha de cada línea depende del momento en que lo corras.
+
+### 5. Un logger por módulo
+
+En un proyecto, cada archivo hace `log = logging.getLogger(__name__)`. Los puntos del nombre forman una jerarquía: lo de `tienda.datos` sube hasta `tienda`, y alcanza con configurar el de arriba.
+
+```python
+padre = logging.getLogger("tienda")
+padre.handlers.clear()
+padre.propagate = False
+padre.setLevel(logging.INFO)
+salida = logging.StreamHandler(sys.stdout)
+salida.setFormatter(logging.Formatter("%(name)s | %(message)s"))
+padre.addHandler(salida)
+
+logging.getLogger("tienda.datos").info("cargando")
+logging.getLogger("tienda.modelo").info("entrenando")
+```
+
+El módulo **emite**; el punto de entrada del programa **configura**.
+
+### 6. Errores con su traceback
+
+Dentro de un `except`, `log.exception` registra el mensaje en nivel ERROR y adjunta el recorrido del error.
+
+```python
+try:
+    int("doce")
+except ValueError:
+    padre.exception("monto inválido: %r", "doce")
+```
+
+Fijate en `%r` y la coma: los valores se pasan aparte y el texto se arma solo si el mensaje se va a emitir. Eso **no** evita calcular los argumentos. Si calcularlos es caro, preguntá antes:
+
+```python
+def resumen_costoso():
+    print("calculando...")
+    return sum(range(1000))
+
+if padre.isEnabledFor(logging.DEBUG):     # umbral INFO: no entra
+    padre.debug("resumen: %s", resumen_costoso())
+print("fin")
+```
+
+No aparece "calculando...".
+
+### 7. Diagnóstico, cuándo usarlo y qué sigue
+
+- **No se ve nada:** revisá el nivel del logger y el de cada handler.
+- **Cada línea sale dos veces:** hay handlers repetidos, o el mensaje también sube al logger raíz.
+- **Usá `print`** para el resultado que querés mostrar; `logging`, para contar qué pasó por dentro.
+- **Nunca registres** contraseñas, tokens ni datos personales: los logs se copian y se comparten.
+
+En la **clase 013** vas a documentar qué tipo de dato espera cada función, para encontrar errores antes de ejecutar.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Con umbral `ERROR`, ¿se ve un `warning`?
+2. Logger en `INFO` y handler en `DEBUG`: ¿llega un `debug` emitido en ese logger?
+3. ¿Quién debe configurar los handlers?
+4. ¿Desde dónde se usa `log.exception`?
+
+**Respuestas**
+
+1. No: 30 es menor que 40.
+2. No: lo frena el logger.
+3. El punto de entrada del programa, una vez.
+4. Desde un bloque `except`.
+
+### Ideas para llevarte
+
+- El nivel permite filtrar sin tocar los mensajes.
+- Logger y handler filtran en serie.
+- Un logger por módulo, una configuración central.
+- `log.exception` conserva el traceback.
+- Los secretos no van al log.
+
 ## 📖 Definiciones y características
 
 **Logger**
@@ -76,7 +244,7 @@ Notebook + 2 módulos `.py` que importan y loguean. Un `logging_config.py` con `
 |---|---|
 | `logging.basicConfig(...)` no tiene efecto | `basicConfig` solo aplica si root no tiene handlers ya. **Fix**: `basicConfig(..., force=True)` o limpia handlers (`for h in logging.root.handlers[:]: logging.root.removeHandler(h)`). |
 | Logs duplicados (cada mensaje aparece 2 veces) | Configuraste el mismo handler dos veces (común al recargar módulos en Jupyter). **Fix**: limpia handlers antes de añadir, o usa `dictConfig` con `disable_existing_loggers=False` cuidadosamente. |
-| `log.debug(f'valor: {expensive_call()}')` siempre evalúa | El f-string se construye **antes** de pasar a `debug` — el filtro de nivel no ayuda. **Fix**: usa lazy: `log.debug('valor: %s', expensive_call)` (sin paréntesis ⇒ solo se llama si pasa el filtro). |
+| `log.debug(f'valor: {expensive_call()}')` siempre evalúa | El f-string se construye **antes** de pasar a `debug` — el filtro de nivel no ayuda. El formato `%s` tampoco evita la llamada. **Fix**: `if log.isEnabledFor(logging.DEBUG): log.debug('valor: %s', expensive_call())`. |
 | Mi logger emite en INFO pero quiero ver DEBUG | El nivel está en handler o logger raíz. **Fix**: `logging.getLogger().setLevel(logging.DEBUG)` Y `handler.setLevel(logging.DEBUG)` (ambos deben permitirlo). |
 | `logging` rompe en multiprocessing | Handlers no son fork-safe. **Fix**: en cada proceso, configura logging de nuevo; o usa `QueueHandler` + `QueueListener` del cookbook oficial. |
 

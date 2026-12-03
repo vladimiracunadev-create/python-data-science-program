@@ -31,6 +31,164 @@ Al finalizar la clase, el alumno podrá:
 | 5 | robots.txt — qué dice y por qué respetar | `User-agent`, `Disallow`, `Crawl-delay`. |
 | 6 | Ética: ToS, rate limiting, datos personales | Lo que sí, lo que no. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| HTML | El texto con etiquetas que describe una página. |
+| Etiqueta | Una marca como `<div>` o `<a>`, con contenido adentro. |
+| Atributo | Un dato de la etiqueta, como `href` o `class`. |
+| Parser | Programa que convierte el texto en un árbol navegable. |
+| Selector CSS | Un patrón para señalar elementos, como `.precio`. |
+| `robots.txt` | Archivo donde un sitio indica qué rutas pueden recorrer los bots. |
+
+**Recorrido de la lección:** el problema → el árbol → buscar → extraer y limpiar → validar → robots.txt → diagnóstico → práctica.
+
+### 1. El problema y la intuición
+
+Necesitás una lista de precios que solo existe como página web. El navegador la muestra linda; tu programa recibe texto con etiquetas.
+
+Pensá en las cajas dentro de cajas de una mudanza. Para encontrar un objeto no revisás todo: vas a la caja "cocina" y adentro a la caja "tazas". El HTML se recorre igual.
+
+![El HTML de los productos representado como un árbol](img/arbol-html.svg)
+
+### 2. Una página local
+
+```python
+from bs4 import BeautifulSoup
+
+html = """
+<html><body>
+  <div class="producto"><h2>Mate</h2><span class="precio">$ 1.500</span>
+    <a href="/p/mate">ver</a></div>
+  <div class="producto"><h2>Termo</h2><span class="precio">$ 12.000</span>
+    <a href="/p/termo">ver</a></div>
+  <div class="producto"><h2>Bombilla</h2><a href="/p/bombilla">ver</a></div>
+</body></html>
+"""
+sopa = BeautifulSoup(html, "html.parser")   # texto -> árbol
+```
+
+El tercer producto no tiene precio. Las páginas reales traen casos así.
+
+### 3. Paso 1: encontrar elementos
+
+![Selectores CSS y cuántos elementos señala cada uno](img/selectores.svg)
+
+```python
+print(len(sopa.find_all("div", class_="producto")))     # 3
+print(len(sopa.select(".producto .precio")))            # 2
+print(sopa.find("h2").get_text())                       # Mate: solo el primero
+print(sopa.find("table"))                               # None: no hay tablas
+```
+
+`find` devuelve el primer elemento o `None`; `find_all` y `select` devuelven listas. En un selector, el punto indica una clase y el espacio significa "dentro de". Se escribe `class_` con guion bajo porque `class` es una palabra reservada de Python.
+
+Para saber qué selector usar, abrí las herramientas de desarrollo del navegador, hacé clic derecho sobre el dato y elegí "Inspeccionar". Buscá la etiqueta que se repite una vez por registro.
+
+### 4. Paso 2: extraer un registro por producto
+
+No juntes todos los nombres por un lado y todos los precios por otro: con un precio faltante, las listas quedan desalineadas y el precio de un producto puede terminar en otro. Recorré cada contenedor y buscá **adentro**.
+
+```python
+from urllib.parse import urljoin
+
+filas = []
+for caja in sopa.select("div.producto"):
+    etiqueta = caja.select_one(".precio")       # puede no existir
+    precio = None
+    if etiqueta is not None:
+        crudo = etiqueta.get_text(strip=True)   # '$ 1.500'
+        precio = int(crudo.replace("$", "").replace(".", "").strip())
+    filas.append({
+        "nombre": caja.h2.get_text(strip=True),
+        "precio": precio,
+        "url": urljoin("https://tienda.example", caja.a["href"]),
+    })
+
+for fila in filas:
+    print(fila)
+```
+
+El punto es separador de miles en este ejemplo: por eso se elimina antes de convertir. En una página con otro formato, esa limpieza sería incorrecta. `urljoin` convierte la ruta relativa en una dirección completa. Un precio ausente queda como `None`, no como 0, que significaría "gratis".
+
+### 5. Paso 3: validar lo extraído
+
+```python
+import pandas as pd
+
+tabla = pd.DataFrame(filas)
+print(tabla[["nombre", "precio"]])
+assert len(tabla) == 3, "cambió la estructura de la página"
+print("sin precio:", tabla["precio"].isna().sum())   # 1
+```
+
+Un scraper se puede romper en silencio cuando el sitio cambia una clase: devuelve cero filas, sin error. Comprobá cantidades y faltantes. En la tabla, pandas muestra los precios como decimales y el faltante como `NaN`.
+
+### 6. Paso 4: respetar robots.txt y el ritmo
+
+`urllib.robotparser`, de la biblioteca estándar, interpreta las reglas. Acá se las damos como texto:
+
+```python
+from urllib.robotparser import RobotFileParser
+
+reglas = RobotFileParser()
+reglas.parse("""
+User-agent: *
+Disallow: /privado/
+Crawl-delay: 2
+""".splitlines())
+
+for ruta in ["/p/mate", "/privado/clientes"]:
+    print(ruta, reglas.can_fetch("curso-bot", "https://tienda.example" + ruta))
+print("pausa:", reglas.crawl_delay("curso-bot"))
+```
+
+La primera ruta está permitida, la segunda no, y se piden 2 segundos entre visitas. Contra un sitio real, la descarga tendría esta forma:
+
+```text
+import time, requests
+for url in urls:
+    r = requests.get(url, headers={"User-Agent": "mi-bot (contacto)"}, timeout=10)
+    r.raise_for_status()
+    procesar(r.text)
+    time.sleep(2)
+```
+
+Que `robots.txt` permita una ruta no te autoriza a todo: revisá los términos de uso, los derechos sobre el contenido y si hay datos personales.
+
+### 7. Diagnóstico, uso y puente
+
+- **`AttributeError: 'NoneType' object...`:** el elemento no existe; comprobá antes de usarlo.
+- **El navegador muestra datos que no están en `r.text`:** probablemente los carga JavaScript.
+- **Cero resultados:** guardá el HTML recibido y miralo; quizá sea una página de bloqueo.
+- **Acentos rotos:** revisá la codificación.
+
+Antes de escribir un scraper, mirá en la pestaña "Network" del navegador si la página pide sus datos como JSON: leer ese JSON suele ser más estable que depender del diseño, siempre que los términos lo permitan. El orden de preferencia es: descarga oficial, API, y recién entonces scraping. En la **clase 049** vas a hacer muchos pedidos sin esperarlos de a uno, siempre con un límite.
+
+### Practicá antes de los ejercicios
+
+1. ¿Qué devuelve `sopa.select("table")` en el ejemplo?
+2. ¿Cómo obtenés la dirección del primer enlace?
+3. ¿Por qué conviene recorrer contenedor por contenedor?
+4. Tu scraper devuelve 0 filas sin errores. ¿Qué mirás?
+
+**Respuestas**
+
+1. Una lista vacía; `find` devolvería `None`.
+2. Con `sopa.find("a")["href"]`, que da `/p/mate`.
+3. Para que cada dato quede con su producto aunque falte alguno.
+4. El HTML realmente recibido, el código de estado y si cambiaron las clases.
+
+### Ideas para llevarte
+
+- El HTML es un árbol: ubicá el contenedor y buscá adentro.
+- Los faltantes son normales y hay que manejarlos.
+- Validá cantidades: los cambios del sitio no avisan.
+- Que algo se pueda descargar no significa que se pueda usar.
+
 ## 📖 Definiciones y características
 
 **Web scraping**
@@ -46,7 +204,7 @@ Al finalizar la clase, el alumno podrá:
 : Representación en árbol del HTML. Cada tag es un nodo; tiene padre, hermanos, hijos. BeautifulSoup navega este árbol con `.parent`, `.next_sibling`, `.find_all`, etc.
 
 **`robots.txt`**
-: Archivo en raíz del dominio (`/robots.txt`) que declara qué paths pueden crawlear los bots. Estándar de facto; respetarlo es **legalmente** importante (variable por jurisdicción) y **éticamente** siempre.
+: Archivo en raíz del dominio (`/robots.txt`) que declara qué paths pueden crawlear los bots. Estandarizado en la RFC 9309 (`Crawl-delay` es una extensión no incluida); respetarlo es **legalmente** importante (variable por jurisdicción) y **éticamente** siempre.
 
 **JS rendering**
 : Páginas SPA (React, Vue) cargan contenido vía JavaScript tras el HTML inicial. `requests` solo trae el HTML inicial — JS no se ejecuta. **Solución**: Playwright o Selenium (navegador headless).

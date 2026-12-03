@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="232" viewBox="0 0 720 232">
+<title>ROW_NUMBER, RANK y DENSE_RANK</title>
+<rect x="0.0" y="0.0" width="720.0" height="232.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres formas de numerar con un empate</text>
+<rect x="100.0" y="48.0" width="100.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="150.0" y="66.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">valor</text>
+<rect x="200.0" y="48.0" width="140.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="270.0" y="66.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ROW_NUMBER</text>
+<rect x="340.0" y="48.0" width="140.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="410.0" y="66.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">RANK</text>
+<rect x="480.0" y="48.0" width="140.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="550.0" y="66.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">DENSE_RANK</text>
+<rect x="100.0" y="76.0" width="100.0" height="28.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="150.0" y="94.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">10</text>
+<rect x="200.0" y="76.0" width="140.0" height="28.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="270.0" y="94.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="340.0" y="76.0" width="140.0" height="28.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="410.0" y="94.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="480.0" y="76.0" width="140.0" height="28.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="550.0" y="94.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="100.0" y="104.0" width="100.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="150.0" y="122.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="200.0" y="104.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="270.0" y="122.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="340.0" y="104.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="410.0" y="122.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="480.0" y="104.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="550.0" y="122.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="100.0" y="132.0" width="100.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="150.0" y="150.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="200.0" y="132.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="270.0" y="150.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="340.0" y="132.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="410.0" y="150.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="480.0" y="132.0" width="140.0" height="28.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="550.0" y="150.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="100.0" y="160.0" width="100.0" height="28.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="150.0" y="178.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">30</text>
+<rect x="200.0" y="160.0" width="140.0" height="28.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="270.0" y="178.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="340.0" y="160.0" width="140.0" height="28.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="410.0" y="178.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="480.0" y="160.0" width="140.0" height="28.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="550.0" y="178.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<text x="360.0" y="214.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">ROW_NUMBER nunca repite; RANK repite y salta; DENSE_RANK repite sin saltar.</text>
+</svg>

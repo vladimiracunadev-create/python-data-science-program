@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245">
+<title>Lista y generador</title>
+<rect x="0.0" y="0.0" width="720.0" height="245.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Lista y generador</text>
+<text x="20.0" y="62.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Lista: todos los valores existen a la vez</text>
+<rect x="20.0" y="72.0" width="208.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="124.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">4</text>
+<text x="124.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">guardado</text>
+<rect x="256.0" y="72.0" width="208.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">16</text>
+<text x="360.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">guardado</text>
+<rect x="492.0" y="72.0" width="208.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="596.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">36</text>
+<text x="596.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">guardado</text>
+<text x="20.0" y="162.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Generador: un valor por pedido</text>
+<rect x="20.0" y="172.0" width="208.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="124.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">4</text>
+<text x="124.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ya entregado</text>
+<rect x="256.0" y="172.0" width="208.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="360.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">16</text>
+<text x="360.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">se entrega ahora</text>
+<rect x="492.0" y="172.0" width="208.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="596.0" y="195.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">36</text>
+<text x="596.0" y="214.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">sin calcular</text>
+</svg>

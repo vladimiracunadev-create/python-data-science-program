@@ -1,6 +1,6 @@
 # Clase 011 — pathlib, lectura y escritura de archivos
 
-> Parte: **0 — Prerrequisitos** · Fuente: *Python Tutorial* cap. 10 · `pathlib` docs · *Effective Python* (Slatkin) ítem 38.
+> Parte: **0 — Prerrequisitos** · Fuente: *Python Tutorial* cap. 10 · `pathlib` docs.
 > ⏱️ Duración estimada: **60 min**.
 > 🎚️ **Nivel:** Básico
 
@@ -36,7 +36,160 @@ Al finalizar la clase, el alumno podrá:
 
 El tema moderno que vivía como complemento dentro de esta clase ahora tiene clase propia dedicada:
 
-- 👉 [Clase 032b — Parquet, Arrow, PyArrow, DuckDB](../034-parquet-arrow-pyarrow-duckdb/README.md)
+- 👉 [Clase 034 — Parquet, Arrow, PyArrow, DuckDB](../034-parquet-arrow-pyarrow-duckdb/README.md)
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Ruta | La dirección de un archivo o carpeta. |
+| Directorio de trabajo (cwd) | La carpeta desde la que está corriendo el programa. |
+| Ruta relativa | Una dirección que se interpreta desde el cwd. |
+| Ruta absoluta | Una dirección completa, que no depende del cwd. |
+| Codificación | La regla para convertir texto en bytes; usá `utf-8`. |
+
+**Recorrido de la lección:** el problema → partes de una ruta → leer y escribir → buscar archivos → rutas relativas → diagnóstico y práctica.
+
+### 1. El problema
+
+Tu script funciona en tu computadora y falla en la de otra persona: la ruta tenía `C:\Users\tu_nombre`, usaba barras de Windows o suponía que lo ejecutabas desde cierta carpeta. `pathlib` representa una ruta como un **objeto**, no como un texto que vas pegando.
+
+Una ruta es como una dirección postal: país, ciudad, calle, número. Con un texto suelto tenés que cortar y pegar caracteres; con `Path` le preguntás directamente por cada parte.
+
+### 2. Anatomía de una ruta
+
+![Partes de una ruta: parent, name, stem y suffix](img/anatomia-ruta.svg)
+
+```python
+from pathlib import Path
+
+ruta = Path("datos") / "2026" / "ventas.csv"   # / une partes, no divide
+
+print(ruta.as_posix())          # datos/2026/ventas.csv
+print(ruta.parent.as_posix())   # datos/2026
+print(ruta.name)                # ventas.csv
+print(ruta.stem, ruta.suffix)   # ventas .csv
+print(ruta.with_suffix(".parquet").name)   # ventas.parquet
+```
+
+Crear un `Path` **no crea nada en disco**. Es solo una dirección. `with_suffix` tampoco convierte el archivo: arma otra dirección.
+
+### 3. Escribir y leer
+
+Para no tocar tus archivos, los ejemplos usan una carpeta temporal.
+
+```python
+import tempfile
+
+temporal = tempfile.TemporaryDirectory()
+base = Path(temporal.name)
+
+crudos = base / "datos" / "crudos"
+crudos.mkdir(parents=True, exist_ok=True)   # crea también las carpetas padre
+
+enero = crudos / "enero.csv"
+enero.write_text("producto,monto\nté,30\ncafé,80\n", encoding="utf-8")
+
+lineas = enero.read_text(encoding="utf-8").splitlines()
+total = sum(int(linea.split(",")[1]) for linea in lineas[1:])
+print(enero.exists(), len(lineas), total)   # True 3 110
+```
+
+A mano: hay una línea de encabezado y dos de datos; `30 + 80 = 110`. El `split(",")` alcanza para este ejemplo, pero un CSV real puede tener comas dentro de un campo: usá el módulo `csv` o pandas.
+
+`write_text` **reemplaza** el contenido. Para agregar al final, abrí en modo `"a"`.
+
+```python
+with enero.open("a", encoding="utf-8") as archivo:
+    archivo.write("mate,50\n")
+
+print(len(enero.read_text(encoding="utf-8").splitlines()))   # 4
+```
+
+### 4. Buscar archivos
+
+`glob("*.csv")` mira un nivel; `rglob("*.csv")` baja por todo el árbol.
+
+![Diferencia entre glob, que mira un nivel, y rglob, que recorre todo el árbol](img/glob-rglob.svg)
+
+```python
+datos = base / "datos"
+(datos / "resumen.csv").write_text("a\n", encoding="utf-8")
+(datos / "notas.txt").write_text("hola\n", encoding="utf-8")
+
+print(sorted(p.name for p in datos.glob("*.csv")))     # ['resumen.csv']
+print(sorted(p.name for p in datos.rglob("*.csv")))    # ['enero.csv', 'resumen.csv']
+
+for p in sorted(datos.rglob("*")):
+    if p.is_file():
+        print(p.relative_to(base).as_posix(), p.suffix)
+```
+
+Ordená con `sorted`: el orden en que el sistema entrega los archivos no está garantizado. Si concatenás meses en un orden distinto según la máquina, tus resultados dejan de ser reproducibles.
+
+### 5. Relativo ¿a qué?
+
+Una ruta como `Path("datos.csv")` se resuelve contra el **cwd**, que depende de desde dónde lanzaste el programa, no de dónde está el archivo `.py`.
+
+```python
+relativa = Path("datos.csv")
+print(relativa.is_absolute())             # False
+print(relativa.resolve().is_absolute())   # True: se completó con el cwd
+```
+
+En un script, para un recurso que vive a su lado:
+
+```text
+AQUI = Path(__file__).resolve().parent
+datos = AQUI / "datos.csv"
+```
+
+En un notebook `__file__` normalmente no existe. Ahí conviene definir una carpeta base explícita al principio y construir todo desde ella.
+
+Al terminar, la carpeta temporal se elimina:
+
+```python
+temporal.cleanup()
+print(base.exists())   # False
+```
+
+Cuidado con los borrados: `unlink` elimina un archivo y `shutil.rmtree` un árbol completo, sin pasar por la papelera. Antes de borrar, imprimí qué vas a borrar.
+
+### 6. Diagnóstico, cuándo usarlo y qué sigue
+
+- **`FileNotFoundError`:** imprimí `Path.cwd()` y `ruta.resolve()`. Es frecuente estar mirando otra carpeta.
+- **Acentos rotos al leer:** la codificación no coincide. Declarala siempre.
+- **`glob` devuelve vacío:** revisá la carpeta, las mayúsculas de la extensión y si necesitabas `rglob`.
+- **Usá `Path`** para las rutas locales. Para el contenido, usá la herramienta del formato: `csv`, `json`, pandas.
+- **Archivos enormes:** `read_text` carga todo en memoria; recorrelos línea por línea.
+
+En la **clase 012** vas a escribir un archivo de registro, y `Path` te va a servir para decidir dónde guardarlo.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. ¿Cuál es el `stem` de `informe.final.pdf`?
+2. ¿`base.glob("*.csv")` habría encontrado `enero.csv`?
+3. ¿Qué pasa si llamás dos veces a `write_text` sobre el mismo archivo?
+4. ¿Para qué sirve `exist_ok=True`?
+
+**Respuestas**
+
+1. `informe.final`: solo se separa el último sufijo.
+2. No: está dos niveles más abajo.
+3. Queda únicamente el segundo contenido.
+4. Para que `mkdir` no falle si la carpeta ya existe.
+
+### Ideas para llevarte
+
+- Un `Path` es una dirección, exista o no el archivo.
+- Uní partes con `/`, sin pegar textos.
+- Declará `encoding="utf-8"`.
+- `glob("*")` mira un nivel; `rglob`, todos.
+- Una ruta relativa depende del cwd.
 
 ## 📖 Definiciones y características
 
@@ -118,7 +271,6 @@ Regla práctica: **CSV solo para intercambio con no-técnicos** (alguien lo va a
 
 - [`pathlib` docs](https://docs.python.org/3.12/library/pathlib.html)
 - [PEP 428 — Object-oriented filesystem paths](https://peps.python.org/pep-0428/)
-- Slatkin, *Effective Python* 2e — ítem 38 *Use Pathlib instead of os.path*.
 - [Apache Arrow / Parquet](https://arrow.apache.org/docs/python/parquet.html)
 
 ## 📥 Material descargable

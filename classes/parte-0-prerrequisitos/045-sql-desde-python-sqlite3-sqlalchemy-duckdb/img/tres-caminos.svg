@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="266" viewBox="0 0 720 266">
+<title>sqlite3, SQLAlchemy y DuckDB</title>
+<rect x="0.0" y="0.0" width="720.0" height="266.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres caminos desde Python</text>
+<rect x="290.0" y="46.0" width="140.0" height="34.0" fill="#f6f8fa" stroke="#1f2328"/>
+<text x="360.0" y="67.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">tu código</text>
+<line x1="360.0" y1="80.0" x2="130.0" y2="124.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="137.7,126.1 130.0,124.0 136.4,119.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="30.0" y="126.0" width="200.0" height="36.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="130.0" y="148.9" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">sqlite3</text>
+<line x1="130.0" y1="162.0" x2="130.0" y2="190.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="133.5,182.8 130.0,190.0 126.5,182.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="30.0" y="192.0" width="200.0" height="34.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="130.0" y="213.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">archivo o :memory:</text>
+<text x="130.0" y="248.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">pruebas y scripts</text>
+<line x1="360.0" y1="80.0" x2="360.0" y2="124.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,116.8 360.0,124.0 356.5,116.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="260.0" y="126.0" width="200.0" height="36.0" fill="#dcf5ee" stroke="#0f766e"/>
+<text x="360.0" y="148.9" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">SQLAlchemy</text>
+<line x1="360.0" y1="162.0" x2="360.0" y2="190.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="363.5,182.8 360.0,190.0 356.5,182.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="260.0" y="192.0" width="200.0" height="34.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="360.0" y="213.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">motor según la URL</text>
+<text x="360.0" y="248.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">aplicaciones</text>
+<line x1="360.0" y1="80.0" x2="590.0" y2="124.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="583.6,119.2 590.0,124.0 582.3,126.1" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="490.0" y="126.0" width="200.0" height="36.0" fill="#fff1e0" stroke="#d9730d"/>
+<text x="590.0" y="148.9" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">DuckDB</text>
+<line x1="590.0" y1="162.0" x2="590.0" y2="190.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="593.5,182.8 590.0,190.0 586.5,182.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="490.0" y="192.0" width="200.0" height="34.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="590.0" y="213.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">DataFrames, CSV, Parquet</text>
+<text x="590.0" y="248.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">análisis</text>
+</svg>

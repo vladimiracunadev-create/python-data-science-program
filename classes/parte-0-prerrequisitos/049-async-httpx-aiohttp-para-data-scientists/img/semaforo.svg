@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="274" viewBox="0 0 720 274">
+<title>Concurrencia limitada por semáforo</title>
+<rect x="0.0" y="0.0" width="720.0" height="274.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">20 pedidos de 0.05 s con Semaphore(5)</text>
+<text x="105.0" y="56.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">tanda 1</text>
+<rect x="40.0" y="68.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="105.0" y="83.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 0</text>
+<rect x="40.0" y="96.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="105.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 1</text>
+<rect x="40.0" y="124.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="105.0" y="139.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 2</text>
+<rect x="40.0" y="152.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="105.0" y="167.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 3</text>
+<rect x="40.0" y="180.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="105.0" y="195.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 4</text>
+<text x="105.0" y="228.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.00 a 0.05 s</text>
+<text x="275.0" y="56.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">tanda 2</text>
+<rect x="210.0" y="68.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="275.0" y="83.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 5</text>
+<rect x="210.0" y="96.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="275.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 6</text>
+<rect x="210.0" y="124.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="275.0" y="139.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 7</text>
+<rect x="210.0" y="152.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="275.0" y="167.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 8</text>
+<rect x="210.0" y="180.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="275.0" y="195.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 9</text>
+<text x="275.0" y="228.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.05 a 0.10 s</text>
+<text x="445.0" y="56.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">tanda 3</text>
+<rect x="380.0" y="68.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="445.0" y="83.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 10</text>
+<rect x="380.0" y="96.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="445.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 11</text>
+<rect x="380.0" y="124.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="445.0" y="139.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 12</text>
+<rect x="380.0" y="152.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="445.0" y="167.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 13</text>
+<rect x="380.0" y="180.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="445.0" y="195.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 14</text>
+<text x="445.0" y="228.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.10 a 0.15 s</text>
+<text x="615.0" y="56.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">tanda 4</text>
+<rect x="550.0" y="68.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="615.0" y="83.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 15</text>
+<rect x="550.0" y="96.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="615.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 16</text>
+<rect x="550.0" y="124.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="615.0" y="139.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 17</text>
+<rect x="550.0" y="152.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="615.0" y="167.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 18</text>
+<rect x="550.0" y="180.0" width="130.0" height="22.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="615.0" y="195.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido 19</text>
+<text x="615.0" y="228.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0.15 a 0.20 s</text>
+<text x="360.0" y="256.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Nunca hay más de 5 en curso. Total ideal: 0.20 s, contra 1 s en serie.</text>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245">
+<title>Cinco gráficos, cinco preguntas</title>
+<rect x="0.0" y="0.0" width="720.0" height="245.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cinco gráficos, cinco preguntas</text>
+<rect x="12.0" y="45.0" width="132.0" height="160.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="78.0" y="66.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Línea</text>
+<text x="78.0" y="224.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">¿cómo cambia?</text>
+<line x1="26.0" y1="190.0" x2="132.0" y2="190.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="28.0,160.7 40.0,183.9 52.0,154.1 64.0,152.0 76.0,142.2 88.0,131.5 100.0,135.1 112.0,113.6 124.0,109.1" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<rect x="152.0" y="45.0" width="132.0" height="160.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="218.0" y="66.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Dispersión</text>
+<text x="218.0" y="224.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">¿se relacionan?</text>
+<line x1="166.0" y1="190.0" x2="272.0" y2="190.0" stroke="#57606a" stroke-width="1.0"/>
+<circle cx="178.2" cy="179.8" r="2.5" fill="#0969da"/>
+<circle cx="192.7" cy="162.2" r="2.5" fill="#0969da"/>
+<circle cx="246.9" cy="104.8" r="2.5" fill="#0969da"/>
+<circle cx="225.9" cy="125.9" r="2.5" fill="#0969da"/>
+<circle cx="179.0" cy="171.3" r="2.5" fill="#0969da"/>
+<circle cx="211.6" cy="137.8" r="2.5" fill="#0969da"/>
+<circle cx="216.0" cy="161.9" r="2.5" fill="#0969da"/>
+<circle cx="185.3" cy="158.3" r="2.5" fill="#0969da"/>
+<circle cx="240.5" cy="125.2" r="2.5" fill="#0969da"/>
+<circle cx="180.9" cy="183.7" r="2.5" fill="#0969da"/>
+<circle cx="207.6" cy="144.5" r="2.5" fill="#0969da"/>
+<circle cx="219.6" cy="130.5" r="2.5" fill="#0969da"/>
+<circle cx="211.3" cy="147.0" r="2.5" fill="#0969da"/>
+<circle cx="226.3" cy="138.7" r="2.5" fill="#0969da"/>
+<circle cx="240.8" cy="117.1" r="2.5" fill="#0969da"/>
+<circle cx="261.8" cy="99.1" r="2.5" fill="#0969da"/>
+<circle cx="197.3" cy="144.6" r="2.5" fill="#0969da"/>
+<circle cx="232.3" cy="118.9" r="2.5" fill="#0969da"/>
+<circle cx="236.8" cy="119.3" r="2.5" fill="#0969da"/>
+<circle cx="198.1" cy="146.2" r="2.5" fill="#0969da"/>
+<circle cx="170.1" cy="181.5" r="2.5" fill="#0969da"/>
+<circle cx="263.5" cy="104.7" r="2.5" fill="#0969da"/>
+<circle cx="198.6" cy="150.0" r="2.5" fill="#0969da"/>
+<circle cx="200.1" cy="148.7" r="2.5" fill="#0969da"/>
+<circle cx="255.6" cy="105.9" r="2.5" fill="#0969da"/>
+<circle cx="226.2" cy="136.5" r="2.5" fill="#0969da"/>
+<circle cx="215.2" cy="138.1" r="2.5" fill="#0969da"/>
+<circle cx="244.2" cy="134.2" r="2.5" fill="#0969da"/>
+<circle cx="172.9" cy="171.9" r="2.5" fill="#0969da"/>
+<circle cx="237.9" cy="116.0" r="2.5" fill="#0969da"/>
+<rect x="292.0" y="45.0" width="132.0" height="160.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="358.0" y="66.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Barras</text>
+<text x="358.0" y="224.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">¿quién tiene más?</text>
+<line x1="306.0" y1="190.0" x2="412.0" y2="190.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="314.0" y="95.0" width="24.0" height="95.0" fill="#0969da" stroke="none"/>
+<rect x="348.0" y="135.0" width="24.0" height="55.0" fill="#0969da" stroke="none"/>
+<rect x="382.0" y="115.0" width="24.0" height="75.0" fill="#0969da" stroke="none"/>
+<rect x="432.0" y="45.0" width="132.0" height="160.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="498.0" y="66.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Histograma</text>
+<text x="498.0" y="224.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">¿qué forma?</text>
+<line x1="446.0" y1="190.0" x2="552.0" y2="190.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="450.0" y="181.9" width="11.5" height="8.1" fill="#0969da" stroke="none"/>
+<rect x="462.5" y="172.8" width="11.5" height="17.2" fill="#0969da" stroke="none"/>
+<rect x="475.0" y="131.4" width="11.5" height="58.6" fill="#0969da" stroke="none"/>
+<rect x="487.5" y="90.0" width="11.5" height="100.0" fill="#0969da" stroke="none"/>
+<rect x="500.0" y="121.3" width="11.5" height="68.7" fill="#0969da" stroke="none"/>
+<rect x="512.5" y="152.6" width="11.5" height="37.4" fill="#0969da" stroke="none"/>
+<rect x="525.0" y="177.9" width="11.5" height="12.1" fill="#0969da" stroke="none"/>
+<rect x="537.5" y="189.0" width="11.5" height="1.0" fill="#0969da" stroke="none"/>
+<rect x="572.0" y="45.0" width="132.0" height="160.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="638.0" y="66.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Boxplot</text>
+<text x="638.0" y="224.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">¿cómo difieren?</text>
+<line x1="586.0" y1="190.0" x2="692.0" y2="190.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="612.0" y1="102.0" x2="612.0" y2="168.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="597.0" y="120.0" width="30.0" height="34.0" fill="#ddf4ff" stroke="#0969da"/>
+<line x1="597.0" y1="140.0" x2="627.0" y2="140.0" stroke="#d9730d" stroke-width="2.5"/>
+<line x1="664.0" y1="77.0" x2="664.0" y2="163.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="649.0" y="95.0" width="30.0" height="54.0" fill="#ddf4ff" stroke="#0969da"/>
+<line x1="649.0" y1="125.0" x2="679.0" y2="125.0" stroke="#d9730d" stroke-width="2.5"/>
+</svg>

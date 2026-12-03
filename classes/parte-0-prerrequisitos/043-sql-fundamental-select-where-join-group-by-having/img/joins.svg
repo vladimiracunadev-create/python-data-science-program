@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+<title>INNER JOIN frente a LEFT JOIN</title>
+<rect x="0.0" y="0.0" width="720.0" height="300.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">INNER JOIN y LEFT JOIN sobre los mismos datos</text>
+<text x="190.0" y="56.0" font-family="Arial" font-size="14" fill="#0969da" text-anchor="middle" font-weight="bold">INNER JOIN: 6 filas</text>
+<rect x="80.0" y="68.0" width="110.0" height="24.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="135.0" y="84.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">nombre</text>
+<rect x="190.0" y="68.0" width="110.0" height="24.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="245.0" y="84.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">monto</text>
+<rect x="80.0" y="92.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="135.0" y="108.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Ana</text>
+<rect x="190.0" y="92.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="245.0" y="108.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">120</text>
+<rect x="80.0" y="116.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="135.0" y="132.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Ana</text>
+<rect x="190.0" y="116.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="245.0" y="132.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">80</text>
+<rect x="80.0" y="140.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="135.0" y="156.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Beto</text>
+<rect x="190.0" y="140.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="245.0" y="156.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">50</text>
+<rect x="80.0" y="164.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="135.0" y="180.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="190.0" y="164.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="245.0" y="180.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">200</text>
+<rect x="80.0" y="188.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="135.0" y="204.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="190.0" y="188.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="245.0" y="204.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">40</text>
+<rect x="80.0" y="212.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="135.0" y="228.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="190.0" y="212.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="245.0" y="228.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">60</text>
+<text x="530.0" y="56.0" font-family="Arial" font-size="14" fill="#0f766e" text-anchor="middle" font-weight="bold">LEFT JOIN: 7 filas</text>
+<rect x="420.0" y="68.0" width="110.0" height="24.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="475.0" y="84.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">nombre</text>
+<rect x="530.0" y="68.0" width="110.0" height="24.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="585.0" y="84.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">monto</text>
+<rect x="420.0" y="92.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="108.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Ana</text>
+<rect x="530.0" y="92.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="108.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">120</text>
+<rect x="420.0" y="116.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="132.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Ana</text>
+<rect x="530.0" y="116.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="132.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">80</text>
+<rect x="420.0" y="140.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="156.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Beto</text>
+<rect x="530.0" y="140.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="156.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">50</text>
+<rect x="420.0" y="164.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="180.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="530.0" y="164.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="180.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">200</text>
+<rect x="420.0" y="188.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="204.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="530.0" y="188.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="204.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">40</text>
+<rect x="420.0" y="212.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="228.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Caro</text>
+<rect x="530.0" y="212.0" width="110.0" height="24.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="228.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">60</text>
+<rect x="420.0" y="236.0" width="110.0" height="24.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="475.0" y="252.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Dani</text>
+<rect x="530.0" y="236.0" width="110.0" height="24.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="585.0" y="252.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">NULL</text>
+<text x="360.0" y="282.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Dani no tiene órdenes: solo el LEFT JOIN lo conserva, con NULL.</text>
+</svg>

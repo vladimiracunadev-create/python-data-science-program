@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="198" viewBox="0 0 720 198">
+<title>Desborde en int8</title>
+<rect x="0.0" y="0.0" width="720.0" height="198.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Desborde en int8</text>
+<line x1="60.0" y1="130.0" x2="660.0" y2="130.0" stroke="#57606a" stroke-width="2"/>
+<line x1="60.0" y1="123.0" x2="60.0" y2="137.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="60.0" y="155.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">-128</text>
+<line x1="361.2" y1="123.0" x2="361.2" y2="137.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="361.2" y="155.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+<line x1="660.0" y1="123.0" x2="660.0" y2="137.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="660.0" y="155.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">127</text>
+<circle cx="596.5" cy="130.0" r="6" fill="#0969da"/>
+<text x="596.5" y="112.0" font-family="Arial" font-size="12" fill="#0969da" text-anchor="middle">inicio: 100</text>
+<circle cx="229.4" cy="130.0" r="6" fill="#c93c37"/>
+<text x="229.4" y="112.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="middle">resultado: -56</text>
+<line x1="596.5" y1="80.0" x2="660.0" y2="80.0" stroke="#d9730d" stroke-width="2"/>
+<line x1="60.0" y1="80.0" x2="229.4" y2="80.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="222.2,76.5 229.4,80.0 222.2,83.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="610.0" y="68.0" font-family="Arial" font-size="12" fill="#d9730d" text-anchor="middle">sube hasta 127</text>
+<text x="150.0" y="68.0" font-family="Arial" font-size="12" fill="#d9730d" text-anchor="middle">sigue desde -128</text>
+<text x="360.0" y="182.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">int8: 100 + 100 = -56, porque 200 - 256 = -56.</text>
+</svg>

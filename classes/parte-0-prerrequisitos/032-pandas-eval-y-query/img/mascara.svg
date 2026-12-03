@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="246" viewBox="0 0 720 246">
+<title>Máscara booleana de una consulta</title>
+<rect x="0.0" y="0.0" width="720.0" height="246.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">La condición se evalúa fila por fila</text>
+<rect x="70.0" y="48.0" width="100.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="120.0" y="65.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">precio</text>
+<rect x="170.0" y="48.0" width="110.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="225.0" y="65.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">categoria</text>
+<rect x="280.0" y="48.0" width="130.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="345.0" y="65.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">precio &gt; 100</text>
+<rect x="410.0" y="48.0" width="150.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="485.0" y="65.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">categoria == "A"</text>
+<rect x="560.0" y="48.0" width="90.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="605.0" y="65.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">and</text>
+<rect x="70.0" y="74.0" width="100.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="120.0" y="91.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">50</text>
+<rect x="170.0" y="74.0" width="110.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="225.0" y="91.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="280.0" y="74.0" width="130.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="345.0" y="91.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="410.0" y="74.0" width="150.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="485.0" y="91.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="560.0" y="74.0" width="90.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="605.0" y="91.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="70.0" y="100.0" width="100.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="120.0" y="117.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">120</text>
+<rect x="170.0" y="100.0" width="110.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="225.0" y="117.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="280.0" y="100.0" width="130.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="345.0" y="117.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="410.0" y="100.0" width="150.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="485.0" y="117.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="560.0" y="100.0" width="90.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="605.0" y="117.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="70.0" y="126.0" width="100.0" height="26.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="120.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">200</text>
+<rect x="170.0" y="126.0" width="110.0" height="26.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="225.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="280.0" y="126.0" width="130.0" height="26.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="345.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="410.0" y="126.0" width="150.0" height="26.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="485.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="560.0" y="126.0" width="90.0" height="26.0" fill="#dcf5ee" stroke="#d0d7de"/>
+<text x="605.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="70.0" y="152.0" width="100.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="120.0" y="169.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">80</text>
+<rect x="170.0" y="152.0" width="110.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="225.0" y="169.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="280.0" y="152.0" width="130.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="345.0" y="169.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="410.0" y="152.0" width="150.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="485.0" y="169.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="560.0" y="152.0" width="90.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="605.0" y="169.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="70.0" y="178.0" width="100.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="120.0" y="195.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">150</text>
+<rect x="170.0" y="178.0" width="110.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="225.0" y="195.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="280.0" y="178.0" width="130.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="345.0" y="195.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="410.0" y="178.0" width="150.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="485.0" y="195.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="560.0" y="178.0" width="90.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="605.0" y="195.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">False</text>
+<text x="360.0" y="228.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Solo se conserva la fila donde las dos condiciones son verdaderas.</text>
+</svg>

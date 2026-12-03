@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="296" viewBox="0 0 720 296">
+<title>Árbol HTML de tres productos</title>
+<rect x="0.0" y="0.0" width="720.0" height="296.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El HTML del ejemplo como árbol</text>
+<rect x="310.0" y="44.0" width="100.0" height="28.0" fill="#f6f8fa" stroke="#1f2328"/>
+<text x="360.0" y="62.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">body</text>
+<line x1="360.0" y1="72.0" x2="125.0" y2="108.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="20.0" y="108.0" width="210.0" height="28.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="125.0" y="126.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">div.producto</text>
+<line x1="35.0" y1="136.0" x2="35.0" y2="232.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="35.0" y1="162.0" x2="55.0" y2="162.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="55.0" y="148.0" width="175.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="142.5" y="166.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">h2: Mate</text>
+<line x1="35.0" y1="198.0" x2="55.0" y2="198.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="55.0" y="184.0" width="175.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="142.5" y="202.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">span.precio</text>
+<line x1="35.0" y1="234.0" x2="55.0" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="55.0" y="220.0" width="175.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="142.5" y="238.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a  href</text>
+<line x1="360.0" y1="72.0" x2="360.0" y2="108.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="255.0" y="108.0" width="210.0" height="28.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="360.0" y="126.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">div.producto</text>
+<line x1="270.0" y1="136.0" x2="270.0" y2="232.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="270.0" y1="162.0" x2="290.0" y2="162.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="290.0" y="148.0" width="175.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="377.5" y="166.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">h2: Termo</text>
+<line x1="270.0" y1="198.0" x2="290.0" y2="198.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="290.0" y="184.0" width="175.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="377.5" y="202.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">span.precio</text>
+<line x1="270.0" y1="234.0" x2="290.0" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="290.0" y="220.0" width="175.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="377.5" y="238.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a  href</text>
+<line x1="360.0" y1="72.0" x2="595.0" y2="108.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="490.0" y="108.0" width="210.0" height="28.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="595.0" y="126.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">div.producto</text>
+<line x1="505.0" y1="136.0" x2="505.0" y2="232.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="505.0" y1="162.0" x2="525.0" y2="162.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="525.0" y="148.0" width="175.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="612.5" y="166.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">h2: Bombilla</text>
+<line x1="505.0" y1="198.0" x2="525.0" y2="198.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="525.0" y="184.0" width="175.0" height="28.0" fill="#fff1e0" stroke="#d9730d"/>
+<text x="612.5" y="202.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">(sin precio)</text>
+<line x1="505.0" y1="234.0" x2="525.0" y2="234.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="525.0" y="220.0" width="175.0" height="28.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="612.5" y="238.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a  href</text>
+<text x="360.0" y="278.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Se recorre cada div y se busca adentro: así no se mezclan los datos.</text>
+</svg>

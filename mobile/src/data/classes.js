@@ -148,6 +148,38 @@ export const CLASSES = [
         "schema": "bash · 4 líneas",
         "language": "bash",
         "code": "python -m venv .venv\nsource .venv/bin/activate    # o .venv\\Scripts\\activate en Windows\npip install -r requirements.txt\npython verify.py"
+      },
+      {
+        "id": "parte-0-prerrequisitos/001-instalacion-de-python-3-12-y-entornos-virtuales-venv-uv-conda-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 11 líneas",
+        "language": "text",
+        "code": "# Windows (PowerShell)\npy -3.12 -m venv .venv\n.venv\\Scripts\\Activate.ps1\npython -m pip install numpy pandas\ndeactivate\n\n# macOS / Linux\npython3.12 -m venv .venv\nsource .venv/bin/activate\npython -m pip install numpy pandas\ndeactivate"
+      },
+      {
+        "id": "parte-0-prerrequisitos/001-instalacion-de-python-3-12-y-entornos-virtuales-venv-uv-conda-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import sys\n\nprint(sys.version_info[:2])          # versión mayor y menor\nprint(sys.executable)                # qué archivo está ejecutando este código\nen_entorno = sys.prefix != sys.base_prefix\nprint(\"¿dentro de un venv?\", en_entorno)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/001-instalacion-de-python-3-12-y-entornos-virtuales-venv-uv-conda-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "import tempfile\nimport venv\nfrom pathlib import Path\n\nwith tempfile.TemporaryDirectory() as carpeta:\n    destino = Path(carpeta) / \".venv\"\n    venv.create(destino, with_pip=False)        # solo la estructura\n    config = (destino / \"pyvenv.cfg\").read_text(encoding=\"utf-8\")\n    ejecutables = \"Scripts\" if sys.platform == \"win32\" else \"bin\"\n    print((destino / \"pyvenv.cfg\").exists())    # True\n    print((destino / ejecutables).is_dir())     # True\n    print(config.splitlines()[0].split(\"=\")[0].strip())   # home"
+      },
+      {
+        "id": "parte-0-prerrequisitos/001-instalacion-de-python-3-12-y-entornos-virtuales-venv-uv-conda-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "print(\"3.9\" > \"3.12\")                # True: compara \"9\" contra \"1\"\nprint((3, 9) > (3, 12))              # False: compara números"
       }
     ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/001-instalacion-de-python-3-12-y-entornos-virtuales-venv-uv-conda/notebook.ipynb"
@@ -167,7 +199,7 @@ export const CLASSES = [
       "Usar magics esenciales: %timeit, %%time, %run, %load, %matplotlib inline, %debug, %who, %xmode.",
       "Conectar un kernel específico a un notebook (ipykernel install --user --name <env>) sin pelearse con el venv equivocado.",
       "Debuggear una excepción con %debug y pdb (n, s, c, q, p, l).",
-      "Profilar código lento con %timeit (microbenchmark) y %prun (line profiler) para decidir dónde optimizar."
+      "Profilar código lento con %timeit (microbenchmark) y %prun (perfil por función; para líneas, %lprun) para decidir dónde optimizar."
     ],
     "topics": [
       "Kernel ↔ frontend ↔ servidor",
@@ -186,9 +218,42 @@ export const CLASSES = [
       "Registra tu kernel. Desde un venv recién creado: python -m ipykernel install --user --name ds-lab-001 --display-name 'DS Lab 001'. Abre Jupyter, selecciona ese kernel, verifica con import sys; sys.executable.",
       "Benchmark vectorización. Con %timeit, compara sumar range(10_000) con un for vs np.arange(10_000).sum(). Anota cuántas veces más rápido es NumPy.",
       "Post-mortem. Provoca un ZeroDivisionError, luego ejecuta %debug en la siguiente celda y navega el stack con u/d, inspecciona variables con p.",
-      "Profila una función. Escribe una función que ordene una lista 1000 veces con sort burbuja. Ejecuta %prun -s cumulative tu_func(). Identifica la línea más cara."
+      "Profila una función. Escribe una función que ordene una lista 1000 veces con sort burbuja. Ejecuta %prun -s cumulative tu_func(). Identifica la función más cara (para ver líneas, usa %lprun)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/002-jupyter-y-jupyterlab-kernels-magics-debugging-profiling-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "celdas = {\"A\": \"total = 100\", \"B\": \"total = total + 10\"}\n\ndef ejecutar(orden):\n    memoria = {}                      # un kernel recién iniciado\n    for nombre in orden:\n        exec(celdas[nombre], memoria)\n    return memoria[\"total\"]\n\nprint(ejecutar(\"AB\"))                 # 110\nprint(ejecutar(\"ABB\"))                # 120\n\ntry:\n    ejecutar(\"BA\")                    # B antes de que exista total\nexcept NameError as error:\n    print(\"NameError:\", error)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/002-jupyter-y-jupyterlab-kernels-magics-debugging-profiling-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 4 líneas",
+        "language": "text",
+        "code": "%timeit sum(range(10_000))\n\n%%time\nresultado = sum(range(10_000_000))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/002-jupyter-y-jupyterlab-kernels-magics-debugging-profiling-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import timeit\n\ndef con_bucle(n):\n    total = 0\n    for i in range(n):\n        total += i\n    return total\n\nprint(con_bucle(10_000) == sum(range(10_000)))   # primero: que den lo mismo\n\nfor nombre, funcion in [(\"bucle\", lambda: con_bucle(10_000)),\n                        (\"sum\", lambda: sum(range(10_000)))]:\n    tiempos = timeit.repeat(funcion, number=200, repeat=5)\n    print(nombre, f\"{min(tiempos) / 200 * 1e6:.0f} microsegundos\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/002-jupyter-y-jupyterlab-kernels-magics-debugging-profiling-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import cProfile\nimport pstats\n\ndef normalizar(texto):\n    return texto.strip().lower()\n\ndef procesar(lineas):\n    return [normalizar(linea) for linea in lineas]\n\nperfil = cProfile.Profile()\nperfil.enable()\nsalida = procesar([\"  Hola  \"] * 1000)\nperfil.disable()\n\nfor (_, _, funcion), datos in pstats.Stats(perfil).stats.items():\n    if funcion in (\"normalizar\", \"procesar\"):\n        print(funcion, \"llamadas:\", datos[1])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/002-jupyter-y-jupyterlab-kernels-magics-debugging-profiling/notebook.ipynb"
   },
   {
@@ -227,7 +292,48 @@ export const CLASSES = [
       "PR desde la CLI. Crea repo en GitHub (con gh repo create), push, crea PR con gh pr create y descripción no trivial.",
       "Recuperación. Borra una rama con commits. Recupera el HEAD con git reflog + git checkout <sha> + git switch -c rescate."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/003-git-y-github-para-data-scientists-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 26 líneas",
+        "language": "python",
+        "code": "import os\nimport subprocess\nimport tempfile\nfrom pathlib import Path\n\ncarpeta = tempfile.TemporaryDirectory()\nrepo = Path(carpeta.name)\nentorno = {**os.environ, \"GIT_CONFIG_GLOBAL\": os.devnull, \"GIT_CONFIG_NOSYSTEM\": \"1\",\n           \"GIT_AUTHOR_NAME\": \"Alumna\", \"GIT_AUTHOR_EMAIL\": \"alumna@example.com\",\n           \"GIT_COMMITTER_NAME\": \"Alumna\", \"GIT_COMMITTER_EMAIL\": \"alumna@example.com\"}\n\ndef git(*args, check=True):\n    r = subprocess.run([\"git\", *args], cwd=repo, env=entorno, check=check,\n                       capture_output=True, text=True, encoding=\"utf-8\")\n    return r.stdout.rstrip()\n\ndef escribir(nombre, contenido):\n    (repo / nombre).write_text(contenido, encoding=\"utf-8\")\n\ngit(\"init\", \"-b\", \"main\")\nescribir(\"nota.txt\", \"umbral = 0.5\\n\")\nprint(git(\"status\", \"--short\"))       # ?? nota.txt  (git no lo sigue todavía)\ngit(\"add\", \"nota.txt\")\nprint(git(\"status\", \"--short\"))       # A  nota.txt  (en staging)\ngit(\"commit\", \"-m\", \"feat: define el umbral\")\nprint(repr(git(\"status\", \"--short\"))) # ''  (nada pendiente)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/003-git-y-github-para-data-scientists-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "git(\"switch\", \"-c\", \"feature/umbral\")\nescribir(\"nota.txt\", \"umbral = 0.7\\n\")\ngit(\"commit\", \"-am\", \"feat: sube el umbral\")\n\ngit(\"switch\", \"main\")\nescribir(\"nota.txt\", \"umbral = 0.3\\n\")\ngit(\"commit\", \"-am\", \"fix: baja el umbral\")\n\ngit(\"merge\", \"feature/umbral\", check=False)   # falla a propósito: hay conflicto\nprint((repo / \"nota.txt\").read_text(encoding=\"utf-8\"))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/003-git-y-github-para-data-scientists-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "escribir(\"nota.txt\", \"umbral = 0.6\\n\")        # la decisión es tuya\ngit(\"add\", \"nota.txt\")\ngit(\"commit\", \"-m\", \"merge: acuerda el umbral\")\nprint(len(git(\"log\", \"--oneline\").splitlines()))   # 4 commits"
+      },
+      {
+        "id": "parte-0-prerrequisitos/003-git-y-github-para-data-scientists-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "escribir(\".gitignore\", \".env\\n*.csv\\n.venv/\\n\")\nescribir(\".env\", \"CLAVE=valor-de-ejemplo\\n\")\nescribir(\"datos.csv\", \"a,b\\n1,2\\n\")\nprint(git(\"status\", \"--short\"))       # solo ?? .gitignore"
+      },
+      {
+        "id": "parte-0-prerrequisitos/003-git-y-github-para-data-scientists-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "git(\"switch\", \"-c\", \"experimento\")\nescribir(\"idea.txt\", \"probar otro modelo\\n\")\ngit(\"add\", \"idea.txt\")\ngit(\"commit\", \"-m\", \"test: idea suelta\")\nsha = git(\"rev-parse\", \"HEAD\")\ngit(\"switch\", \"main\")\ngit(\"branch\", \"-D\", \"experimento\")            # la rama desaparece\nprint(\"test: idea suelta\" in git(\"reflog\"))   # True: quedó anotado\ngit(\"switch\", \"-c\", \"rescate\", sha)           # el commit seguía ahí\nprint((repo / \"idea.txt\").exists())           # True\ncarpeta.cleanup()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/003-git-y-github-para-data-scientists/notebook.ipynb"
   },
   {
@@ -259,7 +365,7 @@ export const CLASSES = [
       "Material de la clase en el repositorio"
     ],
     "exercises": [
-      "Genera un proyecto CCDS. pipx run cookiecutter https://github.com/drivendataorg/cookiecutter-data-science con nombre ds-lab-004. Explora la estructura.",
+      "Genera un proyecto CCDS. instala con pipx install cookiecutter-data-science y ejecuta ccds, con nombre ds-lab-004. Explora la estructura.",
       "Mueve código a src/. Toma una función de un notebook tuyo previo y muévela a src/<proyecto>/features.py. Importa desde el notebook con from <proyecto>.features import ….",
       "Convierte requirements.txt a pyproject.toml (sección [project.dependencies]).",
       "Refactoriza un notebook caótico. Toma uno con bloques copy-paste y extrae 2 funciones a src/.",
@@ -281,6 +387,38 @@ export const CLASSES = [
         "schema": "python · 9 líneas",
         "language": "python",
         "code": "import numpy as np\nimport pandas as pd\nfrom mi_proyecto.features import normalize\n\ndef test_normalize_media_cero():\n    s = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])\n    result = normalize(s)\n    assert np.isclose(result.mean(), 0.0)\n    assert np.isclose(result.std(), 1.0)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/004-estructura-reproducible-de-proyecto-cookiecutter-data-science-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import csv\nimport hashlib\nimport tempfile\nfrom pathlib import Path\n\ncarpeta = tempfile.TemporaryDirectory()\nraiz = Path(carpeta.name)\nfor sub in (\"data/raw\", \"data/processed\"):\n    (raiz / sub).mkdir(parents=True)\n\ncrudo = raiz / \"data/raw/ventas.csv\"\ncrudo.write_text(\"producto,monto\\nmate,10\\nyerba,\\ntermo,35\\n\", encoding=\"utf-8\")\n\ndef huella(ruta):\n    return hashlib.sha256(ruta.read_bytes()).hexdigest()\n\nhuella_original = huella(crudo)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/004-estructura-reproducible-de-proyecto-cookiecutter-data-science-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "def limpiar(entrada, salida):\n    with entrada.open(encoding=\"utf-8\", newline=\"\") as f:\n        filas = list(csv.DictReader(f))\n    validas = [fila for fila in filas if fila[\"monto\"]]   # regla explícita\n    with salida.open(\"w\", encoding=\"utf-8\", newline=\"\") as f:\n        escritor = csv.DictWriter(f, fieldnames=[\"producto\", \"monto\"])\n        escritor.writeheader()\n        escritor.writerows(validas)\n    return len(filas), len(validas)\n\nlimpio = raiz / \"data/processed/ventas.csv\"\nprint(limpiar(crudo, limpio))        # (3, 2): una fila descartada"
+      },
+      {
+        "id": "parte-0-prerrequisitos/004-estructura-reproducible-de-proyecto-cookiecutter-data-science-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "primera = huella(limpio)\nlimpio.unlink()                              # se puede borrar sin miedo\nlimpiar(crudo, limpio)\nprint(huella(limpio) == primera)             # True: mismo resultado\nprint(huella(crudo) == huella_original)      # True: raw intacto"
+      },
+      {
+        "id": "parte-0-prerrequisitos/004-estructura-reproducible-de-proyecto-cookiecutter-data-science-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import importlib.util\n\nmodulo = raiz / \"features.py\"\nmodulo.write_text(\"def total(montos):\\n    return sum(float(m) for m in montos)\\n\",\n                  encoding=\"utf-8\")\n\nspec = importlib.util.spec_from_file_location(\"features_demo\", modulo)\nfeatures = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(features)\n\nwith limpio.open(encoding=\"utf-8\", newline=\"\") as f:\n    montos = [fila[\"monto\"] for fila in csv.DictReader(f)]\nassert features.total(montos) == 45.0        # una comprobación mínima\nprint(features.total(montos))                # 45.0\ncarpeta.cleanup()"
       }
     ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/004-estructura-reproducible-de-proyecto-cookiecutter-data-science/notebook.ipynb"
@@ -321,7 +459,48 @@ export const CLASSES = [
       "Edita un notebook. Abre notebook.ipynb en VS Code, ejecuta una celda, comprueba que el autocompletado funciona con type hints de pandas.",
       "Tests con un click. Instala pytest, crea tests/test_simple.py con 2 tests (uno OK, uno FAIL). Usa el panel \"Testing\" para correr/debuggear."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/005-vs-code-cursor-para-python-y-jupyter-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "json · 7 líneas",
+        "language": "json",
+        "code": "{\n  \"[python]\": {\n    \"editor.defaultFormatter\": \"charliermarsh.ruff\",\n    \"editor.formatOnSave\": true\n  },\n  \"python.testing.pytestEnabled\": true\n}"
+      },
+      {
+        "id": "parte-0-prerrequisitos/005-vs-code-cursor-para-python-y-jupyter-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import ast\n\ncodigo = \"\"\"\nimport math\nimport statistics\n\ndef promedio(xs):\n    return statistics.mean(xs)\n\"\"\"\n\narbol = ast.parse(codigo)                   # analiza, no ejecuta\nimportados = {alias.name for nodo in ast.walk(arbol)\n              if isinstance(nodo, ast.Import) for alias in nodo.names}\nusados = {nodo.id for nodo in ast.walk(arbol) if isinstance(nodo, ast.Name)}\nprint(sorted(importados - usados))          # ['math']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/005-vs-code-cursor-para-python-y-jupyter-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "feo = \"total=( 1+2 )*3\"\nlindo = \"total = (1 + 2) * 3\"\nprint(ast.dump(ast.parse(feo)) == ast.dump(ast.parse(lindo)))   # True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/005-vs-code-cursor-para-python-y-jupyter-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "def promedio_aprobadas(notas):\n    suma = 0\n    for nota in notas:\n        if nota >= 4:\n            suma += nota\n    return suma / len(notas)        # error: divide por todas\n\nprint(round(promedio_aprobadas([8, 2, 6]), 2))   # 4.67, esperábamos 7"
+      },
+      {
+        "id": "parte-0-prerrequisitos/005-vs-code-cursor-para-python-y-jupyter-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def promedio_aprobadas(notas):\n    aprobadas = [n for n in notas if n >= 4]\n    if not aprobadas:               # caso límite: nadie aprobó\n        return None\n    return sum(aprobadas) / len(aprobadas)\n\nassert promedio_aprobadas([8, 2, 6]) == 7\nassert promedio_aprobadas([1, 2]) is None\nprint(promedio_aprobadas([8, 2, 6]))        # 7.0"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/005-vs-code-cursor-para-python-y-jupyter/notebook.ipynb"
   },
   {
@@ -338,7 +517,7 @@ export const CLASSES = [
       "Diferenciar tipos mutables (list, dict, set) vs inmutables (tuple, str, int, frozenset) y predecir el efecto en asignaciones.",
       "Usar las 4 estructuras eligiendo bien: list (orden + duplicados), tuple (inmutable, rápida), set (unicidad), dict (lookup O(1)).",
       "Aplicar unpacking en for, returns múltiples y *args/**kwargs.",
-      "Evaluar truthiness correctamente ([], {}, 0, '', None son falsy; el resto es truthy).",
+      "Evaluar truthiness correctamente ([], {}, 0, '', None, entre otros, son falsy).",
       "Identificar el bug del default mutable en funciones (def f(x, lst=[])) y por qué es trampa."
     ],
     "topics": [
@@ -359,7 +538,48 @@ export const CLASSES = [
       "Top-K palabras. Mismo texto del ejercicio 1, devuelve las 5 más frecuentes ordenadas por frecuencia descendente.",
       "Grupos por inicial. Dado list[str], devuelve dict[str, list[str]] agrupando por primera letra (case-insensitive)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/006-python-tipos-estructuras-control-de-flujo-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "a = [1, 2]\nb = a              # mismo objeto\nc = a.copy()       # objeto nuevo\nb.append(3)\nprint(a, b, c)     # [1, 2, 3] [1, 2, 3] [1, 2]\nprint(a is b, a is c)        # True False\n\nx = \"dato\"\ny = x\ny = y + \"s\"        # los str no cambian: se crea otro\nprint(x, y)        # dato datos"
+      },
+      {
+        "id": "parte-0-prerrequisitos/006-python-tipos-estructuras-control-de-flujo-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "notas = [8, 6, 8]\nregistro = (\"Ana\", 8)\nunicas = set(notas)\npor_nombre = {\"Ana\": 8, \"Beto\": 3}\n\nnombre, nota = registro                   # desempaquetado\nprint(len(notas), len(unicas))            # 3 2\nprint(por_nombre.get(\"Caro\", \"sin nota\")) # sin nota\nprimera, *resto = notas\nprint(primera, resto)                     # 8 [6, 8]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/006-python-tipos-estructuras-control-de-flujo-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "curso = [(\"Ana\", 8), (\"Beto\", 3), (\"Caro\", 6)]\naprobados = []\nsuma = 0\nfor nombre, nota in curso:\n    if nota < 4:\n        continue                 # salta a la vuelta siguiente\n    aprobados.append(nombre)\n    suma += nota\nprint(aprobados, suma / len(aprobados))   # ['Ana', 'Caro'] 7.0\n\nfor posicion, (nombre, _) in enumerate(curso, start=1):\n    print(posicion, nombre)\n\nintentos = 0\nwhile intentos < 3:\n    intentos += 1                # acerca la condición a falsa\nprint(intentos)                  # 3"
+      },
+      {
+        "id": "parte-0-prerrequisitos/006-python-tipos-estructuras-control-de-flujo-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "for valor in [0, \"\", [], None, \"0\", [0]]:\n    print(repr(valor), bool(valor))\n\nprint(0 or 10)           # 10\nprint(\"Ana\" and \"Beto\")  # Beto"
+      },
+      {
+        "id": "parte-0-prerrequisitos/006-python-tipos-estructuras-control-de-flujo-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "def agregar_mal(x, destino=[]):\n    destino.append(x)\n    return destino\n\nprint(agregar_mal(1))    # [1]\nprint(agregar_mal(2))    # [1, 2]: reutiliza la misma lista\n\ndef agregar(x, destino=None):\n    if destino is None:\n        destino = []\n    destino.append(x)\n    return destino\n\nprint(agregar(1), agregar(2))   # [1] [2]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/006-python-tipos-estructuras-control-de-flujo/notebook.ipynb"
   },
   {
@@ -397,7 +617,48 @@ export const CLASSES = [
       "Procesa CSV línea por línea. Lee un archivo grande con yield línea por línea, filtra por una condición, cuenta sin cargar todo en memoria.",
       "Pivot con dict comprehension. Dada list[tuple[str, int]] (nombre, puntaje), construye dict[str, list[int]] agrupando puntajes por nombre."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/007-comprehensions-y-generadores-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "numeros = [1, 2, 3, 4, 5, 6]\n\ncon_bucle = []\nfor n in numeros:\n    if n % 2 == 0:\n        con_bucle.append(n * n)\n\ncompacta = [n * n for n in numeros if n % 2 == 0]\nprint(compacta, compacta == con_bucle)    # [4, 16, 36] True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/007-comprehensions-y-generadores-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "print({n: n * n for n in numeros[:3]})        # {1: 1, 2: 4, 3: 9}\nprint({n % 3 for n in numeros})               # {0, 1, 2}\nprint([n if n % 2 == 0 else 0 for n in numeros])   # [0, 2, 0, 4, 0, 6]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/007-comprehensions-y-generadores-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "def contar(hasta):\n    n = 1\n    while n <= hasta:\n        print(\"  calculando\", n)\n        yield n                  # entrega y queda en pausa\n        n += 1\n\ng = contar(2)                    # todavía no se ejecutó nada del cuerpo\nprint(\"creado\")\nprint(next(g))\nprint(next(g))\nprint(list(g))                   # []: ya no queda nada"
+      },
+      {
+        "id": "parte-0-prerrequisitos/007-comprehensions-y-generadores-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "import sys\nimport tracemalloc\n\nlista = [n * n for n in range(100_000)]\nperezoso = (n * n for n in range(100_000))\nprint(sys.getsizeof(perezoso) < 1000 < sys.getsizeof(lista))   # True\nprint(sum(perezoso) == sum(lista))                             # True\nprint(sum(perezoso))                  # 0: ya estaba agotado\ndel lista\n\ndef pico(calcular):\n    tracemalloc.start()\n    calcular()\n    _, maximo = tracemalloc.get_traced_memory()\n    tracemalloc.stop()\n    return maximo\n\ncon_lista = pico(lambda: sum([n * n for n in range(100_000)]))\ncon_generador = pico(lambda: sum(n * n for n in range(100_000)))\nprint(con_lista > 100 * con_generador)     # True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/007-comprehensions-y-generadores-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "from itertools import groupby, islice\n\nlineas = [\"ana,8\", \"beto,3\", \"\", \"caro,6\"]\nno_vacias = (t for t in lineas if t)\npares = (t.split(\",\") for t in no_vacias)\naprobadas = (nombre for nombre, nota in pares if int(nota) >= 4)\nprint(list(aprobadas))                    # ['ana', 'caro']\n\ndef naturales():\n    n = 0\n    while True:\n        yield n\n        n += 1\n\nprint(list(islice(naturales(), 5)))       # [0, 1, 2, 3, 4]\n\ndatos = [\"a\", \"b\", \"a\"]\nprint([k for k, _ in groupby(datos)])          # ['a', 'b', 'a']\nprint([k for k, _ in groupby(sorted(datos))])  # ['a', 'b']"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/007-comprehensions-y-generadores/notebook.ipynb"
   },
   {
@@ -435,7 +696,48 @@ export const CLASSES = [
       "Memoización manual. Implementa un decorador @memoize usando closure + dict. Aplícalo a Fibonacci recursivo y mide el speedup con %timeit.",
       "Compose. Escribe compose(f, g, h) que retorna una función equivalente a lambda x: f(g(h(x)))."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/008-funciones-args-kwargs-lambdas-closures-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "def total(precio, cantidad=1, *extras, iva, **datos):\n    # extras es una tupla; datos es un diccionario\n    neto = precio * cantidad + sum(extras)\n    print(\"extras:\", extras, \"datos:\", datos)\n    return round(neto * (1 + iva), 2)      # return entrega el valor\n\nprint(total(100, 2, 5, 10, iva=0.19, cliente=\"Ana\"))   # 255.85\nprint(total(100, iva=0.19))                            # 119.0\n\ntry:\n    total(100, 2)                          # falta iva, que no tiene default\nexcept TypeError as error:\n    print(\"Error:\", error)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/008-funciones-args-kwargs-lambdas-closures-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "precios = [100, 2]\nopciones = {\"iva\": 0.19}\nprint(total(*precios, **opciones))     # igual que total(100, 2, iva=0.19)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/008-funciones-args-kwargs-lambdas-closures-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "ventas = [\n    {\"producto\": \"té\", \"monto\": 30},\n    {\"producto\": \"café\", \"monto\": 80},\n    {\"producto\": \"mate\", \"monto\": 50},\n]\n\ndef por_monto(venta):\n    return venta[\"monto\"]\n\nprint([v[\"producto\"] for v in sorted(ventas, key=por_monto)])\nprint([v[\"producto\"] for v in sorted(ventas, key=lambda v: -v[\"monto\"])])"
+      },
+      {
+        "id": "parte-0-prerrequisitos/008-funciones-args-kwargs-lambdas-closures-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "def crear_contador():\n    cuenta = 0                 # vive en el scope exterior\n    def sumar():\n        nonlocal cuenta        # voy a modificar la de afuera\n        cuenta += 1\n        return cuenta\n    return sumar               # devuelvo la función, sin ejecutarla\n\na = crear_contador()\nb = crear_contador()\nprint(a(), a(), a())           # 1 2 3\nprint(b())                     # 1: b tiene su propia cuenta"
+      },
+      {
+        "id": "parte-0-prerrequisitos/008-funciones-args-kwargs-lambdas-closures-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "tardias = [lambda: i for i in range(3)]\nfijas = [lambda i=i: i for i in range(3)]\nprint([f() for f in tardias])   # [2, 2, 2]\nprint([f() for f in fijas])     # [0, 1, 2]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/008-funciones-args-kwargs-lambdas-closures/notebook.ipynb"
   },
   {
@@ -453,7 +755,7 @@ export const CLASSES = [
       "Capturar excepciones específicas (except ValueError, no except:) y propagar las que no sabes manejar.",
       "Crear una excepción propia heredando de la jerarquía estándar (class DatasetCorruptoError(Exception)).",
       "Usar with para archivos, sesiones HTTP, transacciones DB.",
-      "Escribir un context manager propio con @contextmanager (timer, supress, change_dir)."
+      "Escribir un context manager propio con @contextmanager (timer, suppress, change_dir)."
     ],
     "topics": [
       "Jerarquía de excepciones built-in",
@@ -473,7 +775,48 @@ export const CLASSES = [
       "Context manager propio: timer. Con @contextmanager, escribe with timer(\"carga\"): que imprima cuánto duró el bloque.",
       "Context manager: change_dir. with cd(\"/tmp\"): cambia de directorio al entrar y vuelve al salir — incluso si hay excepción."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/009-manejo-de-excepciones-y-context-managers-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "datos = [\"10\", \"doce\", \"5\"]\ntotal, rechazados = 0, []\n\nfor texto in datos:\n    try:\n        numero = int(texto)              # solo lo que puede fallar\n    except ValueError as error:\n        rechazados.append(texto)         # no lo escondo: lo anoto\n        print(\"rechazado:\", error)\n    else:\n        total += numero                  # solo si int() funcionó\n    finally:\n        print(\"procesado:\", texto)       # siempre\n\nprint(total, rechazados)                 # 15 ['doce']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/009-manejo-de-excepciones-y-context-managers-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "print(issubclass(KeyError, LookupError))          # True\nprint(issubclass(KeyboardInterrupt, Exception))   # False\n\ndef a_entero(texto):\n    try:\n        return int(texto)\n    except ValueError:\n        return None\n\nprint(a_entero(\"7\"), a_entero(\"x\"))      # 7 None\ntry:\n    a_entero({})                         # no es texto: es un error de programación\nexcept TypeError as error:\n    print(\"se propagó:\", type(error).__name__)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/009-manejo-de-excepciones-y-context-managers-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "class DatasetCorruptoError(Exception):\n    def __init__(self, linea, motivo):\n        super().__init__(f\"línea {linea}: {motivo}\")\n        self.linea = linea\n\ndef leer_monto(numero_linea, texto):\n    try:\n        return float(texto)\n    except ValueError as causa:\n        # 'from causa' conserva el error original en la cadena\n        raise DatasetCorruptoError(numero_linea, \"monto no numérico\") from causa\n\ntry:\n    leer_monto(4, \"abc\")\nexcept DatasetCorruptoError as error:\n    print(error, \"|\", error.linea, \"|\", type(error.__cause__).__name__)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/009-manejo-de-excepciones-y-context-managers-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\n\nwith tempfile.TemporaryDirectory() as carpeta:\n    ruta = Path(carpeta) / \"montos.txt\"\n    ruta.write_text(\"10\\n20\\n\", encoding=\"utf-8\")\n    try:\n        with open(ruta, encoding=\"utf-8\") as archivo:\n            primera = archivo.readline().strip()\n            raise RuntimeError(\"algo falló a mitad de la lectura\")\n    except RuntimeError as error:\n        print(error)\n    print(primera, \"cerrado:\", archivo.closed)    # 10 cerrado: True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/009-manejo-de-excepciones-y-context-managers-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "from contextlib import contextmanager\n\n@contextmanager\ndef etapa(nombre):\n    print(\"entra:\", nombre)\n    try:\n        yield                     # acá corre el bloque del with\n    finally:\n        print(\"sale:\", nombre)    # corre con error o sin él\n\ntry:\n    with etapa(\"carga\"):\n        1 / 0\nexcept ZeroDivisionError:\n    print(\"el error siguió su camino\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/009-manejo-de-excepciones-y-context-managers/notebook.ipynb"
   },
   {
@@ -511,7 +854,48 @@ export const CLASSES = [
       "Herencia. Animal con hablar() → 'genérico'. Perro(Animal) que sobreescribe a 'guau'. Gato(Animal) a 'miau'.",
       "Composición. Coche que tiene un Motor (composición) en vez de heredar de Motor. Justifica por qué."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/010-oop-basico-dataclasses-herencia-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "class Alumno:\n    def __init__(self, nombre, notas):   # se ejecuta al crear el objeto\n        self.nombre = nombre             # self es \"este objeto\"\n        self.notas = notas\n\n    def promedio(self):\n        return sum(self.notas) / len(self.notas)\n\nana = Alumno(\"Ana\", [6, 7, 5])\nbeto = Alumno(\"Beto\", [4, 5])\nprint(ana.promedio(), beto.promedio())   # 6.0 4.5"
+      },
+      {
+        "id": "parte-0-prerrequisitos/010-oop-basico-dataclasses-herencia-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "class Punto:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\n    def __repr__(self):                       # cómo se muestra\n        return f\"Punto({self.x}, {self.y})\"\n\n    def __eq__(self, otro):                   # qué significa ==\n        if not isinstance(otro, Punto):\n            return NotImplemented\n        return (self.x, self.y) == (otro.x, otro.y)\n\nprint(Punto(1, 2), Punto(1, 2) == Punto(1, 2))   # Punto(1, 2) True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/010-oop-basico-dataclasses-herencia-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 22 líneas",
+        "language": "python",
+        "code": "from dataclasses import FrozenInstanceError, dataclass, field\n\n@dataclass\nclass Estudiante:\n    nombre: str\n    notas: list[float] = field(default_factory=list)   # lista nueva por objeto\n\n    def promedio(self) -> float:\n        return sum(self.notas) / len(self.notas) if self.notas else 0.0\n\ncurso = [Estudiante(\"Ana\", [6, 7, 5]), Estudiante(\"Beto\", [4, 5])]\nprint(sorted(curso, key=Estudiante.promedio))      # Beto primero\n\n@dataclass(frozen=True)\nclass Vector:\n    x: float\n    y: float\n\ntry:\n    Vector(1, 2).x = 10\nexcept FrozenInstanceError as error:\n    print(\"inmutable:\", error)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/010-oop-basico-dataclasses-herencia-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "class Modelo:\n    def __init__(self, nombre):\n        self.nombre = nombre\n\n    def predecir(self, x):\n        raise NotImplementedError\n\n    def describir(self):\n        return f\"{self.nombre}: {self.predecir(10)}\"\n\nclass Constante(Modelo):\n    def predecir(self, x):\n        return 5\n\nclass Doble(Modelo):\n    def __init__(self):\n        super().__init__(\"doble\")      # inicializa lo heredado\n\n    def predecir(self, x):\n        return 2 * x\n\nfor modelo in [Constante(\"constante\"), Doble()]:\n    print(modelo.describir())          # constante: 5 / doble: 20"
+      },
+      {
+        "id": "parte-0-prerrequisitos/010-oop-basico-dataclasses-herencia-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "class Escalador:\n    def aplicar(self, x):\n        return x / 10\n\nclass Pipeline:\n    def __init__(self, escalador, modelo):\n        self.escalador = escalador     # el pipeline TIENE un escalador\n        self.modelo = modelo\n\n    def predecir(self, x):\n        return self.modelo.predecir(self.escalador.aplicar(x))\n\nprint(Pipeline(Escalador(), Doble()).predecir(50))   # 10.0"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/010-oop-basico-dataclasses-herencia/notebook.ipynb"
   },
   {
@@ -549,7 +933,64 @@ export const CLASSES = [
       "Escribe + lee. Genera 3 archivos txt con write_text, léelos con read_text, concaténalos en uno solo.",
       "Ruta del script. Escribe un script que cargue un dataset que vive al lado del script (no del cwd), usando Path(__file__).parent / 'data.csv'."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "from pathlib import Path\n\nruta = Path(\"datos\") / \"2026\" / \"ventas.csv\"   # / une partes, no divide\n\nprint(ruta.as_posix())          # datos/2026/ventas.csv\nprint(ruta.parent.as_posix())   # datos/2026\nprint(ruta.name)                # ventas.csv\nprint(ruta.stem, ruta.suffix)   # ventas .csv\nprint(ruta.with_suffix(\".parquet\").name)   # ventas.parquet"
+      },
+      {
+        "id": "parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import tempfile\n\ntemporal = tempfile.TemporaryDirectory()\nbase = Path(temporal.name)\n\ncrudos = base / \"datos\" / \"crudos\"\ncrudos.mkdir(parents=True, exist_ok=True)   # crea también las carpetas padre\n\nenero = crudos / \"enero.csv\"\nenero.write_text(\"producto,monto\\nté,30\\ncafé,80\\n\", encoding=\"utf-8\")\n\nlineas = enero.read_text(encoding=\"utf-8\").splitlines()\ntotal = sum(int(linea.split(\",\")[1]) for linea in lineas[1:])\nprint(enero.exists(), len(lineas), total)   # True 3 110"
+      },
+      {
+        "id": "parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "with enero.open(\"a\", encoding=\"utf-8\") as archivo:\n    archivo.write(\"mate,50\\n\")\n\nprint(len(enero.read_text(encoding=\"utf-8\").splitlines()))   # 4"
+      },
+      {
+        "id": "parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "datos = base / \"datos\"\n(datos / \"resumen.csv\").write_text(\"a\\n\", encoding=\"utf-8\")\n(datos / \"notas.txt\").write_text(\"hola\\n\", encoding=\"utf-8\")\n\nprint(sorted(p.name for p in datos.glob(\"*.csv\")))     # ['resumen.csv']\nprint(sorted(p.name for p in datos.rglob(\"*.csv\")))    # ['enero.csv', 'resumen.csv']\n\nfor p in sorted(datos.rglob(\"*\")):\n    if p.is_file():\n        print(p.relative_to(base).as_posix(), p.suffix)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "relativa = Path(\"datos.csv\")\nprint(relativa.is_absolute())             # False\nprint(relativa.resolve().is_absolute())   # True: se completó con el cwd"
+      },
+      {
+        "id": "parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "AQUI = Path(__file__).resolve().parent\ndatos = AQUI / \"datos.csv\""
+      },
+      {
+        "id": "parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "temporal.cleanup()\nprint(base.exists())   # False"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/011-pathlib-lectura-y-escritura-de-archivos/notebook.ipynb"
   },
   {
@@ -587,7 +1028,48 @@ export const CLASSES = [
       "Formato con timestamp. Cambia el formato a '%(asctime)s [%(levelname)s] %(name)s: %(message)s'. Inspecciona output.",
       "Logger en notebook. Pelea con basicConfig no recordando estado entre reinicios — usa dictConfig o force=True."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/012-logging-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "import logging\nimport sys\n\nlog = logging.getLogger(\"ventas\")\nlog.handlers.clear()                 # evita duplicar al re-ejecutar la celda\nlog.propagate = False                # no reenviar al logger raíz\nlog.setLevel(logging.WARNING)\n\nconsola = logging.StreamHandler(sys.stdout)\nconsola.setFormatter(logging.Formatter(\"%(levelname)s %(name)s: %(message)s\"))\nlog.addHandler(consola)\n\nlog.info(\"esto no se ve\")\nlog.warning(\"%d filas sin monto\", 2)\nlog.error(\"no se pudo guardar\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/012-logging-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\n\nwith tempfile.TemporaryDirectory() as carpeta:\n    ruta = Path(carpeta) / \"app.log\"\n    log.handlers.clear()\n    log.setLevel(logging.DEBUG)          # el logger deja pasar todo\n\n    consola = logging.StreamHandler(sys.stdout)\n    consola.setLevel(logging.INFO)       # pantalla: INFO o más\n    archivo = logging.FileHandler(ruta, encoding=\"utf-8\")\n    archivo.setLevel(logging.DEBUG)      # archivo: todo\n    archivo.setFormatter(logging.Formatter(\n        \"%(asctime)s [%(levelname)s] %(name)s: %(message)s\"))\n    log.addHandler(consola)\n    log.addHandler(archivo)\n\n    log.debug(\"fila 1: monto=30\")\n    log.info(\"se leyeron 3 filas\")\n    log.warning(\"1 fila sin monto\")\n\n    archivo.close()                      # liberar el archivo antes de borrarlo\n    log.removeHandler(archivo)\n    print(\"líneas en el archivo:\", len(ruta.read_text(encoding=\"utf-8\").splitlines()))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/012-logging-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "padre = logging.getLogger(\"tienda\")\npadre.handlers.clear()\npadre.propagate = False\npadre.setLevel(logging.INFO)\nsalida = logging.StreamHandler(sys.stdout)\nsalida.setFormatter(logging.Formatter(\"%(name)s | %(message)s\"))\npadre.addHandler(salida)\n\nlogging.getLogger(\"tienda.datos\").info(\"cargando\")\nlogging.getLogger(\"tienda.modelo\").info(\"entrenando\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/012-logging-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "try:\n    int(\"doce\")\nexcept ValueError:\n    padre.exception(\"monto inválido: %r\", \"doce\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/012-logging-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "def resumen_costoso():\n    print(\"calculando...\")\n    return sum(range(1000))\n\nif padre.isEnabledFor(logging.DEBUG):     # umbral INFO: no entra\n    padre.debug(\"resumen: %s\", resumen_costoso())\nprint(\"fin\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/012-logging/notebook.ipynb"
   },
   {
@@ -626,7 +1108,56 @@ export const CLASSES = [
       "Corre mypy. Instala mypy, créate un archivo con un bug de tipo intencional (def f(x: int) -> str: return x + 1) y corre mypy archivo.py. Lee y explica el error.",
       "Protocol. Define class TienePromedio(Protocol) con método promedio() -> float. Acepta cualquier clase que lo implemente (duck typing tipado)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/013-type-hints-y-mypy-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "def con_impuesto(monto: float, tasa: float = 0.19) -> float:\n    return round(monto * (1 + tasa), 2)\n\nmontos: list[float] = [100.0, 50.0]\nprint([con_impuesto(m) for m in montos])        # [119.0, 59.5]\nprint(con_impuesto.__annotations__[\"return\"])   # <class 'float'>"
+      },
+      {
+        "id": "parte-0-prerrequisitos/013-type-hints-y-mypy-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "def repetir(texto: str, veces: int) -> str:\n    return texto * veces\n\nprint(repetir(3, 4))   # 12, aunque la anotación pide un str"
+      },
+      {
+        "id": "parte-0-prerrequisitos/013-type-hints-y-mypy-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "import os\nimport tempfile\nfrom pathlib import Path\n\nfrom mypy import api\n\ncodigo = '''def repetir(texto: str, veces: int) -> str:\n    return texto * veces\n\ndef siguiente(x: int) -> str:\n    return x + 1\n\nrepetir(3, 4)\n'''\n\nwith tempfile.TemporaryDirectory() as carpeta:\n    archivo = Path(carpeta) / \"ejemplo.py\"\n    archivo.write_text(codigo, encoding=\"utf-8\")\n    salida, _, estado = api.run([\n        str(archivo), f\"--config-file={os.devnull}\",\n        f\"--cache-dir={carpeta}\", \"--no-error-summary\"])\n\nfor linea in salida.splitlines():\n    print(\"línea \" + linea.split(\"ejemplo.py:\")[1])\nprint(\"estado:\", estado)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/013-type-hints-y-mypy-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "def promedio(valores: list[float]) -> float | None:\n    if not valores:\n        return None\n    return sum(valores) / len(valores)\n\nresultado = promedio([])\nif resultado is None:\n    print(\"sin datos\")\nelse:                              # acá mypy sabe que es float\n    print(round(resultado, 1))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/013-type-hints-y-mypy-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "from typing import Literal, TypedDict\n\nclass Persona(TypedDict):\n    nombre: str\n    edad: int\n\nOrden = Literal[\"asc\", \"desc\"]       # solo estos dos textos\n\ndef ordenar(gente: list[Persona], orden: Orden = \"asc\") -> list[str]:\n    en_orden = sorted(gente, key=lambda p: p[\"edad\"], reverse=orden == \"desc\")\n    return [p[\"nombre\"] for p in en_orden]\n\nprint(ordenar([{\"nombre\": \"Ana\", \"edad\": 30}, {\"nombre\": \"Beto\", \"edad\": 25}]))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/013-type-hints-y-mypy-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "from typing import Protocol\n\nclass TienePromedio(Protocol):\n    def promedio(self) -> float: ...\n\nclass Curso:                       # no hereda de TienePromedio\n    def promedio(self) -> float:\n        return 5.5\n\ndef informar(cosa: TienePromedio) -> str:\n    return f\"promedio: {cosa.promedio()}\"\n\nprint(informar(Curso()))           # promedio: 5.5"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/013-type-hints-y-mypy/notebook.ipynb"
   },
   {
@@ -660,11 +1191,68 @@ export const CLASSES = [
     "exercises": [
       "Memoria. Crea list(range(1_000_000)) y np.arange(1_000_000). Compara sys.getsizeof y arr.nbytes. Calcula el ratio.",
       "Las 6 formas. Crea: vector 100 ceros, matriz 5×5 unos, vector 0..1 con 50 puntos equiespaciados, matriz 3×3 de 7s, vector de 100 aleatorios uniformes [0,1).",
-      "Bug de dtype. Crea np.array([100, 200, 50], dtype=np.int8) y suma 200 a cada elemento. Observa el resultado y explica.",
+      "Bug de dtype. Crea np.array([100, 120, 50], dtype=np.int8) y suma 100 a cada elemento. Observa el resultado y explica.",
       "Diagnóstico. Dado un array, escribe una función que imprima shape, dtype, ndim, size, nbytes y memoria humana (KB/MB).",
       "Random reproducible. Genera 1000 normales N(0,1) con seed=42. Calcula media y std. Repite — debe dar exactamente lo mismo."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/014-numpy-tipos-creacion-atributos-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\na = np.array([[1, 2, 3], [4, 5, 6]], dtype=np.int32)\n\nprint(a.shape, a.ndim, a.size)       # (2, 3) 2 6\nprint(a.dtype, a.itemsize, a.nbytes) # int32 4 24\nprint(a.strides)                     # (12, 4)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/014-numpy-tipos-creacion-atributos-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import sys\n\nn = 1_000_000\nlista = list(range(n))\narreglo = np.arange(n, dtype=np.int64)\n\nsolo_lista = sys.getsizeof(lista)\ncon_objetos = solo_lista + sum(map(sys.getsizeof, lista))\nprint(solo_lista, con_objetos, arreglo.nbytes)\nprint(round(con_objetos / arreglo.nbytes, 1))   # 4.5"
+      },
+      {
+        "id": "parte-0-prerrequisitos/014-numpy-tipos-creacion-atributos-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "print(np.zeros(3))                     # [0. 0. 0.]\nprint(np.ones((2, 2), dtype=int))      # matriz de unos\nprint(np.full((2, 2), 7))              # matriz de sietes\nprint(np.arange(0, 10, 2))             # [0 2 4 6 8]  (el 10 queda fuera)\nprint(np.linspace(0, 1, 5))            # [0.   0.25 0.5  0.75 1.  ]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/014-numpy-tipos-creacion-atributos-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "chico = np.array([100, 120, 50], dtype=np.int8)\nprint(chico + 100)                      # [ -56  -36 -106]\nprint(chico.astype(np.int16) + 100)     # [200 220 150]\nprint(np.iinfo(np.int8).min, np.iinfo(np.int8).max)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/014-numpy-tipos-creacion-atributos-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "try:\n    chico + 200\nexcept OverflowError as error:\n    print(error)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/014-numpy-tipos-creacion-atributos-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "print((np.array([1, 2]) + np.array([0.5, 0.5])).dtype)   # float64\nprint(np.array([1.9, -1.9]).astype(int))                 # [ 1 -1]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/014-numpy-tipos-creacion-atributos-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "primero = np.random.default_rng(42).normal(size=1000)\nsegundo = np.random.default_rng(42).normal(size=1000)\n\nprint(np.array_equal(primero, segundo))               # True\nprint(primero.shape, round(float(primero.mean()), 3), round(float(primero.std()), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/014-numpy-tipos-creacion-atributos/notebook.ipynb"
   },
   {
@@ -702,7 +1290,56 @@ export const CLASSES = [
       "np.where ternario. Dado un array de notas, crea otro array con 'aprobado' si nota >= 4, 'reprobado' si no.",
       "Trampa NaN. Crea np.array([1, 2, np.nan, 4]).sum() y .mean(). Compara con np.nansum y np.nanmean."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/015-numpy-ufuncs-y-vectorizacion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nprecios = np.array([100, 250, 80, 40])\ncantidades = np.array([2, 1, 5, 10])\n\ntotal = precios * cantidades              # el operador * llama a np.multiply\nprint(total)                              # [200 250 400 400]\nprint(np.multiply(precios, cantidades))   # lo mismo, escrito como función\nprint(precios * 1.19)                     # un número solo se aplica a todos\nprint(np.sqrt(np.array([1, 4, 9])))       # ufunc unaria: un array de entrada\nprint(total > 300)                        # comparar también es una ufunc"
+      },
+      {
+        "id": "parte-0-prerrequisitos/015-numpy-ufuncs-y-vectorizacion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "x = np.arange(100_000)\ncon_bucle = np.array([v * v + 2 * v + 1 for v in x.tolist()])\nvectorizado = x.astype(np.int64) ** 2 + 2 * x + 1\n\nprint(np.array_equal(con_bucle, vectorizado))   # True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/015-numpy-ufuncs-y-vectorizacion-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "notas = np.array([5.5, 3.0, 4.0, 2.5])\nestado = np.where(notas >= 4, \"aprobó\", \"reprobó\")\nprint(estado)   # ['aprobó' 'reprobó' 'aprobó' 'reprobó']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/015-numpy-ufuncs-y-vectorizacion-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "d = np.array([2.0, 0.0, 4.0])\ninverso = np.divide(1.0, d, out=np.zeros_like(d), where=d != 0)\nprint(inverso)   # [0.5  0.   0.25]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/015-numpy-ufuncs-y-vectorizacion-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "a = np.array([1.0, 2.0, 3.0])\nnp.multiply(a, 2, out=a)   # a pasa a valer [2, 4, 6]\nnp.add(a, 1, out=a)        # y ahora [3, 5, 7]\nprint(a)                   # [3. 5. 7.]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/015-numpy-ufuncs-y-vectorizacion-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "with np.errstate(divide=\"ignore\", invalid=\"ignore\"):   # silencia los avisos acá\n    print(np.array([1.0, 0.0, -1.0]) / 0)              # [ inf  nan -inf]\n\ncon_hueco = np.array([1.0, np.nan, 3.0])\nprint(con_hueco.sum(), np.nansum(con_hueco))           # nan 4.0\n\nchicos = np.array([100, 100], dtype=np.int8)           # int8 llega hasta 127\nprint(chicos + chicos)                                 # [-56 -56]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/015-numpy-ufuncs-y-vectorizacion/notebook.ipynb"
   },
   {
@@ -740,7 +1377,64 @@ export const CLASSES = [
       "Cumsum. Genera array de retornos diarios aleatorios. Calcula el precio acumulado con cumprod(1+r).",
       "Mejor tienda. Con la matriz del ejercicio 1, usa argmax(axis=0) para encontrar el día de mayor venta de cada tienda."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/016-numpy-agregaciones-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "10  20  30\n40  50  60"
+      },
+      {
+        "id": "parte-0-prerrequisitos/016-numpy-agregaciones-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nventas = np.array([[10, 20, 30],\n                   [40, 50, 60]])\n\nprint(ventas.sum())          # 210\nprint(ventas.sum(axis=0))    # [50 70 90]   un total por tienda\nprint(ventas.sum(axis=1))    # [ 60 150]    un total por día\nprint(ventas.mean(axis=0))   # [25. 35. 45.]\nprint(ventas.mean(axis=1, keepdims=True).shape)   # (2, 1): el eje queda con tamaño 1"
+      },
+      {
+        "id": "parte-0-prerrequisitos/016-numpy-agregaciones-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "datos = np.array([2, 3, 3, 4, 5, 5, 6, 40])\n\nprint(datos.mean())                        # 8.5\nprint(np.median(datos))                    # 4.5\nprint(np.percentile(datos, [25, 50, 75]))  # [3.   4.5  5.25]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/016-numpy-agregaciones-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "x = np.array([2, 4, 6])\nprint(x.std())         # 1.632993...  divide por N (3)\nprint(x.std(ddof=1))   # 2.0          divide por N - 1 (2)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/016-numpy-agregaciones-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "print(ventas.max(), ventas.argmax())               # 60 5   valor y posición plana\nprint(np.unravel_index(ventas.argmax(), ventas.shape))   # fila 1, columna 2\nprint(ventas.argmax(axis=0))                       # [1 1 1]  mejor día de cada tienda\n\nretornos = np.array([0.10, -0.50, 0.20])\nprint(np.cumsum([10, 20, 30]))                     # [10 30 60]\nprint(np.cumprod(1 + retornos).round(2))           # [1.1  0.55 0.66]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/016-numpy-agregaciones-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "print((ventas > 50).any())          # True: al menos una celda\nprint((ventas > 5).all(axis=0))     # [ True  True  True]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/016-numpy-agregaciones-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "temperaturas = np.array([20.0, np.nan, 24.0, 22.0])\n\nprint(temperaturas.mean())               # nan\nprint(np.nanmean(temperaturas))          # 22.0\nprint(np.isnan(temperaturas).sum())      # 1 dato faltante\nprint(np.isnan(temperaturas).mean())     # 0.25, o sea el 25 %"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/016-numpy-agregaciones/notebook.ipynb"
   },
   {
@@ -749,10 +1443,10 @@ export const CLASSES = [
     "slug": "017-numpy-broadcasting",
     "partSlug": "parte-0-prerrequisitos",
     "title": "NumPy: broadcasting",
-    "description": "Que el alumno internalice las reglas de broadcasting — el mecanismo por el que NumPy operó arrays de shapes distintos sin copiar datos.",
+    "description": "Que el alumno internalice las reglas de broadcasting — el mecanismo por el que NumPy opera arrays de shapes distintos sin copiar datos.",
     "level": "Basico",
     "duration": "75 min",
-    "theory": "Que el alumno internalice las reglas de broadcasting — el mecanismo por el que NumPy operó arrays de shapes distintos sin copiar datos. Es lo que hace que M - M.mean(axis=0) centrado por columna sea una línea, no un bucle anidado.",
+    "theory": "Que el alumno internalice las reglas de broadcasting — el mecanismo por el que NumPy opera arrays de shapes distintos sin copiar datos. Es lo que hace que M - M.mean(axis=0) centrado por columna sea una línea, no un bucle anidado.",
     "outcomes": [
       "Recitar las 3 reglas de broadcasting (alinea por la derecha, dim 1 estira, falla si no es 1 ni igual).",
       "Predecir la shape del resultado de una operación entre arrays de shapes distintos.",
@@ -778,7 +1472,56 @@ export const CLASSES = [
       "Distance matrix. Dados 5 puntos 2D, construye matriz 5×5 de distancias euclídeas entre pares — sin cdist, solo broadcasting.",
       "Diagnostica error. Intenta np.ones((3,4)) + np.ones((4,3)). Lee el ValueError y explica."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/017-numpy-broadcasting-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\na = np.array([[0], [10], [20]])   # shape (3, 1)\nb = np.array([1, 2, 3, 4])        # shape (4,)\nc = a + b\n\nprint(c)         # tres filas: 1..4, 11..14 y 21..24\nprint(c.shape)   # (3, 4)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/017-numpy-broadcasting-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "print(np.broadcast_shapes((3, 4), (4,)))      # (3, 4)\nprint(np.broadcast_shapes((3, 1), (1, 4)))    # (3, 4)\nprint(np.broadcast_shapes((2, 3, 4), (4,)))   # (2, 3, 4)\n\ntry:\n    np.ones((3, 4)) + np.ones(3)\nexcept ValueError as error:\n    print(error)   # operands could not be broadcast together ..."
+      },
+      {
+        "id": "parte-0-prerrequisitos/017-numpy-broadcasting-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "v = np.array([100, 200, 300])\nprint(v.shape)           # (3,)\nprint(v[:, None].shape)  # (3, 1): columna\nprint(v[None, :].shape)  # (1, 3): fila\n\nceros = np.zeros((3, 4), dtype=int)\nprint(ceros + v[:, None])   # cada fila recibe un valor distinto"
+      },
+      {
+        "id": "parte-0-prerrequisitos/017-numpy-broadcasting-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "filas = np.array([1, 2, 3])\ncolumnas = np.array([10, 20, 30, 40])\nprint(filas[:, None] * columnas)   # matriz 3 x 4"
+      },
+      {
+        "id": "parte-0-prerrequisitos/017-numpy-broadcasting-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "X = np.array([[150.0, 50.0],\n              [160.0, 60.0],\n              [170.0, 70.0]])\n\nmedia = X.mean(axis=0)    # shape (2,): una media por columna\ndesvio = X.std(axis=0)    # shape (2,)\nZ = (X - media) / desvio  # (3, 2) contra (2,)\n\nprint(media)                    # [160.  60.]\nprint(Z.round(3))               # -1.225, 0 y 1.225 en ambas columnas\nprint(Z.mean(axis=0).round(6))  # [0. 0.]\nprint(Z.std(axis=0))            # [1. 1.]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/017-numpy-broadcasting-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "y = np.array([1.0, 2.0, 3.0])          # shape (3,)\npred = np.array([[1.0], [2.0], [3.0]]) # shape (3, 1)\n\nprint((y - pred).shape)          # (3, 3): no es lo que querías\nprint((y - pred.ravel()).shape)  # (3,)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/017-numpy-broadcasting/notebook.ipynb"
   },
   {
@@ -816,7 +1559,48 @@ export const CLASSES = [
       "Clipping. Reemplaza valores negativos por 0 in-place (arr[arr < 0] = 0).",
       "Vista vs copia. Demuestra con un experimento que arr[:5] modifica el original pero arr[arr > 0] no."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/018-numpy-boolean-masks-y-fancy-indexing-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nlluvia = np.array([0, 12, 3, 0, 55, 7])\nmascara = lluvia > 5\n\nprint(mascara)              # [False  True False False  True  True]\nprint(lluvia[mascara])      # [12 55  7]\nprint(mascara.sum())        # 3: True cuenta como 1\nprint(mascara.mean())       # 0.5: la mitad de los días\nprint(lluvia[mascara].mean().round(2))   # 24.67"
+      },
+      {
+        "id": "parte-0-prerrequisitos/018-numpy-boolean-masks-y-fancy-indexing-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "print(lluvia[(lluvia >= 1) & (lluvia <= 10)])   # [3 7]\nprint(lluvia[(lluvia < 1) | (lluvia > 50)])     # [ 0  0 55]\nprint(lluvia[~(lluvia == 0)])                   # [12  3 55  7]\n\ntry:\n    lluvia[(lluvia > 1) and (lluvia < 10)]\nexcept ValueError as error:\n    print(error)   # el valor de verdad de un array es ambiguo"
+      },
+      {
+        "id": "parte-0-prerrequisitos/018-numpy-boolean-masks-y-fancy-indexing-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "print(lluvia[[4, 0, 4]])        # [55  0 55]: el orden y las repeticiones valen\nprint(np.where(lluvia > 5)[0])  # [1 4 5]: en qué posiciones se cumple\n\ntabla = np.arange(12).reshape(3, 4)\nprint(tabla[[0, 2], [1, 3]])            # [ 1 11]: parejas (0,1) y (2,3)\nprint(tabla[np.ix_([0, 2], [1, 3])])    # bloque 2 x 2 con todos los cruces\nprint(tabla[tabla[:, 0] > 0, :])        # filas cuya primera columna es positiva"
+      },
+      {
+        "id": "parte-0-prerrequisitos/018-numpy-boolean-masks-y-fancy-indexing-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "mediciones = np.array([4.0, -1.0, 7.0, -3.0])\nmediciones[mediciones < 0] = 0\nprint(mediciones)   # [4. 0. 7. 0.]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/018-numpy-boolean-masks-y-fancy-indexing-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "a = np.array([10, 20, 30, 40])\nvista = a[:2]        # slicing\ncopia = a[[0, 1]]    # fancy indexing\n\nvista[0] = 99\ncopia[1] = -1\n\nprint(a)                          # [99 20 30 40]\nprint(copia)                      # [10 -1]\nprint(np.shares_memory(a, vista), np.shares_memory(a, copia))   # True False"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/018-numpy-boolean-masks-y-fancy-indexing/notebook.ipynb"
   },
   {
@@ -854,7 +1638,48 @@ export const CLASSES = [
       "Mediana por bisect. Implementa una función que dado un valor v y un array ordenado, devuelve su posición percentil usando searchsorted.",
       "np.unique con cuentas. Dado array de categorías, obtén valores únicos y sus frecuencias."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/019-numpy-ordenamiento-y-busqueda-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\npuntos = np.array([70, 95, 60, 88, 75])\n\nnuevo = np.sort(puntos)\nprint(nuevo)             # [60 70 75 88 95]\nprint(puntos)            # el original no cambió\nprint(np.sort(puntos)[::-1])   # de mayor a menor\n\notra = puntos.copy()\nprint(otra.sort())       # None: ordena en el lugar\nprint(otra)              # [60 70 75 88 95]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/019-numpy-ordenamiento-y-busqueda-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "nombres = np.array([\"Ana\", \"Beto\", \"Caro\", \"Dani\", \"Eli\"])\norden = puntos.argsort()\n\nprint(orden)                  # [2 0 4 3 1]\nprint(puntos[orden])          # [60 70 75 88 95]\nprint(nombres[orden[::-1]])   # ['Beto' 'Dani' 'Eli' 'Ana' 'Caro']\n\nranking = (-puntos).argsort().argsort() + 1\nprint(ranking)                # [4 1 5 2 3]: 1 es el mejor"
+      },
+      {
+        "id": "parte-0-prerrequisitos/019-numpy-ordenamiento-y-busqueda-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "tabla = np.array([[3, 10], [1, 30], [2, 20]])\nprint(tabla[tabla[:, 0].argsort()])   # [[1 30] [2 20] [3 10]]\nprint(np.sort(tabla, axis=0))         # [[1 10] [2 20] [3 30]]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/019-numpy-ordenamiento-y-busqueda-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "top3 = np.partition(puntos, -3)[-3:]\nprint(np.sort(top3))                    # [75 88 95]\nposiciones = np.argpartition(puntos, -3)[-3:]\nprint(np.sort(nombres[posiciones]))     # ['Beto' 'Dani' 'Eli']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/019-numpy-ordenamiento-y-busqueda-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "cortes = np.array([40, 60, 80])\nprint(np.searchsorted(cortes, [35, 72, 95]))      # [0 2 3]\nprint(np.searchsorted(cortes, 60))                # 1: antes del igual\nprint(np.searchsorted(cortes, 60, side=\"right\"))  # 2: después del igual\n\ncolores = np.array([\"rojo\", \"azul\", \"rojo\", \"verde\", \"rojo\"])\nvalores, cuentas = np.unique(colores, return_counts=True)\nprint(valores)   # ['azul' 'rojo' 'verde']\nprint(cuentas)   # [1 3 1]\nprint(valores[cuentas.argmax()])   # rojo"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/019-numpy-ordenamiento-y-busqueda/notebook.ipynb"
   },
   {
@@ -892,7 +1717,48 @@ export const CLASSES = [
       "Inv vs solve benchmark. Para A (1000,1000) y b (1000,), mide tiempo de inv(A) @ b vs solve(A, b). Reporta speedup.",
       "SVD de matriz baja rank. Crea M = u @ v.T (rank 1). Calcula SVD y observa que solo el primer valor singular es no-cero."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/020-numpy-algebra-lineal-con-numpy-linalg-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ncantidades = np.array([2, 1, 3])\nprecios = np.array([10, 50, 5])\n\nprint(cantidades * precios)   # [20 50 15]: elemento a elemento\nprint(cantidades @ precios)   # 85: producto punto\nprint(np.linalg.norm(np.array([3, 4])))   # 5.0: largo del vector (3, 4)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/020-numpy-algebra-lineal-con-numpy-linalg-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "A = np.array([[1, 2], [3, 4]])\nB = np.array([[5, 6], [7, 8]])\n\nprint(A @ B)   # filas [19 22] y [43 50]\nprint(B @ A)   # filas [23 34] y [31 46]: el orden importa\nprint(A * B)   # filas [ 5 12] y [21 32]: otra operación\nprint((np.ones((3, 2)) @ np.ones((2, 4))).shape)   # (3, 4)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/020-numpy-algebra-lineal-con-numpy-linalg-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "M = np.array([[2.0, 1.0], [1.0, 3.0]])\nb = np.array([5.0, 10.0])\n\nsol = np.linalg.solve(M, b)\nprint(sol)                       # [1. 3.]\nprint(np.allclose(M @ sol, b))   # True: verificar siempre"
+      },
+      {
+        "id": "parte-0-prerrequisitos/020-numpy-algebra-lineal-con-numpy-linalg-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 15 líneas",
+        "language": "python",
+        "code": "S = np.array([[1.0, 2.0], [2.0, 4.0]])   # la segunda fila es el doble de la primera\nprint(np.linalg.matrix_rank(S))          # 1: solo hay una ecuación independiente\n\ntry:\n    np.linalg.solve(S, np.array([1.0, 2.0]))\nexcept np.linalg.LinAlgError as error:\n    print(error)                         # Singular matrix\n\nx_min = np.linalg.lstsq(S, np.array([1.0, 2.0]), rcond=None)[0]\nprint(x_min)                             # [0.2 0.4]\n\ncasi = np.array([[1.0, 1.0], [1.0, 1.0001]])\nprint(f\"{np.linalg.cond(casi):.0f}\")     # cercano a 40000\nprint(np.linalg.solve(casi, [2.0, 2.0]).round(3))     # [2. 0.]\nprint(np.linalg.solve(casi, [2.0, 2.0001]).round(3))  # [1. 1.]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/020-numpy-algebra-lineal-con-numpy-linalg-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "R = np.array([[1.0, 2.0], [2.0, 4.0]])\nU, s, Vt = np.linalg.svd(R)\nprint(s.round(6))                              # [5. 0.]\nprint(np.allclose(U @ np.diag(s) @ Vt, R))     # True\n\nvalores, vectores = np.linalg.eigh(np.array([[2.0, 1.0], [1.0, 2.0]]))\nprint(valores)                                 # [1. 3.]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/020-numpy-algebra-lineal-con-numpy-linalg/notebook.ipynb"
   },
   {
@@ -910,7 +1776,7 @@ export const CLASSES = [
       "Generar muestras de uniforme, normal, integers, binomial, Poisson, exponencial.",
       "Permutar y muestrear sin/con reemplazo con permutation y choice.",
       "Reproducir un experimento exactamente con el mismo seed.",
-      "Saber por qué np.random.seed() (API legacy) es deprecated en favor de Generator."
+      "Saber por qué se prefiere Generator a np.random.seed() (API legacy)."
     ],
     "topics": [
       "np.random.default_rng(seed)",
@@ -930,7 +1796,48 @@ export const CLASSES = [
       "Bootstrap. Dado un sample de 30 valores, estima la distribución de la media por bootstrap (1000 resamples con reemplazo).",
       "Permutación. Mezcla un array de 100 elementos con permutation. Verifica que es la misma cuando usas el mismo seed."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/021-numpy-aleatoriedad-y-semillas-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\na = np.random.default_rng(42)\nb = np.random.default_rng(42)\n\nprimera = a.integers(1, 7, size=5)   # dados: 1 a 6, el 7 queda afuera\nsegunda = b.integers(1, 7, size=5)\nprint(primera)\nprint(np.array_equal(primera, segunda))   # True: misma semilla\nprint(a.integers(1, 7, size=5))           # otra tirada: el generador avanzó"
+      },
+      {
+        "id": "parte-0-prerrequisitos/021-numpy-aleatoriedad-y-semillas-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\n\nuniforme = rng.uniform(0, 1, 100_000)      # todo el intervalo por igual\nnormal = rng.normal(5, 2, 100_000)         # campana: media 5, desvío 2\nmonedas = rng.binomial(10, 0.5, 100_000)   # caras en 10 tiros\nllegadas = rng.poisson(4, 100_000)         # eventos por intervalo, promedio 4\n\nfor nombre, x in [(\"uniforme\", uniforme), (\"normal\", normal),\n                  (\"binomial\", monedas), (\"poisson\", llegadas)]:\n    print(nombre, x.mean().round(2), x.std().round(2))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/021-numpy-aleatoriedad-y-semillas-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(7)\ndatos = np.arange(10)\n\nmezcla = rng.permutation(datos)                       # copia mezclada\nsin_repetir = rng.choice(datos, size=4, replace=False)\ncon_repetir = rng.choice(datos, size=10, replace=True)\n\nprint(mezcla)\nprint(sin_repetir)\nprint(len(np.unique(con_repetir)))   # cuántos distintos salieron\n\nprueba, entrenamiento = mezcla[:3], mezcla[3:]\nprint(np.intersect1d(prueba, entrenamiento).size)   # 0: no se pisan"
+      },
+      {
+        "id": "parte-0-prerrequisitos/021-numpy-aleatoriedad-y-semillas-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\nfor n in [600, 10_000, 1_000_000]:\n    p = rng.uniform(-1, 1, size=(n, 2))\n    estimado = 4 * ((p**2).sum(axis=1) <= 1).mean()\n    print(n, estimado, round(float(abs(estimado - np.pi)), 4))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/021-numpy-aleatoriedad-y-semillas-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\nmuestra = rng.normal(50, 10, 30)\nremuestras = rng.choice(muestra, size=(5000, 30), replace=True)\nmedias = remuestras.mean(axis=1)\n\nprint(muestra.mean().round(2))\nprint(np.percentile(medias, [2.5, 97.5]).round(1))   # intervalo aproximado del 95 %"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/021-numpy-aleatoriedad-y-semillas/notebook.ipynb"
   },
   {
@@ -968,7 +1875,56 @@ export const CLASSES = [
       "Index labeled. Setea species como index. Compara df.loc['Adelie'] vs df.iloc[0].",
       "Alineación automática. Crea 2 Series con index parcialmente solapado. Súmalas. Observa los NaN."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/022-pandas-series-y-dataframe-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\nventas = pd.Series([120, 95, 143], index=[\"a\", \"b\", \"c\"], name=\"ventas\")\nprint(ventas[\"b\"])        # por etiqueta: 95\nprint(ventas.iloc[0])     # por posición: 120\nprint(ventas.sum())       # 358"
+      },
+      {
+        "id": "parte-0-prerrequisitos/022-pandas-series-y-dataframe-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "df = pd.DataFrame(\n    {\"ciudad\": [\"Lima\", \"Quito\", \"Cali\"], \"ventas\": [120, 95, 143], \"activa\": [True, False, True]},\n    index=[\"a\", \"b\", \"c\"],\n)\nprint(df.shape)                       # (3, 3): filas, columnas\nprint(df.dtypes)                      # str, int64, bool\nprint(type(df[\"ventas\"]).__name__)    # Series\nprint(type(df[[\"ventas\"]]).__name__)  # DataFrame"
+      },
+      {
+        "id": "parte-0-prerrequisitos/022-pandas-series-y-dataframe-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "df.info()\nprint(df.describe().loc[[\"mean\", \"min\", \"max\"]])   # media 119.33, de 95 a 143"
+      },
+      {
+        "id": "parte-0-prerrequisitos/022-pandas-series-y-dataframe-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "por_ciudad = df.set_index(\"ciudad\")\nprint(por_ciudad.loc[\"Cali\", \"ventas\"])        # 143\nprint(list(por_ciudad.reset_index().columns))  # ['ciudad', 'ventas', 'activa']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/022-pandas-series-y-dataframe-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "s1 = pd.Series({\"ana\": 10, \"beto\": 20, \"caro\": 30})\ns2 = pd.Series({\"caro\": 1, \"ana\": 2, \"dani\": 3})\nprint(s1 + s2)   # ana 12.0, beto NaN, caro 31.0, dani NaN"
+      },
+      {
+        "id": "parte-0-prerrequisitos/022-pandas-series-y-dataframe-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "from io import StringIO\n\nimport numpy as np\n\nfilas = pd.DataFrame([{\"ciudad\": \"Lima\", \"ventas\": 120}, {\"ciudad\": \"Quito\"}])\nmatriz = pd.DataFrame(np.array([[1, 2], [3, 4]]), columns=[\"x\", \"y\"])\ndesde_csv = pd.read_csv(StringIO(\"ciudad,ventas\\nLima,120\\nQuito,95\\n\"))\n\nprint(filas[\"ventas\"].isna().tolist())   # [False, True]: a Quito le falta la clave\nprint(matriz.shape, desde_csv.shape)     # (2, 2) (2, 2)\nprint(desde_csv.index.tolist())          # [0, 1]: etiquetas por defecto"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/022-pandas-series-y-dataframe/notebook.ipynb"
   },
   {
@@ -980,12 +1936,12 @@ export const CLASSES = [
     "description": "Que el alumno domine los 4 indexers de pandas y elija el correcto según el caso.",
     "level": "Basico",
     "duration": "75 min",
-    "theory": "Que el alumno domine los 4 indexers de pandas y elija el correcto según el caso. El bug \"SettingWithCopyWarning\" y el bug del slicing por label inclusivo nacen aquí — saber qué indexer usar evita ambos.",
+    "theory": "Que el alumno domine los 4 indexers de pandas y elija el correcto según el caso. El bug de la asignación encadenada (SettingWithCopyWarning en pandas 2, ChainedAssignmentError en pandas 3) y el bug del slicing por label inclusivo nacen aquí — saber qué indexer usar evita ambos.",
     "outcomes": [
       "Usar .loc[row_label, col_label] para acceso por etiqueta (inclusivo en slicing).",
       "Usar .iloc[row_pos, col_pos] para acceso por posición entera (exclusivo, como Python).",
       "Usar .at / .iat para acceso a un único valor (más rápido que loc/iloc).",
-      "Evitar SettingWithCopyWarning usando .loc para asignar en una vista.",
+      "Evitar la asignación encadenada usando .loc para asignar en un solo paso.",
       "Filtrar filas con boolean mask dentro de .loc: df.loc[df['edad'] > 30, 'nombre']."
     ],
     "topics": [
@@ -994,7 +1950,7 @@ export const CLASSES = [
       ".iloc: por posición, slicing exclusivo (como Python)",
       ".at / .iat: single value",
       "Mask + loc para filtros con asignación",
-      "SettingWithCopyWarning: qué es y cómo evitarlo"
+      "Asignación encadenada: qué es y cómo evitarla"
     ],
     "materials": [
       "Material de la clase en el repositorio"
@@ -1004,9 +1960,50 @@ export const CLASSES = [
       "loc inclusivo vs iloc exclusivo. Con index 0..N por default, compara df.loc[0:5] vs df.iloc[0:5]. ¿Cuántas filas devuelve cada uno?",
       "Filtro + columnas seleccionadas. Pingüinos Adelie machos con bill_length > 40: df.loc[(df.species=='Adelie') & (df.sex=='male') & (df.bill_length_mm > 40), ['species', 'island', 'bill_length_mm']].",
       "Asignación segura. Crea una columna is_big que sea True si body_mass_g > 4500, usando .loc.",
-      "Provoca y arregla SettingWithCopyWarning. Slicea con df[df.x > 0] y modifica → ve warning. Hazlo con .loc → sin warning."
+      "Provoca y arregla la asignación encadenada. Ejecuta df[df.x > 0]['x'] = 0 → aviso y df sin cambios. Hazlo con .loc → sin aviso."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/023-pandas-indexacion-loc-iloc-at-iat-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\ndf = pd.DataFrame({\"x\": list(\"ABCDE\")}, index=[2, 3, 4, 5, 6])\nprint(df.loc[2:4, \"x\"].tolist())     # ['A', 'B', 'C']\nprint(df.iloc[2:4][\"x\"].tolist())    # ['C', 'D']\nprint(df.iloc[-1, 0])                # E: el último"
+      },
+      {
+        "id": "parte-0-prerrequisitos/023-pandas-indexacion-loc-iloc-at-iat-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "gente = pd.DataFrame(\n    {\"nombre\": [\"Ana\", \"Beto\", \"Caro\", \"Dani\"], \"edad\": [25, 41, 33, 19],\n     \"ciudad\": [\"Lima\", \"Quito\", \"Lima\", \"Cali\"]}\n)\nmascara = (gente[\"edad\"] > 20) & (gente[\"ciudad\"] == \"Lima\")\nprint(mascara.tolist())                        # [True, False, True, False]\nprint(gente.loc[mascara, [\"nombre\", \"edad\"]])  # Ana 25 y Caro 33"
+      },
+      {
+        "id": "parte-0-prerrequisitos/023-pandas-indexacion-loc-iloc-at-iat-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "print(gente.at[1, \"nombre\"])   # Beto: etiqueta de fila y nombre de columna\nprint(gente.iat[1, 1])         # 41: segunda fila, segunda columna"
+      },
+      {
+        "id": "parte-0-prerrequisitos/023-pandas-indexacion-loc-iloc-at-iat-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import warnings\n\nwith warnings.catch_warnings(record=True) as avisos:\n    warnings.simplefilter(\"always\")\n    gente[gente[\"edad\"] > 30][\"ciudad\"] = \"otra\"     # MAL: dos pasos\nprint(avisos[0].category.__name__)   # ChainedAssignmentError\nprint(gente[\"ciudad\"].tolist())      # ['Lima', 'Quito', 'Lima', 'Cali']: sin cambios\n\ngente.loc[gente[\"edad\"] > 30, \"ciudad\"] = \"otra\"     # BIEN: un paso\nprint(gente[\"ciudad\"].tolist())      # ['Lima', 'otra', 'otra', 'Cali']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/023-pandas-indexacion-loc-iloc-at-iat-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "costa = gente[\"nombre\"].isin([\"Ana\", \"Dani\"])\nrango = gente[\"edad\"].between(25, 33)\n\nprint(gente.loc[costa, \"nombre\"].tolist())    # ['Ana', 'Dani']\nprint(gente.loc[rango, \"nombre\"].tolist())    # ['Ana', 'Caro']\nprint(gente.loc[~costa, \"nombre\"].tolist())   # ['Beto', 'Caro']"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/023-pandas-indexacion-loc-iloc-at-iat/notebook.ipynb"
   },
   {
@@ -1044,7 +2041,64 @@ export const CLASSES = [
       "map con dict. Mapea species a códigos: {'Adelie': 0, 'Chinstrap': 1, 'Gentoo': 2}.",
       "ufunc NumPy preserva index. Aplica np.log a una columna; verifica que el index sigue intacto."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/024-pandas-operaciones-y-alineacion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\"precio\": [10.0, 4.0, 25.0], \"cantidad\": [3, 10, 2]}, index=[\"pan\", \"leche\", \"cafe\"])\ndf[\"total\"] = df[\"precio\"] * df[\"cantidad\"]\nprint(df[\"total\"].tolist())               # [30.0, 40.0, 50.0]\nprint((df[\"total\"] / df[\"total\"].sum()).round(2).tolist())   # [0.25, 0.33, 0.42]\nprint(np.sqrt(df[\"precio\"]).round(2))     # conserva las etiquetas pan, leche, cafe"
+      },
+      {
+        "id": "parte-0-prerrequisitos/024-pandas-operaciones-y-alineacion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "a = pd.Series({\"pan\": 5, \"leche\": 3, \"huevo\": np.nan, \"te\": np.nan})\nb = pd.Series({\"pan\": 2, \"huevo\": 4, \"cafe\": 1, \"te\": np.nan})\nprint(a + b)                    # solo pan tiene resultado: 7\nprint(a.add(b, fill_value=0))   # cafe 1, huevo 4, leche 3, pan 7, te NaN"
+      },
+      {
+        "id": "parte-0-prerrequisitos/024-pandas-operaciones-y-alineacion-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "talles = pd.Series([\"S\", \"M\", \"XL\"])\nprint(talles.map({\"S\": 1, \"M\": 2}).tolist())      # [1.0, 2.0, nan]\nprint(talles.replace({\"S\": \"chico\"}).tolist())    # ['chico', 'M', 'XL']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/024-pandas-operaciones-y-alineacion-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "nums = df[[\"precio\", \"cantidad\"]]\nprint(nums.apply(lambda col: col.max() - col.min()))   # precio 21.0, cantidad 8.0\npor_fila = df.apply(lambda f: f[\"precio\"] * f[\"cantidad\"], axis=1)\nprint(por_fila.tolist())                               # [30.0, 40.0, 50.0]\nprint(nums.map(lambda v: f\"{v:.1f}\").loc[\"pan\"].tolist())  # ['10.0', '3.0']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/024-pandas-operaciones-y-alineacion-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "from timeit import timeit\n\ngrande = pd.DataFrame({\"precio\": np.ones(20_000), \"cantidad\": np.ones(20_000)})\nlento = timeit(lambda: grande.apply(lambda f: f[\"precio\"] * f[\"cantidad\"], axis=1), number=1)\nrapido = timeit(lambda: grande[\"precio\"] * grande[\"cantidad\"], number=1)\nprint(lento > rapido)    # True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/024-pandas-operaciones-y-alineacion-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "df[\"nivel\"] = np.where(df[\"total\"] >= 40, \"alto\", \"bajo\")\nprint(df[\"nivel\"].tolist())    # ['bajo', 'alto', 'alto']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/024-pandas-operaciones-y-alineacion-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "tabla = pd.DataFrame({\"x\": [10, 20], \"y\": [30, 40]}, index=[\"f1\", \"f2\"])\n\nprint(tabla - tabla.mean())                      # centra cada columna\npor_fila = pd.Series({\"f1\": 1, \"f2\": 2})\nprint(tabla.sub(por_fila, axis=0))               # f1 resta 1, f2 resta 2"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/024-pandas-operaciones-y-alineacion/notebook.ipynb"
   },
   {
@@ -1082,7 +2136,64 @@ export const CLASSES = [
       "Imputar. Rellena bill_length_mm con la mediana por especie (groupby + transform). Justifica por qué la mediana es mejor que la media aquí.",
       "Forward fill en series temporales. Crea una Series con NaN intercalados. Aplica ffill, bfill, interpolate. Compara."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/025-pandas-datos-faltantes-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\"edad\": [25, np.nan, 40, 31], \"ciudad\": [\"Lima\", \"Quito\", None, \"Cali\"],\n                   \"ingreso\": [900, np.nan, np.nan, 1200]})\nprint(df.isna().sum().to_dict())      # {'edad': 1, 'ciudad': 1, 'ingreso': 2}\nprint(df.isna().mean().to_dict())     # proporción: 0.25, 0.25, 0.5\nprint(df.isna().sum(axis=1).tolist()) # por fila: [0, 2, 2, 0]\nprint(np.nan == np.nan)               # False"
+      },
+      {
+        "id": "parte-0-prerrequisitos/025-pandas-datos-faltantes-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "print(len(df.dropna()))                    # 2: sin ningún faltante\nprint(len(df.dropna(subset=[\"edad\"])))     # 3: solo exige la edad\nprint(len(df.dropna(thresh=2)))            # 2: al menos 2 valores presentes"
+      },
+      {
+        "id": "parte-0-prerrequisitos/025-pandas-datos-faltantes-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "limpio = df.copy()\nlimpio[\"ingreso_faltaba\"] = limpio[\"ingreso\"].isna()   # ANTES de rellenar\nlimpio[\"ingreso\"] = limpio[\"ingreso\"].fillna(limpio[\"ingreso\"].median())\nprint(limpio[\"ingreso\"].tolist())   # [900.0, 1050.0, 1050.0, 1200.0]\nprint(df[\"ingreso\"].std().round(1), limpio[\"ingreso\"].std().round(1))   # 212.1 122.5"
+      },
+      {
+        "id": "parte-0-prerrequisitos/025-pandas-datos-faltantes-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "sueldos = pd.DataFrame({\"rol\": [\"jr\", \"jr\", \"jr\", \"sr\", \"sr\"],\n                        \"sueldo\": [10, 12, np.nan, 40, np.nan]})\nmediana = sueldos.groupby(\"rol\")[\"sueldo\"].transform(\"median\")\nprint(sueldos[\"sueldo\"].fillna(mediana).tolist())   # [10.0, 12.0, 11.0, 40.0, 40.0]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/025-pandas-datos-faltantes-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "s = pd.Series([10, np.nan, np.nan, 16, np.nan, 20])\nprint(s.ffill().tolist())        # repite el anterior: 10, 10, 10, 16, 16, 20\nprint(s.bfill().tolist())        # toma el siguiente: 10, 16, 16, 16, 20, 20\nprint(s.interpolate().tolist())  # recta entre vecinos: 10, 12, 14, 16, 18, 20"
+      },
+      {
+        "id": "parte-0-prerrequisitos/025-pandas-datos-faltantes-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "print(pd.Series([1, None, 3]).dtype)                  # float64\nprint(pd.Series([1, None, 3], dtype=\"Int64\").dtype)   # Int64"
+      },
+      {
+        "id": "parte-0-prerrequisitos/025-pandas-datos-faltantes-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "v = pd.Series([2, np.nan, 4])\nprint(v.mean(), v.sum(), v.count(), len(v))   # 3.0 6.0 2 3\nprint(v.mean(skipna=False))                   # nan\nprint((v + 10).tolist())                      # [12.0, nan, 14.0]\nprint((v > 3).tolist())                       # [False, False, True]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/025-pandas-datos-faltantes/notebook.ipynb"
   },
   {
@@ -1120,7 +2231,64 @@ export const CLASSES = [
       "unstack y stack. Convierte tu MultiIndex en wide (años como columnas) y de vuelta.",
       "groupby produce MultiIndex. Carga penguins, agrupa por (species, sex) y agrega mean(). Aplana con reset_index()."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/026-pandas-multiindex-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\nidx = pd.MultiIndex.from_product([[\"Chile\", \"Perú\"], [2024, 2025]], names=[\"pais\", \"año\"])\nventas = pd.Series([10, 12, 7, 9], index=idx, name=\"ventas\")\nprint(ventas)\nprint(ventas.index.nlevels, len(ventas))   # 2 4"
+      },
+      {
+        "id": "parte-0-prerrequisitos/026-pandas-multiindex-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "plano = pd.DataFrame({\"pais\": [\"Perú\", \"Chile\"], \"año\": [2024, 2024], \"ventas\": [7, 10]})\nprint(plano.set_index([\"pais\", \"año\"]).sort_index())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/026-pandas-multiindex-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "print(ventas.loc[\"Chile\"].to_dict())            # {2024: 10, 2025: 12}\nprint(ventas.loc[(\"Perú\", 2025)])               # 9\nprint(ventas.xs(2024, level=\"año\").to_dict())   # {'Chile': 10, 'Perú': 7}"
+      },
+      {
+        "id": "parte-0-prerrequisitos/026-pandas-multiindex-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "ancho = ventas.unstack(\"año\")\nprint(ancho)\nprint(ancho.sum(axis=1).to_dict())             # total por país: {'Chile': 22, 'Perú': 16}\nprint(ancho.stack().tolist())                  # [10, 12, 7, 9]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/026-pandas-multiindex-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 1 líneas",
+        "language": "python",
+        "code": "print((ancho[2025] - ancho[2024]).to_dict())   # {'Chile': 2, 'Perú': 2}"
+      },
+      {
+        "id": "parte-0-prerrequisitos/026-pandas-multiindex-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "crudo = pd.DataFrame({\"pais\": [\"Chile\", \"Chile\", \"Perú\", \"Chile\"],\n                      \"año\": [2024, 2024, 2024, 2025], \"ventas\": [4, 6, 7, 12]})\ntotal = crudo.groupby([\"pais\", \"año\"])[\"ventas\"].sum()\nprint(type(total.index).__name__)     # MultiIndex\nprint(total.reset_index())            # vuelve a columnas comunes"
+      },
+      {
+        "id": "parte-0-prerrequisitos/026-pandas-multiindex-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "print(ventas.loc[[\"Perú\"]])                       # conserva los dos niveles\npor_año = ventas.swaplevel().sort_index()\nprint(por_año.index.names)                        # ['año', 'pais']\nprint(por_año.loc[2025].to_dict())                # {'Chile': 12, 'Perú': 9}\nprint(ventas.groupby(level=\"pais\").sum().to_dict())   # {'Chile': 22, 'Perú': 16}"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/026-pandas-multiindex/notebook.ipynb"
   },
   {
@@ -1158,7 +2326,56 @@ export const CLASSES = [
       "Detectar duplicados. Provoca un merge muchos-a-muchos no intencional. Usa validate='one_to_many' para que falle si hay duplicación oculta.",
       "indicator=True. Auditar cuántas filas son left_only / right_only / both."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/027-pandas-concat-merge-join-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\nenero = pd.DataFrame({\"id\": [1, 2], \"monto\": [50, 30]})\nfebrero = pd.DataFrame({\"id\": [3], \"monto\": [70]})\ntodo = pd.concat([enero, febrero], ignore_index=True)\nprint(todo.shape, todo.index.tolist())   # (3, 2) [0, 1, 2]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/027-pandas-concat-merge-join-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "clientes = pd.DataFrame({\"id\": [1, 2, 3], \"nombre\": [\"Ana\", \"Beto\", \"Caro\"]})\npedidos = pd.DataFrame({\"id\": [1, 1, 3, 4], \"monto\": [50, 20, 70, 90]})\n\nfor como in [\"inner\", \"left\", \"right\", \"outer\"]:\n    print(como, len(clientes.merge(pedidos, on=\"id\", how=como)))   # 3, 4, 4, 5"
+      },
+      {
+        "id": "parte-0-prerrequisitos/027-pandas-concat-merge-join-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "audit = clientes.merge(pedidos, on=\"id\", how=\"outer\", indicator=True)\nprint(audit[\"_merge\"].value_counts().to_dict())\n# {'both': 3, 'left_only': 1, 'right_only': 1}\nprint(audit.loc[audit[\"_merge\"] == \"left_only\", \"nombre\"].tolist())   # ['Beto']"
+      },
+      {
+        "id": "parte-0-prerrequisitos/027-pandas-concat-merge-join-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "ok = clientes.merge(pedidos, on=\"id\", validate=\"one_to_many\")   # id único en clientes\nprint(len(ok))                                                  # 3\n\nrepetidos = pd.concat([clientes, clientes.iloc[[0]]])           # Ana dos veces\ntry:\n    repetidos.merge(pedidos, on=\"id\", validate=\"one_to_many\")\nexcept pd.errors.MergeError as error:\n    print(\"cortado:\", type(error).__name__)                     # cortado: MergeError"
+      },
+      {
+        "id": "parte-0-prerrequisitos/027-pandas-concat-merge-join-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "info = clientes.set_index(\"id\")\ngasto = pedidos.groupby(\"id\")[\"monto\"].sum()\nprint(info.join(gasto))     # Ana 70.0, Beto NaN, Caro 70.0"
+      },
+      {
+        "id": "parte-0-prerrequisitos/027-pandas-concat-merge-join-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "compras = pedidos.rename(columns={\"id\": \"cliente\"})\nunido = compras.merge(clientes, left_on=\"cliente\", right_on=\"id\", how=\"left\")\n\nprint(unido.columns.tolist())           # ['cliente', 'monto', 'id', 'nombre']\nprint(int(unido[\"nombre\"].isna().sum()))  # 1: el pedido del cliente 4\nprint(len(unido) == len(compras))       # True"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/027-pandas-concat-merge-join/notebook.ipynb"
   },
   {
@@ -1196,7 +2413,56 @@ export const CLASSES = [
       "Filter: solo grupos grandes. Conserva solo species con >100 individuos.",
       "Apply custom. Por species, devuelve el pingüino con mayor body_mass (un DataFrame por grupo)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/028-pandas-groupby-split-apply-combine-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\ndf = pd.DataFrame({\"tienda\": list(\"ABABA\"), \"venta\": [10, 40, 20, 60, 30]})\ngrupos = df.groupby(\"tienda\")[\"venta\"]\nprint(grupos.sum().to_dict())    # {'A': 60, 'B': 100}\nprint(grupos.mean().to_dict())   # {'A': 20.0, 'B': 50.0}"
+      },
+      {
+        "id": "parte-0-prerrequisitos/028-pandas-groupby-split-apply-combine-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "resumen = df.groupby(\"tienda\", as_index=False).agg(\n    total=(\"venta\", \"sum\"), promedio=(\"venta\", \"mean\"), n=(\"venta\", \"size\")\n)\nprint(resumen)    # A: 60, 20.0, 3   B: 100, 50.0, 2"
+      },
+      {
+        "id": "parte-0-prerrequisitos/028-pandas-groupby-split-apply-combine-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "df[\"media_tienda\"] = grupos.transform(\"mean\")\ndf[\"desvio\"] = df[\"venta\"] - df[\"media_tienda\"]\nprint(df[\"media_tienda\"].tolist())   # [20.0, 50.0, 20.0, 50.0, 20.0]\nprint(df[\"desvio\"].tolist())         # [-10.0, -10.0, 0.0, 10.0, 10.0]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/028-pandas-groupby-split-apply-combine-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "fuertes = df.groupby(\"tienda\").filter(lambda g: g[\"venta\"].mean() > 30)\nprint(fuertes.index.tolist())        # [1, 3]: todas las filas de B"
+      },
+      {
+        "id": "parte-0-prerrequisitos/028-pandas-groupby-split-apply-combine-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "top = df.sort_values(\"venta\", ascending=False).groupby(\"tienda\").head(2)\nprint(top[[\"tienda\", \"venta\"]].values.tolist())\n# [['B', 60], ['B', 40], ['A', 30], ['A', 20]]\n\nrango = df.groupby(\"tienda\")[\"venta\"].apply(lambda s: s.max() - s.min())\nprint(rango.to_dict())               # {'A': 20, 'B': 20}"
+      },
+      {
+        "id": "parte-0-prerrequisitos/028-pandas-groupby-split-apply-combine-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndatos = pd.DataFrame({\"tienda\": [\"A\", \"A\", \"B\", None], \"venta\": [10, np.nan, 40, 5]})\ng = datos.groupby(\"tienda\")[\"venta\"]\n\nprint(g.agg([\"min\", \"max\"]))\nprint(g.size().to_dict())    # {'A': 2, 'B': 1}\nprint(g.count().to_dict())   # {'A': 1, 'B': 1}\nprint(datos.groupby(\"tienda\", dropna=False).size().sum())   # 4"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/028-pandas-groupby-split-apply-combine/notebook.ipynb"
   },
   {
@@ -1234,7 +2500,48 @@ export const CLASSES = [
       "Crosstab normalizado. Mismo con normalize='index' (% por fila).",
       "Pivot → heatmap. Toma un pivot table y plotéala con matplotlib imshow."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/029-pandas-pivot-tables-y-crosstab-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\nventas = pd.DataFrame({\n    \"tienda\": [\"Norte\", \"Norte\", \"Norte\", \"Sur\", \"Sur\", \"Sur\"],\n    \"mes\":    [\"ene\", \"ene\", \"feb\", \"ene\", \"feb\", \"feb\"],\n    \"monto\":  [10, 20, 30, 40, 50, 70],\n})\n\n# El orden alfabético pondría feb antes que ene: fijamos el orden real\nventas[\"mes\"] = pd.Categorical(ventas[\"mes\"], categories=[\"ene\", \"feb\"], ordered=True)\n\npromedio = ventas.pivot_table(index=\"tienda\", columns=\"mes\", values=\"monto\",\n                              aggfunc=\"mean\", observed=True)\nprint(promedio)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/029-pandas-pivot-tables-y-crosstab-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "con_groupby = ventas.groupby([\"tienda\", \"mes\"], observed=True)[\"monto\"].mean().unstack()\nprint(con_groupby)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/029-pandas-pivot-tables-y-crosstab-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "totales = ventas.pivot_table(index=\"tienda\", columns=\"mes\", values=\"monto\",\n                             aggfunc=\"sum\", margins=True, margins_name=\"Total\",\n                             observed=True)\nprint(totales)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/029-pandas-pivot-tables-y-crosstab-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "try:\n    ventas.pivot(index=\"tienda\", columns=\"mes\", values=\"monto\")\nexcept ValueError as error:\n    print(\"Falló:\", error)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/029-pandas-pivot-tables-y-crosstab-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "conteo = pd.crosstab(ventas[\"tienda\"], ventas[\"mes\"])\nprint(conteo)\n\npor_fila = pd.crosstab(ventas[\"tienda\"], ventas[\"mes\"], normalize=\"index\")\nprint(por_fila.round(3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/029-pandas-pivot-tables-y-crosstab/notebook.ipynb"
   },
   {
@@ -1280,6 +2587,54 @@ export const CLASSES = [
         "schema": "python · 7 líneas",
         "language": "python",
         "code": "import re\n\nemail = \"ana.garcia@example.com\"\npat = re.compile(r\"(?P<usuario>[\\w.]+)@(?P<dominio>[\\w.]+)\")\nm = pat.search(email)\nprint(m.group(\"usuario\"))  # ana.garcia\nprint(m.group(\"dominio\"))  # example.com"
+      },
+      {
+        "id": "parte-0-prerrequisitos/030-pandas-operaciones-vectorizadas-sobre-strings-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\ncorreos = pd.Series([\"  Ana@Example.COM \", \"luis@example.org\", None])\n\n# Cada método devuelve una Series nueva, por eso hay que repetir .str\nlimpios = correos.str.strip().str.lower()\nprint(limpios.tolist())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/030-pandas-operaciones-vectorizadas-sobre-strings-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "mensajes = pd.Series([\"URGENTE: llamar\", \"todo bien\", None, \"es urgente\"])\n\nmascara = mensajes.str.contains(\"urgente\", case=False, na=False)\nprint(mascara.tolist())            # [True, False, False, True]\nprint(mensajes[mascara].tolist())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/030-pandas-operaciones-vectorizadas-sobre-strings-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "archivos = pd.Series([\"v1.0\", \"v100\"])\nprint(archivos.str.contains(\"1.0\").tolist())                # el punto es comodín\nprint(archivos.str.contains(\"1.0\", regex=False).tolist())   # texto literal"
+      },
+      {
+        "id": "parte-0-prerrequisitos/030-pandas-operaciones-vectorizadas-sobre-strings-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "partes = limpios.str.extract(r\"(?P<usuario>[^@]+)@(?P<dominio>.+)$\")\nprint(partes)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/030-pandas-operaciones-vectorizadas-sobre-strings-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "personas = pd.Series([\"Ana García\", \"Luis Pérez Soto\", \"Madonna\"])\ncolumnas = personas.str.split(\" \", n=1, expand=True)  # cortar solo en el primer espacio\ncolumnas.columns = [\"nombre\", \"resto\"]\nprint(columnas)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/030-pandas-operaciones-vectorizadas-sobre-strings-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "paises = pd.Series([\"Chile\", \"Perú\", \"Bolivia\", \"Argentina\", \"Uruguay\"] * 20_000,\n                   dtype=object)\ncomo_categoria = paises.astype(\"category\")\n\nantes = paises.memory_usage(deep=True)\ndespues = como_categoria.memory_usage(deep=True)\nprint(antes, despues, round(antes / despues, 1))\nprint(como_categoria.cat.categories.tolist())"
       }
     ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/030-pandas-operaciones-vectorizadas-sobre-strings/notebook.ipynb"
@@ -1297,14 +2652,14 @@ export const CLASSES = [
     "outcomes": [
       "Parsear strings de fecha con pd.to_datetime(..., format=..., errors=...).",
       "Indexar por DatetimeIndex y slicear con strings de fecha (df.loc['2024-01':'2024-03']).",
-      "Resamplear a otra frecuencia: df.resample('M').sum(), 'W', 'D', 'H'.",
+      "Resamplear a otra frecuencia: df.resample('ME').sum(), 'W', 'D', 'h'.",
       "Aplicar ventanas móviles con rolling(window).mean() para suavizar tendencias.",
       "Manejar zonas horarias con tz_localize y tz_convert."
     ],
     "topics": [
       "pd.to_datetime con errors='coerce'",
       "DatetimeIndex y slicing por fecha",
-      "Resampling: 'D', 'W', 'M', 'Q', 'Y', 'H'",
+      "Resampling: 'D', 'W', 'ME', 'QE', 'YE', 'h'",
       "Rolling windows",
       "shift y diff",
       "Timezones: localize → convert"
@@ -1315,11 +2670,60 @@ export const CLASSES = [
     "exercises": [
       "Parseo robusto. Lista de fechas con formatos mixtos ('2024-01-15', '15/02/2024', 'foo'). Parsea con errors='coerce'. Reporta NaT.",
       "Slice por fecha. Con índice datetime, selecciona Q1 2024 con df.loc['2024-01':'2024-03'].",
-      "Resample diaria → mensual. Suma ventas por mes con df.resample('M').sum().",
+      "Resample diaria → mensual. Suma ventas por mes con df.resample('ME').sum().",
       "Rolling 7-day mean. Calcula media móvil de 7 días sobre ventas diarias. Plotea junto a la serie original.",
       "shift para lag feature. Crea columna ventas_lag_1 con shift(1). Útil para features de ML."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/031-pandas-series-de-tiempo-resampling-rolling-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\ntextos = pd.Series([\"15/01/2024\", \"02/03/2024\", \"no sé\"])\nfechas = pd.to_datetime(textos, format=\"%d/%m/%Y\", errors=\"coerce\")\nprint(fechas)\nprint(\"sin convertir:\", fechas.isna().sum())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/031-pandas-series-de-tiempo-resampling-rolling-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "dias = pd.date_range(\"2024-01-01\", periods=14, freq=\"D\")\nventas = pd.Series([10, 12, 11, 13, 15, 30, 28,\n                    14, 16, 15, 17, 19, 34, 32], index=dias)\n\nprint(ventas.loc[\"2024-01-06\":\"2024-01-08\"])  # el final se incluye\nprint(len(ventas.loc[\"2024-01\"]))             # todo el mes"
+      },
+      {
+        "id": "parte-0-prerrequisitos/031-pandas-series-de-tiempo-resampling-rolling-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "semanal = ventas.resample(\"W\").sum()   # semanas que terminan el domingo\nprint(semanal)\nprint(ventas.resample(\"ME\").sum())     # ME = fin de mes"
+      },
+      {
+        "id": "parte-0-prerrequisitos/031-pandas-series-de-tiempo-resampling-rolling-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "media = ventas.rolling(7).mean()\nprint(media.round(2))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/031-pandas-series-de-tiempo-resampling-rolling-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "comparacion = pd.DataFrame({\n    \"ventas\": ventas,\n    \"ayer\": ventas.shift(1),                    # valor de la fila anterior\n    \"cambio_semana\": ventas.diff(7),            # contra el mismo día de la semana previa\n    \"variacion\": ventas.pct_change(7).round(3),\n})\nprint(comparacion.iloc[6:9])"
+      },
+      {
+        "id": "parte-0-prerrequisitos/031-pandas-series-de-tiempo-resampling-rolling-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "instante = pd.Series(pd.to_datetime([\"2024-01-15 12:00\"]))\nutc = instante.dt.tz_localize(\"UTC\")          # declara en qué zona está\nlocal = utc.dt.tz_convert(\"America/Santiago\")  # mismo instante, otro reloj\nprint(utc.iloc[0])\nprint(local.iloc[0])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/031-pandas-series-de-tiempo-resampling-rolling/notebook.ipynb"
   },
   {
@@ -1356,7 +2760,40 @@ export const CLASSES = [
       "Benchmark. Genera df 1M filas. Compara filter tradicional vs query con %timeit.",
       "eval con inplace=False vs cálculo tradicional df['total'] = df['precio'] * df['cantidad'] — verifica resultados idénticos."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/032-pandas-eval-y-query-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"precio\": [50, 120, 200, 80, 150],\n    \"cantidad\": [3, 1, 2, 10, 4],\n    \"categoria\": [\"A\", \"B\", \"A\", \"A\", \"B\"],\n})\n\ncon_mascara = df[(df[\"precio\"] > 100) & (df[\"categoria\"] == \"A\")]\ncon_query = df.query('precio > 100 and categoria == \"A\"')\n\nprint(con_query)\nprint(con_mascara.equals(con_query))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/032-pandas-eval-y-query-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "tope = 100\ncategorias = [\"A\"]\n\nprint(df.query(\"precio > @tope\"))\nprint(df.query(\"categoria in @categorias and cantidad < 5\"))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/032-pandas-eval-y-query-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "con_total = df.eval(\"total = precio * cantidad\")\nprint(con_total)\nprint(\"total\" in df.columns)   # df no cambió\n\n# Varias asignaciones, una por línea; la segunda usa la primera\ncompleto = df.eval(\"\"\"\ntotal = precio * cantidad\ncon_impuesto = total * 1.19\n\"\"\")\nprint(completo[[\"total\", \"con_impuesto\"]])\nprint(completo.query(\"total > 300\")[\"total\"].tolist())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/032-pandas-eval-y-query-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import timeit\nimport numpy as np\n\nrng = np.random.default_rng(0)\ngrande = pd.DataFrame(rng.random((200_000, 3)), columns=list(\"abc\"))\n\nmascara = lambda: grande[(grande.a > 0.5) & (grande.b < 0.2)]\nconsulta = lambda: grande.query(\"a > 0.5 and b < 0.2\")\nprint(mascara().equals(consulta()))\n\nfor nombre, funcion in [(\"máscara\", mascara), (\"query\", consulta)]:\n    mejor = min(timeit.repeat(funcion, number=5, repeat=3)) / 5\n    print(nombre, f\"{mejor * 1000:.2f} ms\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/032-pandas-eval-y-query/notebook.ipynb"
   },
   {
@@ -1395,7 +2832,56 @@ export const CLASSES = [
       "Query plan: lf.explain() muestra el plan optimizado. Identificar predicate pushdown.",
       "Pandas ↔ Polars: df.to_pandas() y pl.from_pandas(pd_df). Útil para mantener compatibilidad gradual."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/033-polars-dataframes-modernos-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import polars as pl\n\nventas = pl.DataFrame({\n    \"tienda\": [\"Norte\", \"Norte\", \"Norte\", \"Sur\", \"Sur\", \"Sur\"],\n    \"mes\":    [\"ene\", \"ene\", \"feb\", \"ene\", \"feb\", \"feb\"],\n    \"monto\":  [10, 20, 30, 40, 50, 70],\n})\n\n# La expresión es una receta: crearla no calcula nada\ncon_recargo = (pl.col(\"monto\") * 1.1).round(2).alias(\"con_recargo\")\nprint(ventas.with_columns(con_recargo))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/033-polars-dataframes-modernos-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 1 líneas",
+        "language": "python",
+        "code": "print(ventas.filter(pl.col(\"monto\") > 25).select(\"tienda\", \"monto\"))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/033-polars-dataframes-modernos-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "resumen = (\n    ventas.group_by(\"tienda\")\n    .agg(\n        pl.col(\"monto\").sum().alias(\"total\"),\n        pl.col(\"monto\").mean().alias(\"promedio\"),\n        pl.len().alias(\"ventas\"),\n    )\n    .sort(\"tienda\")   # group_by no garantiza el orden de los grupos\n)\nprint(resumen)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/033-polars-dataframes-modernos-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\n\nwith tempfile.TemporaryDirectory() as carpeta:\n    ruta = Path(carpeta) / \"ventas.csv\"\n    ventas.write_csv(ruta)\n\n    plan = (\n        pl.scan_csv(ruta)\n        .filter(pl.col(\"tienda\") == \"Sur\")\n        .group_by(\"tienda\")\n        .agg(pl.col(\"monto\").sum())\n    )\n    print(type(plan).__name__)   # LazyFrame: aún no hay resultado\n    print(plan.explain())        # qué va a hacer\n    print(plan.collect())        # recién ahora se ejecuta"
+      },
+      {
+        "id": "parte-0-prerrequisitos/033-polars-dataframes-modernos-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "# Registros comunes de Python, sin librerías adicionales\nprint(ventas.head(2).to_dicts())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/033-polars-dataframes-modernos-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "tabla_pandas = ventas.to_pandas()\ntabla_polars = pl.from_pandas(tabla_pandas)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/033-polars-dataframes-modernos/notebook.ipynb"
   },
   {
@@ -1432,9 +2918,58 @@ export const CLASSES = [
       "Column pruning: leer SOLO 2 columnas de un Parquet de 50 columnas con pq.read_table('f.parquet', columns=['a', 'b']). Comparar tiempo vs leer todo.",
       "DuckDB sobre Parquet: duckdb.sql(\"SELECT date, AVG(amount) FROM 'taxi/*.parquet' WHERE amount > 10 GROUP BY date\").df(). Sin cargar nada explícitamente.",
       "Particionado: escribir df.to_parquet('out/', partition_cols=['year', 'month']). Inspeccionar estructura de directorios.",
-      "Arrow zero-copy: arrow_table = polars_df.to_arrow(); pandas_df = arrow_table.to_pandas(). Verificar que es rápido (no copia memoria)."
+      "Arrow zero-copy: arrow_table = polars_df.to_arrow(); pandas_df = arrow_table.to_pandas(). Medir el tiempo; to_pandas() puede copiar memoria según los tipos."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/034-parquet-arrow-pyarrow-duckdb-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\n\nimport duckdb\n\ncarpeta = tempfile.TemporaryDirectory()\nbase = Path(carpeta.name)\ncsv = (base / \"ventas.csv\").as_posix()\nparquet = (base / \"ventas.parquet\").as_posix()\n\ncon = duckdb.connect()   # base en memoria\ncon.execute(\"\"\"\n    CREATE TABLE ventas AS\n    SELECT i AS id,\n           CASE WHEN i % 2 = 0 THEN 'Norte' ELSE 'Sur' END AS tienda,\n           (i % 100) * 1.5 AS monto\n    FROM range(200000) t(i)\n\"\"\")\ncon.execute(f\"COPY ventas TO '{csv}' (HEADER)\")\ncon.execute(f\"COPY ventas TO '{parquet}' (FORMAT parquet, COMPRESSION zstd)\")\n\ntam_csv, tam_pq = Path(csv).stat().st_size, Path(parquet).stat().st_size\nprint(tam_csv, tam_pq, round(tam_csv / tam_pq, 1))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/034-parquet-arrow-pyarrow-duckdb-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "df.to_parquet(\"ventas.parquet\", compression=\"zstd\")\ndf = pd.read_parquet(\"ventas.parquet\", columns=[\"tienda\", \"monto\"])"
+      },
+      {
+        "id": "parte-0-prerrequisitos/034-parquet-arrow-pyarrow-duckdb-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "consulta = f\"\"\"\n    SELECT tienda, COUNT(*) AS ventas, AVG(monto) AS promedio\n    FROM '{parquet}'\n    WHERE monto > 100\n    GROUP BY tienda\n    ORDER BY tienda\n\"\"\"\nprint(con.execute(consulta).fetchall())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/034-parquet-arrow-pyarrow-duckdb-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "plan = con.execute(\"EXPLAIN \" + consulta).fetchall()\nprint(plan[0][1])"
+      },
+      {
+        "id": "parte-0-prerrequisitos/034-parquet-arrow-pyarrow-duckdb-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "destino = (base / \"por_tienda\").as_posix()\ncon.execute(f\"COPY ventas TO '{destino}' (FORMAT parquet, PARTITION_BY (tienda))\")\nprint(sorted(p.name for p in Path(destino).iterdir()))\n\ntotal = con.execute(f\"\"\"\n    SELECT SUM(monto)\n    FROM read_parquet('{destino}/*/*.parquet', hive_partitioning=true)\n    WHERE tienda = 'Sur'\n\"\"\").fetchone()[0]\nprint(total)\ncon.close()\ncarpeta.cleanup()"
+      },
+      {
+        "id": "parte-0-prerrequisitos/034-parquet-arrow-pyarrow-duckdb-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "import pyarrow.parquet as pq\n\ntabla = pq.read_table(\"ventas.parquet\", columns=[\"monto\"])\nprint(tabla.schema)\ndf = tabla.to_pandas()   # puede copiar los datos"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/034-parquet-arrow-pyarrow-duckdb/notebook.ipynb"
   },
   {
@@ -1472,7 +3007,56 @@ export const CLASSES = [
       "Loop sin leak. Genera 20 plots en loop. Cierra cada uno con plt.close(fig). Verifica que len(plt.get_fignums()) queda en 0.",
       "rcParams. Cambia font.size y lines.linewidth para tu sesión. Verifica el efecto."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/035-matplotlib-anatomia-figura-axes-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import matplotlib\nmatplotlib.use(\"Agg\")            # dibuja sin abrir ventanas; en Jupyter no hace falta\nimport matplotlib.pyplot as plt\n\nmeses = [1, 2, 3, 4]\nventas = [10, 14, 13, 20]\n\nfig, ax = plt.subplots(figsize=(8, 4), layout=\"constrained\")\n(linea,) = ax.plot(meses, ventas, marker=\"o\", label=\"ventas\")\nax.set_title(\"Ventas por mes\")\nax.set_xlabel(\"Mes\")\nax.set_ylabel(\"Ventas (miles)\")\nax.set_xticks(meses)\nax.legend()\n\nprint(type(fig).__name__, type(ax).__name__, type(linea).__name__)\nprint(fig.get_size_inches())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/035-matplotlib-anatomia-figura-axes-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "linea.set_linewidth(3)\nax.grid(True, alpha=0.3)\nprint(linea.get_linewidth(), ax.get_title())\nprint(len(fig.axes), len(ax.lines))\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/035-matplotlib-anatomia-figura-axes-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "fig, (izq, der) = plt.subplots(1, 2, figsize=(8, 3), layout=\"constrained\")\nizq.plot(meses, ventas)\nizq.set_title(\"Evolución\")\nder.bar(meses, ventas)\nder.set_title(\"Comparación\")\nfig.suptitle(\"Las mismas ventas, dos vistas\")\n\nprint([a.get_title() for a in fig.axes])\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/035-matplotlib-anatomia-figura-axes-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import io\n\nfig, ax = plt.subplots(figsize=(8, 4))\nax.plot(meses, ventas)\n\nfor dpi in (100, 300):\n    memoria = io.BytesIO()           # un \"archivo\" en memoria\n    fig.savefig(memoria, format=\"png\", dpi=dpi)\n    memoria.seek(0)\n    imagen = plt.imread(memoria, format=\"png\")\n    print(dpi, imagen.shape[1], \"x\", imagen.shape[0])\n\nvector = io.BytesIO()\nfig.savefig(vector, format=\"svg\")\nprint(b\"<svg\" in vector.getvalue())\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/035-matplotlib-anatomia-figura-axes-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "for numero in range(20):\n    fig, ax = plt.subplots()\n    ax.plot(meses, ventas)\n    plt.close(fig)\n\nprint(len(plt.get_fignums()))   # 0"
+      },
+      {
+        "id": "parte-0-prerrequisitos/035-matplotlib-anatomia-figura-axes-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "antes = plt.rcParams[\"lines.linewidth\"]\nwith plt.rc_context({\"lines.linewidth\": 4, \"font.size\": 14}):\n    fig, ax = plt.subplots()\n    (linea,) = ax.plot(meses, ventas)\n    print(linea.get_linewidth())\n    plt.close(fig)\nprint(plt.rcParams[\"lines.linewidth\"] == antes)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/035-matplotlib-anatomia-figura-axes/notebook.ipynb"
   },
   {
@@ -1510,7 +3094,40 @@ export const CLASSES = [
       "Histogram. Distribución de body_mass con bins='auto' y bins=10. Compara.",
       "Boxplot. body_mass por species: 3 cajas lado a lado. Identifica outliers."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/036-matplotlib-line-scatter-bar-histogram-boxplot-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndias = np.array([2, 4, 4, 5, 6, 7, 8, 9, 30])\nq1, mediana, q3 = np.percentile(dias, [25, 50, 75])\niqr = q3 - q1                                        # ancho de la caja\nlimite_sup = q3 + 1.5 * iqr\nprint(q1, mediana, q3, iqr, limite_sup)              # 4.0 6.0 8.0 4.0 14.0\nprint(dias[dias > limite_sup], round(dias.mean(), 2))  # [30] 8.33"
+      },
+      {
+        "id": "parte-0-prerrequisitos/036-matplotlib-line-scatter-bar-histogram-boxplot-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "conteos, bordes = np.histogram(dias, bins=[0, 10, 20, 30])\nprint(conteos)                       # [8 0 1]\nprint(np.histogram(dias, bins=6)[0])"
+      },
+      {
+        "id": "parte-0-prerrequisitos/036-matplotlib-line-scatter-bar-histogram-boxplot-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "import matplotlib\nmatplotlib.use(\"Agg\")                # dibuja en memoria; en Jupyter no hace falta\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(42)\nmeses = np.arange(1, 13)\nventas = 100 + 5 * meses + rng.normal(0, 8, 12)\naltura = rng.normal(170, 8, 200)\npeso = 0.9 * altura - 85 + rng.normal(0, 6, 200)\n\nfig, axes = plt.subplots(2, 3, figsize=(12, 7), layout=\"constrained\")\na, b, c, d, e, libre = axes.flat\na.plot(meses, ventas, marker=\"o\")          # el eje x tiene orden: línea\nb.scatter(altura, peso, s=15, alpha=0.5)   # alpha deja ver superposiciones\nc.bar([\"Norte\", \"Sur\", \"Este\"], [30, 18, 24])   # las barras arrancan en cero\nd.hist(peso, bins=\"auto\", edgecolor=\"white\")\ne.boxplot([dias, dias[:-1]])\ne.set_xticks([1, 2], [\"con 30\", \"sin 30\"])\nlibre.axis(\"off\")\nfor ax, titulo in zip(axes.flat, [\"Línea\", \"Dispersión\", \"Barras\", \"Histograma\", \"Boxplot\"]):\n    ax.set_title(titulo)\nprint(len(fig.axes), c.get_ylim()[0])      # 6 0.0\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/036-matplotlib-line-scatter-bar-histogram-boxplot-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "muestra = rng.normal(50, 10, 100)\nstd = muestra.std(ddof=1)               # dispersión de los datos\nsem = std / np.sqrt(len(muestra))       # incertidumbre de la media\nprint(round(std, 1), round(sem, 2), round(1.96 * sem, 2))\n\nfig, ax = plt.subplots()\nax.bar([\"grupo A\"], [muestra.mean()], yerr=1.96 * sem, capsize=6)  # IC 95 % aprox.\nplt.close(fig)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/036-matplotlib-line-scatter-bar-histogram-boxplot/notebook.ipynb"
   },
   {
@@ -1548,7 +3165,32 @@ export const CLASSES = [
       "GridSpec irregular. Un scatter grande (2×2) + 1 hist arriba (1×2) + 1 hist a la derecha (2×1) — marginal histograms.",
       "constrained_layout. Compara una figura compleja con tight_layout() vs constrained_layout=True — observa diferencia."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/037-matplotlib-subplots-y-gridspec-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import matplotlib\nmatplotlib.use(\"Agg\")                # en Jupyter no hace falta\nimport matplotlib.pyplot as plt\nimport numpy as np\n\nfig, axes = plt.subplots(2, 3, figsize=(10, 6))\nprint(axes.shape, axes.flat[4] is axes[1, 1])     # (2, 3) True\nplt.close(fig)\n\nfor forma in [(1, 1), (1, 3), (3, 1)]:\n    fig, ax = plt.subplots(*forma)\n    print(forma, getattr(ax, \"shape\", \"un solo Axes\"))\n    plt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/037-matplotlib-subplots-y-gridspec-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\ngrupos = {f\"G{i}\": rng.normal(10 * i, 3, 100) for i in range(1, 6)}\n\nfig, axes = plt.subplots(2, 3, figsize=(10, 6), sharex=True, sharey=True,\n                         layout=\"constrained\")\nfor ax, (nombre, datos) in zip(axes.flat, grupos.items()):\n    ax.hist(datos, bins=np.arange(0, 66, 3))   # mismos cortes para todos\n    ax.set_title(nombre)\naxes.flat[-1].axis(\"off\")                      # celda sin datos\nfig.suptitle(\"Un histograma por grupo\")        # título de toda la figura\nprint(axes[0, 0].get_xlim() == axes[1, 1].get_xlim())   # True\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/037-matplotlib-subplots-y-gridspec-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "x = rng.normal(0, 1, 500)\ny = 0.7 * x + rng.normal(0, 0.5, 500)\n\nfig = plt.figure(figsize=(7, 7), layout=\"constrained\")\ngs = fig.add_gridspec(3, 3)\ncentral = fig.add_subplot(gs[1:3, 0:2])\narriba = fig.add_subplot(gs[0, 0:2], sharex=central)    # alineado en x\nderecha = fig.add_subplot(gs[1:3, 2], sharey=central)   # alineado en y\n\ncentral.scatter(x, y, s=10, alpha=0.4)\narriba.hist(x, bins=30)\nderecha.hist(y, bins=30, orientation=\"horizontal\")      # barras acostadas\narriba.tick_params(labelbottom=False)                   # no repetir números\nderecha.tick_params(labelleft=False)\n\nfig.canvas.draw()                                       # recién acá hay posiciones\nc, a = central.get_position(), arriba.get_position()\nprint(len(fig.axes), np.isclose(c.x0, a.x0), np.isclose(c.width, a.width))\nplt.close(fig)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/037-matplotlib-subplots-y-gridspec/notebook.ipynb"
   },
   {
@@ -1586,7 +3228,48 @@ export const CLASSES = [
       "Anotar outlier. Scatter con un punto extremo; flecha + texto identificándolo.",
       "Log scale. Plot de valores con rango grande (1, 10, 100, 1000); compara linear vs log."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/038-matplotlib-legends-colorbars-ticks-anotaciones-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "import matplotlib\nmatplotlib.use(\"Agg\")                # en Jupyter no hace falta\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom matplotlib.colors import Normalize\n\nnorma = Normalize(vmin=10, vmax=50)\nprint(float(norma(30)), float(norma(20)))      # 0.5 0.25\n\nrng = np.random.default_rng(42)\nx, y = rng.uniform(0, 10, (2, 80))\ntemperatura = rng.uniform(10, 50, 80)\n\nfig, ax = plt.subplots(layout=\"constrained\")\npuntos = ax.scatter(x, y, c=temperatura, norm=norma, cmap=\"viridis\")\nbarra = fig.colorbar(puntos, ax=ax, label=\"Temperatura (°C)\", ticks=[10, 30, 50])\nprint(barra.ax.get_ylabel())                   # Temperatura (°C)\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/038-matplotlib-legends-colorbars-ticks-anotaciones-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "dias = np.arange(1, 11)\nfig, ax = plt.subplots(layout=\"constrained\")\nfor i in range(1, 6):\n    ax.plot(dias, i * dias, label=f\"Tienda {i}\")\nleyenda = ax.legend(loc=\"upper left\", bbox_to_anchor=(1.02, 1), title=\"Local\")\nprint(len(leyenda.get_texts()))                # 5\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/038-matplotlib-legends-colorbars-ticks-anotaciones-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "from matplotlib.ticker import FuncFormatter, PercentFormatter\n\nporcentaje = PercentFormatter(xmax=1, decimals=0)   # 1 equivale a 100 %\ndinero = FuncFormatter(lambda v, pos: f\"${v:,.0f}\")\nprint(porcentaje.format_pct(0.25, 1), dinero(12500, 0))   # 25% $12,500\n\nfig, ax = plt.subplots()\nax.bar([\"A\", \"B\"], [0.25, 0.60])\nax.yaxis.set_major_formatter(porcentaje)\nax.tick_params(axis=\"x\", rotation=45)\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/038-matplotlib-legends-colorbars-ticks-anotaciones-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "valores = np.array([1, 10, 100, 1000])\nprint(((valores - 1) / 999).round(3))   # posición lineal, de 0 a 1\nprint(np.log10(valores))                # [0. 1. 2. 3.]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/038-matplotlib-legends-colorbars-ticks-anotaciones-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "ventas = np.array([12, 15, 14, 31, 18, 17])\nmes = np.arange(1, 7)\ni = int(ventas.argmax())            # posición del máximo, no su valor\n\nfig, ax = plt.subplots()\nax.plot(mes, ventas, marker=\"o\")\nax.axhline(ventas.mean(), color=\"gray\", linestyle=\"--\", label=\"promedio\")\nax.annotate(\"Campaña\", xy=(mes[i], ventas[i]),       # punta de la flecha\n            xytext=(5, 28),                          # lugar del texto\n            arrowprops={\"arrowstyle\": \"->\"})\nax.legend()\nprint(mes[i], ventas[i], round(float(ventas.mean()), 2))   # 4 31 17.83\nplt.close(fig)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/038-matplotlib-legends-colorbars-ticks-anotaciones/notebook.ipynb"
   },
   {
@@ -1624,7 +3307,48 @@ export const CLASSES = [
       "Style propio. Crea mi_style.mplstyle con tus defaults preferidos. Úsalo.",
       "Style + override. Aplica ggplot y luego cambia figure.figsize para un plot específico."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/039-matplotlib-stylesheets-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import matplotlib\nmatplotlib.use(\"Agg\")                # en Jupyter no hace falta\nimport matplotlib.pyplot as plt\n\ndef grosor(**kwargs):\n    fig, ax = plt.subplots()\n    linea, = ax.plot([1, 2, 3], **kwargs)\n    plt.close(fig)\n    return float(linea.get_linewidth())\n\nplt.style.use(\"default\")             # punto de partida conocido\nprint(grosor())                                          # 1.5\nwith plt.style.context({\"lines.linewidth\": 3}):          # actúa como un estilo\n    print(grosor())                                      # 3.0\n    with plt.rc_context({\"lines.linewidth\": 4}):\n        print(grosor(), grosor(linewidth=6))             # 4.0 6.0\nprint(grosor())                                          # 1.5: todo se restauró"
+      },
+      {
+        "id": "parte-0-prerrequisitos/039-matplotlib-stylesheets-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "print(len(plt.style.available))\nprint([s for s in plt.style.available if \"grid\" in s])"
+      },
+      {
+        "id": "parte-0-prerrequisitos/039-matplotlib-stylesheets-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "antes = plt.rcParams[\"axes.facecolor\"]\nwith plt.style.context(\"ggplot\"):\n    fig, ax = plt.subplots()\n    print(ax.get_facecolor())\n    plt.close(fig)\nprint(plt.rcParams[\"axes.facecolor\"] == antes)    # True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/039-matplotlib-stylesheets-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "import tempfile\nfrom pathlib import Path\n\ncontenido = \"\"\"\n# Estilo de informe: esta línea es un comentario\nfigure.figsize: 8, 4.5\naxes.grid: True\naxes.titlesize: 15\nlines.linewidth: 2.5\naxes.prop_cycle: cycler('color', ['0F766E', 'D9A441', '7C3AED'])\n\"\"\"\nwith tempfile.TemporaryDirectory() as carpeta:        # para no dejar archivos sueltos\n    ruta = Path(carpeta) / \"informe.mplstyle\"\n    ruta.write_text(contenido, encoding=\"utf-8\")\n    with plt.style.context(ruta):\n        fig, ax = plt.subplots()\n        lineas = [ax.plot([0, 1], [0, i])[0] for i in range(1, 4)]\n        print([l.get_color() for l in lineas])\n        print(fig.get_size_inches(), lineas[0].get_linewidth())\n        plt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/039-matplotlib-stylesheets-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "with plt.style.context(\"grayscale\"):\n    fig, ax = plt.subplots()\n    auto, = ax.plot([1, 2])\n    forzada, = ax.plot([2, 1], color=\"red\")\n    print(auto.get_color(), forzada.get_color())     # 0.00 red\n    plt.close(fig)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/039-matplotlib-stylesheets/notebook.ipynb"
   },
   {
@@ -1661,7 +3385,48 @@ export const CLASSES = [
       "view_init. Cambia (elev, azim) a 4 ángulos y graba una grilla 2×2.",
       "Reto: 2D que vence al 3D. Para tu scatter 3D del ejercicio 1, propón un 2D + color/tamaño que comunique igual o mejor."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/040-matplotlib-3d-plotting-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nX, Y = np.meshgrid([-1, 0, 1], [0, 2])\nZ = X**2 + Y**2                  # se calcula celda por celda, sin loops\nprint(X.shape)                   # (2, 3): filas = len(y), columnas = len(x)\nprint(Z)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/040-matplotlib-3d-plotting-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import matplotlib\nmatplotlib.use(\"Agg\")                # en Jupyter no hace falta\nimport matplotlib.pyplot as plt\n\neje = np.linspace(-6, 6, 50)         # 50 valores dan una forma suave\nX, Y = np.meshgrid(eje, eje)\nZ = np.sin(np.sqrt(X**2 + Y**2))     # ondas circulares\n\nfig = plt.figure(figsize=(10, 4), layout=\"constrained\")\na = fig.add_subplot(1, 2, 1, projection=\"3d\")\nb = fig.add_subplot(1, 2, 2, projection=\"3d\")\npiel = a.plot_surface(X, Y, Z, cmap=\"viridis\")\nb.plot_wireframe(X, Y, Z, rstride=3, cstride=3)   # una línea cada 3\nfig.colorbar(piel, ax=a, label=\"z\", shrink=0.7)\na.set(xlabel=\"x\", ylabel=\"y\", zlabel=\"z\")\nprint(a.name, Z.size)                # 3d 2500\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/040-matplotlib-3d-plotting-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "fig, axes = plt.subplots(2, 2, subplot_kw={\"projection\": \"3d\"}, figsize=(8, 8))\nvistas = [(30, -60), (0, -90), (90, -90), (30, 30)]\nfor ax, (elev, azim) in zip(axes.flat, vistas):\n    ax.plot_surface(X, Y, Z, cmap=\"viridis\")\n    ax.view_init(elev=elev, azim=azim)\n    ax.set_title(f\"elev={elev}, azim={azim}\")\nprint([(float(ax.elev), float(ax.azim)) for ax in axes.flat][:2])\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/040-matplotlib-3d-plotting-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(42)\nx, y, z, w = rng.uniform(0, 1, (4, 200))\n\nfig = plt.figure(figsize=(10, 4), layout=\"constrained\")\ntres = fig.add_subplot(1, 2, 1, projection=\"3d\")\ntres.scatter(x, y, z, c=w)                 # profundidad difícil de leer\ndos = fig.add_subplot(1, 2, 2)\np = dos.scatter(x, y, c=z, s=15 + 80 * w)  # z en color, w en tamaño\nfig.colorbar(p, ax=dos, label=\"z\")\nprint(len(p.get_offsets()))                # 200\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/040-matplotlib-3d-plotting-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "fig, ax = plt.subplots()\nmapa = ax.contourf(X, Y, Z, levels=10, cmap=\"viridis\")\nfig.colorbar(mapa, ax=ax, label=\"z\")\nax.set_aspect(\"equal\")                  # los círculos se ven como círculos\nplt.close(fig)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/040-matplotlib-3d-plotting/notebook.ipynb"
   },
   {
@@ -1699,7 +3464,48 @@ export const CLASSES = [
       "Boxplot + swarm. Combinar boxplot con swarm para ver puntos individuales.",
       "Facetas. sns.relplot(...col='species', row='sex') para 3×2 = 6 subplots automáticos."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/041-seaborn-distribuciones-relaciones-categoricas-facetas-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(42)\nfilas = []\nfor especie, media_aleta, media_masa in [(\"A\", 190, 3700), (\"B\", 196, 3750), (\"C\", 217, 5100)]:\n    for sexo, extra in [(\"F\", -200), (\"M\", 200)]:\n        aleta = rng.normal(media_aleta, 6, 40)\n        masa = media_masa + extra + 25 * (aleta - media_aleta) + rng.normal(0, 250, 40)\n        filas.append(pd.DataFrame({\"especie\": especie, \"sexo\": sexo,\n                                   \"aleta\": aleta, \"masa\": masa}))\ndf = pd.concat(filas, ignore_index=True)\nprint(df.shape)                                       # (240, 4)\nprint(df.groupby(\"especie\")[\"masa\"].mean().round(0))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/041-seaborn-distribuciones-relaciones-categoricas-facetas-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import matplotlib\nmatplotlib.use(\"Agg\")                # en Jupyter no hace falta\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\nmini = pd.DataFrame({\"g\": [\"a\", \"a\", \"a\"], \"v\": [2, 4, 9]})\nfig, ax = plt.subplots()\nsns.barplot(data=mini, x=\"g\", y=\"v\", errorbar=None, ax=ax)\nprint(float(ax.patches[0].get_height()))      # 5.0\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/041-seaborn-distribuciones-relaciones-categoricas-facetas-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "fig, axes = plt.subplots(1, 3, figsize=(14, 4), layout=\"constrained\")\nsns.histplot(df, x=\"masa\", hue=\"especie\", element=\"step\", ax=axes[0])\nsns.boxplot(df, x=\"especie\", y=\"masa\", hue=\"sexo\", ax=axes[1])\nsns.scatterplot(df, x=\"aleta\", y=\"masa\", hue=\"especie\", style=\"sexo\", ax=axes[2])\nprint([ax.get_xlabel() for ax in axes])       # ['masa', 'especie', 'aleta']\nplt.close(fig)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/041-seaborn-distribuciones-relaciones-categoricas-facetas-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "g = sns.relplot(df, x=\"aleta\", y=\"masa\", col=\"especie\", row=\"sexo\", height=2.5)\nprint(type(g).__name__, g.axes.shape)         # FacetGrid (2, 3)\ng.set_axis_labels(\"Aleta (mm)\", \"Masa (g)\")\ng.figure.suptitle(\"Datos sintéticos\", y=1.02)\nplt.close(g.figure)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/041-seaborn-distribuciones-relaciones-categoricas-facetas-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "with sns.axes_style(\"whitegrid\"):             # tema solo dentro del bloque\n    g = sns.pairplot(df, vars=[\"aleta\", \"masa\"], hue=\"especie\", corner=True)\n    print(g.axes.shape)                       # (2, 2)\n    plt.close(g.figure)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/041-seaborn-distribuciones-relaciones-categoricas-facetas/notebook.ipynb"
   },
   {
@@ -1737,7 +3543,48 @@ export const CLASSES = [
       "Choropleth plotly. Lo mismo con plotly.express.choropleth.",
       "Comparar. ¿Cuándo folium (mapa físico explorable) vs plotly (integra con dashboard)?"
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/042-visualizacion-geografica-plotly-folium-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "santiago = {\"lat\": -33.45, \"lng\": -70.67}\npara_folium = [santiago[\"lat\"], santiago[\"lng\"]]\npunto_geojson = {\"type\": \"Point\", \"coordinates\": [santiago[\"lng\"], santiago[\"lat\"]]}\nprint(para_folium)                       # [-33.45, -70.67]\nprint(punto_geojson[\"coordinates\"])      # [-70.67, -33.45]"
+      },
+      {
+        "id": "parte-0-prerrequisitos/042-visualizacion-geografica-plotly-folium-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import folium\n\nciudades = [(\"Santiago\", -33.45, -70.67), (\"Valparaíso\", -33.05, -71.62),\n            (\"Concepción\", -36.83, -73.05)]\nmapa = folium.Map(location=[-35, -71.5], zoom_start=6)   # centro y acercamiento\nfor nombre, lat, lng in ciudades:\n    folium.Marker([lat, lng], tooltip=nombre, popup=f\"Ciudad: {nombre}\").add_to(mapa)\nhtml = mapa.get_root().render()          # el HTML, en memoria\nprint(\"leaflet\" in html.lower(), \"Santiago\" in html)      # True True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/042-visualizacion-geografica-plotly-folium-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\ndatos = pd.DataFrame({\"region\": [\"Norte\", \"Sur\"], \"casos\": [500, 200],\n                      \"habitantes\": [1_000_000, 100_000]})\ndatos[\"tasa\"] = datos[\"casos\"] / datos[\"habitantes\"] * 100_000\nprint(datos[[\"region\", \"tasa\"]].to_string(index=False))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/042-visualizacion-geografica-plotly-folium-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "def cuadrado(codigo, oeste):\n    anillo = [[oeste, 0], [oeste + 10, 0], [oeste + 10, 10], [oeste, 10], [oeste, 0]]\n    return {\"type\": \"Feature\", \"properties\": {\"codigo\": codigo},\n            \"geometry\": {\"type\": \"Polygon\", \"coordinates\": [anillo]}}\n\nformas = {\"type\": \"FeatureCollection\",\n          \"features\": [cuadrado(\"AAA\", 0), cuadrado(\"BBB\", 12)]}\nvalores = pd.DataFrame({\"codigo\": [\"AAA\", \"BB\"], \"valor\": [50, 200]})   # error a propósito\n\nen_mapa = {f[\"properties\"][\"codigo\"] for f in formas[\"features\"]}\nprint(sorted(set(valores[\"codigo\"]) - en_mapa), sorted(en_mapa - set(valores[\"codigo\"])))\nvalores.loc[1, \"codigo\"] = \"BBB\"                      # corregido\n\nmapa = folium.Map(location=[5, 10], zoom_start=4)\nfolium.Choropleth(geo_data=formas, data=valores, columns=[\"codigo\", \"valor\"],\n                  key_on=\"feature.properties.codigo\", legend_name=\"Valor\").add_to(mapa)\nprint(len(mapa.get_root().render()) > 0)      # True"
+      },
+      {
+        "id": "parte-0-prerrequisitos/042-visualizacion-geografica-plotly-folium-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import plotly.express as px\n\npaises = pd.DataFrame({\"iso\": [\"CHL\", \"ARG\", \"PER\"], \"valor\": [10, 20, 15]})  # inventado\nfig = px.choropleth(paises, locations=\"iso\", color=\"valor\", scope=\"south america\")\nprint(fig.data[0].type, list(fig.data[0].locations))\n\npuntos = px.scatter_geo(lat=[-33.45], lon=[-70.67])   # argumentos con nombre\nprint(float(puntos.data[0].lat[0]), float(puntos.data[0].lon[0]))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/042-visualizacion-geografica-plotly-folium/notebook.ipynb"
   },
   {
@@ -1772,11 +3619,52 @@ export const CLASSES = [
     "exercises": [
       "SELECT básico. Lista de clientes con país = 'ES'.",
       "JOIN. Cada orden con el nombre del cliente.",
-      "LEFT JOIN. Todos los clientes, sumando órdenes (NaN si no tienen).",
+      "LEFT JOIN. Todos los clientes, sumando órdenes (NULL si no tienen).",
       "GROUP BY + HAVING. Clientes con más de 3 órdenes y monto total > 200.",
       "Orden lógico. Explica con tus palabras por qué WHERE total > 100 no funciona si total es SUM(monto) — necesitas HAVING."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/043-sql-fundamental-select-where-join-group-by-having-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")   # base temporal: desaparece al cerrar\ncon.executescript(\"\"\"\nCREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT, pais TEXT);\nCREATE TABLE ordenes  (id INTEGER PRIMARY KEY, cliente_id INTEGER, monto INTEGER);\nINSERT INTO clientes VALUES (1,'Ana','ES'), (2,'Beto','AR'), (3,'Caro','ES'), (4,'Dani','CL');\nINSERT INTO ordenes VALUES (1,1,120), (2,1,80), (3,2,50), (4,3,200), (5,3,40), (6,3,60);\n\"\"\")\n\ndef ver(sql):\n    for fila in con.execute(sql):   # cada fila llega como una tupla\n        print(fila)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/043-sql-fundamental-select-where-join-group-by-having-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 1 líneas",
+        "language": "python",
+        "code": "ver(\"SELECT nombre FROM clientes WHERE pais = 'ES' ORDER BY nombre\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/043-sql-fundamental-select-where-join-group-by-having-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"SELECT c.nombre, o.monto\n       FROM clientes AS c                 -- c y o son apodos de las tablas\n       LEFT JOIN ordenes AS o ON o.cliente_id = c.id\n       ORDER BY c.id, o.id\"\"\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/043-sql-fundamental-select-where-join-group-by-having-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"SELECT c.nombre, COUNT(o.id), COUNT(*), SUM(o.monto), COALESCE(SUM(o.monto), 0)\n       FROM clientes c LEFT JOIN ordenes o ON o.cliente_id = c.id\n       GROUP BY c.id, c.nombre\n       ORDER BY c.id\"\"\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/043-sql-fundamental-select-where-join-group-by-having-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"SELECT c.nombre, SUM(o.monto) AS total\n       FROM clientes c JOIN ordenes o ON o.cliente_id = c.id\n       WHERE o.monto >= 60            -- antes de agrupar: descarta órdenes chicas\n       GROUP BY c.id, c.nombre\n       HAVING SUM(o.monto) > 100      -- después de agrupar: descarta clientes\n       ORDER BY total DESC\n       LIMIT 5\"\"\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/043-sql-fundamental-select-where-join-group-by-having/notebook.ipynb"
   },
   {
@@ -1815,7 +3703,64 @@ export const CLASSES = [
       "LAG. Por cliente, diferencia entre el monto actual y el anterior.",
       "Recursive CTE. Genera serie de fechas día a día desde 2024-01-01 a 2024-01-31."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/044-sql-avanzado-ctes-window-functions-subqueries-correlacionadas-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.executescript(\"\"\"\nCREATE TABLE ordenes (id INTEGER PRIMARY KEY, cliente TEXT, fecha TEXT, monto INTEGER);\nINSERT INTO ordenes VALUES\n (1,'Ana','2024-01-05',120), (2,'Ana','2024-01-15',80), (3,'Beto','2024-01-08',50),\n (4,'Caro','2024-01-03',200), (5,'Caro','2024-01-10',40), (6,'Caro','2024-01-20',60);\n\"\"\")\n\ndef ver(sql):\n    for fila in con.execute(sql):\n        print(fila)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/044-sql-avanzado-ctes-window-functions-subqueries-correlacionadas-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"\nWITH totales AS (                      -- paso 1: un total por cliente\n    SELECT cliente, SUM(monto) AS total FROM ordenes GROUP BY cliente\n),\npromedio AS (                          -- paso 2: usa el paso anterior\n    SELECT AVG(total) AS media FROM totales\n)\nSELECT cliente, total\nFROM totales CROSS JOIN promedio       -- pega la media a cada fila\nWHERE total > media\nORDER BY total DESC\n\"\"\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/044-sql-avanzado-ctes-window-functions-subqueries-correlacionadas-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"\nSELECT cliente, fecha, monto,\n       SUM(monto) OVER (PARTITION BY cliente ORDER BY fecha) AS acumulado,\n       monto - LAG(monto) OVER (PARTITION BY cliente ORDER BY fecha) AS cambio\nFROM ordenes\nORDER BY cliente, fecha\n\"\"\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/044-sql-avanzado-ctes-window-functions-subqueries-correlacionadas-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"\nWITH v(x) AS (VALUES (10), (20), (20), (30))\nSELECT x,\n       ROW_NUMBER() OVER (ORDER BY x),\n       RANK()       OVER (ORDER BY x),\n       DENSE_RANK() OVER (ORDER BY x)\nFROM v\n\"\"\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/044-sql-avanzado-ctes-window-functions-subqueries-correlacionadas-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"\nWITH numeradas AS (\n    SELECT cliente, monto,\n           ROW_NUMBER() OVER (PARTITION BY cliente ORDER BY monto DESC, id) AS puesto\n    FROM ordenes\n)\nSELECT cliente, monto FROM numeradas WHERE puesto = 1 ORDER BY cliente\n\"\"\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/044-sql-avanzado-ctes-window-functions-subqueries-correlacionadas-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"\nSELECT o.cliente, o.monto\nFROM ordenes AS o\nWHERE o.monto > (SELECT AVG(i.monto) FROM ordenes AS i\n                 WHERE i.cliente = o.cliente)    -- mira la fila de afuera\nORDER BY o.cliente\n\"\"\")"
+      },
+      {
+        "id": "parte-0-prerrequisitos/044-sql-avanzado-ctes-window-functions-subqueries-correlacionadas-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "ver(\"\"\"\nWITH RECURSIVE dias(d) AS (\n    SELECT '2024-01-01'                                  -- caso base\n    UNION ALL\n    SELECT date(d, '+1 day') FROM dias WHERE d < '2024-01-05'   -- paso y freno\n)\nSELECT d FROM dias\n\"\"\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/044-sql-avanzado-ctes-window-functions-subqueries-correlacionadas/notebook.ipynb"
   },
   {
@@ -1853,7 +3798,48 @@ export const CLASSES = [
       "DuckDB sobre DataFrame. Carga penguins en df. duckdb.query('SELECT species, AVG(body_mass_g) FROM df GROUP BY species').df().",
       "DuckDB sobre CSV. Mismo query pero FROM 'penguins.csv' directo, sin cargar a pandas."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/045-sql-desde-python-sqlite3-sqlalchemy-duckdb-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")                       # 1. conectar\ncon.execute(\"CREATE TABLE usuarios (nombre TEXT, rol TEXT)\")\ncon.executemany(\"INSERT INTO usuarios VALUES (?, ?)\",   # 2. un ? por valor\n                [(\"ana\", \"admin\"), (\"beto\", \"lector\"), (\"caro\", \"lector\")])\ncon.commit()                                            # 3. confirmar\n\ncur = con.execute(\"SELECT nombre FROM usuarios WHERE rol = ?\", (\"lector\",))\nprint(cur.fetchall())                                   # 4. traer las filas"
+      },
+      {
+        "id": "parte-0-prerrequisitos/045-sql-desde-python-sqlite3-sqlalchemy-duckdb-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "entrada = \"x' OR '1'='1\"       # lo que escribió alguien en un buscador\n\nmala = f\"SELECT nombre FROM usuarios WHERE nombre = '{entrada}'\"\nprint(mala)\nprint(len(con.execute(mala).fetchall()))                  # 3: devuelve todo\n\nsegura = \"SELECT nombre FROM usuarios WHERE nombre = ?\"\nprint(len(con.execute(segura, (entrada,)).fetchall()))    # 0: nadie se llama así"
+      },
+      {
+        "id": "parte-0-prerrequisitos/045-sql-desde-python-sqlite3-sqlalchemy-duckdb-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "try:\n    with con:                       # confirma si sale bien, deshace si hay error\n        con.execute(\"DELETE FROM usuarios\")\n        raise RuntimeError(\"algo falló a mitad de camino\")\nexcept RuntimeError as error:\n    print(error)\n\nprint(con.execute(\"SELECT COUNT(*) FROM usuarios\").fetchone()[0])   # 3"
+      },
+      {
+        "id": "parte-0-prerrequisitos/045-sql-desde-python-sqlite3-sqlalchemy-duckdb-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import pandas as pd\nfrom sqlalchemy import create_engine, text\n\nengine = create_engine(\"sqlite://\")     # SQLite en memoria\nventas = pd.DataFrame({\"ciudad\": [\"Lima\", \"Quito\", \"Lima\"], \"monto\": [10, 20, 30]})\nventas.to_sql(\"ventas\", engine, index=False)          # DataFrame -> tabla\n\nconsulta = text(\"SELECT ciudad, SUM(monto) AS total FROM ventas \"\n                \"WHERE monto >= :minimo GROUP BY ciudad ORDER BY ciudad\")\nresumen = pd.read_sql(consulta, engine, params={\"minimo\": 10})   # tabla -> DataFrame\nprint(resumen)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/045-sql-desde-python-sqlite3-sqlalchemy-duckdb-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import duckdb\n\nduck = duckdb.connect()                 # en memoria\nduck.register(\"ventas_df\", ventas)      # el DataFrame se ve como una tabla\nprint(duck.execute(\n    \"SELECT ciudad, SUM(monto) AS total FROM ventas_df \"\n    \"WHERE monto >= ? GROUP BY ciudad ORDER BY ciudad\", [10]\n).df())\nduck.close()\ncon.close()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/045-sql-desde-python-sqlite3-sqlalchemy-duckdb/notebook.ipynb"
   },
   {
@@ -1891,7 +3877,56 @@ export const CLASSES = [
       "Aggregation pipeline. Promedio de precio por categoría con $group.",
       "Documento jerárquico. Inserta un producto con array de reviews (sub-documentos). Consulta los que tienen alguna review con rating < 3 usando $elemMatch."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/046-nosql-mongodb-con-pymongo-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import mongomock\n\ncliente = mongomock.MongoClient()          # no abre ninguna conexión\nproductos = cliente[\"tienda\"][\"productos\"] # base y colección\n\nproductos.insert_many([\n    {\"nombre\": \"Python\", \"cat\": \"libros\", \"precio\": 30, \"stock\": 5,\n     \"reviews\": [{\"user\": \"ana\", \"rating\": 5}, {\"user\": \"beto\", \"rating\": 2}]},\n    {\"nombre\": \"SQL\", \"cat\": \"libros\", \"precio\": 50, \"stock\": 0,\n     \"reviews\": [{\"user\": \"caro\", \"rating\": 4}]},\n    {\"nombre\": \"Monitor\", \"cat\": \"hardware\", \"precio\": 200, \"stock\": 3, \"pulgadas\": 27},\n    {\"nombre\": \"Mouse\", \"cat\": \"hardware\", \"precio\": 20, \"stock\": 10},\n])\nprint(productos.count_documents({}))       # 4"
+      },
+      {
+        "id": "parte-0-prerrequisitos/046-nosql-mongodb-con-pymongo-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "from pymongo import MongoClient\ncliente = MongoClient(\"mongodb://localhost:27017\", serverSelectionTimeoutMS=3000)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/046-nosql-mongodb-con-pymongo-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "filtro = {\"cat\": \"libros\", \"precio\": {\"$gt\": 40}}   # las dos condiciones (AND)\nfor doc in productos.find(filtro, {\"_id\": 0, \"nombre\": 1, \"precio\": 1}):\n    print(doc)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/046-nosql-mongodb-con-pymongo-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "resultado = productos.update_one(\n    {\"nombre\": \"SQL\"},                                 # cuál\n    {\"$inc\": {\"stock\": 10}, \"$set\": {\"precio\": 45}},   # qué cambia\n)\nprint(resultado.matched_count, resultado.modified_count)   # 1 1\nprint(productos.find_one({\"nombre\": \"SQL\"}, {\"_id\": 0, \"precio\": 1, \"stock\": 1}))\n\ntry:\n    productos.update_one({\"nombre\": \"SQL\"}, {\"precio\": 99})   # sin operador\nexcept ValueError as error:\n    print(error)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/046-nosql-mongodb-con-pymongo-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "suelto = {\"reviews.user\": \"ana\", \"reviews.rating\": {\"$lt\": 3}}\njunto = {\"reviews\": {\"$elemMatch\": {\"user\": \"ana\", \"rating\": {\"$lt\": 3}}}}\n\nprint(productos.count_documents(suelto))   # 1\nprint(productos.count_documents(junto))    # 0"
+      },
+      {
+        "id": "parte-0-prerrequisitos/046-nosql-mongodb-con-pymongo-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "etapas = [\n    {\"$match\": {\"stock\": {\"$gt\": 0}}},                        # filtrar\n    {\"$group\": {\"_id\": \"$cat\", \"promedio\": {\"$avg\": \"$precio\"},\n                \"cantidad\": {\"$sum\": 1}}},                    # agrupar\n    {\"$sort\": {\"promedio\": -1}},                              # -1: de mayor a menor\n]\nfor fila in productos.aggregate(etapas):\n    print(fila)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/046-nosql-mongodb-con-pymongo/notebook.ipynb"
   },
   {
@@ -1931,7 +3966,64 @@ export const CLASSES = [
       "Paginación. GitHub events API. Itera 3 páginas con page=1,2,3.",
       "Session + Retry. Configura una Session con HTTPAdapter + Retry (3 intentos, backoff 1s). Verifica que reintenta en 5xx simulado."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/047-apis-rest-con-requests-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 32 líneas",
+        "language": "python",
+        "code": "import json\nfrom urllib.parse import parse_qs, urlsplit\n\nimport requests\n\nclass ApiLocal(requests.adapters.BaseAdapter):\n    productos = [{\"id\": i} for i in range(1, 8)]    # 7 productos\n    fallos = 2                                      # /inestable falla dos veces\n\n    def send(self, pedido, **kwargs):\n        url = urlsplit(pedido.url)\n        codigo, cuerpo = 404, {\"error\": \"no existe\"}\n        if url.path == \"/productos\":\n            pagina = int(parse_qs(url.query).get(\"page\", [\"1\"])[0])\n            inicio = (pagina - 1) * 3               # 3 productos por página\n            codigo = 200\n            cuerpo = {\"data\": self.productos[inicio:inicio + 3],\n                      \"next\": pagina + 1 if inicio + 3 < 7 else None}\n        elif url.path == \"/inestable\":\n            self.fallos -= 1\n            codigo, cuerpo = (503, {}) if self.fallos >= 0 else (200, {\"ok\": True})\n        respuesta = requests.Response()\n        respuesta.status_code, respuesta.url = codigo, pedido.url\n        respuesta._content = json.dumps(cuerpo).encode()\n        return respuesta\n\n    def close(self):\n        pass\n\nsesion = requests.Session()                  # reutiliza configuración y conexiones\nsesion.mount(\"https://api.local\", ApiLocal())\nBASE = \"https://api.local\""
+      },
+      {
+        "id": "parte-0-prerrequisitos/047-apis-rest-con-requests-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "r = sesion.get(f\"{BASE}/productos\", params={\"page\": 1}, timeout=5)\nprint(r.url)           # requests armó el ?page=1\nprint(r.status_code)   # 200\nprint(r.json())        # texto JSON convertido a diccionario"
+      },
+      {
+        "id": "parte-0-prerrequisitos/047-apis-rest-con-requests-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "r = sesion.get(f\"{BASE}/nada\", timeout=5)\nprint(r.status_code)             # 404, y el programa sigue como si nada\ntry:\n    r.raise_for_status()         # convierte 4xx y 5xx en excepción\nexcept requests.HTTPError as error:\n    print(\"Error:\", error)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/047-apis-rest-con-requests-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "import os\nsesion.headers[\"Authorization\"] = f\"Bearer {os.environ['API_TOKEN']}\""
+      },
+      {
+        "id": "parte-0-prerrequisitos/047-apis-rest-con-requests-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "productos, pagina = [], 1\nwhile pagina is not None:                      # la API dice cuándo parar\n    r = sesion.get(f\"{BASE}/productos\", params={\"page\": pagina}, timeout=5)\n    r.raise_for_status()\n    datos = r.json()\n    productos.extend(datos[\"data\"])\n    print(\"página\", pagina, \"->\", len(datos[\"data\"]), \"productos\")\n    pagina = datos[\"next\"]\nprint(len(productos))                          # 7"
+      },
+      {
+        "id": "parte-0-prerrequisitos/047-apis-rest-con-requests-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import time\n\nfor intento in range(4):                    # nunca infinito\n    r = sesion.get(f\"{BASE}/inestable\", timeout=5)\n    print(\"intento\", intento + 1, \"->\", r.status_code)\n    if r.status_code != 503:\n        break\n    time.sleep(0.01 * 2 ** intento)         # 0.01, 0.02... (en la vida real, segundos)\nr.raise_for_status()"
+      },
+      {
+        "id": "parte-0-prerrequisitos/047-apis-rest-con-requests-code-7",
+        "title": "Bloque 7",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "from requests.adapters import HTTPAdapter\nfrom urllib3.util.retry import Retry\n\npolitica = Retry(total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503])\nsesion.mount(\"https://\", HTTPAdapter(max_retries=politica))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/047-apis-rest-con-requests/notebook.ipynb"
   },
   {
@@ -1969,7 +4061,56 @@ export const CLASSES = [
       "Scrape ético. Scrapea quotes.toscrape.com (público, diseñado para esto). Respeta Crawl-delay. 3 páginas con time.sleep(1) entre cada una.",
       "Inspeccionar robots.txt. Lee https://quotes.toscrape.com/robots.txt con requests. Identifica qué paths están Disallow."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/048-web-scraping-con-beautifulsoup-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "from bs4 import BeautifulSoup\n\nhtml = \"\"\"\n<html><body>\n  <div class=\"producto\"><h2>Mate</h2><span class=\"precio\">$ 1.500</span>\n    <a href=\"/p/mate\">ver</a></div>\n  <div class=\"producto\"><h2>Termo</h2><span class=\"precio\">$ 12.000</span>\n    <a href=\"/p/termo\">ver</a></div>\n  <div class=\"producto\"><h2>Bombilla</h2><a href=\"/p/bombilla\">ver</a></div>\n</body></html>\n\"\"\"\nsopa = BeautifulSoup(html, \"html.parser\")   # texto -> árbol"
+      },
+      {
+        "id": "parte-0-prerrequisitos/048-web-scraping-con-beautifulsoup-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "print(len(sopa.find_all(\"div\", class_=\"producto\")))     # 3\nprint(len(sopa.select(\".producto .precio\")))            # 2\nprint(sopa.find(\"h2\").get_text())                       # Mate: solo el primero\nprint(sopa.find(\"table\"))                               # None: no hay tablas"
+      },
+      {
+        "id": "parte-0-prerrequisitos/048-web-scraping-con-beautifulsoup-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "from urllib.parse import urljoin\n\nfilas = []\nfor caja in sopa.select(\"div.producto\"):\n    etiqueta = caja.select_one(\".precio\")       # puede no existir\n    precio = None\n    if etiqueta is not None:\n        crudo = etiqueta.get_text(strip=True)   # '$ 1.500'\n        precio = int(crudo.replace(\"$\", \"\").replace(\".\", \"\").strip())\n    filas.append({\n        \"nombre\": caja.h2.get_text(strip=True),\n        \"precio\": precio,\n        \"url\": urljoin(\"https://tienda.example\", caja.a[\"href\"]),\n    })\n\nfor fila in filas:\n    print(fila)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/048-web-scraping-con-beautifulsoup-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import pandas as pd\n\ntabla = pd.DataFrame(filas)\nprint(tabla[[\"nombre\", \"precio\"]])\nassert len(tabla) == 3, \"cambió la estructura de la página\"\nprint(\"sin precio:\", tabla[\"precio\"].isna().sum())   # 1"
+      },
+      {
+        "id": "parte-0-prerrequisitos/048-web-scraping-con-beautifulsoup-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "from urllib.robotparser import RobotFileParser\n\nreglas = RobotFileParser()\nreglas.parse(\"\"\"\nUser-agent: *\nDisallow: /privado/\nCrawl-delay: 2\n\"\"\".splitlines())\n\nfor ruta in [\"/p/mate\", \"/privado/clientes\"]:\n    print(ruta, reglas.can_fetch(\"curso-bot\", \"https://tienda.example\" + ruta))\nprint(\"pausa:\", reglas.crawl_delay(\"curso-bot\"))"
+      },
+      {
+        "id": "parte-0-prerrequisitos/048-web-scraping-con-beautifulsoup-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "import time, requests\nfor url in urls:\n    r = requests.get(url, headers={\"User-Agent\": \"mi-bot (contacto)\"}, timeout=10)\n    r.raise_for_status()\n    procesar(r.text)\n    time.sleep(2)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/048-web-scraping-con-beautifulsoup/notebook.ipynb"
   },
   {
@@ -1978,10 +4119,10 @@ export const CLASSES = [
     "slug": "049-async-httpx-aiohttp-para-data-scientists",
     "partSlug": "parte-0-prerrequisitos",
     "title": "async / httpx / aiohttp para data scientists",
-    "description": "Aprender asyncio y httpx —el HTTP client moderno con soporte sync + async + HTTP/2— para hacer scraping y consumo de APIs en paralelo sin bloquear.",
+    "description": "Aprender asyncio y httpx —el HTTP client moderno con soporte sync + async + HTTP/2 (opcional: httpx[http2] y http2=True)— para hacer scraping y consumo de APIs en paralelo sin bloquear.",
     "level": "Basico",
     "duration": "80 min",
-    "theory": "Aprender asyncio y httpx —el HTTP client moderno con soporte sync + async + HTTP/2— para hacer scraping y consumo de APIs en paralelo sin bloquear. Pasar de \"1 request por segundo\" con requests a \"100+ concurrentes\" con httpx.AsyncClient. Comparar con aiohttp (alternativa popular) y concurrent.futures (parallelism con threads).",
+    "theory": "Aprender asyncio y httpx —el HTTP client moderno con soporte sync + async + HTTP/2 (opcional: httpx[http2] y http2=True)— para hacer scraping y consumo de APIs en paralelo sin bloquear. Pasar de \"1 request por segundo\" con requests a \"100+ concurrentes\" con httpx.AsyncClient. Comparar con aiohttp (alternativa popular) y concurrent.futures (parallelism con threads).",
     "outcomes": [
       "Definir async def y await; ejecutar con asyncio.run.",
       "Usar httpx.AsyncClient para fetches concurrentes con asyncio.gather.",
@@ -2010,7 +4151,40 @@ export const CLASSES = [
       "Retry exponencial: usar tenacity.retry(stop=stop_after_attempt(5), wait=wait_exponential(min=1, max=30)) sobre un fetcher.",
       "httpx vs aiohttp: hacer el mismo benchmark con ambos. Similar performance; httpx tiene mejor DX."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-0-prerrequisitos/049-async-httpx-aiohttp-para-data-scientists-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "import asyncio\nimport time\n\nasync def tarea(nombre, segundos):\n    await asyncio.sleep(segundos)     # simula una espera de red\n    return nombre\n\nasync def comparar():\n    inicio = time.perf_counter()\n    for i in range(4):\n        await tarea(i, 0.1)           # una después de otra\n    print(\"en serie:\", round(time.perf_counter() - inicio, 1))\n\n    inicio = time.perf_counter()\n    resultados = await asyncio.gather(*(tarea(i, 0.1) for i in range(4)))\n    print(\"juntas:  \", round(time.perf_counter() - inicio, 1), resultados)\n\nasyncio.run(comparar())"
+      },
+      {
+        "id": "parte-0-prerrequisitos/049-async-httpx-aiohttp-para-data-scientists-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "import httpx\n\nestado = {\"activos\": 0, \"maximo\": 0}\n\nasync def servidor(pedido):\n    estado[\"activos\"] += 1\n    estado[\"maximo\"] = max(estado[\"maximo\"], estado[\"activos\"])\n    await asyncio.sleep(0.05)\n    estado[\"activos\"] -= 1\n    numero = int(pedido.url.path.rsplit(\"/\", 1)[1])\n    codigo = 404 if numero == 7 else 200            # un recurso no existe\n    return httpx.Response(codigo, json={\"id\": numero})\n\ntransporte = httpx.MockTransport(servidor)"
+      },
+      {
+        "id": "parte-0-prerrequisitos/049-async-httpx-aiohttp-para-data-scientists-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "async def pedir(cliente, limite, numero):\n    async with limite:                          # espera un lugar libre\n        r = await cliente.get(f\"/item/{numero}\")\n        r.raise_for_status()\n        return r.json()[\"id\"]\n\nasync def descargar():\n    limite = asyncio.Semaphore(5)\n    async with httpx.AsyncClient(transport=transporte, base_url=\"https://api.local\",\n                                 timeout=5) as cliente:   # un solo cliente para todo\n        return await asyncio.gather(\n            *(pedir(cliente, limite, n) for n in range(20)),\n            return_exceptions=True)             # un fallo no esconde los demás\n\ninicio = time.perf_counter()\nresultados = asyncio.run(descargar())\nprint(\"segundos:\", round(time.perf_counter() - inicio, 1))\nbuenos = [x for x in resultados if not isinstance(x, Exception)]\nprint(\"bien:\", len(buenos), \"mal:\", len(resultados) - len(buenos))\nprint(\"máximo simultáneo:\", estado[\"maximo\"])"
+      },
+      {
+        "id": "parte-0-prerrequisitos/049-async-httpx-aiohttp-para-data-scientists-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "async def con_reintento(operacion, intentos=3):\n    for intento in range(intentos):\n        try:\n            return await operacion()\n        except ConnectionError:\n            if intento == intentos - 1:\n                raise                                   # se acabaron los intentos\n            await asyncio.sleep(0.01 * 2 ** intento)    # espera creciente\n\ncontador = {\"n\": 0}\n\nasync def inestable():\n    contador[\"n\"] += 1\n    if contador[\"n\"] < 3:\n        raise ConnectionError(\"corte momentáneo\")\n    return \"ok\"\n\nprint(asyncio.run(con_reintento(inestable)), \"en\", contador[\"n\"], \"intentos\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-0-prerrequisitos/049-async-httpx-aiohttp-para-data-scientists/notebook.ipynb"
   },
   {

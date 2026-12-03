@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="258" viewBox="0 0 720 258">
+<title>Multiplicación de filas en un merge muchos a muchos</title>
+<rect x="0.0" y="0.0" width="720.0" height="258.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Clave repetida en los dos lados: 2 × 3 = 6 filas</text>
+<rect x="40.0" y="60.0" width="65.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="72.5" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">k</text>
+<rect x="105.0" y="60.0" width="65.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="137.5" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+<rect x="40.0" y="86.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="72.5" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="105.0" y="86.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="137.5" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a1</text>
+<rect x="40.0" y="112.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="72.5" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="105.0" y="112.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="137.5" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a2</text>
+<rect x="235.0" y="60.0" width="65.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="267.5" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">k</text>
+<rect x="300.0" y="60.0" width="65.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="332.5" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+<rect x="235.0" y="86.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="267.5" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="300.0" y="86.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="332.5" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b1</text>
+<rect x="235.0" y="112.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="267.5" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="300.0" y="112.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="332.5" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b2</text>
+<rect x="235.0" y="138.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="267.5" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="300.0" y="138.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="332.5" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b3</text>
+<rect x="480.0" y="60.0" width="65.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="512.5" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">k</text>
+<rect x="545.0" y="60.0" width="65.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="577.5" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+<rect x="610.0" y="60.0" width="65.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="642.5" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+<rect x="480.0" y="86.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="512.5" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="545.0" y="86.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="577.5" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a1</text>
+<rect x="610.0" y="86.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="642.5" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b1</text>
+<rect x="480.0" y="112.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="512.5" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="545.0" y="112.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="577.5" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a1</text>
+<rect x="610.0" y="112.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="642.5" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b2</text>
+<rect x="480.0" y="138.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="512.5" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="545.0" y="138.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="577.5" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a1</text>
+<rect x="610.0" y="138.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="642.5" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b3</text>
+<rect x="480.0" y="164.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="512.5" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="545.0" y="164.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="577.5" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a2</text>
+<rect x="610.0" y="164.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="642.5" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b1</text>
+<rect x="480.0" y="190.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="512.5" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="545.0" y="190.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="577.5" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a2</text>
+<rect x="610.0" y="190.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="642.5" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b2</text>
+<rect x="480.0" y="216.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="512.5" y="233.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">x</text>
+<rect x="545.0" y="216.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="577.5" y="233.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">a2</text>
+<rect x="610.0" y="216.0" width="65.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="642.5" y="233.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">b3</text>
+<text x="202.0" y="105.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+</text>
+<line x1="385.0" y1="100.0" x2="460.0" y2="100.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="452.8,96.5 460.0,100.0 452.8,103.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+</svg>

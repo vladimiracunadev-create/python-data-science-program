@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="288" viewBox="0 0 720 288">
+<title>Jerarquía país y año de un MultiIndex</title>
+<rect x="0.0" y="0.0" width="720.0" height="288.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cada fila se identifica con una tupla</text>
+<rect x="290.0" y="45.0" width="140.0" height="55.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ventas</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">Series</text>
+<rect x="130.0" y="130.0" width="140.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="200.0" y="153.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Chile</text>
+<text x="200.0" y="172.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nivel pais</text>
+<line x1="360.0" y1="100.0" x2="200.0" y2="130.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="207.7,132.1 200.0,130.0 206.4,125.3" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="50.0" y="215.0" width="140.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="120.0" y="238.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">2024</text>
+<text x="120.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ventas = 10</text>
+<line x1="200.0" y1="185.0" x2="120.0" y2="215.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="128.0,215.7 120.0,215.0 125.5,209.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="210.0" y="215.0" width="140.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="280.0" y="238.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">2025</text>
+<text x="280.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ventas = 12</text>
+<line x1="200.0" y1="185.0" x2="280.0" y2="215.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="274.5,209.2 280.0,215.0 272.0,215.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="450.0" y="130.0" width="140.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="520.0" y="153.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Perú</text>
+<text x="520.0" y="172.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nivel pais</text>
+<line x1="360.0" y1="100.0" x2="520.0" y2="130.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="513.6,125.3 520.0,130.0 512.3,132.1" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="370.0" y="215.0" width="140.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="440.0" y="238.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">2024</text>
+<text x="440.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ventas = 7</text>
+<line x1="520.0" y1="185.0" x2="440.0" y2="215.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="448.0,215.7 440.0,215.0 445.5,209.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="530.0" y="215.0" width="140.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="600.0" y="238.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">2025</text>
+<text x="600.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ventas = 9</text>
+<line x1="520.0" y1="185.0" x2="600.0" y2="215.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="594.5,209.2 600.0,215.0 592.0,215.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+</svg>

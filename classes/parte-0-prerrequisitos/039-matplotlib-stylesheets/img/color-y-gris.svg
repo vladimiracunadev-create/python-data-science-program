@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="280" viewBox="0 0 720 280">
+<title>El color se pierde al imprimir en gris</title>
+<rect x="0.0" y="0.0" width="720.0" height="280.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El color se pierde al imprimir en gris</text>
+<text x="185.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">En color</text>
+<text x="535.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Solo luminancia</text>
+<rect x="30.0" y="68.0" width="310.0" height="170.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<polyline points="50.0,200.0 80.0,192.6 110.0,188.3 140.0,189.1 170.0,194.5 200.0,202.3 230.0,209.1 260.0,212.0 290.0,209.8 320.0,203.4" fill="none" stroke="#1f77b4" stroke-width="3"/>
+<polyline points="50.0,155.0 80.0,147.6 110.0,143.3 140.0,144.1 170.0,149.5 200.0,157.3 230.0,164.1 260.0,167.0 290.0,164.8 320.0,158.4" fill="none" stroke="#ff7f0e" stroke-width="3"/>
+<polyline points="50.0,110.0 80.0,102.6 110.0,98.3 140.0,99.1 170.0,104.5 200.0,112.3 230.0,119.1 260.0,122.0 290.0,119.8 320.0,113.4" fill="none" stroke="#2ca02c" stroke-width="3"/>
+<rect x="380.0" y="68.0" width="310.0" height="170.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<polyline points="400.0,200.0 430.0,192.6 460.0,188.3 490.0,189.1 520.0,194.5 550.0,202.3 580.0,209.1 610.0,212.0 640.0,209.8 670.0,203.4" fill="none" stroke="#696969" stroke-width="3"/>
+<polyline points="400.0,155.0 430.0,147.6 460.0,143.3 490.0,144.1 520.0,149.5 550.0,157.3 580.0,164.1 610.0,167.0 640.0,164.8 670.0,158.4" fill="none" stroke="#929292" stroke-width="3"/>
+<polyline points="400.0,110.0 430.0,102.6 460.0,98.3 490.0,99.1 520.0,104.5 550.0,112.3 580.0,119.1 610.0,122.0 640.0,119.8 670.0,113.4" fill="none" stroke="#7f7f7f" stroke-width="3"/>
+<text x="360.0" y="262.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Luminancia aproximada de tres colores del ciclo por defecto</text>
+</svg>

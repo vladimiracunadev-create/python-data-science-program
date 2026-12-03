@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="266" viewBox="0 0 720 266">
+<title>Selectores y cantidad de resultados</title>
+<rect x="0.0" y="0.0" width="720.0" height="266.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Qué encuentra cada búsqueda en el ejemplo</text>
+<rect x="70.0" y="48.0" width="250.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="195.0" y="67.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">búsqueda</text>
+<rect x="320.0" y="48.0" width="230.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="435.0" y="67.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">qué señala</text>
+<rect x="550.0" y="48.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="600.0" y="67.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">cuántos</text>
+<rect x="70.0" y="78.0" width="250.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="195.0" y="97.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">select(".producto")</text>
+<rect x="320.0" y="78.0" width="230.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="435.0" y="97.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">elementos con esa clase</text>
+<rect x="550.0" y="78.0" width="100.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="600.0" y="97.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="70.0" y="108.0" width="250.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="195.0" y="127.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">select(".producto .precio")</text>
+<rect x="320.0" y="108.0" width="230.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="435.0" y="127.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">precios dentro de un producto</text>
+<rect x="550.0" y="108.0" width="100.0" height="30.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="600.0" y="127.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="70.0" y="138.0" width="250.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="195.0" y="157.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">select("a[href]")</text>
+<rect x="320.0" y="138.0" width="230.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="435.0" y="157.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">enlaces con atributo href</text>
+<rect x="550.0" y="138.0" width="100.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="600.0" y="157.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="70.0" y="168.0" width="250.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="195.0" y="187.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">find("h2")</text>
+<rect x="320.0" y="168.0" width="230.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="435.0" y="187.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">solo el primer h2</text>
+<rect x="550.0" y="168.0" width="100.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="600.0" y="187.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="70.0" y="198.0" width="250.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="195.0" y="217.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">select("table")</text>
+<rect x="320.0" y="198.0" width="230.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="435.0" y="217.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ninguna tabla: lista vacía</text>
+<rect x="550.0" y="198.0" width="100.0" height="30.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="600.0" y="217.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<text x="360.0" y="248.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Dos precios para tres productos: uno no lo tiene.</text>
+</svg>

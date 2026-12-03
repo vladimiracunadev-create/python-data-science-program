@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="328" viewBox="0 0 720 328">
+<title>Prioridad de la configuración</title>
+<rect x="0.0" y="0.0" width="720.0" height="328.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Prioridad de la configuración</text>
+<rect x="60.0" y="50.0" width="260.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="190.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">1. Por defecto</text>
+<text x="190.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">rcParams</text>
+<line x1="380.0" y1="76.0" x2="560.0" y2="76.0" stroke="#0969da" stroke-width="1.5"/>
+<text x="580.0" y="81.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">grosor 1.5</text>
+<rect x="60.0" y="112.0" width="260.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="190.0" y="135.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">2. Estilo</text>
+<text x="190.0" y="154.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">style.context</text>
+<line x1="380.0" y1="138.0" x2="560.0" y2="138.0" stroke="#0969da" stroke-width="3"/>
+<text x="580.0" y="143.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">grosor 3</text>
+<rect x="60.0" y="174.0" width="260.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="190.0" y="197.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">3. Ajuste temporal</text>
+<text x="190.0" y="216.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">rc_context</text>
+<line x1="380.0" y1="200.0" x2="560.0" y2="200.0" stroke="#0969da" stroke-width="4"/>
+<text x="580.0" y="205.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">grosor 4</text>
+<rect x="60.0" y="236.0" width="260.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="190.0" y="259.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">4. Argumento</text>
+<text x="190.0" y="278.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">plot(linewidth=6)</text>
+<line x1="380.0" y1="262.0" x2="560.0" y2="262.0" stroke="#0969da" stroke-width="6"/>
+<text x="580.0" y="267.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">grosor 6</text>
+<line x1="35.0" y1="60.0" x2="35.0" y2="280.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="38.5,272.8 35.0,280.0 31.5,272.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="312.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">En este ejemplo, cada capa pisa a las anteriores</text>
+</svg>

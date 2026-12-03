@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="316" viewBox="0 0 720 316">
+<title>Árbol de objetos de matplotlib</title>
+<rect x="0.0" y="0.0" width="720.0" height="316.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Jerarquía: qué objeto contiene a cuál</text>
+<rect x="285.0" y="45.0" width="150.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Figure</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">fig.savefig</text>
+<line x1="330.0" y1="99.0" x2="200.0" y2="130.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="207.8,131.7 200.0,130.0 206.2,124.9" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="390.0" y1="99.0" x2="520.0" y2="130.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="513.8,124.9 520.0,130.0 512.2,131.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="120.0" y="132.0" width="150.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="195.0" y="155.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Axes 1</text>
+<text x="195.0" y="174.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ax.plot, ax.set_title</text>
+<line x1="195.0" y1="186.0" x2="90.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="97.9,219.2 90.0,218.0 95.9,212.6" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="40.0" y="220.0" width="100.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="90.0" y="243.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Ejes</text>
+<text x="90.0" y="262.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">XAxis, YAxis</text>
+<line x1="195.0" y1="186.0" x2="195.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="198.5,210.8 195.0,218.0 191.5,210.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="145.0" y="220.0" width="100.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="195.0" y="243.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Datos</text>
+<text x="195.0" y="262.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">líneas, puntos</text>
+<line x1="195.0" y1="186.0" x2="300.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="294.1,212.6 300.0,218.0 292.1,219.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="250.0" y="220.0" width="100.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="300.0" y="243.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Textos</text>
+<text x="300.0" y="262.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">título, leyenda</text>
+<rect x="450.0" y="132.0" width="150.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="525.0" y="155.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Axes 2</text>
+<text x="525.0" y="174.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ax.plot, ax.set_title</text>
+<line x1="525.0" y1="186.0" x2="420.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="427.9,219.2 420.0,218.0 425.9,212.6" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="370.0" y="220.0" width="100.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="420.0" y="243.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Ejes</text>
+<text x="420.0" y="262.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">XAxis, YAxis</text>
+<line x1="525.0" y1="186.0" x2="525.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="528.5,210.8 525.0,218.0 521.5,210.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="475.0" y="220.0" width="100.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="525.0" y="243.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Datos</text>
+<text x="525.0" y="262.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">líneas, puntos</text>
+<line x1="525.0" y1="186.0" x2="630.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="624.1,212.6 630.0,218.0 622.1,219.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="580.0" y="220.0" width="100.0" height="54.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="630.0" y="243.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Textos</text>
+<text x="630.0" y="262.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">título, leyenda</text>
+<text x="360.0" y="300.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Una Figure puede tener varios Axes; cada Axes tiene sus propios elementos.</text>
+</svg>

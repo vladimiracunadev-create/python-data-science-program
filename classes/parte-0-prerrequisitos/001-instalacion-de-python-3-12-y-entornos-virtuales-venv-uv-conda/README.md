@@ -79,6 +79,154 @@ python verify.py
 
 …y obtener un output similar al que tú reportaste (mismo Python mayor.menor, mismos paquetes importables).
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Terminal | Ventana donde escribís comandos y la computadora responde con texto. |
+| Intérprete | El programa `python` que lee tu código y lo ejecuta. |
+| Paquete | Código escrito por otras personas que instalás para usarlo (`numpy`, `pandas`). |
+| Entorno virtual | Una carpeta con su propio lugar para paquetes, separada del resto. |
+| `PATH` | La lista de carpetas donde la terminal busca los programas, en orden. |
+
+**Recorrido de la lección:** el problema → la intuición → qué es un entorno → crearlo y activarlo → comprobarlo desde Python → declarar versiones → diagnóstico → práctica.
+
+### 1. El problema
+
+Tenés dos proyectos. Uno necesita `pandas` 1.5 porque su código es viejo; el otro necesita `pandas` 2.2. Si instalás todo en un único Python, solo puede haber **una** versión de cada paquete: al instalar la segunda, la primera desaparece y el proyecto viejo se rompe sin que lo hayas tocado.
+
+### 2. La intuición
+
+Pensá en una cocina compartida frente a una caja de ingredientes por receta. En la cocina compartida, si alguien cambia la harina, cambian todas las tortas. Con una caja por receta, cada una conserva lo suyo.
+
+- El **Python instalado** es la cocina: hornos y herramientas comunes.
+- Cada **entorno virtual** es una caja: sus paquetes y sus versiones.
+- El archivo de **dependencias** es la lista de compras que permite armar la caja otra vez.
+
+![Un Python base y dos entornos virtuales con versiones distintas de pandas](img/entornos.svg)
+
+### 3. Qué pasa al crear y activar un entorno
+
+El mecanismo tiene tres pasos y conviene separarlos.
+
+1. **Crear.** `python -m venv .venv` genera una carpeta `.venv` con un archivo `pyvenv.cfg` (anota de qué Python salió), una carpeta de ejecutables (`Scripts` en Windows, `bin` en macOS y Linux) y una carpeta `site-packages` para los paquetes.
+2. **Activar.** Antepone la carpeta de ejecutables al `PATH` de **esa** terminal. No instala ni copia nada.
+3. **Instalar.** `python -m pip install ...` deja los paquetes en el `site-packages` del Python que ejecutó el comando.
+
+Un ejemplo a mano. Supongamos que el `PATH` tiene `C:\Python312` y después `C:\Windows`. Al escribir `python`, la terminal mira la primera carpeta, encuentra `python.exe` y lo usa. Al activar, el `PATH` pasa a ser `proyecto\.venv\Scripts`, `C:\Python312`, `C:\Windows`. Ahora la **primera** coincidencia es la del entorno. Por eso "gana", y al hacer `deactivate` se quita esa entrada.
+
+![El PATH antes y después de activar un entorno](img/path.svg)
+
+Los comandos, según tu sistema (se muestran como texto porque modifican tu máquina):
+
+```text
+# Windows (PowerShell)
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install numpy pandas
+deactivate
+
+# macOS / Linux
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy pandas
+deactivate
+```
+
+Con `uv` la idea es la misma: `uv venv --python 3.12` crea la carpeta y `uv pip install numpy pandas` instala en ella. Con `conda`: `conda create -n lab python=3.12` y `conda activate lab`. Conda suele guardar los entornos en su propia carpeta y puede instalar también bibliotecas que no son de Python.
+
+### 4. Comprobarlo desde Python
+
+Preguntale al propio intérprete dónde está. `sys.prefix` es la carpeta del entorno en uso y `sys.base_prefix` la del Python del que salió: si difieren, estás dentro de un entorno creado con `venv` o `uv`.
+
+```python
+import sys
+
+print(sys.version_info[:2])          # versión mayor y menor
+print(sys.executable)                # qué archivo está ejecutando este código
+en_entorno = sys.prefix != sys.base_prefix
+print("¿dentro de un venv?", en_entorno)
+```
+
+La salida depende de tu máquina, y justamente por eso es útil. Ahora creemos un entorno descartable en una carpeta temporal, sin `pip` y sin instalar nada, para mirar qué contiene:
+
+```python
+import tempfile
+import venv
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as carpeta:
+    destino = Path(carpeta) / ".venv"
+    venv.create(destino, with_pip=False)        # solo la estructura
+    config = (destino / "pyvenv.cfg").read_text(encoding="utf-8")
+    ejecutables = "Scripts" if sys.platform == "win32" else "bin"
+    print((destino / "pyvenv.cfg").exists())    # True
+    print((destino / ejecutables).is_dir())     # True
+    print(config.splitlines()[0].split("=")[0].strip())   # home
+```
+
+La línea `home` apunta al Python base. El entorno guarda rutas de tu máquina, así que **no conviene moverlo ni copiarlo** a otra: se borra y se crea de nuevo.
+
+### 5. Declarar las versiones
+
+Lo que se comparte no es la carpeta sino la lista. Hay dos niveles:
+
+- **Rangos** (`pandas>=2.2`): "me sirve cualquiera desde esta". Van en `pyproject.toml`.
+- **Versiones exactas** (`pandas==2.2.3`): "usá justo esta". Salen de `python -m pip freeze`.
+
+Ojo con comparar versiones como si fueran texto. Python compara cadenas carácter por carácter:
+
+```python
+print("3.9" > "3.12")                # True: compara "9" contra "1"
+print((3, 9) > (3, 12))              # False: compara números
+```
+
+Por eso, para exigir una versión mínima en un script, usá `sys.version_info >= (3, 12)` y nunca el texto de `sys.version`.
+
+### 6. Diagnóstico: "lo instalé y el import falla"
+
+Seguí este orden y no adivines:
+
+1. En el lugar donde **falla**, ejecutá `import sys; print(sys.executable)`.
+2. En la terminal donde **instalaste**, ejecutá `python -m pip -V`; muestra la carpeta y la versión de Python de ese `pip`.
+3. Si las rutas no son del mismo entorno, ahí está el error.
+4. Instalá con `ruta\al\python -m pip install paquete`, usando la ruta del paso 1.
+
+Si PowerShell no deja activar, no hace falta activar: podés llamar directo a `.venv\Scripts\python.exe`.
+
+### 7. Cuándo usar cada cosa y qué sigue
+
+- **`venv`**: viene con Python; alcanza para buena parte del curso.
+- **`uv`**: mismo flujo, más rápido, y puede descargar versiones de Python.
+- **`conda`**: cuando necesitás bibliotecas compiladas que te resulta difícil instalar con `pip`.
+- No uses un entorno único para todo: vuelve el problema del principio.
+
+En la **clase 002** vas a conectar este entorno con Jupyter: el notebook tiene que ejecutar con el mismo intérprete donde instalaste.
+
+### Practicá antes de los ejercicios
+
+1. ¿Activar un entorno instala paquetes?
+2. En un Python sin conda, si `sys.prefix` y `sys.base_prefix` son iguales, ¿qué significa?
+3. ¿Por qué no se versiona `.venv/` en git?
+4. ¿Qué imprime `"10" < "9"` y por qué?
+
+**Respuestas**
+
+1. No. Solo cambia variables de esa terminal, sobre todo el `PATH`.
+2. Que no estás usando un entorno creado con `venv`.
+3. Porque pesa mucho, guarda rutas de tu máquina y se reconstruye con la lista de dependencias.
+4. `True`: compara el primer carácter, y `"1"` va antes que `"9"`.
+
+### Ideas para llevarte
+
+- Un proyecto, un entorno.
+- Activar reordena el `PATH`; no instala.
+- `python -m pip` instala en el Python que nombraste.
+- Se comparte la lista de dependencias, no la carpeta.
+- Ante la duda, mirá `sys.executable`.
+
 ## 📖 Definiciones y características
 
 **Python "del sistema"**
@@ -97,7 +245,7 @@ python verify.py
 : Gestor multilenguaje (no solo Python). Maneja también dependencias **binarias C/C++/CUDA** (PyTorch+GPU, geopandas, rdkit). Más pesado pero imprescindible para esos casos. `mamba` es conda en C++ (más rápido).
 
 **`requirements.txt` vs `pyproject.toml` vs `environment.yml`**
-: Tres formatos, tres ecosistemas. `requirements.txt` (pip, lockfile). `pyproject.toml` (estándar moderno PEP 621, declarativo). `environment.yml` (conda).
+: Tres formatos, tres ecosistemas. `requirements.txt` (pip; sirve como lockfile si fija versiones exactas). `pyproject.toml` (estándar moderno PEP 621, declarativo). `environment.yml` (conda).
 
 ## ⚠️ Errores comunes
 
@@ -107,8 +255,8 @@ python verify.py
 | `Permission denied` al hacer `pip install` | Estás instalando en el Python del sistema sin sudo. **NO uses sudo** — activa un venv primero. |
 | `.venv\Scripts\Activate.ps1 cannot be loaded` (Windows PowerShell) | Execution policy bloquea scripts. **Fix**: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` (una vez). |
 | Pip muy lento descargando | Red lenta o servidor PyPI lejano. **Fix**: prueba con `uv` (10–100× más rápido) o mirror más cercano (`pip install -i https://...`). |
-| Borré la carpeta `.venv/` y `pip list` sigue mostrando los paquetes | Tu shell aún tiene el PATH del venv viejo. **Fix**: `deactivate` y abre terminal nueva. |
-| `conda activate` no funciona en script no-interactive | conda init requiere shell interactivo. **Fix**: `source activate` directamente o usa `conda run`. |
+| Borré la carpeta `.venv/` y `pip list` sigue mostrando los paquetes | Tu shell aún tiene el PATH del venv borrado y `pip` puede resolver a otro Python (por ejemplo, el global). **Fix**: `deactivate` y abre terminal nueva. |
+| `conda activate` no funciona en script no-interactive | conda init requiere shell interactivo. **Fix**: usa `conda run -n <env> <comando>`. |
 
 ## ❓ Preguntas frecuentes
 
@@ -134,7 +282,7 @@ Sí, primer paso: `python -m pip install --upgrade pip`. El pip dentro de venvs 
 
 **❓ ¿Necesito Python 3.12 específicamente?**
 
-Para este curso, sí (varias features usadas dependen). En general, usa la última estable. Python 3.10 ya pierde soporte en oct/2026.
+Para este curso, sí (varias features usadas dependen). En general, usa la última estable. Python 3.10 dejó de tener soporte en octubre de 2026.
 
 ## 🔗 Referencias
 

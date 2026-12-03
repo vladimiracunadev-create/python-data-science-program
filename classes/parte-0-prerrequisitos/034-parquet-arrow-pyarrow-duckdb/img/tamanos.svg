@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="190" viewBox="0 0 720 190">
+<title>Tamaño de CSV y Parquet</title>
+<rect x="0.0" y="0.0" width="720.0" height="190.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tamaño en disco de 200.000 filas sintéticas</text>
+<text x="148.0" y="74.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">CSV</text>
+<rect x="160.0" y="55.0" width="420.0" height="28.0" fill="#d9730d" stroke="none"/>
+<text x="588.0" y="74.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">3,340.9 kB</text>
+<text x="148.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Parquet (zstd)</text>
+<rect x="160.0" y="101.0" width="30.5" height="28.0" fill="#0f766e" stroke="none"/>
+<text x="198.5" y="120.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">242.4 kB</text>
+<text x="360.0" y="170.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Datos muy repetitivos: con datos reales la reducción puede ser menor.</text>
+</svg>

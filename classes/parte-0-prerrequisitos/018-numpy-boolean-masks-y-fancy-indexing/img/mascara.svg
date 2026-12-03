@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="247" viewBox="0 0 720 247">
+<title>Selección con máscara booleana</title>
+<rect x="0.0" y="0.0" width="720.0" height="247.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Máscara booleana: lluvia[lluvia &gt; 5]</text>
+<text x="60.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">lluvia</text>
+<rect x="200.0" y="55.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="235.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="270.0" y="55.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="305.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">12</text>
+<rect x="340.0" y="55.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="375.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="410.0" y="55.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="445.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="480.0" y="55.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="515.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">55</text>
+<rect x="550.0" y="55.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="585.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">7</text>
+<text x="60.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">lluvia &gt; 5</text>
+<rect x="200.0" y="100.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="235.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="270.0" y="100.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="305.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="340.0" y="100.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="375.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="410.0" y="100.0" width="70.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="445.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="480.0" y="100.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="515.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="550.0" y="100.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="585.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">True</text>
+<line x1="410.0" y1="135.0" x2="410.0" y2="170.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="413.5,162.8 410.0,170.0 406.5,162.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="198.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">resultado</text>
+<rect x="305.0" y="178.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="340.0" y="198.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">12</text>
+<rect x="375.0" y="178.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="410.0" y="198.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">55</text>
+<rect x="445.0" y="178.0" width="70.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="480.0" y="198.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">7</text>
+<text x="360.0" y="232.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Solo pasan las posiciones con True. El resultado es una copia.</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="224" viewBox="0 0 720 224">
+<title>Limpieza de texto paso a paso</title>
+<rect x="0.0" y="0.0" width="720.0" height="224.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Una columna de texto pasa por una cadena de métodos .str</text>
+<rect x="45.0" y="52.0" width="230.0" height="32.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="160.0" y="69.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">original</text>
+<rect x="275.0" y="52.0" width="220.0" height="32.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="385.0" y="69.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">strip + lower</text>
+<rect x="495.0" y="52.0" width="180.0" height="32.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="585.0" y="69.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">dominio</text>
+<rect x="45.0" y="84.0" width="230.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="160.0" y="101.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">··Ana@Example.COM·</text>
+<rect x="275.0" y="84.0" width="220.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="385.0" y="101.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ana@example.com</text>
+<rect x="495.0" y="84.0" width="180.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="101.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">example.com</text>
+<rect x="45.0" y="116.0" width="230.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="160.0" y="133.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">luis@example.org</text>
+<rect x="275.0" y="116.0" width="220.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="385.0" y="133.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">luis@example.org</text>
+<rect x="495.0" y="116.0" width="180.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="133.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">example.org</text>
+<rect x="45.0" y="148.0" width="230.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="160.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">(faltante)</text>
+<rect x="275.0" y="148.0" width="220.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="385.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">(faltante)</text>
+<rect x="495.0" y="148.0" width="180.0" height="32.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="585.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">(faltante)</text>
+<text x="360.0" y="206.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El punto (·) marca un espacio. El dato faltante sigue faltante, sin error.</text>
+</svg>

@@ -18,7 +18,7 @@ Al finalizar la clase, el alumno podrá:
 2. **Capturar** excepciones específicas (`except ValueError`, no `except:`) y propagar las que no sabes manejar.
 3. **Crear** una excepción propia heredando de la jerarquía estándar (`class DatasetCorruptoError(Exception)`).
 4. **Usar `with`** para archivos, sesiones HTTP, transacciones DB.
-5. **Escribir** un context manager propio con `@contextmanager` (timer, supress, change_dir).
+5. **Escribir** un context manager propio con `@contextmanager` (timer, suppress, change_dir).
 
 ## 🗺️ Temas
 
@@ -30,6 +30,182 @@ Al finalizar la clase, el alumno podrá:
 | 4 | Excepciones propias | Comunican intención en vez de cargar mensajes string. |
 | 5 | Context managers: protocolo `__enter__`/`__exit__` | Garantiza cleanup. |
 | 6 | `@contextmanager` de `contextlib` | Crear cms con función + `yield`. |
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Excepción | Un objeto que avisa que algo no se pudo hacer. |
+| Lanzar (`raise`) | Emitir ese aviso e interrumpir el flujo normal. |
+| Capturar (`except`) | Recibir el aviso y decidir qué hacer. |
+| Traceback | El informe que muestra por dónde pasó el error. |
+| Context manager | Un objeto que prepara algo al entrar en `with` y lo cierra al salir. |
+
+**Recorrido de la lección:** el problema → los cuatro bloques → qué capturar → excepciones propias → `with` → tu propio context manager → diagnóstico y práctica.
+
+### 1. El problema
+
+Los datos reales vienen rotos: una celda dice `"doce"` donde esperabas un número, un archivo no está, una línea tiene columnas de menos. Tenés tres opciones: que el programa se caiga, que siga como si nada (la peor, porque los resultados quedan mal sin avisar) o que **reaccione de forma explícita** a lo que sabe resolver.
+
+Pensá en una cocina. Si falta sal, sabés qué hacer: usás otra o avisás. Si se incendia la cocina, no seguís cocinando como si nada. Y pase lo que pase, al terminar **apagás el fuego**. Esos son `except`, dejar propagar y `finally`.
+
+### 2. Los cuatro bloques
+
+![Recorrido de try, except, else y finally cuando hay error y cuando no](img/flujo-try.svg)
+
+- `try`: lo que puede fallar. Cuanto más corto, mejor.
+- `except`: qué hacer ante un fallo concreto.
+- `else`: lo que se hace solo si no hubo fallo.
+- `finally`: lo que se hace siempre.
+
+Hagamos a mano la conversión de `["10", "doce", "5"]`. `"10"` se convierte y suma 10. `"doce"` lanza `ValueError`: se registra y se sigue. `"5"` suma 5. Total: **15**, con **1** dato rechazado.
+
+```python
+datos = ["10", "doce", "5"]
+total, rechazados = 0, []
+
+for texto in datos:
+    try:
+        numero = int(texto)              # solo lo que puede fallar
+    except ValueError as error:
+        rechazados.append(texto)         # no lo escondo: lo anoto
+        print("rechazado:", error)
+    else:
+        total += numero                  # solo si int() funcionó
+    finally:
+        print("procesado:", texto)       # siempre
+
+print(total, rechazados)                 # 15 ['doce']
+```
+
+Anotar los rechazados importa: si descartás 1 de 3 datos, el total ya no representa lo mismo, y quien lo lea tiene que saberlo.
+
+### 3. Qué capturar
+
+Las excepciones forman una familia. `except` atrapa la clase que nombrás **y todas sus hijas**.
+
+![Árbol parcial de las excepciones de Python](img/jerarquia.svg)
+
+```python
+print(issubclass(KeyError, LookupError))          # True
+print(issubclass(KeyboardInterrupt, Exception))   # False
+
+def a_entero(texto):
+    try:
+        return int(texto)
+    except ValueError:
+        return None
+
+print(a_entero("7"), a_entero("x"))      # 7 None
+try:
+    a_entero({})                         # no es texto: es un error de programación
+except TypeError as error:
+    print("se propagó:", type(error).__name__)
+```
+
+Que el `TypeError` se escape es **bueno**: pasar un diccionario indica un error en tu código, y querés enterarte. Un `except Exception: return None` lo habría ocultado.
+
+### 4. Excepciones propias
+
+Cuando quien llama necesita distinguir *tu* problema de cualquier otro, creá una clase. Podés guardar información útil, como la línea.
+
+```python
+class DatasetCorruptoError(Exception):
+    def __init__(self, linea, motivo):
+        super().__init__(f"línea {linea}: {motivo}")
+        self.linea = linea
+
+def leer_monto(numero_linea, texto):
+    try:
+        return float(texto)
+    except ValueError as causa:
+        # 'from causa' conserva el error original en la cadena
+        raise DatasetCorruptoError(numero_linea, "monto no numérico") from causa
+
+try:
+    leer_monto(4, "abc")
+except DatasetCorruptoError as error:
+    print(error, "|", error.linea, "|", type(error.__cause__).__name__)
+```
+
+### 5. `with`: cerrar sin acordarse
+
+Abrir un archivo es pedir prestado un recurso. Si hay un error entre `open` y `close`, la línea `close` no se ejecuta. `with` garantiza el cierre.
+
+```python
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as carpeta:
+    ruta = Path(carpeta) / "montos.txt"
+    ruta.write_text("10\n20\n", encoding="utf-8")
+    try:
+        with open(ruta, encoding="utf-8") as archivo:
+            primera = archivo.readline().strip()
+            raise RuntimeError("algo falló a mitad de la lectura")
+    except RuntimeError as error:
+        print(error)
+    print(primera, "cerrado:", archivo.closed)    # 10 cerrado: True
+```
+
+### 6. Tu propio context manager
+
+Con `@contextmanager`, lo que está antes de `yield` es la entrada y lo que está después, la salida. El `try/finally` es lo que hace que la salida ocurra aunque el bloque falle.
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def etapa(nombre):
+    print("entra:", nombre)
+    try:
+        yield                     # acá corre el bloque del with
+    finally:
+        print("sale:", nombre)    # corre con error o sin él
+
+try:
+    with etapa("carga"):
+        1 / 0
+except ZeroDivisionError:
+    print("el error siguió su camino")
+```
+
+Fijate en el orden de la salida: entra, sale y recién entonces el `except` de afuera. El context manager limpió, pero no se tragó el error.
+
+### 7. Diagnóstico, cuándo usarlo y qué sigue
+
+- **Leé el traceback de abajo hacia arriba:** la última línea dice el tipo y el mensaje; las de arriba, el camino.
+- **Un resultado raro sin ningún error:** buscá un `except` demasiado amplio o un `pass`.
+- **Usá `try`** cuando podés hacer algo concreto: valor alternativo, reintento, mensaje con contexto. Si no, dejá que el error suba.
+- **No uses excepciones** para decisiones que un `if` expresa con claridad.
+
+En la **clase 010** vas a ver con más calma las clases y la herencia que usaste para `DatasetCorruptoError`.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Si `int("8")` funciona dentro del bucle, ¿qué bloques se ejecutan?
+2. ¿Un `except LookupError` atrapa un `IndexError`?
+3. ¿Para qué sirve `from causa`?
+4. En `etapa`, ¿qué pasaría sin el `try/finally` si el bloque falla?
+
+**Respuestas**
+
+1. `try`, `else` y `finally`.
+2. Sí: `IndexError` es hija de `LookupError`.
+3. Para conservar el error original como causa del nuevo.
+4. La línea posterior al `yield` no se ejecutaría y quedaría sin limpiar.
+
+### Ideas para llevarte
+
+- Capturá lo específico que sabés resolver; lo demás, que suba.
+- Un dato descartado se cuenta y se informa.
+- `finally` y `with` sirven para limpiar pase lo que pase.
+- Una excepción propia le da nombre a un problema de tu dominio.
+- El traceback es tu mejor pista: leelo entero.
 
 ## 📖 Definiciones y características
 
@@ -79,9 +255,9 @@ Notebook con: (a) `parse_int_safe` con tests de los 3 casos (válido, inválido,
 |---|---|
 | `except:` o `except Exception:` ciego esconde bugs | Cualquier error queda silenciado (incluso typos `NameError`). **Fix**: captura el tipo específico (`except ValueError as e`). Si quieres loguear cualquiera, `except Exception as e: log.error(...); raise`. |
 | `finally` con `return` traga la excepción | Si `finally` ejecuta `return`, la excepción del `try` desaparece silenciosamente. **Fix**: NO uses `return` en `finally`; sólo cleanup. |
-| `with open(f) as f, open(g) as g:` falla por sintaxis vieja | Esa sintaxis requiere Python 3.10+. **Fix**: en versiones viejas usa `contextlib.ExitStack` o `with open(f) as f: with open(g) as g:` anidado. |
+| `with (open(a) as f, open(b) as g):` (con paréntesis) da `SyntaxError` | La forma entre paréntesis es oficial desde Python 3.10; sin paréntesis, `with open(a) as f, open(b) as g:` funciona también en versiones anteriores. **Fix**: quita los paréntesis o actualiza Python. |
 | Capturé `KeyError` pero el código sigue rompiéndose | Tu `except` está más arriba del `try`, o el error proviene de otra línea. **Fix**: lee el traceback completo, busca el `KeyError` real y rodea solo esa línea con try. |
-| Excepción dentro de generator no se captura como espero | Las excepciones en generators son tricky; `except` rodea el `for`, no el `yield`. **Fix**: lee la sección "Exceptions in generators" del PEP 380, o reformula como función normal. |
+| Excepción dentro de generator no se captura como espero | la excepción salta al **iterar** el generator, no al crearlo. **Fix**: rodea con `try` el `for` o el `next()`. |
 
 ## ❓ Preguntas frecuentes
 

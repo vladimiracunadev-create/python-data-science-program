@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="165" viewBox="0 0 720 165">
+<title>Los datos avanzan en un solo sentido</title>
+<rect x="0.0" y="0.0" width="720.0" height="165.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Los datos avanzan en un solo sentido</text>
+<rect x="20.0" y="60.0" width="149.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="94.5" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">data/raw</text>
+<text x="94.5" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">solo lectura</text>
+<line x1="169.0" y1="87.0" x2="197.0" y2="87.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="189.8,83.5 197.0,87.0 189.8,90.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="197.0" y="60.0" width="149.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="271.5" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">data/interim</text>
+<text x="271.5" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">a medio camino</text>
+<line x1="346.0" y1="87.0" x2="374.0" y2="87.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="366.8,83.5 374.0,87.0 366.8,90.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="374.0" y="60.0" width="149.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="448.5" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">data/processed</text>
+<text x="448.5" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">listo para usar</text>
+<line x1="523.0" y1="87.0" x2="551.0" y2="87.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="543.8,83.5 551.0,87.0 543.8,90.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="551.0" y="60.0" width="149.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="625.5" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">reports</text>
+<text x="625.5" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">entregables</text>
+<text x="360.0" y="145.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada flecha es código que se puede volver a ejecutar.</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="248" viewBox="0 0 720 248">
+<title>Clase e instancias</title>
+<rect x="0.0" y="0.0" width="720.0" height="248.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Clase e instancias</text>
+<rect x="260.0" y="45.0" width="200.0" height="55.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">class Alumno</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nombre, notas, promedio()</text>
+<line x1="310.0" y1="100.0" x2="180.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="188.0,148.8 180.0,148.0 185.6,142.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="410.0" y1="100.0" x2="540.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="534.4,142.2 540.0,148.0 532.0,148.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="60.0" y="150.0" width="240.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="180.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ana</text>
+<text x="180.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">notas [6, 7, 5] · promedio 6.0</text>
+<rect x="420.0" y="150.0" width="240.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="540.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">beto</text>
+<text x="540.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">notas [4, 5] · promedio 4.5</text>
+<text x="360.0" y="232.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Un molde, dos objetos: mismos métodos, datos propios.</text>
+</svg>

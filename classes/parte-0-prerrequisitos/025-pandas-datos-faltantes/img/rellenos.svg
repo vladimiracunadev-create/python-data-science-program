@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="278" viewBox="0 0 720 278">
+<title>Comparación de ffill, bfill e interpolate</title>
+<rect x="0.0" y="0.0" width="720.0" height="278.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tres maneras de rellenar la misma serie</text>
+<rect x="30.0" y="60.0" width="204.0" height="175.0" fill="none" stroke="#d0d7de"/>
+<text x="132.0" y="50.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">ffill</text>
+<polyline points="42.0,207.0 78.0,207.0 114.0,207.0 150.0,129.0 186.0,129.0 222.0,77.0" fill="none" stroke="#0969da" stroke-width="2.0"/>
+<circle cx="42.0" cy="207.0" r="4.5" fill="#1f2328"/>
+<text x="42.0" y="225.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">10</text>
+<circle cx="78.0" cy="207.0" r="4.5" fill="#0969da"/>
+<text x="78.0" y="225.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">10</text>
+<circle cx="114.0" cy="207.0" r="4.5" fill="#0969da"/>
+<text x="114.0" y="225.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">10</text>
+<circle cx="150.0" cy="129.0" r="4.5" fill="#1f2328"/>
+<text x="150.0" y="147.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">16</text>
+<circle cx="186.0" cy="129.0" r="4.5" fill="#0969da"/>
+<text x="186.0" y="147.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">16</text>
+<circle cx="222.0" cy="77.0" r="4.5" fill="#1f2328"/>
+<text x="222.0" y="95.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="262.0" y="60.0" width="204.0" height="175.0" fill="none" stroke="#d0d7de"/>
+<text x="364.0" y="50.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle" font-weight="bold">bfill</text>
+<polyline points="274.0,207.0 310.0,129.0 346.0,129.0 382.0,129.0 418.0,77.0 454.0,77.0" fill="none" stroke="#d9730d" stroke-width="2.0"/>
+<circle cx="274.0" cy="207.0" r="4.5" fill="#1f2328"/>
+<text x="274.0" y="225.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">10</text>
+<circle cx="310.0" cy="129.0" r="4.5" fill="#d9730d"/>
+<text x="310.0" y="120.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">16</text>
+<circle cx="346.0" cy="129.0" r="4.5" fill="#d9730d"/>
+<text x="346.0" y="120.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">16</text>
+<circle cx="382.0" cy="129.0" r="4.5" fill="#1f2328"/>
+<text x="382.0" y="120.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">16</text>
+<circle cx="418.0" cy="77.0" r="4.5" fill="#d9730d"/>
+<text x="418.0" y="68.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">20</text>
+<circle cx="454.0" cy="77.0" r="4.5" fill="#1f2328"/>
+<text x="454.0" y="68.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="494.0" y="60.0" width="204.0" height="175.0" fill="none" stroke="#d0d7de"/>
+<text x="596.0" y="50.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">interpolate</text>
+<polyline points="506.0,207.0 542.0,181.0 578.0,155.0 614.0,129.0 650.0,103.0 686.0,77.0" fill="none" stroke="#0f766e" stroke-width="2.0"/>
+<circle cx="506.0" cy="207.0" r="4.5" fill="#1f2328"/>
+<text x="497.0" y="198.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">10</text>
+<circle cx="542.0" cy="181.0" r="4.5" fill="#0f766e"/>
+<text x="533.0" y="172.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">12</text>
+<circle cx="578.0" cy="155.0" r="4.5" fill="#0f766e"/>
+<text x="569.0" y="146.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">14</text>
+<circle cx="614.0" cy="129.0" r="4.5" fill="#1f2328"/>
+<text x="605.0" y="120.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">16</text>
+<circle cx="650.0" cy="103.0" r="4.5" fill="#0f766e"/>
+<text x="641.0" y="94.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">18</text>
+<circle cx="686.0" cy="77.0" r="4.5" fill="#1f2328"/>
+<text x="677.0" y="68.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">20</text>
+<text x="360.0" y="260.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Puntos negros: datos observados. Puntos de color: valores rellenados.</text>
+</svg>

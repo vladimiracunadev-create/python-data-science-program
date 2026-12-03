@@ -26,6 +26,170 @@ Al finalizar, el estudiante podrá:
 - DuckDB: "SQLite para analytics", consulta Parquet directo.
 - Particionado tipo Hive.
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Formato columnar | Guarda juntos los valores de una misma columna. |
+| Parquet | Formato columnar de **archivo**. |
+| Arrow | Formato columnar para datos en **memoria**. |
+| PyArrow | La librería de Python para trabajar con Arrow y Parquet. |
+| DuckDB | Una base de datos SQL que corre dentro de tu programa. |
+
+**Recorrido de la lección:** el problema → filas y columnas → crear un Parquet → consultar → particionar → Arrow → diagnóstico → práctica.
+
+### 1. El problema y la intuición
+
+Un CSV es texto: no guarda qué columna es número o fecha, y para sumar una sola columna hay que recorrer las líneas completas.
+
+Imaginá fichas de clientes. Si cada ficha tiene todos los datos de una persona, para sumar las compras abrís todas las fichas. Si tenés una planilla aparte solo con los montos, mirás esa planilla. La primera forma es por filas; la segunda, por columnas.
+
+### 2. La diferencia, a mano
+
+Con tres filas `(1, Sur, 40)`, `(2, Norte, 10)` y `(3, Sur, 50)`:
+
+- Por filas se guarda `1, Sur, 40, 2, Norte, 10, 3, Sur, 50`.
+- Por columnas se guarda `1, 2, 3 | Sur, Norte, Sur | 40, 10, 50`.
+
+Para sumar `40 + 10 + 50 = 100`, la segunda forma tiene los tres montos juntos.
+
+![La misma tabla guardada por filas y por columnas, con un color por columna](img/filas-columnas.svg)
+
+Además, valores del mismo tipo y repetidos se comprimen bien. Parquet divide el archivo en *row groups* y guarda estadísticas, como mínimo y máximo, que permiten saltarse grupos que no pueden cumplir un filtro.
+
+### 3. Crear y comparar archivos
+
+DuckDB puede escribir Parquet por sí mismo. El ejemplo usa una carpeta temporal que se borra al terminar:
+
+```python
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+carpeta = tempfile.TemporaryDirectory()
+base = Path(carpeta.name)
+csv = (base / "ventas.csv").as_posix()
+parquet = (base / "ventas.parquet").as_posix()
+
+con = duckdb.connect()   # base en memoria
+con.execute("""
+    CREATE TABLE ventas AS
+    SELECT i AS id,
+           CASE WHEN i % 2 = 0 THEN 'Norte' ELSE 'Sur' END AS tienda,
+           (i % 100) * 1.5 AS monto
+    FROM range(200000) t(i)
+""")
+con.execute(f"COPY ventas TO '{csv}' (HEADER)")
+con.execute(f"COPY ventas TO '{parquet}' (FORMAT parquet, COMPRESSION zstd)")
+
+tam_csv, tam_pq = Path(csv).stat().st_size, Path(parquet).stat().st_size
+print(tam_csv, tam_pq, round(tam_csv / tam_pq, 1))
+```
+
+![Barras con el tamaño en disco del mismo conjunto en CSV y en Parquet](img/tamanos.svg)
+
+Estos datos son muy repetitivos, así que comprimen especialmente bien. No tomes esa proporción como regla.
+
+Con pandas se escribe así, pero requiere un motor como `pyarrow`:
+
+```text
+df.to_parquet("ventas.parquet", compression="zstd")
+df = pd.read_parquet("ventas.parquet", columns=["tienda", "monto"])
+```
+
+### 4. Consultar sin cargar todo
+
+```python
+consulta = f"""
+    SELECT tienda, COUNT(*) AS ventas, AVG(monto) AS promedio
+    FROM '{parquet}'
+    WHERE monto > 100
+    GROUP BY tienda
+    ORDER BY tienda
+"""
+print(con.execute(consulta).fetchall())
+```
+
+La consulta lee el archivo directamente. Solo necesita `tienda` y `monto`: eso es *column pruning*. Aplicar `WHERE` durante la lectura es *predicate pushdown*. Podés ver el plan con `EXPLAIN`:
+
+```python
+plan = con.execute("EXPLAIN " + consulta).fetchall()
+print(plan[0][1])
+```
+
+Buscá el operador que escanea Parquet y fijate qué columnas y filtros aparecen. Pedir `SELECT *` sin necesidad desperdicia la ventaja columnar.
+
+### 5. Particionar
+
+Particionar es repartir los datos en carpetas según el valor de una columna:
+
+```python
+destino = (base / "por_tienda").as_posix()
+con.execute(f"COPY ventas TO '{destino}' (FORMAT parquet, PARTITION_BY (tienda))")
+print(sorted(p.name for p in Path(destino).iterdir()))
+
+total = con.execute(f"""
+    SELECT SUM(monto)
+    FROM read_parquet('{destino}/*/*.parquet', hive_partitioning=true)
+    WHERE tienda = 'Sur'
+""").fetchone()[0]
+print(total)
+con.close()
+carpeta.cleanup()
+```
+
+Aparecen `tienda=Norte` y `tienda=Sur`. Al filtrar por Sur, el lector puede ignorar la otra carpeta. Particioná por columnas que uses para filtrar y que tengan pocos valores; hacerlo por un identificador crea una enorme cantidad de archivos pequeños.
+
+### 6. Dónde entra Arrow
+
+Parquet está optimizado para guardar: va codificado y comprimido, y hay que decodificarlo. Arrow define cómo disponer las columnas en memoria para calcular y compartir datos entre herramientas.
+
+*Zero-copy* significa usar la misma memoria sin duplicarla. Es posible en algunos casos, según los tipos y la librería; no supongas que toda conversión es gratis.
+
+```text
+import pyarrow.parquet as pq
+
+tabla = pq.read_table("ventas.parquet", columns=["monto"])
+print(tabla.schema)
+df = tabla.to_pandas()   # puede copiar los datos
+```
+
+### 7. Diagnóstico, cuándo usarlo y qué sigue
+
+1. **¿No encuentra el archivo?** Revisá la ruta y el patrón con comodines.
+2. **¿La consulta es lenta?** Mirá cuántas columnas pedís y cuántos archivos hay.
+3. **¿Tipos distintos entre archivos?** Unificá el esquema al escribir.
+4. **¿Falta memoria?** Agregá en SQL y traé a Python solo el resumen.
+
+Parquet conviene para datos analíticos que se leen muchas veces. CSV sigue siendo útil para intercambios chicos que alguien quiere abrir y revisar. Parquet no es una base para modificar filas sueltas. En la **clase 035** vas a graficar resúmenes como estos con matplotlib.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. ¿Cuál es la diferencia entre Parquet y Arrow?
+2. En `SELECT tienda FROM ... WHERE monto > 10`, ¿qué columnas hacen falta?
+3. ¿Particionarías por `id`?
+4. ¿DuckDB necesita un servidor aparte para este ejemplo?
+
+**Respuestas**
+
+1. Parquet es un formato de archivo; Arrow, de datos en memoria.
+2. `tienda` y `monto`.
+3. No: habría casi una carpeta por fila.
+4. No; corre dentro del proceso de Python.
+
+### Ideas para llevarte
+
+- Lo columnar permite leer solo lo necesario.
+- Parquet guarda tipos y comprime.
+- DuckDB consulta archivos con SQL.
+- Particioná según tus filtros, con pocos valores.
+- Medí tamaños y tiempos con tus propios datos.
+
 ## 📖 Definiciones y características
 
 - **Parquet**: formato columnar en disco. Standard de facto para data engineering.
@@ -47,7 +211,7 @@ Al finalizar, el estudiante podrá:
 2. **Column pruning**: leer SOLO 2 columnas de un Parquet de 50 columnas con `pq.read_table('f.parquet', columns=['a', 'b'])`. Comparar tiempo vs leer todo.
 3. **DuckDB sobre Parquet**: `duckdb.sql("SELECT date, AVG(amount) FROM 'taxi/*.parquet' WHERE amount > 10 GROUP BY date").df()`. Sin cargar nada explícitamente.
 4. **Particionado**: escribir `df.to_parquet('out/', partition_cols=['year', 'month'])`. Inspeccionar estructura de directorios.
-5. **Arrow zero-copy**: `arrow_table = polars_df.to_arrow(); pandas_df = arrow_table.to_pandas()`. Verificar que es rápido (no copia memoria).
+5. **Arrow zero-copy**: `arrow_table = polars_df.to_arrow(); pandas_df = arrow_table.to_pandas()`. Medir el tiempo; `to_pandas()` puede copiar memoria según los tipos.
 
 ## 📝 Homework verificable
 
@@ -81,7 +245,7 @@ DuckDB para single-machine, datasets < TB. Spark para cluster, > TB. La frontera
 
 **❓ ¿Arrow es solo formato o también compute?**
 
-Ambos. **Arrow Compute** (`pyarrow.compute`) tiene operaciones vectorizadas. Polars usa el motor de Arrow + propio (rust).
+Ambos. **Arrow Compute** (`pyarrow.compute`) tiene operaciones vectorizadas. Polars usa su propio motor en Rust sobre un formato de memoria basado en Arrow.
 
 **❓ ¿Por qué zstd?**
 

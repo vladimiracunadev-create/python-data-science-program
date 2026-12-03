@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="332" viewBox="0 0 720 332">
+<title>Los cuatro bloques de try</title>
+<rect x="0.0" y="0.0" width="720.0" height="332.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Los cuatro bloques de try</text>
+<rect x="285.0" y="45.0" width="150.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="68.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">try</text>
+<text x="360.0" y="87.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">código que puede fallar</text>
+<line x1="310.0" y1="100.0" x2="190.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="197.9,141.0 190.0,140.0 195.7,134.4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="410.0" y1="100.0" x2="530.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="524.3,134.4 530.0,140.0 522.1,141.0" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="205.0" y="117.0" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="end">sin error</text>
+<text x="515.0" y="117.0" font-family="Arial" font-size="12" fill="#c93c37" text-anchor="start">ValueError</text>
+<rect x="110.0" y="142.0" width="160.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="190.0" y="165.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">else</text>
+<text x="190.0" y="184.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">usar el resultado</text>
+<rect x="450.0" y="142.0" width="160.0" height="55.0" fill="#ffebe9" stroke="#57606a"/>
+<text x="530.0" y="165.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">except</text>
+<text x="530.0" y="184.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">reaccionar al fallo</text>
+<line x1="190.0" y1="197.0" x2="310.0" y2="237.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="304.3,231.4 310.0,237.0 302.1,238.0" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="530.0" y1="197.0" x2="410.0" y2="237.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="417.9,238.0 410.0,237.0 415.7,231.4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="285.0" y="240.0" width="150.0" height="55.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="360.0" y="263.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">finally</text>
+<text x="360.0" y="282.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">se ejecuta siempre</text>
+<text x="360.0" y="318.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Un error que ningún except nombra pasa por finally y sigue subiendo.</text>
+</svg>

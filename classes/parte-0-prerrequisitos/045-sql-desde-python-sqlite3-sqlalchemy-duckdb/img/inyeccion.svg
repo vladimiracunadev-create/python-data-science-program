@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="258" viewBox="0 0 720 258">
+<title>Concatenación frente a parámetros</title>
+<rect x="0.0" y="0.0" width="720.0" height="258.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">La entrada  x' OR '1'='1  por dos caminos</text>
+<text x="40.0" y="62.0" font-family="Arial" font-size="14" fill="#c93c37" text-anchor="start" font-weight="bold">Concatenando: el valor se mezcla con el SQL</text>
+<rect x="40.0" y="74.0" width="640.0" height="34.0" fill="#ffebe9" stroke="#c93c37"/>
+<text x="360.0" y="95.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">SELECT nombre FROM usuarios WHERE nombre = 'x' OR '1'='1'</text>
+<text x="40.0" y="128.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">La condición es siempre verdadera: devuelve las 3 filas.</text>
+<text x="40.0" y="174.0" font-family="Arial" font-size="14" fill="#0f766e" text-anchor="start" font-weight="bold">Con parámetro: el SQL y el valor viajan separados</text>
+<rect x="40.0" y="186.0" width="420.0" height="34.0" fill="#dcf5ee" stroke="#0f766e"/>
+<text x="250.0" y="207.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">SELECT nombre FROM usuarios WHERE nombre = ?</text>
+<rect x="490.0" y="186.0" width="190.0" height="34.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="585.0" y="207.6" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">valor: x' OR '1'='1</text>
+<text x="40.0" y="240.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">Se busca ese nombre literal: devuelve 0 filas.</text>
+</svg>

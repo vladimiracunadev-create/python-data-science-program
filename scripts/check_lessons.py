@@ -29,7 +29,7 @@ def check(folder: Path, show_output: bool = True) -> list[str]:
         out = io.StringIO()
         try:
             with contextlib.redirect_stdout(out):
-                exec(compile(code, f"bloque {i}", "exec"), namespace)
+                exec(compile(code, f"bloque {i}", "exec", dont_inherit=True), namespace)
         except Exception as exc:  # noqa: BLE001 - se informa cualquier fallo
             errors.append(f"bloque {i}: {type(exc).__name__}: {exc}")
         if show_output:

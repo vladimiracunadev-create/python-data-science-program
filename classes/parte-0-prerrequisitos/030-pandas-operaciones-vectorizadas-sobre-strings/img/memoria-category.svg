@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="190" viewBox="0 0 720 190">
+<title>Memoria con object y category</title>
+<rect x="0.0" y="0.0" width="720.0" height="190.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Memoria de 100.000 filas con 5 países distintos</text>
+<text x="138.0" y="74.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">object</text>
+<rect x="150.0" y="55.0" width="440.0" height="28.0" fill="#d9730d" stroke="none"/>
+<text x="598.0" y="74.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">5,860.0 kB</text>
+<text x="138.0" y="120.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">category</text>
+<rect x="150.0" y="101.0" width="7.5" height="28.0" fill="#0f766e" stroke="none"/>
+<text x="165.5" y="120.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">100.3 kB</text>
+<text x="360.0" y="170.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Medido con memory_usage(deep=True). category guarda un código por fila.</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="248" viewBox="0 0 720 248">
+<title>Dos closures independientes</title>
+<rect x="0.0" y="0.0" width="720.0" height="248.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Dos closures independientes</text>
+<rect x="60.0" y="55.0" width="260.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="190.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">a = crear_contador()</text>
+<text x="190.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">función sumar</text>
+<line x1="190.0" y1="110.0" x2="190.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="193.5,140.8 190.0,148.0 186.5,140.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="60.0" y="150.0" width="260.0" height="55.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="190.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">cuenta = 3</text>
+<text x="190.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">después de 3 llamadas</text>
+<rect x="400.0" y="55.0" width="260.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="530.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">b = crear_contador()</text>
+<text x="530.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">función sumar</text>
+<line x1="530.0" y1="110.0" x2="530.0" y2="148.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="533.5,140.8 530.0,148.0 526.5,140.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="150.0" width="260.0" height="55.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="530.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">cuenta = 1</text>
+<text x="530.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">después de 1 llamada</text>
+<text x="360.0" y="232.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada llamada a crear_contador() crea su propia variable cuenta.</text>
+</svg>

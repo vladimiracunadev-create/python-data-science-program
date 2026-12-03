@@ -30,12 +30,167 @@ Al finalizar la clase, el alumno podrá:
 | 4 | `.gitignore` para data science | Datos, modelos, notebooks con output, `.env` no van al repo. |
 | 5 | Conflictos: anatomía y resolución | `<<<<<<<`, `=======`, `>>>>>>>` y cómo no entrar en pánico. |
 | 6 | Pull Requests + review en GitHub | El review es donde se transfiere conocimiento. |
-| 7 | `git reflog` — la red de seguridad | Aunque borres una rama, los commits viven 90 días. |
+| 7 | `git reflog` — la red de seguridad | Aunque borres una rama, los commits se pueden recuperar un tiempo (por defecto, al menos 30 días). |
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Repositorio | Carpeta cuyo historial administra git. |
+| Commit | Una foto guardada del proyecto, con autor y mensaje. |
+| Staging | Los cambios elegidos para la próxima foto. |
+| Rama | Una etiqueta móvil que apunta a un commit. |
+| Remoto | Otra copia del repositorio, por ejemplo en GitHub. |
+
+**Recorrido de la lección:** el problema → las zonas → el primer commit → ramas y conflicto → qué ignorar → recuperación → diagnóstico → práctica.
+
+### 1. El problema
+
+`analisis.py`, `analisis_v2.py`, `analisis_final_ahora_si.py`. No sabés cuál produjo el gráfico que entregaste ni qué cambió entre uno y otro. Con git tenés **un** archivo en tu carpeta y, aparte, su historia con explicaciones.
+
+### 2. La intuición
+
+Es como armar un álbum de fotos. La mesa donde acomodás cosas es tu **working tree**; lo que ponés dentro del encuadre es el **staging**; disparar es el **commit**; mandar una copia del álbum a un familiar es el **push**.
+
+![Las cuatro zonas de git y los comandos que mueven cambios entre ellas](img/zonas.svg)
+
+El staging existe para elegir. Si arreglaste un error y además probaste un gráfico, podés hacer dos commits separados.
+
+### 3. El mecanismo, con un ejemplo real
+
+El bloque siguiente crea un repositorio en una carpeta temporal, que se borra al final. Ignora tu configuración global para no depender de ella ni tocarla.
+
+```python
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+carpeta = tempfile.TemporaryDirectory()
+repo = Path(carpeta.name)
+entorno = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+           "GIT_AUTHOR_NAME": "Alumna", "GIT_AUTHOR_EMAIL": "alumna@example.com",
+           "GIT_COMMITTER_NAME": "Alumna", "GIT_COMMITTER_EMAIL": "alumna@example.com"}
+
+def git(*args, check=True):
+    r = subprocess.run(["git", *args], cwd=repo, env=entorno, check=check,
+                       capture_output=True, text=True, encoding="utf-8")
+    return r.stdout.rstrip()
+
+def escribir(nombre, contenido):
+    (repo / nombre).write_text(contenido, encoding="utf-8")
+
+git("init", "-b", "main")
+escribir("nota.txt", "umbral = 0.5\n")
+print(git("status", "--short"))       # ?? nota.txt  (git no lo sigue todavía)
+git("add", "nota.txt")
+print(git("status", "--short"))       # A  nota.txt  (en staging)
+git("commit", "-m", "feat: define el umbral")
+print(repr(git("status", "--short"))) # ''  (nada pendiente)
+```
+
+### 4. Ramas y conflicto
+
+Una rama no copia archivos: es un puntero. Cada commit recuerda a su padre, y así se arma la historia. Vamos a cambiar **la misma línea** en dos ramas:
+
+```python
+git("switch", "-c", "feature/umbral")
+escribir("nota.txt", "umbral = 0.7\n")
+git("commit", "-am", "feat: sube el umbral")
+
+git("switch", "main")
+escribir("nota.txt", "umbral = 0.3\n")
+git("commit", "-am", "fix: baja el umbral")
+
+git("merge", "feature/umbral", check=False)   # falla a propósito: hay conflicto
+print((repo / "nota.txt").read_text(encoding="utf-8"))
+```
+
+La salida muestra las marcas: entre `<<<<<<< HEAD` y `=======` está lo de tu rama actual (`0.3`); entre `=======` y `>>>>>>> feature/umbral`, lo que viene (`0.7`). Git no adivina cuál es correcto. Vos editás el archivo, quitás las marcas, lo agregás y cerrás el merge:
+
+```python
+escribir("nota.txt", "umbral = 0.6\n")        # la decisión es tuya
+git("add", "nota.txt")
+git("commit", "-m", "merge: acuerda el umbral")
+print(len(git("log", "--oneline").splitlines()))   # 4 commits
+```
+
+![Historia con dos ramas que se separan y se unen en un commit de merge](img/ramas.svg)
+
+Los cuatro son: el inicial, uno por cada rama y el de merge, que tiene **dos padres**.
+
+### 5. Qué no versionar
+
+El archivo `.gitignore` lista patrones que git no debe ofrecer. En datos: secretos, entornos, datos pesados o sensibles.
+
+```python
+escribir(".gitignore", ".env\n*.csv\n.venv/\n")
+escribir(".env", "CLAVE=valor-de-ejemplo\n")
+escribir("datos.csv", "a,b\n1,2\n")
+print(git("status", "--short"))       # solo ?? .gitignore
+```
+
+`.gitignore` no actúa sobre archivos que **ya** están seguidos. Y si un secreto llegó a un remoto, borrarlo no alcanza: hay que revocarlo y emitir otro.
+
+Los notebooks guardan resultados dentro del archivo: limpiá las salidas antes del commit para evitar diferencias ilegibles y datos filtrados.
+
+### 6. Recuperación
+
+El **reflog** es un diario local de por dónde pasaron `HEAD` y las ramas. Si borrás una rama, sus commits siguen un tiempo y ahí encontrás su identificador.
+
+```python
+git("switch", "-c", "experimento")
+escribir("idea.txt", "probar otro modelo\n")
+git("add", "idea.txt")
+git("commit", "-m", "test: idea suelta")
+sha = git("rev-parse", "HEAD")
+git("switch", "main")
+git("branch", "-D", "experimento")            # la rama desaparece
+print("test: idea suelta" in git("reflog"))   # True: quedó anotado
+git("switch", "-c", "rescate", sha)           # el commit seguía ahí
+print((repo / "idea.txt").exists())           # True
+carpeta.cleanup()
+```
+
+No es un respaldo eterno: por defecto las entradas vencen (90 días, o 30 si el commit ya no es alcanzable desde la punta de la referencia) y el reflog no viaja al remoto. Lo que nunca commiteaste no aparece ahí.
+
+### 7. Diagnóstico, uso y puente
+
+- Antes de cualquier acción, `git status`. Antes de commitear, `git diff --staged`.
+- **Push rechazado:** traé primero los cambios del remoto.
+- **Conflicto confuso:** `git merge --abort` intenta volver al estado anterior al merge.
+- Git es excelente con texto; para datos grandes se usan herramientas como DVC.
+
+En GitHub, un **pull request** propone unir una rama y permite que otra persona la revise. En la **clase 004** vas a decidir qué va en cada carpeta del repositorio.
+
+### Practicá antes de los ejercicios
+
+1. Modificaste un archivo y no hiciste `git add`. ¿Entra en un `git commit` simple?
+2. ¿Una rama nueva duplica los archivos en el historial?
+3. ¿Qué lado del conflicto es `HEAD`?
+4. Agregaste `.env` a `.gitignore` después de commitearlo. ¿Alcanza?
+
+**Respuestas**
+
+1. No. Con `git commit -a` sí entraría, si el archivo ya está seguido.
+2. No: es un puntero a un commit.
+3. La rama en la que estabas al hacer el merge.
+4. No. Hay que dejar de seguirlo con `git rm --cached` y revocar el secreto si se publicó.
+
+### Ideas para llevarte
+
+- Primero elegís (`add`), después fotografiás (`commit`).
+- Un commit, un cambio lógico.
+- Un conflicto es una decisión pendiente, no un desastre.
+- Los secretos no entran al repositorio.
+- El reflog ayuda, pero no reemplaza al push.
 
 ## 📖 Definiciones y características
 
 **Repositorio (repo)**
-: Carpeta con un subdirectorio `.git/` que guarda toda la historia. Características: contenido inmutable identificado por SHA-1, ramas son punteros móviles, todo cambio publicado es eterno (aunque borres el commit, vive en reflog 90 días).
+: Carpeta con un subdirectorio `.git/` que guarda toda la historia. Características: contenido inmutable identificado por SHA-1, ramas son punteros móviles, lo publicado puede quedar copiado en otros clones; en tu clon, el reflog permite recuperar commits por un tiempo limitado.
 
 **Commit**
 : Snapshot inmutable del estado del repo en un momento. Tiene SHA-1, padre(s), autor, fecha, mensaje. Característica: **atómico** — debería poder revertirse solo sin romper nada.
@@ -106,7 +261,7 @@ Squash = un solo commit final con todo el PR. Bueno para mantener historia limpi
 
 **❓ ¿Está bien commitear el `.venv/` o el `data/raw/customers.csv`?**
 
-NO. `.venv/` se reconstruye con `requirements.txt`. Datos grandes/sensibles van fuera del repo (DVC, S3, etc.) — ver clase 159 Parte 4.
+NO. `.venv/` se reconstruye con `requirements.txt`. Datos grandes/sensibles van fuera del repo (DVC, S3, etc.) — ver clase 194, Parte 4.
 
 **❓ Tengo 30 commits "wip" en mi rama, ¿qué hago antes del PR?**
 

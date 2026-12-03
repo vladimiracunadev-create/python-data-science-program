@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="256" viewBox="0 0 720 256">
+<title>Ejecución eager y lazy</title>
+<rect x="0.0" y="0.0" width="720.0" height="256.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Eager ejecuta cada paso; lazy primero arma un plan</text>
+<text x="15.0" y="85.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Eager</text>
+<rect x="80.0" y="52.0" width="135.0" height="56.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="147.5" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">read_csv</text>
+<text x="147.5" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">lee todo</text>
+<line x1="217.0" y1="80.0" x2="238.0" y2="80.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="230.8,76.5 238.0,80.0 230.8,83.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="240.0" y="52.0" width="135.0" height="56.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="307.5" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">filter</text>
+<text x="307.5" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">tabla intermedia</text>
+<line x1="377.0" y1="80.0" x2="398.0" y2="80.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="390.8,76.5 398.0,80.0 390.8,83.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="52.0" width="135.0" height="56.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="467.5" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">group_by</text>
+<text x="467.5" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">tabla intermedia</text>
+<line x1="537.0" y1="80.0" x2="558.0" y2="80.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="550.8,76.5 558.0,80.0 550.8,83.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="560.0" y="52.0" width="135.0" height="56.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="627.5" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">resultado</text>
+<text x="627.5" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">en memoria</text>
+<text x="15.0" y="185.0" font-family="Arial" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Lazy</text>
+<rect x="80.0" y="152.0" width="135.0" height="56.0" fill="#dcf5ee" stroke="#57606a"/>
+<text x="147.5" y="175.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">scan_csv</text>
+<text x="147.5" y="194.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">no lee datos</text>
+<line x1="217.0" y1="180.0" x2="238.0" y2="180.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="230.8,176.5 238.0,180.0 230.8,183.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="240.0" y="152.0" width="135.0" height="56.0" fill="#dcf5ee" stroke="#57606a"/>
+<text x="307.5" y="175.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">filter, group_by</text>
+<text x="307.5" y="194.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">solo anota</text>
+<line x1="377.0" y1="180.0" x2="398.0" y2="180.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="390.8,176.5 398.0,180.0 390.8,183.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="400.0" y="152.0" width="135.0" height="56.0" fill="#dcf5ee" stroke="#57606a"/>
+<text x="467.5" y="175.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">collect()</text>
+<text x="467.5" y="194.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">optimiza y ejecuta</text>
+<line x1="537.0" y1="180.0" x2="558.0" y2="180.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="550.8,176.5 558.0,180.0 550.8,183.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="560.0" y="152.0" width="135.0" height="56.0" fill="#dcf5ee" stroke="#57606a"/>
+<text x="627.5" y="175.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">resultado</text>
+<text x="627.5" y="194.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">en memoria</text>
+<text x="360.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Al ver el plan completo, Polars puede saltarse lo que no hace falta.</text>
+</svg>

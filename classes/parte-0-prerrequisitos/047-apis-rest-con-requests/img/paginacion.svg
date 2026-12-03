@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="194" viewBox="0 0 720 194">
+<title>Paginación con campo next</title>
+<rect x="0.0" y="0.0" width="720.0" height="194.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Siete productos en páginas de tres</text>
+<rect x="40.0" y="48.0" width="180.0" height="30.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="130.0" y="67.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">GET ?page=1</text>
+<rect x="40.0" y="92.0" width="56.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="68.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">id 1</text>
+<rect x="102.0" y="92.0" width="56.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="130.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">id 2</text>
+<rect x="164.0" y="92.0" width="56.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="192.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">id 3</text>
+<text x="130.0" y="146.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">next: 2</text>
+<line x1="224.0" y1="63.0" x2="266.0" y2="63.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="258.8,59.5 266.0,63.0 258.8,66.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="270.0" y="48.0" width="180.0" height="30.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="360.0" y="67.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">GET ?page=2</text>
+<rect x="270.0" y="92.0" width="56.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="298.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">id 4</text>
+<rect x="332.0" y="92.0" width="56.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="360.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">id 5</text>
+<rect x="394.0" y="92.0" width="56.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="422.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">id 6</text>
+<text x="360.0" y="146.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">next: 3</text>
+<line x1="454.0" y1="63.0" x2="496.0" y2="63.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="488.8,59.5 496.0,63.0 488.8,66.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="500.0" y="48.0" width="180.0" height="30.0" fill="#ddf4ff" stroke="#0969da"/>
+<text x="590.0" y="67.5" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">GET ?page=3</text>
+<rect x="500.0" y="92.0" width="56.0" height="30.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="528.0" y="111.2" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">id 7</text>
+<text x="590.0" y="146.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="middle" font-weight="bold">next: null (fin)</text>
+<text x="360.0" y="176.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">3 + 3 + 1 = 7. El bucle termina cuando next es null.</text>
+</svg>

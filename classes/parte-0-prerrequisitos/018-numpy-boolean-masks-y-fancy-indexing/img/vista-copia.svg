@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="282" viewBox="0 0 720 282">
+<title>Diferencia entre vista y copia</title>
+<rect x="0.0" y="0.0" width="720.0" height="282.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Vista comparte datos; copia tiene los suyos</text>
+<text x="40.0" y="100.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">original a</text>
+<rect x="190.0" y="80.0" width="60.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="220.0" y="100.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">99</text>
+<rect x="250.0" y="80.0" width="60.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="280.0" y="100.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="310.0" y="80.0" width="60.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="340.0" y="100.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">30</text>
+<rect x="370.0" y="80.0" width="60.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="400.0" y="100.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">40</text>
+<text x="130.0" y="175.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">vista = a[:2]</text>
+<rect x="70.0" y="185.0" width="60.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="100.0" y="205.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">99</text>
+<rect x="130.0" y="185.0" width="60.0" height="30.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="160.0" y="205.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">20</text>
+<text x="550.0" y="175.0" font-family="Arial" font-size="13" fill="#d9730d" text-anchor="middle" font-weight="bold">copia = a[[0, 1]]</text>
+<rect x="490.0" y="185.0" width="60.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="520.0" y="205.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">10</text>
+<rect x="550.0" y="185.0" width="60.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="580.0" y="205.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">-1</text>
+<line x1="130.0" y1="160.0" x2="200.0" y2="115.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="192.1,116.0 200.0,115.0 195.8,121.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="130.0" y="238.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">escribir 99 cambió a</text>
+<text x="550.0" y="238.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">escribir -1 no cambió a</text>
+<text x="360.0" y="268.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La copia se tomó antes de escribir: conserva el 10.</text>
+</svg>

@@ -31,6 +31,138 @@ Al finalizar la clase, el alumno podrá:
 | 5 | Vista vs copia | Slicing = vista; mask/fancy = copia. |
 | 6 | `np.where(cond)` (sin alternativas) | Devuelve índices donde se cumple. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Índice | La posición de un elemento, contando desde 0. |
+| Slicing | Tomar un tramo: `a[1:4]`. |
+| Máscara booleana | Array de `True`/`False` que indica qué elementos tomar. |
+| Fancy indexing | Tomar elementos con una lista de posiciones. |
+| Vista | Otra forma de mirar los mismos datos en memoria. |
+| Copia | Datos nuevos e independientes. |
+
+**Recorrido de la lección:** el problema → la intuición → máscaras → condiciones combinadas → índices → modificar → vista o copia → práctica.
+
+### 1. El problema
+
+Casi nunca interesa todo el conjunto de datos. Querés "los días con más de 5 mm de lluvia", "las ventas negativas, que son errores" o "las filas 0, 7 y 12". Con bucles y `if` se puede, pero el código se alarga y es lento.
+
+### 2. La intuición
+
+Una máscara es como una plantilla con agujeros apoyada sobre los datos: donde hay agujero (`True`), el dato se ve. El fancy indexing es distinto: es una lista de pedido que dice "traeme el quinto, el primero y otra vez el quinto".
+
+### 3. Un ejemplo a mano
+
+Lluvia de seis días: `[0, 12, 3, 0, 55, 7]`. La pregunta `> 5` se responde día por día: `no, sí, no, no, sí, sí`. Quedan 12, 55 y 7.
+
+![La comparación produce una máscara y la máscara filtra tres valores](img/mascara.svg)
+
+```python
+import numpy as np
+
+lluvia = np.array([0, 12, 3, 0, 55, 7])
+mascara = lluvia > 5
+
+print(mascara)              # [False  True False False  True  True]
+print(lluvia[mascara])      # [12 55  7]
+print(mascara.sum())        # 3: True cuenta como 1
+print(mascara.mean())       # 0.5: la mitad de los días
+print(lluvia[mascara].mean().round(2))   # 24.67
+```
+
+### 4. Combinar condiciones
+
+Se usan `&` (y), `|` (o) y `~` (no), con cada comparación **entre paréntesis**:
+
+```python
+print(lluvia[(lluvia >= 1) & (lluvia <= 10)])   # [3 7]
+print(lluvia[(lluvia < 1) | (lluvia > 50)])     # [ 0  0 55]
+print(lluvia[~(lluvia == 0)])                   # [12  3 55  7]
+
+try:
+    lluvia[(lluvia > 1) and (lluvia < 10)]
+except ValueError as error:
+    print(error)   # el valor de verdad de un array es ambiguo
+```
+
+`and` necesita un único sí o no, y un array tiene muchos. Por eso falla.
+
+### 5. Elegir por posición
+
+```python
+print(lluvia[[4, 0, 4]])        # [55  0 55]: el orden y las repeticiones valen
+print(np.where(lluvia > 5)[0])  # [1 4 5]: en qué posiciones se cumple
+
+tabla = np.arange(12).reshape(3, 4)
+print(tabla[[0, 2], [1, 3]])            # [ 1 11]: parejas (0,1) y (2,3)
+print(tabla[np.ix_([0, 2], [1, 3])])    # bloque 2 x 2 con todos los cruces
+print(tabla[tabla[:, 0] > 0, :])        # filas cuya primera columna es positiva
+```
+
+La última línea es un patrón muy usado en datos: una condición sobre una **columna** que filtra **filas** completas.
+
+### 6. Modificar con una máscara
+
+```python
+mediciones = np.array([4.0, -1.0, 7.0, -3.0])
+mediciones[mediciones < 0] = 0
+print(mediciones)   # [4. 0. 7. 0.]
+```
+
+Cuando la selección está a la **izquierda** del `=`, NumPy escribe en el array original. Antes de pisar datos reales, contá cuántos vas a cambiar con `(mediciones < 0).sum()`, y guardá una copia si los necesitás.
+
+### 7. Vista o copia
+
+```python
+a = np.array([10, 20, 30, 40])
+vista = a[:2]        # slicing
+copia = a[[0, 1]]    # fancy indexing
+
+vista[0] = 99
+copia[1] = -1
+
+print(a)                          # [99 20 30 40]
+print(copia)                      # [10 -1]
+print(np.shares_memory(a, vista), np.shares_memory(a, copia))   # True False
+```
+
+![Escribir en la vista cambia el original y escribir en la copia no](img/vista-copia.svg)
+
+**Diagnóstico:**
+
+- ¿Un dato "cambió solo"? Probablemente modificaste una vista. Usá `.copy()`.
+- ¿Modificaste una selección y el original sigue igual? Era una copia. Asigná directamente: `a[mascara] = valor`. Encadenar `a[mascara][0] = valor` escribe sobre una copia que se descarta.
+- ¿`IndexError` con una máscara? Compará `mascara.shape` con la dimensión que filtrás.
+
+**Cuándo usar cada una:** máscara cuando elegís por una condición; índices cuando ya sabés las posiciones; slicing cuando el tramo es regular.
+
+**Puente:** en la **clase 019** vas a obtener posiciones ordenadas con `argsort` y a usarlas con fancy indexing.
+
+### Practicá antes de los ejercicios
+
+1. Con `a = np.array([5, 8, 2])`, ¿qué devuelve `a[a > 4]`?
+2. ¿Cómo contás los negativos de un array?
+3. ¿`a[1:3]` es vista o copia? ¿Y `a[[1, 2]]`?
+4. ¿Qué está mal en `a[a > 0 & a < 10]`?
+
+**Respuestas**
+
+1. `[5, 8]`.
+2. `(a < 0).sum()`.
+3. La primera es vista; la segunda, copia.
+4. Faltan paréntesis: `&` se evalúa antes que las comparaciones. Va `a[(a > 0) & (a < 10)]`.
+
+### Ideas para llevarte
+
+- Una comparación sobre un array genera una máscara.
+- Sumar una máscara cuenta; promediarla da una proporción.
+- Se combina con `&`, `|`, `~` y paréntesis.
+- Slicing comparte memoria; máscaras e índices copian al leer.
+- Asignar sobre una selección sí modifica el original.
+
 ## 📖 Definiciones y características
 
 **Boolean mask**
@@ -92,7 +224,7 @@ Notebook con array sintético de 365 días de precipitación generado con seed. 
 
 **❓ ¿`arr[idx]` con `idx` como booleano o entero?**
 
-NumPy distingue: bool array del mismo shape → mask; int array → fancy indexing. Lista Python de bools también funciona, pero ojo con `[0, 1, 0, 1]` que puede interpretarse como ints (índices 0 y 1) o bools — usa `np.array(...)` explícito si hay duda.
+NumPy distingue: bool array del mismo shape → mask; int array → fancy indexing. Una lista Python de bools también actúa como mask; en cambio `[0, 1, 0, 1]` son enteros y se toman como índices — para una mask usa `True`/`False` o `np.array(..., dtype=bool)`.
 
 **❓ ¿`np.where(cond)` o `np.nonzero(cond)`?**
 

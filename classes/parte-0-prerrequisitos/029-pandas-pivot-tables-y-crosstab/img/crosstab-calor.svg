@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="258" viewBox="0 0 720 258">
+<title>Proporciones por fila de un crosstab</title>
+<rect x="0.0" y="0.0" width="720.0" height="258.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Crosstab normalizado por fila, como mapa de calor</text>
+<text x="300.0" y="60.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ene</text>
+<text x="440.0" y="60.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">feb</text>
+<text x="215.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">Norte</text>
+<rect x="230.0" y="72.0" width="140.0" height="70.0" fill="#54aeff" stroke="#ffffff"/>
+<text x="300.0" y="112.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle">67%</text>
+<rect x="370.0" y="72.0" width="140.0" height="70.0" fill="#ddf4ff" stroke="#ffffff"/>
+<text x="440.0" y="112.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle">33%</text>
+<text x="525.0" y="112.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">suma 100%</text>
+<text x="215.0" y="182.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">Sur</text>
+<rect x="230.0" y="142.0" width="140.0" height="70.0" fill="#ddf4ff" stroke="#ffffff"/>
+<text x="300.0" y="182.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle">33%</text>
+<rect x="370.0" y="142.0" width="140.0" height="70.0" fill="#54aeff" stroke="#ffffff"/>
+<text x="440.0" y="182.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle">67%</text>
+<text x="525.0" y="182.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="start">suma 100%</text>
+<text x="360.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Color más oscuro: mayor proporción dentro de la fila.</text>
+</svg>

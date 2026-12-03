@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="268" viewBox="0 0 720 268">
+<title>Comparación de loc e iloc sobre un índice 2 a 6</title>
+<rect x="0.0" y="0.0" width="720.0" height="268.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">El mismo 2:4 selecciona filas distintas</text>
+<text x="225.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">df.loc[2:4]</text>
+<rect x="120.0" y="68.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="155.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">posición</text>
+<rect x="190.0" y="68.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="225.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">etiqueta</text>
+<rect x="260.0" y="68.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="295.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">x</text>
+<rect x="120.0" y="94.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="155.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="190.0" y="94.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="225.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="260.0" y="94.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="295.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="120.0" y="120.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="155.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="190.0" y="120.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="225.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="260.0" y="120.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="295.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="120.0" y="146.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="155.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="190.0" y="146.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="225.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="260.0" y="146.0" width="70.0" height="26.0" fill="#e6f4ea" stroke="#d0d7de"/>
+<text x="295.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">C</text>
+<rect x="120.0" y="172.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="155.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="190.0" y="172.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="225.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="260.0" y="172.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="295.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">D</text>
+<rect x="120.0" y="198.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="155.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="190.0" y="198.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="225.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">6</text>
+<rect x="260.0" y="198.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="295.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">E</text>
+<text x="545.0" y="56.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">df.iloc[2:4]</text>
+<rect x="440.0" y="68.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="475.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">posición</text>
+<rect x="510.0" y="68.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="545.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">etiqueta</text>
+<rect x="580.0" y="68.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="615.0" y="85.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">x</text>
+<rect x="440.0" y="94.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0</text>
+<rect x="510.0" y="94.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="545.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="580.0" y="94.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="615.0" y="111.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A</text>
+<rect x="440.0" y="120.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="510.0" y="120.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="545.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="580.0" y="120.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="615.0" y="137.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<rect x="440.0" y="146.0" width="70.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="475.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="510.0" y="146.0" width="70.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="545.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="580.0" y="146.0" width="70.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="615.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">C</text>
+<rect x="440.0" y="172.0" width="70.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="475.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="510.0" y="172.0" width="70.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="545.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="580.0" y="172.0" width="70.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="615.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">D</text>
+<rect x="440.0" y="198.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="475.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="510.0" y="198.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="545.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">6</text>
+<rect x="580.0" y="198.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="615.0" y="215.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">E</text>
+<text x="360.0" y="250.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">loc busca etiquetas e incluye el final; iloc cuenta posiciones y lo excluye.</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252">
+<title>Suma de dos Series alineadas por índice</title>
+<rect x="0.0" y="0.0" width="720.0" height="252.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">La suma empareja por etiqueta, no por posición</text>
+<rect x="60.0" y="70.0" width="80.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="100.0" y="87.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">índice</text>
+<rect x="140.0" y="70.0" width="80.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="180.0" y="87.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">s1</text>
+<rect x="60.0" y="96.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="100.0" y="113.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ana</text>
+<rect x="140.0" y="96.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="180.0" y="113.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">10</text>
+<rect x="60.0" y="122.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="100.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">beto</text>
+<rect x="140.0" y="122.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="180.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">20</text>
+<rect x="60.0" y="148.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="100.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">caro</text>
+<rect x="140.0" y="148.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="180.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">30</text>
+<rect x="280.0" y="70.0" width="80.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="320.0" y="87.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">índice</text>
+<rect x="360.0" y="70.0" width="80.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="400.0" y="87.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">s2</text>
+<rect x="280.0" y="96.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="320.0" y="113.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">caro</text>
+<rect x="360.0" y="96.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="400.0" y="113.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="280.0" y="122.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="320.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ana</text>
+<rect x="360.0" y="122.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="400.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="280.0" y="148.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="320.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">dani</text>
+<rect x="360.0" y="148.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="400.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="500.0" y="70.0" width="80.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="540.0" y="87.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">índice</text>
+<rect x="580.0" y="70.0" width="80.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="620.0" y="87.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">s1 + s2</text>
+<rect x="500.0" y="96.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="540.0" y="113.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ana</text>
+<rect x="580.0" y="96.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="620.0" y="113.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">12</text>
+<rect x="500.0" y="122.0" width="80.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="540.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">beto</text>
+<rect x="580.0" y="122.0" width="80.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="620.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">NaN</text>
+<rect x="500.0" y="148.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="540.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">caro</text>
+<rect x="580.0" y="148.0" width="80.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="620.0" y="165.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">31</text>
+<rect x="500.0" y="174.0" width="80.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="540.0" y="191.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">dani</text>
+<rect x="580.0" y="174.0" width="80.0" height="26.0" fill="#fff1e0" stroke="#d0d7de"/>
+<text x="620.0" y="191.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">NaN</text>
+<text x="250.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">+</text>
+<text x="470.0" y="126.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">=</text>
+<text x="360.0" y="235.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">En naranja: la etiqueta está en una sola Series, así que el resultado es NaN.</text>
+</svg>

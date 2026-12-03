@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="262" viewBox="0 0 720 262">
+<title>plt.subplots(2, 3): dos formas de nombrar cada panel</title>
+<rect x="0.0" y="0.0" width="720.0" height="262.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">plt.subplots(2, 3): dos formas de nombrar cada panel</text>
+<text x="30.0" y="98.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="start">fila 0</text>
+<rect x="110.0" y="55.0" width="175.0" height="75.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="197.5" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">axes[0, 0]</text>
+<text x="197.5" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">axes.flat[0]</text>
+<rect x="300.0" y="55.0" width="175.0" height="75.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="387.5" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">axes[0, 1]</text>
+<text x="387.5" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">axes.flat[1]</text>
+<rect x="490.0" y="55.0" width="175.0" height="75.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="577.5" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">axes[0, 2]</text>
+<text x="577.5" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">axes.flat[2]</text>
+<text x="30.0" y="188.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="start">fila 1</text>
+<rect x="110.0" y="145.0" width="175.0" height="75.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="197.5" y="168.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">axes[1, 0]</text>
+<text x="197.5" y="187.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">axes.flat[3]</text>
+<rect x="300.0" y="145.0" width="175.0" height="75.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="387.5" y="168.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">axes[1, 1]</text>
+<text x="387.5" y="187.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">axes.flat[4]</text>
+<rect x="490.0" y="145.0" width="175.0" height="75.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="577.5" y="168.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">axes[1, 2]</text>
+<text x="577.5" y="187.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">axes.flat[5]</text>
+<text x="197.0" y="245.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">columna 0</text>
+<text x="387.0" y="245.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">columna 1</text>
+<text x="577.0" y="245.0" font-family="Arial" font-size="13" fill="#57606a" text-anchor="middle">columna 2</text>
+</svg>

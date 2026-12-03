@@ -40,6 +40,181 @@ El tema moderno que vivía como complemento dentro de esta clase ahora tiene cla
 
 - 👉 [Clase 049 — async / httpx / aiohttp para data scientists](../049-async-httpx-aiohttp-para-data-scientists/README.md)
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| API | Un contrato para que un programa pida datos o acciones a otro. |
+| Request | El pedido: método, URL, encabezados y a veces un cuerpo. |
+| Response | La respuesta: código de estado, encabezados y cuerpo. |
+| Endpoint | Una dirección concreta de la API, como `/productos`. |
+| JSON | Texto con forma de diccionarios y listas. |
+| Timeout | Cuánto estás dispuesto a esperar antes de rendirte. |
+
+**Recorrido de la lección:** el problema → anatomía de un pedido → un servidor de mentira → status codes → paginación → reintentos → diagnóstico → práctica.
+
+### 1. El problema y la intuición
+
+Los datos que necesitás están en el servidor de otro. No podés entrar a su base, pero ofrece una API.
+
+Es como el mostrador de una farmacia. No pasás al depósito: pedís con un formato establecido y recibís el producto o una explicación de por qué no. El código de estado es esa primera señal.
+
+![Anatomía de una petición HTTP y de su respuesta](img/anatomia.svg)
+
+### 2. Un servidor de mentira para practicar
+
+Para que la lección funcione sin internet, reemplazamos el transporte de `requests` por una clase propia. El resto del código es como el que usarías con una API real.
+
+```python
+import json
+from urllib.parse import parse_qs, urlsplit
+
+import requests
+
+class ApiLocal(requests.adapters.BaseAdapter):
+    productos = [{"id": i} for i in range(1, 8)]    # 7 productos
+    fallos = 2                                      # /inestable falla dos veces
+
+    def send(self, pedido, **kwargs):
+        url = urlsplit(pedido.url)
+        codigo, cuerpo = 404, {"error": "no existe"}
+        if url.path == "/productos":
+            pagina = int(parse_qs(url.query).get("page", ["1"])[0])
+            inicio = (pagina - 1) * 3               # 3 productos por página
+            codigo = 200
+            cuerpo = {"data": self.productos[inicio:inicio + 3],
+                      "next": pagina + 1 if inicio + 3 < 7 else None}
+        elif url.path == "/inestable":
+            self.fallos -= 1
+            codigo, cuerpo = (503, {}) if self.fallos >= 0 else (200, {"ok": True})
+        respuesta = requests.Response()
+        respuesta.status_code, respuesta.url = codigo, pedido.url
+        respuesta._content = json.dumps(cuerpo).encode()
+        return respuesta
+
+    def close(self):
+        pass
+
+sesion = requests.Session()                  # reutiliza configuración y conexiones
+sesion.mount("https://api.local", ApiLocal())
+BASE = "https://api.local"
+```
+
+No hace falta que entiendas la clase `ApiLocal`: hace de servidor. Lo importante es lo que sigue.
+
+### 3. Paso 1: pedir y revisar
+
+```python
+r = sesion.get(f"{BASE}/productos", params={"page": 1}, timeout=5)
+print(r.url)           # requests armó el ?page=1
+print(r.status_code)   # 200
+print(r.json())        # texto JSON convertido a diccionario
+```
+
+Pasá los parámetros con `params=` en vez de pegarlos a mano: así los espacios y símbolos se codifican bien. `requests` no pone ningún `timeout` por vos.
+
+### 4. Paso 2: los errores no se lanzan solos
+
+```python
+r = sesion.get(f"{BASE}/nada", timeout=5)
+print(r.status_code)             # 404, y el programa sigue como si nada
+try:
+    r.raise_for_status()         # convierte 4xx y 5xx en excepción
+except requests.HTTPError as error:
+    print("Error:", error)
+```
+
+| Código | Significado | Qué hacer |
+|---|---|---|
+| 200 | Salió bien | Leer los datos. |
+| 400 / 404 | Pedido o dirección incorrectos | Corregir; reintentar igual no sirve. |
+| 401 / 403 | Falta identificación o permiso | Revisar la credencial. |
+| 429 | Demasiados pedidos | Esperar (mirá `Retry-After`). |
+| 500 / 503 | Falla del servidor | Reintentar con espera. |
+
+La autenticación suele ir en un encabezado. El token se lee del entorno, nunca se escribe en el código:
+
+```text
+import os
+sesion.headers["Authorization"] = f"Bearer {os.environ['API_TOKEN']}"
+```
+
+### 5. Paso 3: paginar
+
+![Tres peticiones paginadas que juntan siete productos](img/paginacion.svg)
+
+```python
+productos, pagina = [], 1
+while pagina is not None:                      # la API dice cuándo parar
+    r = sesion.get(f"{BASE}/productos", params={"page": pagina}, timeout=5)
+    r.raise_for_status()
+    datos = r.json()
+    productos.extend(datos["data"])
+    print("página", pagina, "->", len(datos["data"]), "productos")
+    pagina = datos["next"]
+print(len(productos))                          # 7
+```
+
+Los tamaños son 3, 3 y 1. Si solo leés la primera página, perdés 4 de 7 registros sin ver ningún error. Cada API nombra distinto estos campos: leé su documentación.
+
+### 6. Paso 4: reintentar con espera creciente
+
+```python
+import time
+
+for intento in range(4):                    # nunca infinito
+    r = sesion.get(f"{BASE}/inestable", timeout=5)
+    print("intento", intento + 1, "->", r.status_code)
+    if r.status_code != 503:
+        break
+    time.sleep(0.01 * 2 ** intento)         # 0.01, 0.02... (en la vida real, segundos)
+r.raise_for_status()
+```
+
+Se ve 503, 503 y 200. La espera se duplica para dar tiempo a que el servidor se recupere. En un proyecto real conviene delegarlo en `urllib3`:
+
+```text
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+politica = Retry(total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503])
+sesion.mount("https://", HTTPAdapter(max_retries=politica))
+```
+
+`status_forcelist` indica qué códigos reintentar; sin él, un 500 no se repite. Y por defecto `Retry` no repite un `POST` ante esos códigos, porque podría crear dos veces lo mismo.
+
+### 7. Diagnóstico, uso y puente
+
+- **`.json()` falla:** imprimí `status_code` y los primeros caracteres de `r.text`.
+- **El script queda colgado:** falta `timeout`.
+- **Faltan registros:** no estás recorriendo todas las páginas.
+- **401 repentino:** el token venció o no llegó.
+
+Preferí una API oficial antes que extraer datos de una página. Si el proveedor ofrece una descarga completa y la necesitás entera, suele ser mejor que miles de pedidos. En la **clase 048** vas a ver qué hacer cuando solo hay HTML.
+
+### Practicá antes de los ejercicios
+
+1. Con 25 registros y 10 por página, ¿cuántos pedidos hacés?
+2. ¿Qué diferencia hay entre `params=` y `json=`?
+3. ¿Reintentarías un 404?
+4. ¿Qué hace `raise_for_status()` con un 200?
+
+**Respuestas**
+
+1. 3 (10, 10 y 5), si la API indica el final en la tercera.
+2. `params` va en la URL; `json`, en el cuerpo de la petición.
+3. No: repetir el mismo pedido no suele hacer que el recurso exista.
+4. Nada; solo lanza con códigos 4xx y 5xx.
+
+### Ideas para llevarte
+
+- Siempre `timeout` y revisión del estado.
+- Una respuesta puede ser solo una parte de los datos.
+- Reintentá fallas transitorias, con límite y espera.
+- Las credenciales viven fuera del código.
+
 ## 📖 Definiciones y características
 
 **REST (REpresentational State Transfer)**
@@ -58,7 +233,7 @@ El tema moderno que vivía como complemento dentro de esta clase ahora tiene cla
 : Política del servidor: máximo N requests/seg/usuario. Excederlo → 429. **Respétalo** con delays y retries exponenciales.
 
 **`Session`**
-: Reuso de conexión TCP/TLS entre requests. Mantiene cookies. ~10× más rápido para múltiples requests al mismo host vs `requests.get` repetido.
+: Reuso de conexión TCP/TLS entre requests. Mantiene cookies. Suele ser bastante más rápido que `requests.get` repetido para múltiples requests al mismo host (la ganancia depende de la latencia).
 
 **Bearer token**
 : Esquema de auth común: `Authorization: Bearer <token>` header. Token suele ser JWT o opaque string emitido por OAuth/login.
@@ -92,7 +267,7 @@ Notebook que: (a) consulta una API pública (CoinGecko, GitHub, JSONPlaceholder)
 | `requests.exceptions.ConnectTimeout` o `Timeout` | API lenta o sin red. **Fix**: siempre pasa `timeout=10` (segundos) — sin él, request puede colgarse indefinidamente. |
 | API responde 200 pero `.json()` lanza error | Body no es JSON (HTML de error, vacío). **Fix**: verifica `r.headers['content-type']` o usa `try: r.json() except ValueError: print(r.text)`. |
 | Hardcodeé el token en el código y subí a GitHub | **Catástrofe de seguridad** — el token es público. **Fix**: rota el token YA, usa `.env` + `python-dotenv`, añade `.env` a `.gitignore`. |
-| Mi script tira la API ajena (HTTP 429) | Sin rate limiting. **Fix**: `time.sleep()` entre requests, o `Session` con `Retry(backoff_factor=2)` para reintentos exponenciales. |
+| Mi script tira la API ajena (HTTP 429) | Sin rate limiting. **Fix**: `time.sleep()` entre requests, o `Session` con `Retry(total=3, backoff_factor=2, status_forcelist=[429, 503])` para reintentos exponenciales. |
 | HTTPError no se lanza con status 4xx | `requests` NO lanza por default. **Fix**: `r.raise_for_status()` después de `requests.get(...)` para lanzar en 4xx/5xx. |
 | `RuntimeError: asyncio.run() cannot be called from a running event loop` en Jupyter | El notebook ya tiene un event loop corriendo, `asyncio.run()` intenta crear otro. **Fix**: dentro de Jupyter usá `await fetch_all(urls)` directamente en la celda (autoawait); fuera de Jupyter sí va `asyncio.run(...)`. |
 
@@ -100,7 +275,7 @@ Notebook que: (a) consulta una API pública (CoinGecko, GitHub, JSONPlaceholder)
 
 **❓ ¿`requests` o `httpx`?**
 
-**`requests`** sigue siendo la default (estable, ubícua). **`httpx`** drop-in con async support (`async with httpx.AsyncClient() as client:`). Para async/HTTP2, httpx; para todo lo demás, requests.
+**`requests`** sigue siendo la default (estable, ubícua). **`httpx`** API muy parecida (no idéntica) y con async support (`async with httpx.AsyncClient() as client:`). Para async/HTTP2, httpx; para todo lo demás, requests.
 
 **❓ ¿Cuándo Session?**
 
@@ -116,7 +291,7 @@ Loop hasta que la API diga "no más": `while True: r = requests.get(url, params=
 
 **❓ ¿Auth OAuth desde Python?**
 
-Para casos simples (Bearer fijo): pasa el header. Para OAuth flow completo: `authlib`, `requests-oauthlib`. Para producción: librería oficial del proveedor (`google-auth`, `pyOpenSSL`, etc.).
+Para casos simples (Bearer fijo): pasa el header. Para OAuth flow completo: `authlib`, `requests-oauthlib`. Para producción: librería oficial del proveedor (`google-auth`, `msal`, etc.).
 
 **❓ ¿Cuándo paso de requests a httpx async?**
 

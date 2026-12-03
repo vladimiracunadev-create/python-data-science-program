@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240">
+<title>Selección con np.where</title>
+<rect x="0.0" y="0.0" width="720.0" height="240.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">np.where(notas &gt;= 4, 'aprobó', 'reprobó')</text>
+<text x="60.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">notas</text>
+<rect x="220.0" y="55.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="270.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">5.5</text>
+<rect x="320.0" y="55.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="370.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="420.0" y="55.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="470.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="520.0" y="55.0" width="100.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="570.0" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">2.5</text>
+<text x="60.0" y="127.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">notas &gt;= 4</text>
+<rect x="220.0" y="107.0" width="100.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="270.0" y="127.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="320.0" y="107.0" width="100.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="370.0" y="127.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">False</text>
+<rect x="420.0" y="107.0" width="100.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="470.0" y="127.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">True</text>
+<rect x="520.0" y="107.0" width="100.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="570.0" y="127.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">False</text>
+<text x="60.0" y="179.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start">resultado</text>
+<rect x="220.0" y="159.0" width="100.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="270.0" y="179.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">aprobó</text>
+<rect x="320.0" y="159.0" width="100.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="370.0" y="179.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">reprobó</text>
+<rect x="420.0" y="159.0" width="100.0" height="30.0" fill="#d8f3ec" stroke="#57606a"/>
+<text x="470.0" y="179.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">aprobó</text>
+<rect x="520.0" y="159.0" width="100.0" height="30.0" fill="#fde8cc" stroke="#57606a"/>
+<text x="570.0" y="179.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">reprobó</text>
+<text x="360.0" y="225.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La condición produce booleanos y cada booleano elige uno de dos valores.</text>
+</svg>

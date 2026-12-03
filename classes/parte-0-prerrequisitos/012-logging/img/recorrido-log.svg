@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="265" viewBox="0 0 720 265">
+<title>Recorrido de un mensaje</title>
+<rect x="0.0" y="0.0" width="720.0" height="265.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Recorrido de un mensaje</text>
+<rect x="20.0" y="110.0" width="150.0" height="55.0" fill="#fff1e0" stroke="#57606a"/>
+<text x="95.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">log.debug(...)</text>
+<text x="95.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">mensaje nivel 10</text>
+<line x1="170.0" y1="137.0" x2="215.0" y2="137.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="207.8,133.5 215.0,137.0 207.8,140.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="220.0" y="110.0" width="170.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="305.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Logger</text>
+<text x="305.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nivel DEBUG: pasa</text>
+<line x1="390.0" y1="130.0" x2="470.0" y2="80.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="462.0,80.9 470.0,80.0 465.7,86.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="390.0" y1="145.0" x2="470.0" y2="195.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="465.7,188.2 470.0,195.0 462.0,194.1" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="475.0" y="52.0" width="225.0" height="55.0" fill="#ffebe9" stroke="#57606a"/>
+<text x="587.5" y="75.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Handler consola</text>
+<text x="587.5" y="94.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nivel INFO: descarta</text>
+<rect x="475.0" y="168.0" width="225.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="587.5" y="191.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Handler archivo</text>
+<text x="587.5" y="210.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nivel DEBUG: escribe</text>
+<text x="360.0" y="250.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Primero filtra el logger; después, cada handler por separado.</text>
+</svg>

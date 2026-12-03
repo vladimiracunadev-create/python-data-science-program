@@ -5,7 +5,7 @@
 
 ## 🎯 Objetivo
 
-Aprender **asyncio** y **httpx** —el HTTP client moderno con soporte sync + async + HTTP/2— para hacer **scraping y consumo de APIs en paralelo** sin bloquear. Pasar de "1 request por segundo" con `requests` a "100+ concurrentes" con `httpx.AsyncClient`. Comparar con **`aiohttp`** (alternativa popular) y **`concurrent.futures`** (parallelism con threads).
+Aprender **asyncio** y **httpx** —el HTTP client moderno con soporte sync + async + HTTP/2 (opcional: `httpx[http2]` y `http2=True`)— para hacer **scraping y consumo de APIs en paralelo** sin bloquear. Pasar de "1 request por segundo" con `requests` a "100+ concurrentes" con `httpx.AsyncClient`. Comparar con **`aiohttp`** (alternativa popular) y **`concurrent.futures`** (parallelism con threads).
 
 ## 📚 Resultados de aprendizaje
 
@@ -26,6 +26,167 @@ Al finalizar, el estudiante podrá:
 - Backoff exponencial con `tenacity` o `backoff` lib.
 - aiohttp como alternativa (más antigua, más utilities).
 - Cuándo NO async: tareas CPU-bound (usar `multiprocessing`).
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Coroutine | Función definida con `async def`, que puede pausarse y seguir después. |
+| `await` | "Esperá este resultado; mientras tanto, que avance otro". |
+| Event loop | El coordinador que decide qué coroutine avanza. |
+| Concurrencia | Varias tareas en curso a la vez, turnándose. |
+| I/O | Esperar algo externo: red, disco, base de datos. |
+| Semáforo | Contador que limita cuántas tareas entran a la vez. |
+
+**Recorrido de la lección:** el problema → una coroutine → gather → un cliente HTTP simulado → límite → fallos y reintentos → diagnóstico → práctica.
+
+### 1. El problema y la intuición
+
+Si cada pedido a una API tarda 0.2 segundos y tenés 100, de a uno son unos 20 segundos. Casi todo ese tiempo tu programa está **esperando**.
+
+Pensá en una cocina. Quien pone agua a hervir no se queda mirando la olla: mientras tanto corta verduras. Es una sola persona que aprovecha las esperas. Eso hace `asyncio`: no calcula más rápido, **espera mejor**.
+
+![Línea de tiempo de cuatro pedidos en secuencia, concurrentes y con límite de dos](img/linea-tiempo.svg)
+
+### 2. La primera coroutine
+
+```python
+import asyncio
+import time
+
+async def tarea(nombre, segundos):
+    await asyncio.sleep(segundos)     # simula una espera de red
+    return nombre
+
+async def comparar():
+    inicio = time.perf_counter()
+    for i in range(4):
+        await tarea(i, 0.1)           # una después de otra
+    print("en serie:", round(time.perf_counter() - inicio, 1))
+
+    inicio = time.perf_counter()
+    resultados = await asyncio.gather(*(tarea(i, 0.1) for i in range(4)))
+    print("juntas:  ", round(time.perf_counter() - inicio, 1), resultados)
+
+asyncio.run(comparar())
+```
+
+En serie tarda cerca de 0.4 s; juntas, cerca de 0.1 s. Los valores exactos dependen de tu equipo. `gather` devuelve los resultados **en el orden en que pasaste las tareas**, no en el que terminaron.
+
+Llamar `tarea(1, 0.1)` no ejecuta nada: crea una coroutine, que corre cuando se la espera. En Jupyter ya hay un loop activo: escribí `await comparar()` en lugar de `asyncio.run(comparar())`.
+
+### 3. httpx sin red
+
+`httpx.MockTransport` reemplaza la red por una función. Nuestro servidor tarda 0.05 s por pedido y registra cuántos atiende a la vez.
+
+```python
+import httpx
+
+estado = {"activos": 0, "maximo": 0}
+
+async def servidor(pedido):
+    estado["activos"] += 1
+    estado["maximo"] = max(estado["maximo"], estado["activos"])
+    await asyncio.sleep(0.05)
+    estado["activos"] -= 1
+    numero = int(pedido.url.path.rsplit("/", 1)[1])
+    codigo = 404 if numero == 7 else 200            # un recurso no existe
+    return httpx.Response(codigo, json={"id": numero})
+
+transporte = httpx.MockTransport(servidor)
+```
+
+### 4. Limitar la concurrencia
+
+Lanzar mil pedidos de golpe puede saturar al servidor o hacer que te bloquee. Un semáforo con 5 lugares funciona como un estacionamiento lleno: entra uno solo cuando sale otro.
+
+![Veinte pedidos con un semáforo de cinco lugares, en cuatro tandas](img/semaforo.svg)
+
+A mano: 20 pedidos de 0.05 s, de a 5, forman 4 tandas, o sea unos 0.2 s. En serie sería 1 s.
+
+```python
+async def pedir(cliente, limite, numero):
+    async with limite:                          # espera un lugar libre
+        r = await cliente.get(f"/item/{numero}")
+        r.raise_for_status()
+        return r.json()["id"]
+
+async def descargar():
+    limite = asyncio.Semaphore(5)
+    async with httpx.AsyncClient(transport=transporte, base_url="https://api.local",
+                                 timeout=5) as cliente:   # un solo cliente para todo
+        return await asyncio.gather(
+            *(pedir(cliente, limite, n) for n in range(20)),
+            return_exceptions=True)             # un fallo no esconde los demás
+
+inicio = time.perf_counter()
+resultados = asyncio.run(descargar())
+print("segundos:", round(time.perf_counter() - inicio, 1))
+buenos = [x for x in resultados if not isinstance(x, Exception)]
+print("bien:", len(buenos), "mal:", len(resultados) - len(buenos))
+print("máximo simultáneo:", estado["maximo"])
+```
+
+Salen 19 correctos, 1 error y un máximo de 5. Con `return_exceptions=True`, las excepciones llegan como elementos de la lista: **tenés que revisarlas**. Sin esa opción, la primera excepción se propaga al `await asyncio.gather(...)`.
+
+El semáforo limita pedidos **simultáneos**, no pedidos por segundo. Si la API fija una cuota por tiempo, además hay que espaciar los inicios.
+
+### 5. Reintentar solo lo que puede mejorar
+
+```python
+async def con_reintento(operacion, intentos=3):
+    for intento in range(intentos):
+        try:
+            return await operacion()
+        except ConnectionError:
+            if intento == intentos - 1:
+                raise                                   # se acabaron los intentos
+            await asyncio.sleep(0.01 * 2 ** intento)    # espera creciente
+
+contador = {"n": 0}
+
+async def inestable():
+    contador["n"] += 1
+    if contador["n"] < 3:
+        raise ConnectionError("corte momentáneo")
+    return "ok"
+
+print(asyncio.run(con_reintento(inestable)), "en", contador["n"], "intentos")
+```
+
+Responde `ok` al tercer intento. Con `httpx` capturarías `httpx.TransportError` y revisarías los códigos 5xx. Un 404 no se arregla repitiendo. Se usa `await asyncio.sleep`, porque `time.sleep` frenaría a **todas** las tareas.
+
+### 6. Diagnóstico, uso y puente
+
+- **`coroutine ... was never awaited`:** falta un `await`.
+- **No hay mejora:** estás esperando de a uno dentro de un bucle, o llamando código bloqueante.
+- **Muchos 429 o timeouts:** bajá el límite y respetá la cuota.
+- **Se agota la memoria:** no crees millones de tareas juntas; procesá por tandas.
+
+Usá async cuando hay muchas esperas independientes. Para cálculo pesado no sirve: ahí van la vectorización o varios procesos. Para cinco pedidos, el código secuencial suele ser suficiente. Con esto cerrás los prerrequisitos: en la **clase 050** empieza el machine learning, que necesita datos como los que ya sabés conseguir.
+
+### Practicá antes de los ejercicios
+
+1. Con 30 pedidos de 0.1 s y `Semaphore(10)`, ¿cuánto tarda idealmente?
+2. ¿Qué pasa si escribís `tarea("a", 1)` sin `await`?
+3. ¿Por qué no usar `time.sleep` dentro de una coroutine?
+4. ¿En qué orden devuelve los resultados `gather`?
+
+**Respuestas**
+
+1. Son 3 tandas de 0.1 s: unos 0.3 s.
+2. Se crea la coroutine pero no se ejecuta, y Python avisa.
+3. Porque bloquea el event loop y nadie más avanza.
+4. En el orden de los argumentos.
+
+### Ideas para llevarte
+
+- Async aprovecha las esperas; no acelera los cálculos.
+- `gather` lanza juntas; el semáforo pone el límite.
+- Un cliente compartido y con `timeout`.
+- Decidí qué hacer con cada fallo antes de lanzar cientos de pedidos.
 
 ## 📖 Definiciones y características
 
@@ -81,7 +242,7 @@ Async para I/O-bound (HTTP, DB) — más eficiente, menos overhead. Threading pa
 
 **❓ httpx o aiohttp?**
 
-httpx es default moderno: API unificada sync/async, mejor DX, HTTP/2. aiohttp tiene más utilities (sessions, file uploads) pero solo async.
+httpx es default moderno: API unificada sync/async, mejor DX, HTTP/2. aiohttp incluye además un servidor web, pero su cliente es solo async (sesiones y subida de archivos existen en ambos).
 
 **❓ async con pandas / numpy?**
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="195" viewBox="0 0 720 195">
+<title>Media y mediana con un valor extremo</title>
+<rect x="0.0" y="0.0" width="720.0" height="195.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Un valor extremo arrastra la media, no la mediana</text>
+<line x1="50.0" y1="130.0" x2="670.0" y2="130.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="50.0" y1="130.0" x2="50.0" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="50.0" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0</text>
+<line x1="123.8" y1="130.0" x2="123.8" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="123.8" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">5</text>
+<line x1="197.6" y1="130.0" x2="197.6" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="197.6" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<line x1="271.4" y1="130.0" x2="271.4" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="271.4" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">15</text>
+<line x1="345.2" y1="130.0" x2="345.2" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="345.2" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<line x1="419.0" y1="130.0" x2="419.0" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="419.0" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">25</text>
+<line x1="492.9" y1="130.0" x2="492.9" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="492.9" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">30</text>
+<line x1="566.7" y1="130.0" x2="566.7" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="566.7" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">35</text>
+<line x1="640.5" y1="130.0" x2="640.5" y2="136.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="640.5" y="151.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">40</text>
+<circle cx="79.5" cy="116.0" r="6" fill="#0969da"/>
+<circle cx="94.3" cy="116.0" r="6" fill="#0969da"/>
+<circle cx="94.3" cy="102.0" r="6" fill="#0969da"/>
+<circle cx="109.0" cy="116.0" r="6" fill="#0969da"/>
+<circle cx="123.8" cy="116.0" r="6" fill="#0969da"/>
+<circle cx="123.8" cy="102.0" r="6" fill="#0969da"/>
+<circle cx="138.6" cy="116.0" r="6" fill="#0969da"/>
+<circle cx="640.5" cy="116.0" r="6" fill="#0969da"/>
+<line x1="116.4" y1="62.0" x2="116.4" y2="130.0" stroke="#0f766e" stroke-width="2"/>
+<line x1="175.5" y1="62.0" x2="175.5" y2="130.0" stroke="#c93c37" stroke-width="2"/>
+<text x="110.4" y="58.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="end" font-weight="bold">mediana = 4.5</text>
+<text x="181.5" y="58.0" font-family="Arial" font-size="13" fill="#c93c37" text-anchor="start" font-weight="bold">media = 8.5</text>
+<text x="360.0" y="180.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Datos: 2, 3, 3, 4, 5, 5, 6 y 40.</text>
+</svg>

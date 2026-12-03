@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="225" viewBox="0 0 720 225">
+<title>Recorrido de la Parte 0</title>
+<rect x="0.0" y="0.0" width="720.0" height="225.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Recorrido de la Parte 0</text>
+<rect x="15.0" y="50.0" width="150.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="90.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">1. Taller</text>
+<text x="90.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 001-005</text>
+<line x1="165.0" y1="77.0" x2="195.0" y2="77.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="187.8,73.5 195.0,77.0 187.8,80.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="195.0" y="50.0" width="150.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="270.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">2. Python</text>
+<text x="270.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 006-013</text>
+<line x1="345.0" y1="77.0" x2="375.0" y2="77.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="367.8,73.5 375.0,77.0 367.8,80.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="375.0" y="50.0" width="150.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="450.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">3. NumPy</text>
+<text x="450.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 014-021</text>
+<line x1="525.0" y1="77.0" x2="555.0" y2="77.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="547.8,73.5 555.0,77.0 547.8,80.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="555.0" y="50.0" width="150.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="630.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">4. Tablas</text>
+<text x="630.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 022-034</text>
+<rect x="15.0" y="150.0" width="150.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="90.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">5. Gráficos</text>
+<text x="90.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 035-042</text>
+<line x1="165.0" y1="177.0" x2="195.0" y2="177.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="187.8,173.5 195.0,177.0 187.8,180.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="195.0" y="150.0" width="150.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="270.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">6. Bases de datos</text>
+<text x="270.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 043-046</text>
+<line x1="345.0" y1="177.0" x2="375.0" y2="177.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="367.8,173.5 375.0,177.0 367.8,180.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="375.0" y="150.0" width="150.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="450.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">7. Internet</text>
+<text x="450.0" y="192.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">clases 047-049</text>
+<polyline points="630,105 630,128 90,128" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="90.0" y1="128.0" x2="90.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="93.5,142.8 90.0,150.0 86.5,142.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+</svg>

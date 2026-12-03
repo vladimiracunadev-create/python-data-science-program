@@ -31,6 +31,149 @@ Al finalizar la clase, el alumno podrá:
 | 5 | `pairplot` para EDA | Matriz de scatters. |
 | 6 | Themes y paletas | Defaults consistentes. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Tabla larga (*tidy*) | Una fila por observación y una columna por variable. |
+| `hue` | Columna que decide el color. |
+| Faceta | Un panel por cada valor de una categoría. |
+| Axes-level | Función que dibuja en un panel que ya tenés. |
+| Figure-level | Función que crea su propia figura y sus paneles. |
+| KDE | Curva suave que estima la forma de una distribución. |
+
+**Recorrido de la lección:** el problema → la forma de los datos → lo que Seaborn calcula → distribuciones y grupos → facetas → pairplot → práctica.
+
+### 1. El problema y la intuición
+
+Para comparar tres especies con Matplotlib hay que filtrar cada una, elegir su color, dibujarla y armar la leyenda. Seaborn permite **describir** el gráfico: "aleta en `x`, peso en `y`, color según especie". Es como pedir en un restaurante por el nombre del plato en vez de dictar la receta.
+
+### 2. La forma de la tabla
+
+Seaborn trabaja mejor con tablas largas. Los datos de esta lección son sintéticos, inspirados en pingüinos: no son mediciones reales. `sns.load_dataset("penguins")` baja los reales de internet la primera vez.
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(42)
+filas = []
+for especie, media_aleta, media_masa in [("A", 190, 3700), ("B", 196, 3750), ("C", 217, 5100)]:
+    for sexo, extra in [("F", -200), ("M", 200)]:
+        aleta = rng.normal(media_aleta, 6, 40)
+        masa = media_masa + extra + 25 * (aleta - media_aleta) + rng.normal(0, 250, 40)
+        filas.append(pd.DataFrame({"especie": especie, "sexo": sexo,
+                                   "aleta": aleta, "masa": masa}))
+df = pd.concat(filas, ignore_index=True)
+print(df.shape)                                       # (240, 4)
+print(df.groupby("especie")["masa"].mean().round(0))
+```
+
+Los promedios salen cerca de las medias que usamos para generarlos: C es claramente más pesada.
+
+### 3. Seaborn también resume
+
+Algunas funciones calculan antes de dibujar. `barplot` no muestra filas: por defecto dibuja la **media** de cada grupo y un intervalo de confianza estimado por remuestreo (*bootstrap*). Con los valores `2, 4, 9`, la barra mide `5`.
+
+```python
+import matplotlib
+matplotlib.use("Agg")                # en Jupyter no hace falta
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+mini = pd.DataFrame({"g": ["a", "a", "a"], "v": [2, 4, 9]})
+fig, ax = plt.subplots()
+sns.barplot(data=mini, x="g", y="v", errorbar=None, ax=ax)
+print(float(ax.patches[0].get_height()))      # 5.0
+plt.close(fig)
+```
+
+Antes de interpretar un gráfico de Seaborn, preguntate: ¿esto es un dato o un resumen?
+
+### 4. Distribuciones y comparaciones (axes-level)
+
+Estas funciones aceptan `ax=` y se combinan con las grillas de la clase 037.
+
+```python
+fig, axes = plt.subplots(1, 3, figsize=(14, 4), layout="constrained")
+sns.histplot(df, x="masa", hue="especie", element="step", ax=axes[0])
+sns.boxplot(df, x="especie", y="masa", hue="sexo", ax=axes[1])
+sns.scatterplot(df, x="aleta", y="masa", hue="especie", style="sexo", ax=axes[2])
+print([ax.get_xlabel() for ax in axes])       # ['masa', 'especie', 'aleta']
+plt.close(fig)
+```
+
+Las etiquetas salen de los nombres de columna. `hue` y `style` suman variables sin agregar ejes; con más de dos o tres codificaciones, el panel se vuelve difícil de leer.
+
+Un KDE (`sns.kdeplot`) suaviza: cómodo para ver la forma, pero puede extender la curva hacia valores imposibles, como cantidades negativas cuando los datos están cerca de cero.
+
+![Mapa de las funciones de seaborn: tres funciones figure-level y las axes-level que agrupa cada una](img/niveles.svg)
+
+### 5. Facetas (figure-level)
+
+En vez de superponer, se separa: `col` define las columnas y `row` las filas. Con 2 sexos y 3 especies salen `2 × 3 = 6` paneles de 40 filas cada uno.
+
+![Seis paneles: dos filas por sexo y tres columnas por especie, con ejes compartidos](img/facetas.svg)
+
+```python
+g = sns.relplot(df, x="aleta", y="masa", col="especie", row="sexo", height=2.5)
+print(type(g).__name__, g.axes.shape)         # FacetGrid (2, 3)
+g.set_axis_labels("Aleta (mm)", "Masa (g)")
+g.figure.suptitle("Datos sintéticos", y=1.02)
+plt.close(g.figure)
+```
+
+El resultado no es un Axes sino un `FacetGrid`: sus paneles están en `g.axes`. Las funciones figure-level (`relplot`, `displot`, `catplot`) crean su figura, así que no sirven para dibujar en un `ax` tuyo.
+
+### 6. Pairplot y tema
+
+`pairplot` cruza todas las columnas numéricas elegidas: con `k` columnas hay `k × k` posiciones.
+
+```python
+with sns.axes_style("whitegrid"):             # tema solo dentro del bloque
+    g = sns.pairplot(df, vars=["aleta", "masa"], hue="especie", corner=True)
+    print(g.axes.shape)                       # (2, 2)
+    plt.close(g.figure)
+```
+
+Con `corner=True` no se repite el triángulo superior. `sns.set_theme(...)`, en cambio, cambia los valores globales de la sesión.
+
+### Diagnóstico, uso y puente
+
+| Síntoma | Qué revisar |
+|---|---|
+| `ValueError` por una columna | Nombre mal escrito; mirá `df.columns`. |
+| Aparece una figura vacía de más | Mezclaste una función figure-level con `subplots`. |
+| Colores en degradado donde esperabas grupos | La columna de `hue` es numérica; convertila a texto o categoría. |
+| Paneles casi vacíos | Demasiadas facetas para pocas filas: contá antes con `value_counts`. |
+
+Usá Seaborn para explorar relaciones y grupos; bajá a Matplotlib para ajustar detalles (siempre es Matplotlib por debajo). En la **clase 042** el color y la posición se usan sobre mapas.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. ¿Qué altura tiene la barra de `barplot` para los valores `1, 1, 10`?
+2. ¿Cuántos paneles genera `col` con 4 valores y `row` con 3?
+3. ¿Cuál está pensada para recibir `ax=`: `histplot` o `displot`?
+4. ¿Por qué un pairplot con 10 columnas es difícil de leer?
+
+**Respuestas**
+
+1. `4`, la media.
+2. Doce.
+3. `histplot`.
+4. Son 100 posiciones con paneles diminutos.
+
+### Ideas para llevarte
+
+- Una fila por observación facilita todo.
+- Distinguí datos de resúmenes calculados.
+- Axes-level para tus grillas; figure-level para facetas.
+- `hue` superpone; `col` y `row` separan.
+
 ## 📖 Definiciones y características
 
 **Seaborn**
@@ -53,7 +196,7 @@ Al finalizar la clase, el alumno podrá:
 
 ## 📂 Dataset / recursos
 
-Palmer Penguins (seaborn lo trae built-in via `sns.load_dataset('penguins')`).
+Palmer Penguins via `sns.load_dataset('penguins')` (lo descarga de internet la primera vez y lo guarda en caché).
 
 ## 🧪 Ejercicios
 
@@ -81,7 +224,7 @@ Notebook con penguins: (a) pairplot completo; (b) violin + swarm de body_mass po
 | Figure-level no me deja agregar `ax.set_title()` | Devuelve `FacetGrid`, no axes. **Fix**: `g.set_titles('{col_name}')` o `g.fig.suptitle(...)` para título global; `g.axes_dict` para acceder a subplots. |
 | `pairplot` con muchas columnas tarda eternidades | N² scatters; con 20 cols son 400 plots. **Fix**: selecciona subset relevante (`peng[['masa','pico','aleta','species']]`) o usa `corr()` heatmap. |
 | `hue` con muchas categorías → leyenda enorme | Default muestra todas las categorías. **Fix**: limita con `hue_order=[5 más relevantes]`, o agrupa las menores en "otros". |
-| `sns.scatterplot(...)` no aparece en notebook | Falta capturar return o `plt.show()`. **Fix**: asignar a `ax = sns.scatterplot(...)` o llamar `plt.show()` al final. |
+| `sns.scatterplot(...)` no aparece en notebook | La figura no se mostró (típico en un script). **Fix**: llamar `plt.show()` al final. |
 
 ## ❓ Preguntas frecuentes
 

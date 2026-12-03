@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="290" viewBox="0 0 720 290">
+<title>Después de b.append(3)</title>
+<rect x="0.0" y="0.0" width="720.0" height="290.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Después de b.append(3)</text>
+<rect x="40.0" y="55.0" width="130.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="105.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+<text x="105.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nombre</text>
+<rect x="40.0" y="130.0" width="130.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="105.0" y="153.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+<text x="105.0" y="172.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nombre</text>
+<rect x="40.0" y="215.0" width="130.0" height="55.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="105.0" y="238.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+<text x="105.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">nombre</text>
+<rect x="420.0" y="92.0" width="240.0" height="55.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="540.0" y="115.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">[1, 2, 3]</text>
+<text x="540.0" y="134.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">una sola lista</text>
+<rect x="420.0" y="215.0" width="240.0" height="55.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="540.0" y="238.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">[1, 2]</text>
+<text x="540.0" y="257.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">la copia</text>
+<line x1="170.0" y1="82.0" x2="420.0" y2="110.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="413.2,105.7 420.0,110.0 412.5,112.7" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="170.0" y1="157.0" x2="420.0" y2="130.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="412.5,127.3 420.0,130.0 413.2,134.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="170.0" y1="242.0" x2="420.0" y2="242.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="412.8,238.5 420.0,242.0 412.8,245.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+</svg>

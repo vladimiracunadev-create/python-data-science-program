@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="236" viewBox="0 0 720 236">
+<title>Paso de formato largo a ancho con unstack</title>
+<rect x="0.0" y="0.0" width="720.0" height="236.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">unstack lleva un nivel a las columnas; stack lo devuelve</text>
+<rect x="40.0" y="60.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="75.0" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">pais</text>
+<rect x="110.0" y="60.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="145.0" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">año</text>
+<rect x="180.0" y="60.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="215.0" y="77.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">ventas</text>
+<rect x="40.0" y="86.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="75.0" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Chile</text>
+<rect x="110.0" y="86.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="145.0" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2024</text>
+<rect x="180.0" y="86.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="215.0" y="103.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">10</text>
+<rect x="40.0" y="112.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="75.0" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Chile</text>
+<rect x="110.0" y="112.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="145.0" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2025</text>
+<rect x="180.0" y="112.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="215.0" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">12</text>
+<rect x="40.0" y="138.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="75.0" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Perú</text>
+<rect x="110.0" y="138.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="145.0" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2024</text>
+<rect x="180.0" y="138.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="215.0" y="155.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">7</text>
+<rect x="40.0" y="164.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="75.0" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Perú</text>
+<rect x="110.0" y="164.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="145.0" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2025</text>
+<rect x="180.0" y="164.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="215.0" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">9</text>
+<rect x="460.0" y="73.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="495.0" y="90.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">pais</text>
+<rect x="530.0" y="73.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="565.0" y="90.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">2024</text>
+<rect x="600.0" y="73.0" width="70.0" height="26.0" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="635.0" y="90.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">2025</text>
+<rect x="460.0" y="99.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="495.0" y="116.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Chile</text>
+<rect x="530.0" y="99.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="565.0" y="116.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">10</text>
+<rect x="600.0" y="99.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="635.0" y="116.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">12</text>
+<rect x="460.0" y="125.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="495.0" y="142.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">Perú</text>
+<rect x="530.0" y="125.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="565.0" y="142.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">7</text>
+<rect x="600.0" y="125.0" width="70.0" height="26.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="635.0" y="142.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">9</text>
+<text x="355.0" y="82.0" font-family="Arial" font-size="13" fill="#0f766e" text-anchor="middle" font-weight="bold">unstack('año')</text>
+<line x1="280.0" y1="95.0" x2="430.0" y2="95.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="422.8,91.5 430.0,95.0 422.8,98.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="355.0" y="152.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">stack()</text>
+<line x1="430.0" y1="135.0" x2="280.0" y2="135.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="287.2,138.5 280.0,135.0 287.2,131.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="218.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Largo: una fila por combinación. Ancho: una columna por año.</text>
+</svg>

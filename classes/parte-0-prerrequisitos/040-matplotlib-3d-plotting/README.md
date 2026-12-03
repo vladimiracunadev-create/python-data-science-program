@@ -30,6 +30,158 @@ Al finalizar la clase, el alumno podrá:
 | 5 | `view_init`: rotar interactivo | En notebooks con `%matplotlib widget`. |
 | 6 | Cuándo NO usar 3D | Casi siempre. |
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Proyección | Forma de dibujar algo con volumen en una pantalla plana. |
+| Malla (*mesh*) | Tabla de puntos que combina cada `x` con cada `y`. |
+| Superficie | La altura `z` calculada en cada punto de la malla. |
+| Wireframe | La superficie dibujada solo con su "alambrado". |
+| Contorno | Línea que une puntos de igual altura. |
+| Oclusión | Lo de adelante tapa lo de atrás. |
+
+**Recorrido de la lección:** el problema → la malla a mano → superficie → punto de vista → nube de puntos → la alternativa 2D → práctica.
+
+### 1. El problema y la intuición
+
+A veces un número depende de dos: la altura de un terreno depende de la latitud y la longitud; el error de un modelo, de dos parámetros. Eso es una **superficie**. Imaginá una maqueta de una montaña: ayuda a captar la forma, pero desde un solo ángulo no ves la ladera de atrás. Una captura de un gráfico 3D tiene ese mismo límite.
+
+### 2. La malla, a mano
+
+Querés evaluar `z = x² + y²` con `x = [−1, 0, 1]` e `y = [0, 2]`. Hay `3 × 2 = 6` combinaciones.
+
+| | `x = −1` | `x = 0` | `x = 1` |
+|---|---|---|---|
+| `y = 0` | 1 | 0 | 1 |
+| `y = 2` | 5 | 4 | 5 |
+
+`np.meshgrid` construye esas combinaciones como dos matrices: `X` repite los valores de `x` en cada fila e `Y` repite cada valor de `y` en su fila.
+
+![Dos listas de 3 y 2 valores se combinan en una malla de seis puntos con su altura z](img/malla.svg)
+
+```python
+import numpy as np
+
+X, Y = np.meshgrid([-1, 0, 1], [0, 2])
+Z = X**2 + Y**2                  # se calcula celda por celda, sin loops
+print(X.shape)                   # (2, 3): filas = len(y), columnas = len(x)
+print(Z)
+```
+
+La salida es la misma tabla: `[[1 0 1] [5 4 5]]`.
+
+### 3. Dibujar la superficie
+
+Un Axes 3D se pide con `projection="3d"`. Con Matplotlib actual no hace falta importar nada más.
+
+```python
+import matplotlib
+matplotlib.use("Agg")                # en Jupyter no hace falta
+import matplotlib.pyplot as plt
+
+eje = np.linspace(-6, 6, 50)         # 50 valores dan una forma suave
+X, Y = np.meshgrid(eje, eje)
+Z = np.sin(np.sqrt(X**2 + Y**2))     # ondas circulares
+
+fig = plt.figure(figsize=(10, 4), layout="constrained")
+a = fig.add_subplot(1, 2, 1, projection="3d")
+b = fig.add_subplot(1, 2, 2, projection="3d")
+piel = a.plot_surface(X, Y, Z, cmap="viridis")
+b.plot_wireframe(X, Y, Z, rstride=3, cstride=3)   # una línea cada 3
+fig.colorbar(piel, ax=a, label="z", shrink=0.7)
+a.set(xlabel="x", ylabel="y", zlabel="z")
+print(a.name, Z.size)                # 3d 2500
+plt.close(fig)
+```
+
+El color repite la altura: no agrega información, pero ayuda a leerla.
+
+### 4. El punto de vista
+
+`view_init(elev, azim)` mueve la cámara, no los datos. `elev` es la altura desde la que mirás (0 de costado, 90 desde arriba) y `azim` el giro alrededor del eje vertical, ambos en grados.
+
+```python
+fig, axes = plt.subplots(2, 2, subplot_kw={"projection": "3d"}, figsize=(8, 8))
+vistas = [(30, -60), (0, -90), (90, -90), (30, 30)]
+for ax, (elev, azim) in zip(axes.flat, vistas):
+    ax.plot_surface(X, Y, Z, cmap="viridis")
+    ax.view_init(elev=elev, azim=azim)
+    ax.set_title(f"elev={elev}, azim={azim}")
+print([(float(ax.elev), float(ax.azim)) for ax in axes.flat][:2])
+plt.close(fig)
+```
+
+Con `(0, -90)` mirás de frente y desaparece la profundidad de `y`. Con `(90, -90)` ves desde arriba y desaparece la altura, que solo queda en el color. Ningún ángulo muestra todo.
+
+### 5. Nube de puntos y la alternativa 2D
+
+En una imagen quieta, dos puntos distintos pueden caer casi en el mismo lugar de la pantalla. Para datos con cuatro variables, probá un plano con color y tamaño.
+
+```python
+rng = np.random.default_rng(42)
+x, y, z, w = rng.uniform(0, 1, (4, 200))
+
+fig = plt.figure(figsize=(10, 4), layout="constrained")
+tres = fig.add_subplot(1, 2, 1, projection="3d")
+tres.scatter(x, y, z, c=w)                 # profundidad difícil de leer
+dos = fig.add_subplot(1, 2, 2)
+p = dos.scatter(x, y, c=z, s=15 + 80 * w)  # z en color, w en tamaño
+fig.colorbar(p, ax=dos, label="z")
+print(len(p.get_offsets()))                # 200
+plt.close(fig)
+```
+
+El 2D no es gratis: el color y el tamaño se leen con menos precisión que la posición. Dejá en los ejes las dos variables que más importan.
+
+Para superficies, la alternativa es el contorno: la vista desde arriba, como un mapa topográfico. No tapa nada.
+
+![La misma función vista desde arriba: el color indica la altura y los anillos, puntos de igual altura](img/contornos.svg)
+
+```python
+fig, ax = plt.subplots()
+mapa = ax.contourf(X, Y, Z, levels=10, cmap="viridis")
+fig.colorbar(mapa, ax=ax, label="z")
+ax.set_aspect("equal")                  # los círculos se ven como círculos
+plt.close(fig)
+```
+
+### Diagnóstico, uso y puente
+
+| Síntoma | Qué revisar |
+|---|---|
+| Error de dimensiones en `plot_surface` | `Z` debe ser una matriz con la forma de la malla. |
+| Superficie facetada | Pocos puntos; subí la resolución. |
+| Tarda en rotar | Demasiados polígonos o puntos. |
+| Etiqueta `z` recortada | Agrandá la figura o ajustá `labelpad`. |
+
+Usá 3D para entender la **forma** de una función, sobre todo si podés rotarla. Para comparar valores exactos, elegí 2D. En la **clase 041** vas a usar Seaborn, que codifica variables extra con color y paneles en vez de profundidad.
+
+### Practicá antes de los ejercicios
+
+Respondé sin mirar; las respuestas están abajo.
+
+1. Con 10 valores de `x` y 4 de `y`, ¿qué forma tiene `Z`?
+2. ¿Qué cambia `view_init`: los datos o la cámara?
+3. ¿Qué significan dos curvas de contorno muy juntas, con niveles espaciados igual?
+4. ¿Por qué una nube 3D estática puede engañar?
+
+**Respuestas**
+
+1. `(4, 10)`.
+2. Solo la cámara.
+3. Que la altura cambia rápido ahí: pendiente fuerte.
+4. Porque se pierde la profundidad y hay puntos que tapan a otros.
+
+### Ideas para llevarte
+
+- La malla combina cada `x` con cada `y`.
+- Superficie y wireframe muestran la misma `Z`.
+- El ángulo elegido decide qué se ve.
+- Contornos y color suelen comunicar mejor que la perspectiva.
+
 ## 📖 Definiciones y características
 
 **`projection='3d'`**
