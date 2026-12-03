@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="332" viewBox="0 0 720 332">
+<title>Error según el horizonte</title>
+<rect x="0.0" y="0.0" width="720.0" height="332.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Error según el horizonte</text>
+<line x1="80.0" y1="250.0" x2="680.0" y2="250.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="254.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1.5</text>
+<line x1="80.0" y1="185.0" x2="680.0" y2="185.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="189.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">2.0</text>
+<line x1="80.0" y1="120.0" x2="680.0" y2="120.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="124.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">2.5</text>
+<line x1="80.0" y1="55.0" x2="680.0" y2="55.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="59.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">3.0</text>
+<line x1="80.0" y1="250.0" x2="680.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="55.0" x2="80.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="100.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">1</text>
+<text x="193.3" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">2</text>
+<text x="286.7" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">3</text>
+<text x="380.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4</text>
+<text x="473.3" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">5</text>
+<text x="566.7" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">6</text>
+<text x="660.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">7</text>
+<polyline points="100.0,174.7 193.3,173.2 286.7,169.6 380.0,169.4 473.3,169.5 566.7,169.0 660.0,169.0" fill="none" stroke="#0969da" stroke-width="2"/>
+<circle cx="100.0" cy="174.7" r="3.5" fill="#0969da"/>
+<circle cx="193.3" cy="173.2" r="3.5" fill="#0969da"/>
+<circle cx="286.7" cy="169.6" r="3.5" fill="#0969da"/>
+<circle cx="380.0" cy="169.4" r="3.5" fill="#0969da"/>
+<circle cx="473.3" cy="169.5" r="3.5" fill="#0969da"/>
+<circle cx="566.7" cy="169.0" r="3.5" fill="#0969da"/>
+<circle cx="660.0" cy="169.0" r="3.5" fill="#0969da"/>
+<polyline points="100.0,174.7 193.3,170.5 286.7,166.4 380.0,166.9 473.3,166.6 566.7,165.5 660.0,165.0" fill="none" stroke="#d9730d" stroke-width="2"/>
+<circle cx="100.0" cy="174.7" r="3.5" fill="#d9730d"/>
+<circle cx="193.3" cy="170.5" r="3.5" fill="#d9730d"/>
+<circle cx="286.7" cy="166.4" r="3.5" fill="#d9730d"/>
+<circle cx="380.0" cy="166.9" r="3.5" fill="#d9730d"/>
+<circle cx="473.3" cy="166.6" r="3.5" fill="#d9730d"/>
+<circle cx="566.7" cy="165.5" r="3.5" fill="#d9730d"/>
+<circle cx="660.0" cy="165.0" r="3.5" fill="#d9730d"/>
+<polyline points="100.0,146.0 193.3,144.2 286.7,141.7 380.0,142.3 473.3,143.0 566.7,138.4 660.0,135.7" fill="none" stroke="#c93c37" stroke-width="2"/>
+<circle cx="100.0" cy="146.0" r="3.5" fill="#c93c37"/>
+<circle cx="193.3" cy="144.2" r="3.5" fill="#c93c37"/>
+<circle cx="286.7" cy="141.7" r="3.5" fill="#c93c37"/>
+<circle cx="380.0" cy="142.3" r="3.5" fill="#c93c37"/>
+<circle cx="473.3" cy="143.0" r="3.5" fill="#c93c37"/>
+<circle cx="566.7" cy="138.4" r="3.5" fill="#c93c37"/>
+<circle cx="660.0" cy="135.7" r="3.5" fill="#c93c37"/>
+<rect x="90.0" y="285.0" width="12.0" height="12.0" fill="#0969da" stroke="none"/>
+<text x="108.0" y="295.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">directo</text>
+<rect x="290.0" y="285.0" width="12.0" height="12.0" fill="#d9730d" stroke="none"/>
+<text x="308.0" y="295.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">recursivo</text>
+<rect x="490.0" y="285.0" width="12.0" height="12.0" fill="#c93c37" stroke="none"/>
+<text x="508.0" y="295.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">naive estacional</text>
+<text x="360.0" y="318.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: paso del horizonte. Eje vertical: MAE en test (desde 1.5).</text>
+</svg>

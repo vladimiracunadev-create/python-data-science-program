@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="295" viewBox="0 0 720 295">
+<title>Actor y critic</title>
+<rect x="0.0" y="0.0" width="720.0" height="295.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Actor-critic</text>
+<rect x="40.0" y="120.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="115.0" y="143.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Entorno</text>
+<text x="115.0" y="162.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">estado y premio</text>
+<rect x="300.0" y="60.0" width="150.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="375.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Actor</text>
+<text x="375.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">π(a | s)</text>
+<rect x="300.0" y="190.0" width="150.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="375.0" y="213.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Critic</text>
+<text x="375.0" y="232.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">V(s)</text>
+<rect x="530.0" y="190.0" width="150.0" height="56.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="605.0" y="213.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Advantage</text>
+<text x="605.0" y="232.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">resultado − V</text>
+<line x1="192.0" y1="135.0" x2="298.0" y2="90.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="290.0,89.6 298.0,90.0 292.7,96.0" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="192.0" y1="162.0" x2="298.0" y2="215.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="293.1,208.7 298.0,215.0 290.0,214.9" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="452.0" y1="218.0" x2="528.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="520.8,214.5 528.0,218.0 520.8,221.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="580.0" y1="188.0" x2="452.0" y2="100.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="456.0,106.9 452.0,100.0 459.9,101.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="375.0" y1="60.0" x2="375.0" y2="44.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="375.0" y1="44.0" x2="115.0" y2="44.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="115.0" y1="44.0" x2="115.0" y2="118.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="118.5,110.8 115.0,118.0 111.5,110.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="220.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">acción</text>
+<text x="540.0" y="125.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">ajusta al actor</text>
+<text x="360.0" y="280.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El critic aprende a predecir el valor; el actor usa el advantage como señal.</text>
+</svg>

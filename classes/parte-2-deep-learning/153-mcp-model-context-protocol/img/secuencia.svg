@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="345" viewBox="0 0 720 345">
+<title>Secuencia MCP</title>
+<rect x="0.0" y="0.0" width="720.0" height="345.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Quién habla con quién</text>
+<line x1="110.0" y1="75.0" x2="110.0" y2="335.0" stroke="#d0d7de" stroke-width="1.5"/>
+<rect x="40.0" y="45.0" width="140.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="110.0" y="65.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Modelo</text>
+<line x1="360.0" y1="75.0" x2="360.0" y2="335.0" stroke="#d0d7de" stroke-width="1.5"/>
+<rect x="290.0" y="45.0" width="140.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="65.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Host y client</text>
+<line x1="610.0" y1="75.0" x2="610.0" y2="335.0" stroke="#d0d7de" stroke-width="1.5"/>
+<rect x="540.0" y="45.0" width="140.0" height="30.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="610.0" y="65.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Server MCP</text>
+<line x1="360.0" y1="105.0" x2="610.0" y2="105.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="602.8,101.5 610.0,105.0 602.8,108.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="485.0" y="99.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">initialize</text>
+<line x1="360.0" y1="135.0" x2="610.0" y2="135.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="602.8,131.5 610.0,135.0 602.8,138.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="485.0" y="129.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">tools/list</text>
+<line x1="610.0" y1="165.0" x2="360.0" y2="165.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="367.2,168.5 360.0,165.0 367.2,161.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="485.0" y="159.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">herramientas</text>
+<line x1="360.0" y1="195.0" x2="110.0" y2="195.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="117.2,198.5 110.0,195.0 117.2,191.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="235.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">nombres y esquemas</text>
+<line x1="110.0" y1="225.0" x2="360.0" y2="225.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="352.8,221.5 360.0,225.0 352.8,228.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="235.0" y="219.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">propone una llamada</text>
+<line x1="360.0" y1="255.0" x2="610.0" y2="255.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="602.8,251.5 610.0,255.0 602.8,258.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="485.0" y="249.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">tools/call</text>
+<line x1="610.0" y1="285.0" x2="360.0" y2="285.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="367.2,288.5 360.0,285.0 367.2,281.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="485.0" y="279.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">resultado</text>
+<line x1="360.0" y1="315.0" x2="110.0" y2="315.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="117.2,318.5 110.0,315.0 117.2,311.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="235.0" y="309.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">resultado como contexto</text>
+</svg>

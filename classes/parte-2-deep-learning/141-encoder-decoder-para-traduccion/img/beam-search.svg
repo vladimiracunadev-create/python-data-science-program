@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320">
+<title>Greedy contra beam search</title>
+<rect x="0.0" y="0.0" width="720.0" height="320.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Greedy contra beam search</text>
+<rect x="30.0" y="140.0" width="100.0" height="44.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="80.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">&lt;start&gt;</text>
+<text x="80.0" y="182.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">inicio</text>
+<rect x="260.0" y="80.0" width="90.0" height="44.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="305.0" y="103.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">el</text>
+<text x="305.0" y="122.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.6</text>
+<line x1="132.0" y1="162.0" x2="258.0" y2="102.0" stroke="#d9730d" stroke-width="2"/>
+<rect x="260.0" y="210.0" width="90.0" height="44.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="305.0" y="233.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">un</text>
+<text x="305.0" y="252.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">0.4</text>
+<line x1="132.0" y1="162.0" x2="258.0" y2="232.0" stroke="#0f766e" stroke-width="2"/>
+<rect x="480.0" y="80.0" width="90.0" height="44.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="525.0" y="103.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">gato</text>
+<text x="525.0" y="122.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">paso 2</text>
+<line x1="352.0" y1="102.0" x2="478.0" y2="102.0" stroke="#d9730d" stroke-width="2"/>
+<text x="525.0" y="142.0" font-family="Arial" font-size="12" fill="#d9730d" text-anchor="middle">0.4 → total 0.24 (greedy)</text>
+<rect x="480.0" y="210.0" width="90.0" height="44.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="525.0" y="233.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">gato</text>
+<text x="525.0" y="252.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">paso 2</text>
+<line x1="352.0" y1="232.0" x2="478.0" y2="232.0" stroke="#0f766e" stroke-width="2"/>
+<text x="525.0" y="272.0" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="middle">0.9 → total 0.36 (beam)</text>
+<text x="360.0" y="305.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La mejor primera palabra no siempre inicia la mejor secuencia.</text>
+</svg>

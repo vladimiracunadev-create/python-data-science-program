@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="375" viewBox="0 0 720 375">
+<title>Costo y fiabilidad</title>
+<rect x="0.0" y="0.0" width="720.0" height="375.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Más vueltas: más costo y menos éxito (supuestos del ejemplo)</text>
+<text x="20.0" y="52.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Tokens de entrada acumulados</text>
+<text x="120.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">1 vuelta</text>
+<rect x="130.0" y="62.0" width="3.6" height="22.0" fill="#d9730d" stroke="none"/>
+<text x="141.6" y="78.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">500</text>
+<text x="120.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">5 vueltas</text>
+<rect x="130.0" y="96.0" width="39.4" height="22.0" fill="#d9730d" stroke="none"/>
+<text x="177.4" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">5.500</text>
+<text x="120.0" y="146.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">10 vueltas</text>
+<rect x="130.0" y="130.0" width="132.5" height="22.0" fill="#d9730d" stroke="none"/>
+<text x="270.5" y="146.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">18.500</text>
+<text x="120.0" y="180.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">20 vueltas</text>
+<rect x="130.0" y="164.0" width="480.0" height="22.0" fill="#d9730d" stroke="none"/>
+<text x="618.0" y="180.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">67.000</text>
+<text x="20.0" y="222.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Probabilidad de que todos los pasos salgan bien</text>
+<text x="120.0" y="248.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">1 vuelta</text>
+<rect x="130.0" y="232.0" width="456.0" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="594.0" y="248.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.950</text>
+<text x="120.0" y="282.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">5 vueltas</text>
+<rect x="130.0" y="266.0" width="371.4" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="509.4" y="282.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.774</text>
+<text x="120.0" y="316.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">10 vueltas</text>
+<rect x="130.0" y="300.0" width="287.4" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="425.4" y="316.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.599</text>
+<text x="120.0" y="350.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">20 vueltas</text>
+<rect x="130.0" y="334.0" width="172.1" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="310.1" y="350.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.358</text>
+</svg>

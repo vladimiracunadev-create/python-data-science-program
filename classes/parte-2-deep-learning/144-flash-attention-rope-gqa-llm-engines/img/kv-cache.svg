@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220">
+<title>Tamaño de la KV cache</title>
+<rect x="0.0" y="0.0" width="720.0" height="220.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">KV cache por secuencia (modelo hipotético, 8192 tokens)</text>
+<text x="212.0" y="72.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">MHA (32 KV heads)</text>
+<rect x="220.0" y="55.0" width="400.0" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="628.0" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">4 GiB</text>
+<text x="212.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">GQA (8 KV heads)</text>
+<rect x="220.0" y="95.0" width="100.0" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="328.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1 GiB</text>
+<text x="212.0" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">MQA (1 KV heads)</text>
+<rect x="220.0" y="135.0" width="12.5" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="240.5" y="152.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.125 GiB</text>
+<text x="360.0" y="200.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">32 capas, d_head = 128, 2 bytes por número.</text>
+</svg>

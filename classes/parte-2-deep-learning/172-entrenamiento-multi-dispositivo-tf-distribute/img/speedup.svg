@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320">
+<title>Speedup según la cantidad de dispositivos</title>
+<rect x="0.0" y="0.0" width="720.0" height="320.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Speedup según la cantidad de dispositivos</text>
+<line x1="80.0" y1="260.0" x2="640.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="60.0" x2="80.0" y2="260.0" stroke="#57606a" stroke-width="1.0"/>
+<polyline points="80.0,247.5 117.3,235.0 154.7,222.5 192.0,210.0 229.3,197.5 266.7,185.0 304.0,172.5 341.3,160.0 378.7,147.5 416.0,135.0 453.3,122.5 490.7,110.0 528.0,97.5 565.3,85.0 602.7,72.5 640.0,60.0" fill="none" stroke="#d0d7de" stroke-width="2"/>
+<polyline points="80.0,247.5 117.3,238.4 154.7,229.8 192.0,222.1 229.3,215.4 266.7,209.3 304.0,203.9 341.3,199.0 378.7,194.6 416.0,190.6 453.3,186.9 490.7,183.5 528.0,180.3 565.3,177.5 602.7,174.8 640.0,172.3" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<text x="560.0" y="80.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="end">ideal</text>
+<text x="640.0" y="162.3" font-family="Arial" font-size="12" fill="#0969da" text-anchor="end">con comunicación: 7.02</text>
+<text x="80.0" y="278.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">1</text>
+<text x="192.0" y="278.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">4</text>
+<text x="341.3" y="278.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">8</text>
+<text x="640.0" y="278.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">16</text>
+<text x="70.0" y="214.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">4</text>
+<text x="70.0" y="164.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">8</text>
+<text x="70.0" y="64.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">16</text>
+<text x="360.0" y="306.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Modelo de juguete: 100 ms repartibles más 8 ms de comunicación.</text>
+</svg>

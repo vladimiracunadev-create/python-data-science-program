@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="280" viewBox="0 0 720 280">
+<title>Memoria paginada</title>
+<rect x="0.0" y="0.0" width="720.0" height="280.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Reserva al máximo frente a uso real</text>
+<text x="110.0" y="71.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">pedido 1</text>
+<rect x="120.0" y="55.0" width="480.0" height="22.0" fill="#fee2e2" stroke="#57606a"/>
+<rect x="120.0" y="55.0" width="23.4" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="610.0" y="71.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">100 / 2048</text>
+<text x="110.0" y="105.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">pedido 2</text>
+<rect x="120.0" y="89.0" width="480.0" height="22.0" fill="#fee2e2" stroke="#57606a"/>
+<rect x="120.0" y="89.0" width="82.0" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="610.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">350 / 2048</text>
+<text x="110.0" y="139.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">pedido 3</text>
+<rect x="120.0" y="123.0" width="480.0" height="22.0" fill="#fee2e2" stroke="#57606a"/>
+<rect x="120.0" y="123.0" width="9.4" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="610.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">40 / 2048</text>
+<text x="110.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">pedido 4</text>
+<rect x="120.0" y="157.0" width="480.0" height="22.0" fill="#fee2e2" stroke="#57606a"/>
+<rect x="120.0" y="157.0" width="210.9" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="610.0" y="173.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">900 / 2048</text>
+<text x="110.0" y="207.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">pedido 5</text>
+<rect x="120.0" y="191.0" width="480.0" height="22.0" fill="#fee2e2" stroke="#57606a"/>
+<rect x="120.0" y="191.0" width="51.6" height="22.0" fill="#0f766e" stroke="none"/>
+<text x="610.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">220 / 2048</text>
+<text x="360.0" y="245.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Verde: tokens usados. Rosado: reservado sin usar si se asigna el máximo.</text>
+<text x="360.0" y="265.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Con bloques de 16 se asignan 1648 posiciones para 1610 usadas.</text>
+</svg>

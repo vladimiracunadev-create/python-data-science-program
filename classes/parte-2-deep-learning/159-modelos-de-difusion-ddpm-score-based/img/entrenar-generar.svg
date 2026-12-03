@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="285" viewBox="0 0 720 285">
+<title>Dos modos de usar la misma red</title>
+<rect x="0.0" y="0.0" width="720.0" height="285.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Dos modos de usar la misma red</text>
+<text x="20.0" y="62.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Entrenar</text>
+<rect x="20.0" y="72.0" width="140.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="90.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">x0 + ε</text>
+<text x="90.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">t al azar</text>
+<rect x="200.0" y="72.0" width="140.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="270.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">x_t</text>
+<text x="270.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">dato ruidoso</text>
+<line x1="162.0" y1="100.0" x2="198.0" y2="100.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="190.8,96.5 198.0,100.0 190.8,103.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="380.0" y="72.0" width="140.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="450.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Red</text>
+<text x="450.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">estima ε</text>
+<line x1="342.0" y1="100.0" x2="378.0" y2="100.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="370.8,96.5 378.0,100.0 370.8,103.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="560.0" y="72.0" width="140.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="630.0" y="95.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">MSE</text>
+<text x="630.0" y="114.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ε real vs estimado</text>
+<line x1="522.0" y1="100.0" x2="558.0" y2="100.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="550.8,96.5 558.0,100.0 550.8,103.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="20.0" y="160.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Generar</text>
+<rect x="20.0" y="170.0" width="140.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="90.0" y="193.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Ruido</text>
+<text x="90.0" y="212.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">t = T</text>
+<rect x="200.0" y="170.0" width="140.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="270.0" y="193.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Red</text>
+<text x="270.0" y="212.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">estima ε</text>
+<line x1="162.0" y1="198.0" x2="198.0" y2="198.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="190.8,194.5 198.0,198.0 190.8,201.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="380.0" y="170.0" width="140.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="450.0" y="193.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Sampler</text>
+<text x="450.0" y="212.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">da un paso</text>
+<line x1="342.0" y1="198.0" x2="378.0" y2="198.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="370.8,194.5 378.0,198.0 370.8,201.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="560.0" y="170.0" width="140.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="630.0" y="193.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Muestra</text>
+<text x="630.0" y="212.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">al llegar a t = 0</text>
+<line x1="522.0" y1="198.0" x2="558.0" y2="198.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="550.8,194.5 558.0,198.0 550.8,201.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="450.0" y1="226.0" x2="450.0" y2="248.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="450.0" y1="248.0" x2="270.0" y2="248.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="270.0" y1="248.0" x2="270.0" y2="228.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="266.5,235.2 270.0,228.0 273.5,235.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="272.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El ciclo de generación se repite en cada paso.</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="190" viewBox="0 0 720 190">
+<title>Pipeline de clasificación de texto</title>
+<rect x="0.0" y="0.0" width="720.0" height="190.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Pipeline de clasificación de texto</text>
+<rect x="20.0" y="70.0" width="112.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="76.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">reseña</text>
+<text x="76.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">texto</text>
+<rect x="162.0" y="70.0" width="112.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="218.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">vectorizar</text>
+<text x="218.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">ids + padding</text>
+<line x1="134.0" y1="98.0" x2="160.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="152.8,94.5 160.0,98.0 152.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="304.0" y="70.0" width="112.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">embedding</text>
+<text x="360.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">(largo, dim)</text>
+<line x1="276.0" y1="98.0" x2="302.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="294.8,94.5 302.0,98.0 294.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="446.0" y="70.0" width="112.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="502.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">codificar</text>
+<text x="502.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">un vector</text>
+<line x1="418.0" y1="98.0" x2="444.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="436.8,94.5 444.0,98.0 436.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="588.0" y="70.0" width="112.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="644.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">sigmoid</text>
+<text x="644.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">probabilidad</text>
+<line x1="560.0" y1="98.0" x2="586.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="578.8,94.5 586.0,98.0 578.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="170.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">«Codificar» puede ser promedio, Conv1D o LSTM; ahí se decide cuánto pesa el orden.</text>
+</svg>

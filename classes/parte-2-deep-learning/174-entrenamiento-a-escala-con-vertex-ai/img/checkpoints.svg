@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250">
+<title>Tiempo medio para 600 min de trabajo útil</title>
+<rect x="0.0" y="0.0" width="720.0" height="250.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tiempo medio para 600 min de trabajo útil</text>
+<text x="230.0" y="72.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">cada 1 min</text>
+<rect x="240.0" y="55.0" width="360.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="608.0" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1205 min</text>
+<text x="230.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">cada 10 min</text>
+<rect x="240.0" y="95.0" width="206.1" height="24.0" fill="#0969da" stroke="none"/>
+<text x="454.1" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">690 min</text>
+<text x="230.0" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">cada 30 min</text>
+<rect x="240.0" y="135.0" width="211.9" height="24.0" fill="#0969da" stroke="none"/>
+<text x="459.9" y="152.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">709 min</text>
+<text x="230.0" y="192.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">cada 120 min</text>
+<rect x="240.0" y="175.0" width="320.8" height="24.0" fill="#0969da" stroke="none"/>
+<text x="568.8" y="192.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1074 min</text>
+<text x="360.0" y="236.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Simulación. Sin guardados intermedios (600) el promedio queda muy fuera de escala.</text>
+</svg>

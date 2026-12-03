@@ -6,7 +6,7 @@
 
 ## 🎯 Objetivo
 
-Entender **LSTM** (Hochreiter & Schmidhuber 1997) y **GRU** (Cho et al. 2014) — celdas recurrentes con **gates** que solucionan el vanishing gradient de SimpleRNN: la información puede fluir sin atenuación por la **cell state**, y los gates aprenden qué olvidar, recordar y emitir.
+Entender **LSTM** (Hochreiter & Schmidhuber 1997) y **GRU** (Cho et al. 2014) — celdas recurrentes con **gates** que mitigan el vanishing gradient de SimpleRNN: en LSTM la información puede fluir con poca atenuación por la **cell state**, y los gates aprenden qué olvidar, recordar y emitir.
 
 ## 📚 Resultados de aprendizaje
 
@@ -26,6 +26,138 @@ Al finalizar, el estudiante podrá:
 - Output gate: cuánto exponer en `h_t`.
 - GRU: combina forget e input en una sola "update gate".
 - Bidirectional + stacked LSTMs como receta clásica pre-Transformers.
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Cell state (`c_t`) | La memoria que se transporta de paso en paso. |
+| Hidden state (`h_t`) | Lo que la celda muestra hacia afuera en cada paso. |
+| Gate (compuerta) | Número entre 0 y 1 que decide cuánto dejar pasar. |
+| Sigmoid (`σ`) | Función que convierte cualquier número en uno entre 0 y 1. |
+
+**Recorrido de la lección:** el problema → la analogía → las compuertas a mano → cuánto dura la memoria → compuertas en NumPy → GRU y parámetros → diagnóstico.
+
+### 1. El problema y la intuición
+
+La RNN de la clase 135 **reescribe toda** su memoria en cada paso y por eso lo antiguo se diluye. Pensá en una libreta en lugar de una tarjeta que se rehace: podés tachar algo, anotar algo nuevo y decidir qué leer en voz alta. Esas tres decisiones son las compuertas **forget**, **input** y **output**.
+
+![Esquema de una celda LSTM con la línea de memoria y sus tres compuertas](img/celda-lstm.svg)
+
+### 2. El mecanismo, con números
+
+En cada paso, a partir de `h_{t-1}` y `x_t` se calculan `f`, `i`, `o` (con sigmoid) y un candidato `g` (con tanh):
+
+- `c_t = f · c_{t-1} + i · g`
+- `h_t = o · tanh(c_t)`
+
+Supongamos `c_{t-1} = 2`, `f = 0.9`, `i = 0.2`, `g = 1` y `o = 0.5`. Entonces `c_t = 0.9·2 + 0.2·1 = 2.0` y `h_t = 0.5·tanh(2.0) ≈ 0.48`.
+
+La clave está en la **suma**. A lo largo de la línea de memoria, la derivada de `c_t` respecto de `c_{t-1}` incluye el factor `f` sin pasar por una matriz de pesos ni por una tanh. Si la red aprende `f ≈ 1`, la información casi no se atenúa.
+
+### 3. Cuánto dura una memoria
+
+Si `f` fuera constante y no entrara nada nuevo, después de 100 pasos quedaría `f¹⁰⁰`.
+
+```python
+import numpy as np
+
+for f in (0.5, 0.9, 0.99, 1.0):
+    print(f"f={f:<5} queda tras 100 pasos: {f**100:.2e}")
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+for sesgo in (0, 1, 2, 5):
+    print("sesgo", sesgo, "-> f =", round(float(sigmoid(sesgo)), 3))
+```
+
+![Fracción de memoria que sobrevive según el valor de la forget gate](img/memoria-gate.svg)
+
+LSTM **mitiga** el vanishing, no lo elimina: con `f = 0.9`, tras 100 pasos queda cerca de `2.7e-05`. Un sesgo positivo en la forget gate hace que al comienzo la celda tienda a recordar; en Keras, `unit_forget_bias=True` viene activado.
+
+### 4. Las compuertas en NumPy
+
+Aislamos la línea de memoria para guardar un valor que llega en el primer paso. No se entrena nada: fijamos los sesgos para ver qué hace cada compuerta.
+
+```python
+def celda(c, escribir, valor, sesgo_olvido):
+    f = sigmoid(sesgo_olvido)                   # cuánto conservo
+    i = sigmoid(10 if escribir else -10)        # ¿anoto?
+    g = np.tanh(valor)                          # qué anoto
+    return f * c + i * g
+
+for sesgo in (0, 3, 8):
+    c = 0.0
+    for t in range(50):
+        entrada = 2.0 if t == 0 else -2.0       # después llega "ruido"
+        c = celda(c, escribir=(t == 0), valor=entrada, sesgo_olvido=sesgo)
+    print(f"sesgo de olvido {sesgo}: memoria final = {c:.3f}")
+```
+
+Con la compuerta de entrada casi cerrada después del primer paso, el ruido apenas entra. Lo que más decide la memoria final es cuánto conserva la forget gate. En una LSTM real, `f` e `i` **dependen de los datos** y se aprenden.
+
+### 5. GRU y cantidad de parámetros
+
+GRU usa un solo estado y dos compuertas: **update** (mezcla la memoria anterior con la candidata) y **reset** (cuánto del pasado usar para armar la candidata). LSTM tiene cuatro bloques de pesos y GRU tres.
+
+```python
+def parametros(units, features):
+    bloque = units * (units + features) + units
+    return {"SimpleRNN": bloque,
+            "GRU": 3 * (bloque + units),     # Keras con reset_after=True
+            "LSTM": 4 * bloque}
+
+p = parametros(units=64, features=128)
+print(p)
+print("GRU / LSTM =", round(p["GRU"] / p["LSTM"], 2))
+```
+
+Con 64 unidades y 128 features: 12352, 37248 y 49408 parámetros. GRU tiene cerca de un 25 % menos que LSTM. Cuál rinde más depende de la tarea: medilo con varias semillas.
+
+Uso en Keras, sin ejecutar:
+
+```text
+model = keras.Sequential([
+    keras.layers.Embedding(20_000, 128, mask_zero=True),
+    keras.layers.Bidirectional(keras.layers.LSTM(64)),
+    keras.layers.Dense(1, activation="sigmoid"),
+])
+```
+
+`Bidirectional` lee en ambos sentidos. Sirve para clasificar una reseña completa, pero no para predecir en cada paso lo que viene, porque las posiciones intermedias verían datos posteriores.
+
+### 6. Diagnóstico, cuándo usarlas y qué sigue
+
+- **No supera a la RNN simple:** quizá la tarea no necesita memoria larga.
+- **Muy lenta en GPU:** `recurrent_dropout > 0` o `unroll=True` impiden usar la implementación cuDNN.
+- **Sobreajuste:** menos unidades, dropout o menos capas apiladas.
+- **Usalas** con secuencias moderadas, datos limitados o inferencia paso a paso. Para lenguaje con muchos datos, los Transformers (**clase 143**) son la opción habitual.
+
+La **clase 138** muestra otra vía para las secuencias: convoluciones causales dilatadas.
+
+### Practicá antes de los ejercicios
+
+1. Con `f = 1` e `i = 0`, ¿qué pasa con `c_t`?
+2. ¿Por qué las compuertas usan sigmoid y no ReLU?
+3. ¿Cuántos estados devuelve una LSTM con `return_state=True`, además de la salida?
+4. ¿Usarías `Bidirectional` para predecir en cada paso el precio del día siguiente?
+
+**Respuestas**
+
+1. Se copia sin cambios: `c_t = c_{t-1}`.
+2. Porque deben actuar como proporciones entre 0 y 1.
+3. Dos: `h` y `c`. GRU devuelve uno.
+4. No: las posiciones intermedias verían datos posteriores.
+
+### Ideas para llevarte
+
+- LSTM separa memoria (`c`) de salida (`h`).
+- Las compuertas son decisiones aprendidas entre 0 y 1.
+- La actualización aditiva ayuda al gradiente, sin garantizar memoria infinita.
+- GRU es más liviana; la comparación se resuelve midiendo.
 
 ## 📖 Definiciones y características
 
@@ -74,7 +206,7 @@ Clasificación de sentimiento sobre IMDB con LSTM:
 
 **❓ ¿LSTM o GRU?**
 
-Empezá con LSTM (más conocido). GRU si necesitás eficiencia. La diferencia de accuracy es típicamente < 0.5 pp.
+Empezá con LSTM (más conocido). GRU si necesitás eficiencia. La diferencia de accuracy suele ser chica, pero depende de la tarea.
 
 **❓ ¿LSTM aún se usa en 2026?**
 

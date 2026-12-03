@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="238" viewBox="0 0 720 238">
+<title>Encoder-decoder</title>
+<rect x="0.0" y="0.0" width="720.0" height="238.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Encoder-decoder</text>
+<rect x="20.0" y="90.0" width="70.0" height="46.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="55.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LSTM</text>
+<text x="55.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">enc</text>
+<text x="55.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">the</text>
+<line x1="55.0" y1="170.0" x2="55.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="51.5,147.2 55.0,140.0 58.5,147.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="110.0" y="90.0" width="70.0" height="46.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="145.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LSTM</text>
+<text x="145.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">enc</text>
+<text x="145.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">cat</text>
+<line x1="145.0" y1="170.0" x2="145.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="141.5,147.2 145.0,140.0 148.5,147.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="92.0" y1="113.0" x2="108.0" y2="113.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="100.8,109.5 108.0,113.0 100.8,116.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="200.0" y="90.0" width="70.0" height="46.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="235.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LSTM</text>
+<text x="235.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">enc</text>
+<text x="235.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">sleeps</text>
+<line x1="235.0" y1="170.0" x2="235.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="231.5,147.2 235.0,140.0 238.5,147.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="182.0" y1="113.0" x2="198.0" y2="113.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="190.8,109.5 198.0,113.0 190.8,116.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="272.0" y1="113.0" x2="300.0" y2="113.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="292.8,109.5 300.0,113.0 292.8,116.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="302.0" y="90.0" width="90.0" height="46.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="347.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">estado</text>
+<text x="347.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">(h, c)</text>
+<line x1="394.0" y1="113.0" x2="420.0" y2="113.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="412.8,109.5 420.0,113.0 412.8,116.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="422.0" y="90.0" width="70.0" height="46.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="457.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LSTM</text>
+<text x="457.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">dec</text>
+<text x="457.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">&lt;start&gt;</text>
+<text x="457.0" y="52.0" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">el</text>
+<line x1="457.0" y1="170.0" x2="457.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="453.5,147.2 457.0,140.0 460.5,147.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="457.0" y1="88.0" x2="457.0" y2="60.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="453.5,67.2 457.0,60.0 460.5,67.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="522.0" y="90.0" width="70.0" height="46.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="557.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LSTM</text>
+<text x="557.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">dec</text>
+<text x="557.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">el</text>
+<text x="557.0" y="52.0" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">gato</text>
+<line x1="557.0" y1="170.0" x2="557.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="553.5,147.2 557.0,140.0 560.5,147.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="557.0" y1="88.0" x2="557.0" y2="60.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="553.5,67.2 557.0,60.0 560.5,67.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="494.0" y1="113.0" x2="520.0" y2="113.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="512.8,109.5 520.0,113.0 512.8,116.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="622.0" y="90.0" width="70.0" height="46.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="657.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LSTM</text>
+<text x="657.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">dec</text>
+<text x="657.0" y="185.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">gato</text>
+<text x="657.0" y="52.0" font-family="Arial" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">duerme</text>
+<line x1="657.0" y1="170.0" x2="657.0" y2="140.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="653.5,147.2 657.0,140.0 660.5,147.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="657.0" y1="88.0" x2="657.0" y2="60.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="653.5,67.2 657.0,60.0 660.5,67.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="594.0" y1="113.0" x2="620.0" y2="113.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="612.8,109.5 620.0,113.0 612.8,116.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="222.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Toda la oración fuente pasa al decoder a través de un estado de tamaño fijo.</text>
+</svg>

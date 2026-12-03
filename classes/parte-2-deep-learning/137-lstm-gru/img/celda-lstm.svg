@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="294" viewBox="0 0 720 294">
+<title>Celda LSTM</title>
+<rect x="0.0" y="0.0" width="720.0" height="294.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Celda LSTM</text>
+<line x1="60.0" y1="80.0" x2="660.0" y2="80.0" stroke="#0f766e" stroke-width="4"/>
+<text x="60.0" y="68.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">c anterior</text>
+<text x="660.0" y="68.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">c nuevo</text>
+<rect x="120.0" y="135.0" width="120.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="180.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">forget f</text>
+<text x="180.0" y="177.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">× borra</text>
+<rect x="300.0" y="135.0" width="120.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">input i · g</text>
+<text x="360.0" y="177.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">+ agrega</text>
+<rect x="500.0" y="135.0" width="120.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="560.0" y="158.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">output o</text>
+<text x="560.0" y="177.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">o · tanh(c)</text>
+<line x1="180.0" y1="133.0" x2="180.0" y2="84.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="176.5,91.2 180.0,84.0 183.5,91.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="360.0" y1="133.0" x2="360.0" y2="84.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="356.5,91.2 360.0,84.0 363.5,91.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="560.0" y1="84.0" x2="560.0" y2="133.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="563.5,125.8 560.0,133.0 556.5,125.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="60.0" y1="230.0" x2="560.0" y2="230.0" stroke="#57606a" stroke-width="2"/>
+<text x="60.0" y="250.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">h anterior y x actual</text>
+<line x1="180.0" y1="230.0" x2="180.0" y2="193.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="176.5,200.2 180.0,193.0 183.5,200.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="360.0" y1="230.0" x2="360.0" y2="193.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="356.5,200.2 360.0,193.0 363.5,200.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="500.0" y1="230.0" x2="520.0" y2="193.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="513.5,197.7 520.0,193.0 519.6,201.0" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="622.0" y1="163.0" x2="680.0" y2="163.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="672.8,159.5 680.0,163.0 672.8,166.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="660.0" y="150.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">h</text>
+<text x="360.0" y="278.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La línea verde es la memoria: solo se multiplica por f y se le suma lo nuevo.</text>
+</svg>

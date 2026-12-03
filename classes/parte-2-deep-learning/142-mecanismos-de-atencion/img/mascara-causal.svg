@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="295" viewBox="0 0 720 295">
+<title>Matriz de atención causal</title>
+<rect x="0.0" y="0.0" width="720.0" height="295.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Máscara causal (vectores al azar)</text>
+<rect x="260.0" y="80.0" width="60.0" height="42.0" fill="#3c82dc" stroke="#d0d7de"/>
+<text x="290.0" y="105.0" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="middle">1.00</text>
+<rect x="320.0" y="80.0" width="60.0" height="42.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="350.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.00</text>
+<rect x="380.0" y="80.0" width="60.0" height="42.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="410.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.00</text>
+<rect x="440.0" y="80.0" width="60.0" height="42.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="470.0" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.00</text>
+<rect x="260.0" y="122.0" width="60.0" height="42.0" fill="#3c82dc" stroke="#d0d7de"/>
+<text x="290.0" y="147.0" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="middle">1.00</text>
+<rect x="320.0" y="122.0" width="60.0" height="42.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="350.0" y="147.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.00</text>
+<rect x="380.0" y="122.0" width="60.0" height="42.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="410.0" y="147.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.00</text>
+<rect x="440.0" y="122.0" width="60.0" height="42.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="470.0" y="147.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.00</text>
+<rect x="260.0" y="164.0" width="60.0" height="42.0" fill="#deeaf9" stroke="#d0d7de"/>
+<text x="290.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.17</text>
+<rect x="320.0" y="164.0" width="60.0" height="42.0" fill="#b8d1f2" stroke="#d0d7de"/>
+<text x="350.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.36</text>
+<rect x="380.0" y="164.0" width="60.0" height="42.0" fill="#a4c5ef" stroke="#d0d7de"/>
+<text x="410.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.47</text>
+<rect x="440.0" y="164.0" width="60.0" height="42.0" fill="#ffffff" stroke="#d0d7de"/>
+<text x="470.0" y="189.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.00</text>
+<rect x="260.0" y="206.0" width="60.0" height="42.0" fill="#f6f9fd" stroke="#d0d7de"/>
+<text x="290.0" y="231.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.05</text>
+<rect x="320.0" y="206.0" width="60.0" height="42.0" fill="#bad3f3" stroke="#d0d7de"/>
+<text x="350.0" y="231.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.35</text>
+<rect x="380.0" y="206.0" width="60.0" height="42.0" fill="#f7fafe" stroke="#d0d7de"/>
+<text x="410.0" y="231.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.04</text>
+<rect x="440.0" y="206.0" width="60.0" height="42.0" fill="#91b9eb" stroke="#d0d7de"/>
+<text x="470.0" y="231.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.56</text>
+<text x="250.0" y="106.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">query 0</text>
+<text x="290.0" y="70.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">key 0</text>
+<text x="250.0" y="148.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">query 1</text>
+<text x="350.0" y="70.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">key 1</text>
+<text x="250.0" y="190.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">query 2</text>
+<text x="410.0" y="70.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">key 2</text>
+<text x="250.0" y="232.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">query 3</text>
+<text x="470.0" y="70.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">key 3</text>
+<text x="360.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Cada fila suma 1; las posiciones futuras tienen peso 0.</text>
+</svg>

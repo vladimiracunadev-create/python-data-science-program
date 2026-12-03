@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220">
+<title>Pesos de atención</title>
+<rect x="0.0" y="0.0" width="720.0" height="220.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Pesos de atención para la query [1, 0]</text>
+<text x="192.0" y="72.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">A: key [1, 0]</text>
+<rect x="200.0" y="55.0" width="304.8" height="24.0" fill="#0969da" stroke="none"/>
+<text x="512.8" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.40</text>
+<text x="192.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">B: key [0, 1]</text>
+<rect x="200.0" y="95.0" width="150.3" height="24.0" fill="#0969da" stroke="none"/>
+<text x="358.3" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.20</text>
+<text x="192.0" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">C: key [1, 1]</text>
+<rect x="200.0" y="135.0" width="304.8" height="24.0" fill="#0969da" stroke="none"/>
+<text x="512.8" y="152.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.40</text>
+<text x="360.0" y="200.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Salida = suma ponderada de los values = [6.02, 3.98]</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="262" viewBox="0 0 720 262">
+<title>Reparametrización</title>
+<rect x="0.0" y="0.0" width="720.0" height="262.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Reparametrización</text>
+<rect x="40.0" y="60.0" width="140.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="110.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Encoder</text>
+<text x="110.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">μ y log σ²</text>
+<rect x="290.0" y="60.0" width="140.0" height="56.0" fill="#fff8e6" stroke="#57606a"/>
+<text x="360.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">z</text>
+<text x="360.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">μ + σ·ε</text>
+<rect x="540.0" y="60.0" width="140.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="610.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Decoder</text>
+<text x="610.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">reconstrucción</text>
+<rect x="290.0" y="165.0" width="140.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="188.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">ε ~ N(0, I)</text>
+<text x="360.0" y="207.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">azar externo</text>
+<line x1="182.0" y1="88.0" x2="288.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="280.8,84.5 288.0,88.0 280.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="432.0" y1="88.0" x2="538.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="530.8,84.5 538.0,88.0 530.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="360.0" y1="163.0" x2="360.0" y2="118.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="356.5,125.2 360.0,118.0 363.5,125.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="248.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El gradiente vuelve del decoder al encoder a través de μ y σ.</text>
+</svg>

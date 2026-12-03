@@ -9812,7 +9812,7 @@ export const CLASSES = [
     "description": "Entender las redes recurrentes (RNN) — la primera arquitectura para secuencias: misma celda aplicada en cada timestep, estado oculto h_t que acumula contexto, y BPTT (Backpropagation Through Time) que entrena estos mode…",
     "level": "Avanzado",
     "duration": "70 min",
-    "theory": "Entender las redes recurrentes (RNN) — la primera arquitectura para secuencias: misma celda aplicada en cada timestep, estado oculto h_t que acumula contexto, y BPTT (Backpropagation Through Time) que entrena estos modelos. Reconocer sus limitaciones (vanishing en secuencias largas) que motivaron LSTM (clase 120) y eventualmente Transformers.",
+    "theory": "Entender las redes recurrentes (RNN) — la primera arquitectura para secuencias: misma celda aplicada en cada timestep, estado oculto h_t que acumula contexto, y BPTT (Backpropagation Through Time) que entrena estos modelos. Reconocer sus limitaciones (vanishing en secuencias largas) que motivaron LSTM (clase 137) y eventualmente Transformers.",
     "outcomes": [
       "Explicar la ecuación h_t = tanh(W_h · h_{t-1} + W_x · x_t + b).",
       "Usar keras.layers.SimpleRNN(units=N, return_sequences=False|True).",
@@ -9838,7 +9838,32 @@ export const CLASSES = [
       "BPTT truncado: con secuencia de 200 pasos, comparar BPTT completo vs truncado a 20.",
       "Vanishing demo: usar SimpleRNN con secuencias de 100 pasos. Las primeras observaciones casi no influyen en la última predicción."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/135-rnns-neuronas-recurrentes-bptt-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef normas_gradiente(escala, pasos=50, n=16, seed=0):\n    rng = np.random.default_rng(seed)\n    Q, _ = np.linalg.qr(rng.standard_normal((n, n)))   # matriz ortogonal\n    W = escala * Q                                     # controlo el tamaño de W\n    h, J, normas = np.zeros(n), np.eye(n), []\n    for _ in range(pasos):\n        h = np.tanh(W @ h + 0.1 * rng.standard_normal(n))\n        J = np.diag(1 - h**2) @ W @ J                  # regla de la cadena\n        normas.append(np.linalg.norm(J, 2))            # cuánto llega desde h_0\n    return normas\n\nfor escala in (0.5, 0.9, 1.5):\n    g = normas_gradiente(escala)\n    print(escala, f\"1 paso={g[0]:.2f}  10 pasos={g[9]:.4f}  50 pasos={g[49]:.1e}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/135-rnns-neuronas-recurrentes-bptt-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 45 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\ns = np.sin(0.2 * np.arange(600)) + rng.normal(0, 0.05, 600)\nT, n = 15, 8\nX = np.array([s[i:i + T] for i in range(len(s) - T)])\ny = s[T:]\nXtr, ytr, Xte, yte = X[:450], y[:450], X[450:], y[450:]    # sin mezclar\n\nini = {\"Wx\": rng.normal(0, 0.3, n),\n       \"Wh\": 0.5 * np.linalg.qr(rng.standard_normal((n, n)))[0],\n       \"b\": np.zeros(n), \"Wy\": rng.normal(0, 0.3, n), \"c\": np.zeros(1)}\n\ndef forward(P, X):\n    hs = [np.zeros((len(X), n))]\n    for t in range(T):                                  # misma celda en cada paso\n        hs.append(np.tanh(hs[-1] @ P[\"Wh\"].T + np.outer(X[:, t], P[\"Wx\"]) + P[\"b\"]))\n    return hs, hs[-1] @ P[\"Wy\"] + P[\"c\"]\n\ndef bptt(P, X, y, K):\n    hs, pred = forward(P, X)\n    d = 2 * (pred - y) / len(y)                         # derivada del MSE\n    G = {k: np.zeros_like(v) for k, v in P.items()}\n    G[\"Wy\"], G[\"c\"] = hs[-1].T @ d, np.array([d.sum()])\n    dh = np.outer(d, P[\"Wy\"])\n    for t in range(T - 1, T - 1 - K, -1):               # hacia atrás, K pasos\n        dz = dh * (1 - hs[t + 1]**2)\n        G[\"Wh\"] += dz.T @ hs[t]                         # los gradientes se SUMAN\n        G[\"Wx\"] += dz.T @ X[:, t]                       # porque los pesos se\n        G[\"b\"] += dz.sum(axis=0)                        # comparten\n        dh = dz @ P[\"Wh\"]\n    return G\n\ndef entrenar(K, pasos=600):\n    P = {k: v.copy() for k, v in ini.items()}\n    M = {k: 0 * v for k, v in P.items()}\n    V = {k: 0 * v for k, v in P.items()}\n    for i in range(1, pasos + 1):                       # Adam\n        for k, g in bptt(P, Xtr, ytr, K).items():\n            M[k] = 0.9 * M[k] + 0.1 * g\n            V[k] = 0.999 * V[k] + 0.001 * g**2\n            P[k] -= 0.01 * (M[k] / (1 - 0.9**i)) / (np.sqrt(V[k] / (1 - 0.999**i)) + 1e-8)\n    return np.mean(np.abs(forward(P, Xte)[1] - yte))\n\nprint(\"naive (repetir el último):\", round(np.mean(np.abs(Xte[:, -1] - yte)), 3))\nprint(\"BPTT completo (K=15):\", round(entrenar(15), 3))\nprint(\"BPTT truncado (K=3): \", round(entrenar(3), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/135-rnns-neuronas-recurrentes-bptt-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "model = keras.Sequential([\n    keras.layers.Input(shape=(None, 1)),\n    keras.layers.SimpleRNN(20, return_sequences=True),   # (batch, T, 20)\n    keras.layers.SimpleRNN(20),                          # (batch, 20)\n    keras.layers.Dense(1),\n])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/135-rnns-neuronas-recurrentes-bptt/notebook.ipynb"
   },
   {
@@ -9867,7 +9892,7 @@ export const CLASSES = [
     ],
     "materials": [
       "seaborn flights dataset o cualquier serie pública (e.g., consumo eléctrico).",
-      "tfds.load('electricity_load_diagrams') o sintético.",
+      "Un dataset público de consumo eléctrico o una serie sintética.",
       "Librerías: tensorflow, keras, pandas, matplotlib."
     ],
     "exercises": [
@@ -9877,7 +9902,32 @@ export const CLASSES = [
       "GRU: igual con GRU. Comparar performance y velocidad.",
       "Multi-step: predecir 7 pasos directamente (Dense(7) al final). Comparar contra predicción recursiva."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/136-forecasting-de-series-con-rnn-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(42)\nn = 730\nt = np.arange(n)\nsemana = np.array([10, 12, 11, 12, 14, 4, 0])\ny = 100 + 0.03 * t + semana[t % 7] + rng.normal(0, 2, n)   # nivel + tendencia + semana\n\na, b = int(0.70 * n), int(0.85 * n)                        # cortes temporales\nidx = np.arange(b, n)                                      # test: lo más reciente\n\ndef mae(pred, real):\n    return round(float(np.mean(np.abs(pred - real))), 2)\n\nprint(\"naive           \", mae(y[idx - 1], y[idx]))\nprint(\"media móvil 7   \", mae(np.array([y[i - 7:i].mean() for i in idx]), y[idx]))\nprint(\"naive estacional\", mae(y[idx - 7], y[idx]))"
+      },
+      {
+        "id": "parte-2-deep-learning/136-forecasting-de-series-con-rnn-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 29 líneas",
+        "language": "python",
+        "code": "L, H = 14, 7\nmu, sd = y[:a].mean(), y[:a].std()           # solo train\n\ndef ventanas(desde, hasta):\n    inicios = range(max(desde, L), hasta - H + 1)\n    return (np.array([y[i - L:i] for i in inicios]),\n            np.array([y[i:i + H] for i in inicios]))\n\nXtr, Ytr = ventanas(0, a)\nXte, Yte = ventanas(b, n)                    # el pasado puede venir de validación\n\ndef diseno(X):\n    return np.c_[np.ones(len(X)), (X - mu) / sd]\n\nW = np.linalg.lstsq(diseno(Xtr), (Ytr - mu) / sd, rcond=None)[0]\ndirecto = diseno(Xte) @ W * sd + mu          # una columna por horizonte\n\nhistoria, pasos = Xte.copy(), []\nfor h in range(H):                           # recursivo: realimentar\n    p = diseno(historia) @ W[:, 0] * sd + mu\n    pasos.append(p)\n    historia = np.c_[historia[:, 1:], p]\nrecursivo = np.array(pasos).T\n\nestacional = np.array([y[i - 7:i] for i in range(b, n - H + 1)])\nprint(len(Xtr), \"ventanas de train,\", len(Xte), \"de test\")\nprint(\"naive estacional\", mae(estacional, Yte))\nprint(\"directo         \", mae(directo, Yte))\nprint(\"recursivo       \", mae(recursivo, Yte))"
+      },
+      {
+        "id": "parte-2-deep-learning/136-forecasting-de-series-con-rnn-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "ds = keras.utils.timeseries_dataset_from_array(\n    data=serie[:-1], targets=serie[L:], sequence_length=L, batch_size=32)\n\nmodel = keras.Sequential([keras.layers.Input(shape=(L, 1)),\n                          keras.layers.LSTM(32),\n                          keras.layers.Dense(1)])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/136-forecasting-de-series-con-rnn/notebook.ipynb"
   },
   {
@@ -9889,7 +9939,7 @@ export const CLASSES = [
     "description": "Entender LSTM (Hochreiter & Schmidhuber 1997) y GRU (Cho et al.",
     "level": "Avanzado",
     "duration": "70 min",
-    "theory": "Entender LSTM (Hochreiter & Schmidhuber 1997) y GRU (Cho et al. 2014) — celdas recurrentes con gates que solucionan el vanishing gradient de SimpleRNN: la información puede fluir sin atenuación por la cell state, y los gates aprenden qué olvidar, recordar y emitir.",
+    "theory": "Entender LSTM (Hochreiter & Schmidhuber 1997) y GRU (Cho et al. 2014) — celdas recurrentes con gates que mitigan el vanishing gradient de SimpleRNN: en LSTM la información puede fluir con poca atenuación por la cell state, y los gates aprenden qué olvidar, recordar y emitir.",
     "outcomes": [
       "Explicar los 3 gates de LSTM: forget, input, output, y la cell state que viaja \"horizontal\".",
       "Diferenciar LSTM (3 gates + 2 estados) de GRU (2 gates + 1 estado, más simple, casi igual de bueno).",
@@ -9917,7 +9967,40 @@ export const CLASSES = [
       "Bidirectional: para sentimiento IMDB, comparar LSTM vs Bidirectional(LSTM).",
       "cuDNN check: medir velocidad LSTM vanilla vs con recurrent_dropout (desactiva cuDNN)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/137-lstm-gru-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nfor f in (0.5, 0.9, 0.99, 1.0):\n    print(f\"f={f:<5} queda tras 100 pasos: {f**100:.2e}\")\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\nfor sesgo in (0, 1, 2, 5):\n    print(\"sesgo\", sesgo, \"-> f =\", round(float(sigmoid(sesgo)), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/137-lstm-gru-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "def celda(c, escribir, valor, sesgo_olvido):\n    f = sigmoid(sesgo_olvido)                   # cuánto conservo\n    i = sigmoid(10 if escribir else -10)        # ¿anoto?\n    g = np.tanh(valor)                          # qué anoto\n    return f * c + i * g\n\nfor sesgo in (0, 3, 8):\n    c = 0.0\n    for t in range(50):\n        entrada = 2.0 if t == 0 else -2.0       # después llega \"ruido\"\n        c = celda(c, escribir=(t == 0), valor=entrada, sesgo_olvido=sesgo)\n    print(f\"sesgo de olvido {sesgo}: memoria final = {c:.3f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/137-lstm-gru-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def parametros(units, features):\n    bloque = units * (units + features) + units\n    return {\"SimpleRNN\": bloque,\n            \"GRU\": 3 * (bloque + units),     # Keras con reset_after=True\n            \"LSTM\": 4 * bloque}\n\np = parametros(units=64, features=128)\nprint(p)\nprint(\"GRU / LSTM =\", round(p[\"GRU\"] / p[\"LSTM\"], 2))"
+      },
+      {
+        "id": "parte-2-deep-learning/137-lstm-gru-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "model = keras.Sequential([\n    keras.layers.Embedding(20_000, 128, mask_zero=True),\n    keras.layers.Bidirectional(keras.layers.LSTM(64)),\n    keras.layers.Dense(1, activation=\"sigmoid\"),\n])"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/137-lstm-gru/notebook.ipynb"
   },
   {
@@ -9945,18 +10028,51 @@ export const CLASSES = [
       "Conv1D vs LSTM: paralelización, receptive field, parameter count."
     ],
     "materials": [
-      "Serie temporal del ejercicio 119.",
+      "Serie temporal del ejercicio de la clase 136.",
       "Audio simple (sintético: superposición de senos).",
       "Librerías: tensorflow, keras."
     ],
     "exercises": [
       "Conv1D vs LSTM: forecasting de serie. Conv1D(32, 5, padding='causal') → Conv1D(32, 5, padding='causal') → Flatten → Dense(1). Comparar con LSTM equivalente.",
       "Dilation rates: stack de 4 Conv1D con dilation_rate ∈ {1, 2, 4, 8}. Calcular receptive field.",
-      "Speed test: medir tiempo de training Conv1D vs LSTM para misma data. Conv1D suele ser 5-20× más rápido en GPU.",
+      "Speed test: medir tiempo de training Conv1D vs LSTM para misma data. Conv1D suele ser más rápido en GPU; medí cuánto.",
       "WaveNet mini: implementar stack de 10 Conv1D causal con dilations {1, 2, 4, ..., 512} para una serie larga.",
       "Visualización del receptive field: para un output [t], marcar qué inputs lo afectan."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/138-1d-cnns-y-wavenet-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef conv_causal(x, w, d=1):\n    k = len(w)\n    relleno = np.r_[np.zeros((k - 1) * d), x]        # solo a la izquierda\n    return np.array([sum(w[j] * relleno[t + (k - 1) * d - j * d] for j in range(k))\n                     for t in range(len(x))])\n\nx = np.arange(1, 9.0)\nprint(\"d=1:\", conv_causal(x, [1, -1], d=1))\nprint(\"d=2:\", conv_causal(x, [1, -1], d=2))"
+      },
+      {
+        "id": "parte-2-deep-learning/138-1d-cnns-y-wavenet-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "def campo(k, dilataciones):\n    return 1 + (k - 1) * sum(dilataciones)\n\nfor capas in (4, 6, 10):\n    exp = [2**i for i in range(capas)]\n    print(capas, \"capas | dilatado:\", campo(2, exp), \"| sin dilatar:\", campo(2, [1] * capas))\n\n# Comprobación: un impulso en t=0 muestra hasta dónde llega su efecto\nsenal = np.zeros(40)\nsenal[0] = 1\nfor d in (1, 2, 4, 8):\n    senal = conv_causal(senal, [1, 1], d)\nprint(\"posiciones afectadas:\", np.count_nonzero(senal))"
+      },
+      {
+        "id": "parte-2-deep-learning/138-1d-cnns-y-wavenet-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nx = rng.standard_normal(30)\nx_mod = x.copy()\nx_mod[20] += 5                                   # altero solo el paso 20\n\ndef red(x):\n    for d in (1, 2, 4):\n        x = np.tanh(conv_causal(x, [0.8, 0.6], d))\n    return x\n\ncambiadas = np.nonzero(~np.isclose(red(x), red(x_mod)))[0]\nprint(\"salidas que cambian:\", cambiadas.min(), \"a\", cambiadas.max())"
+      },
+      {
+        "id": "parte-2-deep-learning/138-1d-cnns-y-wavenet-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "model = keras.Sequential([keras.layers.Input(shape=(None, 1))])\nfor rate in (1, 2, 4, 8, 16, 32):\n    model.add(keras.layers.Conv1D(32, kernel_size=2, dilation_rate=rate,\n                                  padding=\"causal\", activation=\"relu\"))\nmodel.add(keras.layers.Conv1D(1, kernel_size=1))      # una predicción por paso"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/138-1d-cnns-y-wavenet/notebook.ipynb"
   },
   {
@@ -9994,7 +10110,40 @@ export const CLASSES = [
       "Sample: implementar función que genera N caracteres con T=1.0, T=0.5, T=1.5. Comparar outputs.",
       "Top-k: implementar np.argpartition(logits, -k) antes de muestrear."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/139-generacion-de-texto-char-rnn-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ntexto = \"la casa es de la nena. la nena pasea en la plaza. el nene come pan en casa. \" * 20\nchars = sorted(set(texto))\nstoi = {c: i for i, c in enumerate(chars)}\nV = len(chars)\ncorte = int(0.8 * len(texto))\nprint(\"vocabulario:\", V, \"| pérdida al azar ln(V):\", round(float(np.log(V)), 2))\n\ndef contar(k, hasta):\n    tabla = {}\n    for i in range(k, hasta):\n        fila = tabla.setdefault(texto[i - k:i], np.zeros(V))\n        fila[stoi[texto[i]]] += 1\n    return tabla\n\nfor k in (1, 2, 4):\n    tabla = contar(k, corte)\n    perdidas = []\n    for i in range(corte, len(texto)):\n        c = tabla.get(texto[i - k:i], np.zeros(V)) + 0.1      # suavizado\n        perdidas.append(-np.log(c[stoi[texto[i]]] / c.sum()))\n    ce = np.mean(perdidas)\n    print(f\"contexto {k}: cross-entropy {ce:.2f}  perplexity {np.exp(ce):.2f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/139-generacion-de-texto-char-rnn-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "def softmax(z):\n    p = np.exp(z - z.max())\n    return p / p.sum()\n\nlogits = np.array([2.0, 1.0, 0.0])\nfor T in (0.5, 1.0, 2.0):\n    print(\"T =\", T, softmax(logits / T).round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/139-generacion-de-texto-char-rnn-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(1)\ntabla = contar(3, len(texto))\n\ndef generar(inicio, n, T):\n    salida = inicio\n    for _ in range(n):\n        c = tabla.get(salida[-3:], np.zeros(V)) + 0.05\n        p = softmax(np.log(c) / T)\n        salida += chars[rng.choice(V, p=p)]       # muestrear y realimentar\n    return salida\n\nfor T in (0.3, 1.0, 2.0):\n    print(T, repr(generar(\"la \", 60, T)))"
+      },
+      {
+        "id": "parte-2-deep-learning/139-generacion-de-texto-char-rnn-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 7 líneas",
+        "language": "text",
+        "code": "model = keras.Sequential([\n    keras.layers.Embedding(vocab_size, 64),\n    keras.layers.GRU(128, return_sequences=True),   # un estado por posición\n    keras.layers.Dense(vocab_size),                 # logits\n])\nmodel.compile(optimizer=\"adam\",\n    loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/139-generacion-de-texto-char-rnn/notebook.ipynb"
   },
   {
@@ -10006,7 +10155,7 @@ export const CLASSES = [
     "description": "Aplicar un modelo de clasificación de texto sobre IMDB reviews — la tarea NLP más clásica para benchmarks.",
     "level": "Avanzado",
     "duration": "65 min",
-    "theory": "Aplicar un modelo de clasificación de texto sobre IMDB reviews — la tarea NLP más clásica para benchmarks. Pipeline completo: TextVectorization → Embedding → arquitectura (Dense / CNN / RNN / Transformer) → Dense(1, sigmoid). Comparar el zoo de approaches y reconocer que con Hugging Face hoy se hace en 3 líneas (clase 127).",
+    "theory": "Aplicar un modelo de clasificación de texto sobre IMDB reviews — la tarea NLP más clásica para benchmarks. Pipeline completo: TextVectorization → Embedding → arquitectura (Dense / CNN / RNN / Transformer) → Dense(1, sigmoid). Comparar el zoo de approaches y reconocer que con Hugging Face hoy se hace en 3 líneas (clase 145).",
     "outcomes": [
       "Tokenizar y vectorizar texto con TextVectorization(max_tokens=20_000, output_sequence_length=200).",
       "Aplicar Embedding(vocab_size, dim) y entender que es una lookup table aprendible.",
@@ -10033,7 +10182,32 @@ export const CLASSES = [
       "Bidirectional LSTM: Embedding → Bidirectional(LSTM(64)) → Dense(1, sigmoid).",
       "Pre-trained: cargar GloVe 100d y inicializar la matriz de Embedding con ellos. Comparar accuracy contra inicialización random."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/140-analisis-de-sentimiento-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 25 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.linear_model import LogisticRegression\n\nrng = np.random.default_rng(0)\nbuenas, malas = [\"buena\", \"genial\", \"linda\"], [\"mala\", \"floja\", \"aburrida\"]\n\ndef generar(n):\n    X, y = [], []\n    for _ in range(n):\n        positiva = bool(rng.integers(2))\n        negada = bool(rng.random() < 0.4)\n        adjetivo = rng.choice(buenas if positiva != negada else malas)\n        cosa = rng.choice([\"peli\", \"serie\", \"historia\"])\n        X.append(f\"la {cosa} {'no ' if negada else ''}es {adjetivo}\")\n        y.append(int(positiva))\n    return X, np.array(y)\n\nXtr, ytr = generar(600)\nXte, yte = generar(300)\n\nfor n_max in (1, 2, 3):\n    vec = CountVectorizer(ngram_range=(1, n_max))\n    modelo = LogisticRegression(C=10, max_iter=1000).fit(vec.fit_transform(Xtr), ytr)\n    print(f\"n-gramas hasta {n_max}: accuracy {modelo.score(vec.transform(Xte), yte):.3f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/140-analisis-de-sentimiento-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "E = np.array([[0.0, 0.0],     # <pad>\n              [1.0, 0.0],     # token 1\n              [0.0, 1.0]])    # token 2\n\ndef promedio(ids, usar_mascara):\n    ids = np.array(ids)\n    vectores = E[ids]                      # lookup: una fila por token\n    mascara = (ids != 0) if usar_mascara else np.ones(len(ids), bool)\n    return vectores[mascara].mean(axis=0).round(3)\n\nfor ids in ([1, 2], [1, 2, 0, 0, 0, 0]):\n    print(ids, \"sin máscara:\", promedio(ids, False), \"con máscara:\", promedio(ids, True))\n\nprint(\"orden:\", promedio([1, 2], True), promedio([2, 1], True))"
+      },
+      {
+        "id": "parte-2-deep-learning/140-analisis-de-sentimiento-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 9 líneas",
+        "language": "text",
+        "code": "vec = keras.layers.TextVectorization(max_tokens=20_000, output_sequence_length=200)\nvec.adapt(textos_train)\n\n# promedio de embeddings (sin orden)\n[Embedding(20_000, 128, mask_zero=True), GlobalAveragePooling1D(), Dense(1, \"sigmoid\")]\n# convolución (patrones locales, como n-gramas)\n[Embedding(20_000, 128), Conv1D(64, 5, activation=\"relu\"), GlobalMaxPooling1D(), Dense(1, \"sigmoid\")]\n# recurrente bidireccional (orden en ambos sentidos)\n[Embedding(20_000, 128, mask_zero=True), Bidirectional(LSTM(64)), Dense(1, \"sigmoid\")]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/140-analisis-de-sentimiento/notebook.ipynb"
   },
   {
@@ -10045,7 +10219,7 @@ export const CLASSES = [
     "description": "Implementar la arquitectura seq2seq (Sutskever, Vinyals & Le 2014) — un encoder que comprime la oración fuente en un vector de contexto + un decoder que genera la oración destino token por token.",
     "level": "Avanzado",
     "duration": "80 min",
-    "theory": "Implementar la arquitectura seq2seq (Sutskever, Vinyals & Le 2014) — un encoder que comprime la oración fuente en un vector de contexto + un decoder que genera la oración destino token por token. Conocer teacher forcing (durante training, el decoder ve los targets reales como input) vs inference autoregresiva. Esta arquitectura es la antesala de atención (clase 125) y de Transformers (clase 126).",
+    "theory": "Implementar la arquitectura seq2seq (Sutskever, Vinyals & Le 2014) — un encoder que comprime la oración fuente en un vector de contexto + un decoder que genera la oración destino token por token. Conocer teacher forcing (durante training, el decoder ve los targets reales como input) vs inference autoregresiva. Esta arquitectura es la antesala de atención (clase 142) y de Transformers (clase 143).",
     "outcomes": [
       "Construir un seq2seq con dos LSTM: encoder devuelve state, decoder usa ese state como inicialización.",
       "Aplicar teacher forcing: en training, decoder input = target shifted; en inference, autoregresivo.",
@@ -10072,7 +10246,40 @@ export const CLASSES = [
       "Inference loop: feed <start>, predecir, alimentar prediction como next input, hasta <end> o max_len.",
       "BLEU: calcular sobre el test set."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/141-encoder-decoder-para-traduccion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "destino = [\"el\", \"gato\", \"duerme\"]\nentrada_decoder = [\"<start>\"] + destino\nobjetivo = destino + [\"<end>\"]\n\nfor paso, (ve, debe) in enumerate(zip(entrada_decoder, objetivo), 1):\n    print(f\"paso {paso}: recibe {ve:<8} debe predecir {debe}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/141-encoder-decoder-para-traduccion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "P = {(): {\"el\": 0.6, \"un\": 0.4},\n     (\"el\",): {\"gato\": 0.4, \"perro\": 0.35, \"can\": 0.25},\n     (\"un\",): {\"gato\": 0.9, \"perro\": 0.1}}\n\ndef beam_search(k, largo=2):\n    haces = [((), 1.0)]\n    for _ in range(largo):\n        candidatos = [(s + (w,), p * q) for s, p in haces for w, q in P[s].items()]\n        haces = sorted(candidatos, key=lambda c: -c[1])[:k]    # quedarse con k\n    mejor, prob = haces[0]\n    return mejor, round(prob, 2)\n\nprint(\"greedy (k=1):\", beam_search(1))\nprint(\"beam   (k=2):\", beam_search(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/141-encoder-decoder-para-traduccion-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "from collections import Counter\nimport math\n\ndef ngramas(palabras, n):\n    return Counter(tuple(palabras[i:i + n]) for i in range(len(palabras) - n + 1))\n\ndef bleu(candidato, referencia, n_max):\n    c, r = candidato.split(), referencia.split()\n    logs = []\n    for n in range(1, n_max + 1):\n        propios, ref = ngramas(c, n), ngramas(r, n)\n        aciertos = sum(min(v, ref[g]) for g, v in propios.items())   # recorte\n        if aciertos == 0:\n            return 0.0\n        logs.append(math.log(aciertos / sum(propios.values())))\n    brevedad = min(1.0, math.exp(1 - len(r) / len(c)))\n    return round(brevedad * math.exp(sum(logs) / n_max), 3)\n\nref = \"el gato está en la casa\"\nfor cand in [ref, \"el gato está en casa\", \"la casa está en el gato\", \"el el el el\"]:\n    print(f\"{cand:<26} BLEU-1={bleu(cand, ref, 1):<6} BLEU-4={bleu(cand, ref, 4)}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/141-encoder-decoder-para-traduccion-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 9 líneas",
+        "language": "text",
+        "code": "enc_in = keras.layers.Input(shape=(None,))\nx = keras.layers.Embedding(V_src, 256, mask_zero=True)(enc_in)\n_, h, c = keras.layers.LSTM(256, return_state=True)(x)\n\ndec_in = keras.layers.Input(shape=(None,))\ny = keras.layers.Embedding(V_tgt, 256, mask_zero=True)(dec_in)\ny = keras.layers.LSTM(256, return_sequences=True)(y, initial_state=[h, c])\nsalida = keras.layers.Dense(V_tgt, activation=\"softmax\")(y)\nmodel = keras.Model([enc_in, dec_in], salida)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/141-encoder-decoder-para-traduccion/notebook.ipynb"
   },
   {
@@ -10084,7 +10291,7 @@ export const CLASSES = [
     "description": "Entender la atención — el mecanismo que destrabó NLP moderno.",
     "level": "Avanzado",
     "duration": "75 min",
-    "theory": "Entender la atención — el mecanismo que destrabó NLP moderno. Bahdanau (2015): permite al decoder mirar todos los hidden states del encoder, ponderando dinámicamente. Luego self-attention (Vaswani 2017): tokens dentro de la misma secuencia se atienden entre sí → Transformer (clase 126).",
+    "theory": "Entender la atención — el mecanismo que destrabó NLP moderno. Bahdanau (2015): permite al decoder mirar todos los hidden states del encoder, ponderando dinámicamente. Luego self-attention (Vaswani 2017): tokens dentro de la misma secuencia se atienden entre sí → Transformer (clase 143).",
     "outcomes": [
       "Explicar scaled dot-product attention: softmax(QK^T / √d) V.",
       "Diferenciar cross-attention (decoder→encoder, clásico Bahdanau) de self-attention (intra-secuencia, base del Transformer).",
@@ -10102,7 +10309,7 @@ export const CLASSES = [
       "Attention weights visualizables."
     ],
     "materials": [
-      "Reusar dataset de traducción de 124.",
+      "Reusar dataset de traducción de la clase 141.",
       "Librerías: tensorflow, keras."
     ],
     "exercises": [
@@ -10112,7 +10319,48 @@ export const CLASSES = [
       "Self-attention: aplicar mha(x, x) (query = key = value). Esto es el bloque de Transformer.",
       "Causal mask: para generación autoregresiva, MultiHeadAttention(..., use_causal_mask=True)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/142-mecanismos-de-atencion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef softmax(x):\n    e = np.exp(x - x.max(axis=-1, keepdims=True))   # restar el máximo evita overflow\n    return e / e.sum(axis=-1, keepdims=True)\n\ndef atencion(Q, K, V, permitido=None):\n    puntajes = Q @ K.T / np.sqrt(K.shape[-1])       # una fila por query\n    if permitido is not None:\n        puntajes = np.where(permitido, puntajes, -np.inf)  # exp(-inf) = 0\n    pesos = softmax(puntajes)\n    return pesos @ V, pesos\n\nQ = np.array([[1.0, 0.0]])\nK = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])\nV = np.array([[10.0, 0.0], [0.0, 10.0], [5.0, 5.0]])\nsalida, pesos = atencion(Q, K, V)\nprint(pesos.round(2))\nprint(salida.round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/142-mecanismos-de-atencion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nfor d in (4, 64, 512):\n    q = rng.standard_normal((2000, d))\n    k = rng.standard_normal((2000, 8, d))\n    s = np.einsum(\"nd,nkd->nk\", q, k)          # 8 puntajes por query\n    sin = softmax(s).max(axis=1).mean()\n    con = softmax(s / np.sqrt(d)).max(axis=1).mean()\n    print(d, round(s.std(), 1), round(sin, 2), round(con, 2))"
+      },
+      {
+        "id": "parte-2-deep-learning/142-mecanismos-de-atencion-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "x = rng.standard_normal((4, 8))                      # 4 tokens de dimensión 8\nWq, Wk, Wv = (rng.standard_normal((8, 8)) for _ in range(3))\ncausal = np.tril(np.ones((4, 4), dtype=bool))\n_, A = atencion(x @ Wq, x @ Wk, x @ Wv, causal)\nprint(A.round(2))        # triángulo superior en cero\nprint(A.sum(axis=1))     # cada fila suma 1"
+      },
+      {
+        "id": "parte-2-deep-learning/142-mecanismos-de-atencion-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def multi_head(x, h):\n    n, d = x.shape\n    def partes(M):\n        return (x @ M).reshape(n, h, d // h)\n    q, k, v = partes(Wq), partes(Wk), partes(Wv)\n    salidas = [atencion(q[:, i], k[:, i], v[:, i])[0] for i in range(h)]\n    return np.concatenate(salidas, axis=1)\n\nprint(multi_head(x, 2).shape)"
+      },
+      {
+        "id": "parte-2-deep-learning/142-mecanismos-de-atencion-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "mha = keras.layers.MultiHeadAttention(num_heads=8, key_dim=64)\nsalida, pesos = mha(query, value, return_attention_scores=True)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/142-mecanismos-de-atencion/notebook.ipynb"
   },
   {
@@ -10142,17 +10390,58 @@ export const CLASSES = [
     ],
     "materials": [
       "WikiText-2 o similar.",
-      "Modelos preentrenados desde HF (clase 127).",
+      "Modelos preentrenados desde HF (clase 145).",
       "Librerías: tensorflow, keras, transformers."
     ],
     "exercises": [
       "Transformer block desde cero: implementar def transformer_block(x): x = x + mha(LN(x)); x = x + ffn(LN(x)); return x con MultiHeadAttention y FFN.",
       "Positional encoding sinusoidal: implementar la fórmula original de Vaswani; visualizar como heatmap.",
-      "Mini-GPT: 4 capas Transformer con causal mask. Entrenar en next-token sobre Tiny Shakespeare. Comparar con char-RNN (122).",
+      "Mini-GPT: 4 capas Transformer con causal mask. Entrenar en next-token sobre Tiny Shakespeare. Comparar con char-RNN (clase 139).",
       "RoPE manual: implementar la rotación. Aplicar y verificar que attention(Q_rot, K_rot) da diferencia relativa.",
       "HuggingFace check: cargar bert-base-uncased y gpt2; imprimir model.config. Identificar num_attention_heads, hidden_size, intermediate_size."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/143-transformers-arquitectura-bert-gpt-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef posiciones(n, d):\n    p = np.arange(n)[:, None]\n    frec = 10000 ** (-np.arange(0, d, 2) / d)\n    PE = np.zeros((n, d))\n    PE[:, 0::2] = np.sin(p * frec)\n    PE[:, 1::2] = np.cos(p * frec)\n    return PE\n\nprint(posiciones(3, 4).round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/143-transformers-arquitectura-bert-gpt-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nd, d_ff = 8, 32\nWq, Wk, Wv, Wo = (rng.standard_normal((d, d)) / np.sqrt(d) for _ in range(4))\nW1 = rng.standard_normal((d, d_ff)) / np.sqrt(d)\nW2 = rng.standard_normal((d_ff, d)) / np.sqrt(d_ff)\n\ndef norm(x):                                   # LayerNorm sin gamma ni beta\n    return (x - x.mean(-1, keepdims=True)) / np.sqrt(x.var(-1, keepdims=True) + 1e-5)\n\ndef atencion_causal(x):\n    s = (x @ Wq) @ (x @ Wk).T / np.sqrt(d)\n    s = np.where(np.tril(np.ones_like(s)) == 1, s, -np.inf)\n    a = np.exp(s - s.max(-1, keepdims=True))\n    a /= a.sum(-1, keepdims=True)\n    return a @ (x @ Wv) @ Wo\n\ndef bloque(x):\n    x = x + atencion_causal(norm(x))                  # reunión\n    x = x + np.maximum(norm(x) @ W1, 0) @ W2          # trabajo individual\n    return x\n\nx = rng.standard_normal((5, d)) + posiciones(5, d)\nprint(bloque(x).shape)"
+      },
+      {
+        "id": "parte-2-deep-learning/143-transformers-arquitectura-bert-gpt-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "x2 = x.copy()\nx2[-1] += 10 * rng.standard_normal(d)\ncambio = np.abs(bloque(x2) - bloque(x)).max(axis=1)\nprint(cambio.round(3))          # solo la última posición es distinta de 0"
+      },
+      {
+        "id": "parte-2-deep-learning/143-transformers-arquitectura-bert-gpt-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "for d_model in (128, 768):\n    att = 4 * d_model ** 2\n    ffn = 2 * d_model * (4 * d_model)\n    print(d_model, att, ffn, att + ffn)"
+      },
+      {
+        "id": "parte-2-deep-learning/143-transformers-arquitectura-bert-gpt-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 4 líneas",
+        "language": "text",
+        "code": "h = layers.LayerNormalization()(x)\nx = x + layers.MultiHeadAttention(num_heads=4, key_dim=32)(h, h, use_causal_mask=True)\nh = layers.LayerNormalization()(x)\nx = x + layers.Dense(128)(layers.Dense(512, activation=\"gelu\")(h))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/143-transformers-arquitectura-bert-gpt/notebook.ipynb"
   },
   {
@@ -10173,7 +10462,7 @@ export const CLASSES = [
       "Reconocer combinación moderna: RMSNorm + GQA + RoPE + SwiGLU + Flash Attention."
     ],
     "topics": [
-      "Attention cost: matriz (N, N) → 64 MB por head con N=8192, fp16.",
+      "Attention cost: matriz (N, N) → 128 MiB por head con N=8192, fp16.",
       "FlashAttention: bloques en SRAM, no materializa la matriz completa.",
       "v1 (2022), v2 (2023, 2× speedup), v3 (2024, optimizado H100).",
       "Positional encoding: sinusoidal → learnable → RoPE.",
@@ -10192,7 +10481,56 @@ export const CLASSES = [
       "KV cache: medir VRAM en inference con secuencia 8192 — comparar MHA vs GQA.",
       "FlashAttention v3 en H100: si tenés H100, benchmark vs v2."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/144-flash-attention-rope-gqa-llm-engines-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nfor n in (1024, 8192, 32768):\n    print(n, n * n * 2 / 2**20, \"MiB\")     # 2 bytes por número (fp16)"
+      },
+      {
+        "id": "parte-2-deep-learning/144-flash-attention-rope-gqa-llm-engines-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "def atencion_por_bloques(q, K, V, bloque):\n    d = len(q)\n    maximo, suma, acumulado = -np.inf, 0.0, np.zeros(V.shape[1])\n    for i in range(0, len(K), bloque):\n        s = K[i:i + bloque] @ q / np.sqrt(d)\n        nuevo = max(maximo, s.max())\n        ajuste = np.exp(maximo - nuevo)            # reexpresar lo anterior\n        e = np.exp(s - nuevo)\n        suma = suma * ajuste + e.sum()\n        acumulado = acumulado * ajuste + e @ V[i:i + bloque]\n        maximo = nuevo\n    return acumulado / suma\n\nrng = np.random.default_rng(0)\nq, K, V = rng.standard_normal(16), rng.standard_normal((1000, 16)), rng.standard_normal((1000, 4))\ns = K @ q / 4.0\np = np.exp(s - s.max())\ncompleta = p @ V / p.sum()\nprint(np.allclose(completa, atencion_por_bloques(q, K, V, 64)))"
+      },
+      {
+        "id": "parte-2-deep-learning/144-flash-attention-rope-gqa-llm-engines-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 1 líneas",
+        "language": "text",
+        "code": "y = torch.nn.functional.scaled_dot_product_attention(q, k, v, is_causal=True)"
+      },
+      {
+        "id": "parte-2-deep-learning/144-flash-attention-rope-gqa-llm-engines-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "def rotar(x, pos):\n    d = len(x)\n    ang = pos * 10000 ** (-np.arange(0, d, 2) / d)\n    a, b = x[0::2], x[1::2]\n    y = np.empty_like(x)\n    y[0::2] = a * np.cos(ang) - b * np.sin(ang)\n    y[1::2] = a * np.sin(ang) + b * np.cos(ang)\n    return y\n\nq, k = rng.standard_normal(8), rng.standard_normal(8)\nprint(round(rotar(q, 5) @ rotar(k, 2), 4), round(rotar(q, 105) @ rotar(k, 102), 4))\nprint(round(np.linalg.norm(q), 4), round(np.linalg.norm(rotar(q, 50)), 4))"
+      },
+      {
+        "id": "parte-2-deep-learning/144-flash-attention-rope-gqa-llm-engines-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "def cache_gib(kv_heads, tokens=8192, capas=32, d_head=128, bytes_=2):\n    return 2 * capas * kv_heads * tokens * d_head * bytes_ / 2**30\n\nfor nombre, h in ((\"MHA\", 32), (\"GQA\", 8), (\"MQA\", 1)):\n    print(nombre, h, cache_gib(h))"
+      },
+      {
+        "id": "parte-2-deep-learning/144-flash-attention-rope-gqa-llm-engines-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "Q = rng.standard_normal((8, 5, 4))        # 8 query heads, 5 tokens, d_head 4\nK_kv = rng.standard_normal((2, 5, 4))     # solo 2 KV heads\nK_rep = np.repeat(K_kv, 4, axis=0)        # 4 query heads comparten cada una\nprint(Q.shape, K_kv.shape, K_rep.shape)\nprint((Q @ K_rep.swapaxes(1, 2)).shape)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/144-flash-attention-rope-gqa-llm-engines/notebook.ipynb"
   },
   {
@@ -10232,7 +10570,56 @@ export const CLASSES = [
       "Modelo + forward: outputs = model(**inputs). Inspeccionar outputs.logits.",
       "Tokenizer especiales: tokenizer.decode([101, 7592, 102]) → '[CLS] hello [SEP]'."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/145-hugging-face-transformers-uso-practico-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nvocab = [\"[PAD]\", \"[UNK]\", \"[CLS]\", \"[SEP]\", \"el\", \"niño\", \"jug\", \"##ando\", \"##ó\", \"bien\"]\na_id = {pieza: i for i, pieza in enumerate(vocab)}\n\ndef partir(palabra):\n    piezas, inicio = [], 0\n    while inicio < len(palabra):\n        for fin in range(len(palabra), inicio, -1):       # de la más larga a la más corta\n            pieza = (\"##\" if inicio else \"\") + palabra[inicio:fin]\n            if pieza in a_id:\n                piezas.append(pieza)\n                inicio = fin\n                break\n        else:\n            return [\"[UNK]\"]\n    return piezas\n\ndef codificar(texto):\n    piezas = [p for palabra in texto.split() for p in partir(palabra)]\n    return [a_id.get(p) for p in [\"[CLS]\", *piezas, \"[SEP]\"]]\n\nprint(partir(\"jugando\"), partir(\"jugó\"), partir(\"zapato\"))\nprint(codificar(\"el niño jugando bien\"))"
+      },
+      {
+        "id": "parte-2-deep-learning/145-hugging-face-transformers-uso-practico-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "def lote(textos, largo_max=8):\n    filas = [codificar(t) for t in textos]\n    filas = [f if len(f) <= largo_max else f[:largo_max - 1] + [a_id.get(\"[SEP]\")]\n             for f in filas]                               # truncar sin perder [SEP]\n    ancho = max(map(len, filas))\n    ids = np.array([f + [0] * (ancho - len(f)) for f in filas])\n    mascara = np.array([[1] * len(f) + [0] * (ancho - len(f)) for f in filas])\n    return ids, mascara\n\nids, mascara = lote([\"el niño jugando bien\", \"el niño jugó\"])\nprint(ids)\nprint(mascara)"
+      },
+      {
+        "id": "parte-2-deep-learning/145-hugging-face-transformers-uso-practico-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\ntabla = rng.standard_normal((len(vocab), 4))\nh = tabla[ids]                                   # (frases, tokens, 4)\nsin_mascara = h.mean(axis=1)\ncon_mascara = (h * mascara[..., None]).sum(axis=1) / mascara.sum(axis=1, keepdims=True)\nsola = tabla[codificar(\"el niño jugó\")].mean(axis=0)\nprint(np.allclose(con_mascara[1], sola), np.allclose(sin_mascara[1], sola))"
+      },
+      {
+        "id": "parte-2-deep-learning/145-hugging-face-transformers-uso-practico-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "logits = np.array([-1.2, 2.3])\np = np.exp(logits - logits.max())\np /= p.sum()\netiquetas = [\"negativo\", \"positivo\"]\nprint(etiquetas[p.argmax()], p.round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/145-hugging-face-transformers-uso-practico-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 13 líneas",
+        "language": "text",
+        "code": "from transformers import AutoModelForSequenceClassification, AutoTokenizer\nimport torch\n\nnombre = \"distilbert-base-uncased-finetuned-sst-2-english\"\ntokenizer = AutoTokenizer.from_pretrained(nombre)\nmodel = AutoModelForSequenceClassification.from_pretrained(nombre)\nmodel.eval()\n\nentradas = tokenizer([\"I loved it\"], padding=True, truncation=True, return_tensors=\"pt\")\nwith torch.no_grad():\n    logits = model(**entradas).logits\nindice = logits.argmax(-1).item()\nprint(model.config.id2label.get(indice))"
+      },
+      {
+        "id": "parte-2-deep-learning/145-hugging-face-transformers-uso-practico-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "import math\n\npasos = math.ceil(25000 / 16)\nprint(pasos, 2 * pasos)          # IMDB: pasos por época y en 2 épocas"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/145-hugging-face-transformers-uso-practico/notebook.ipynb"
   },
   {
@@ -10271,7 +10658,56 @@ export const CLASSES = [
       "SigLIP: misma tarea, comparar accuracy.",
       "Fine-tune ligero: con dataset chico custom, fine-tunear CLIP con LoRA para un dominio específico."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/146-clip-siglip-multimodal-embeddings-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef normalizar(x):\n    return x / np.linalg.norm(x, axis=-1, keepdims=True)\n\nimg = normalizar(np.array([[1.0, 0.1, 0.0], [0.1, 1.0, 0.2], [0.0, 0.3, 1.0]]))\ntxt = normalizar(np.array([[0.9, 0.2, 0.1], [0.2, 0.8, 0.5], [0.1, 0.1, 1.0]]))\nS = img @ txt.T                       # (imágenes, textos)\nprint(S.round(2))\nprint(S.argmax(axis=1))"
+      },
+      {
+        "id": "parte-2-deep-learning/146-clip-siglip-multimodal-embeddings-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "def log_softmax(z, eje):\n    z = z - z.max(axis=eje, keepdims=True)\n    return z - np.log(np.exp(z).sum(axis=eje, keepdims=True))\n\ndef loss_clip(S, escala):\n    z = escala * S\n    por_imagen = -np.diag(log_softmax(z, 1)).mean()\n    por_texto = -np.diag(log_softmax(z, 0)).mean()\n    return (por_imagen + por_texto) / 2\n\nfor escala in (1, 10, 30):\n    print(escala, round(loss_clip(S, escala), 3))\nprint(round(loss_clip(S[:, [1, 2, 0]], 10), 3))     # textos mal emparejados"
+      },
+      {
+        "id": "parte-2-deep-learning/146-clip-siglip-multimodal-embeddings-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "def loss_siglip(S, t, b):\n    etiquetas = 2 * np.eye(len(S)) - 1           # +1 diagonal, -1 resto\n    z = etiquetas * (t * S + b)\n    return np.logaddexp(0, -z).sum() / len(S)    # -log(sigmoide(z))\n\nprint(round(loss_siglip(S, 10, -5), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/146-clip-siglip-multimodal-embeddings-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "clases = [\"gato\", \"perro\", \"auto\"]\ntextos = normalizar(np.array([[0.9, 0.4, 0.0], [0.5, 0.9, 0.0], [0.0, 0.1, 1.0]]))\nfoto = normalizar(np.array([1.0, 0.55, 0.05]))\n\nsim = textos @ foto\nprob = np.exp(20 * sim)\nprob /= prob.sum()\nfor nombre, s, p in zip(clases, sim, prob):\n    print(nombre, round(s, 3), round(p, 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/146-clip-siglip-multimodal-embeddings-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\ncorpus = normalizar(rng.standard_normal((1000, 64)))\nconsulta = normalizar(corpus[123] + 0.05 * rng.standard_normal(64))   # parecida a la 123\npuntajes = corpus @ consulta\ntop = np.argsort(puntajes)[::-1][:3]\nprint(top, puntajes[top].round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/146-clip-siglip-multimodal-embeddings-code-6",
+        "title": "Bloque 6",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "model = CLIPModel.from_pretrained(\"openai/clip-vit-base-patch32\")\nprocessor = CLIPProcessor.from_pretrained(\"openai/clip-vit-base-patch32\")\nentradas = processor(text=[\"a photo of a cat\", \"a photo of a dog\"],\n                     images=imagen, return_tensors=\"pt\", padding=True)\nprobs = model(**entradas).logits_per_image.softmax(dim=1)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/146-clip-siglip-multimodal-embeddings/notebook.ipynb"
   },
   {
@@ -10289,7 +10725,7 @@ export const CLASSES = [
       "Transcribir audio en cualquier idioma (99+ soportados).",
       "Aplicar task='translate' para traducir directo a inglés.",
       "Obtener timestamps a nivel palabra para subtítulos.",
-      "Usar distil-whisper para inference 4-6× más rápida con calidad similar."
+      "Usar distil-whisper para inference 4-6× más rápida con calidad similar (orientado al inglés)."
     ],
     "topics": [
       "Arquitectura: encoder-decoder Transformer + spectrogram input.",
@@ -10305,13 +10741,54 @@ export const CLASSES = [
       "Librerías: transformers, torch, librosa (procesamiento audio)."
     ],
     "exercises": [
-      "Transcripción básica: cargar pipeline('asr', model='openai/whisper-base'); pasar un audio.",
+      "Transcripción básica: cargar pipeline('automatic-speech-recognition', model='openai/whisper-base'); pasar un audio.",
       "Multilenguaje: audio en español → transcribir; verificar.",
-      "Traducción: pipe(audio, task='translate') → texto en inglés.",
+      "Traducción: pipe(audio, generate_kwargs={'task': 'translate'}) → texto en inglés.",
       "Timestamps: pipe(audio, return_timestamps='word') → palabras con start/end seconds.",
       "Distil-Whisper: comparar tiempo y WER vs full Whisper."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/147-whisper-asr-audio-transcripcion-traduccion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nsr = 16000\nt = np.arange(int(0.5 * sr)) / sr\naudio = np.concatenate([np.sin(2 * np.pi * 440 * t),\n                        np.zeros_like(t),\n                        np.sin(2 * np.pi * 1000 * t)])\n\ndef espectrograma(x, ventana=400, salto=160):\n    inicios = range(0, len(x) - ventana + 1, salto)\n    cuadros = np.stack([x[i:i + ventana] * np.hanning(ventana) for i in inicios])\n    return np.abs(np.fft.rfft(cuadros, axis=1))        # (cuadros, frecuencias)\n\nE = espectrograma(audio)\nfrecuencias = np.fft.rfftfreq(400, 1 / sr)\nprint(len(audio) / sr, \"s\", E.shape)\nfor cuadro in (20, 70, 120):\n    print(cuadro, E[cuadro].max().round(1), frecuencias[E[cuadro].argmax()])\nprint(30 * sr // 160)                                  # cuadros en 30 s"
+      },
+      {
+        "id": "parte-2-deep-learning/147-whisper-asr-audio-transcripcion-traduccion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "def ventanas(duracion, largo=30, solape=5):\n    inicio, salida = 0, []\n    while True:\n        fin = min(inicio + largo, duracion)\n        salida.append((inicio, fin))\n        if fin == duracion:\n            return salida\n        inicio += largo - solape\n\nprint(ventanas(80))"
+      },
+      {
+        "id": "parte-2-deep-learning/147-whisper-asr-audio-transcripcion-traduccion-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "def wer(referencia, salida):\n    r, s = referencia.lower().split(), salida.lower().split()\n    D = np.zeros((len(r) + 1, len(s) + 1), int)\n    D[:, 0], D[0, :] = np.arange(len(r) + 1), np.arange(len(s) + 1)\n    for i in range(1, len(r) + 1):\n        for j in range(1, len(s) + 1):\n            D[i, j] = min(D[i - 1, j] + 1, D[i, j - 1] + 1,\n                          D[i - 1, j - 1] + (r[i - 1] != s[j - 1]))\n    return D[-1, -1] / len(r)\n\nprint(wer(\"no quiero café ahora\", \"quiero un café ahora\"))\nprint(wer(\"sí\", \"sí claro que sí\"))                # puede superar 1"
+      },
+      {
+        "id": "parte-2-deep-learning/147-whisper-asr-audio-transcripcion-traduccion-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "def marca(segundos):\n    ms = round(segundos * 1000)\n    h, ms = divmod(ms, 3_600_000)\n    m, ms = divmod(ms, 60_000)\n    s, ms = divmod(ms, 1000)\n    return f\"{h:02}:{m:02}:{s:02},{ms:03}\"\n\nsegmentos = [(0.0, 2.4, \"Hola a todos.\"), (2.4, 5.15, \"Empecemos la clase.\")]\nfor n, (a, b, texto) in enumerate(segmentos, 1):\n    print(f\"{n}\\n{marca(a)} --> {marca(b)}\\n{texto}\\n\")"
+      },
+      {
+        "id": "parte-2-deep-learning/147-whisper-asr-audio-transcripcion-traduccion-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 3 líneas",
+        "language": "text",
+        "code": "pipe = pipeline(\"automatic-speech-recognition\", model=\"openai/whisper-base\")\nresultado = pipe(\"clase.wav\", chunk_length_s=30, return_timestamps=True,\n                 generate_kwargs={\"language\": \"es\", \"task\": \"transcribe\"})"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/147-whisper-asr-audio-transcripcion-traduccion/notebook.ipynb"
   },
   {
@@ -10352,7 +10829,48 @@ export const CLASSES = [
       "DPO: con un dataset de preferencias mínimo (e.g., 500 pairs), aplicar DPO sobre el modelo SFT.",
       "vLLM serving: levantar vLLM con el modelo + LoRA adapter, medir throughput vs HF pipeline."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/148-llms-aplicados-fine-tuning-prompting-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nejemplos = [(\"Me cobraron dos veces\", \"facturación\"),\n            (\"La app se cierra sola\", \"técnico\")]\n\ndef armar_prompt(mensaje, ejemplos):\n    partes = [\"Clasificá el reclamo como facturación, técnico u otro.\",\n              \"Respondé solo con la etiqueta.\"]\n    for texto, etiqueta in ejemplos:\n        partes.append(f\"Reclamo: {texto}\\nEtiqueta: {etiqueta}\")\n    partes.append(f\"Reclamo: {mensaje}\\nEtiqueta:\")\n    return \"\\n\\n\".join(partes)\n\np = armar_prompt(\"No puedo iniciar sesión\", ejemplos)\nprint(p)\nprint(len(armar_prompt(\"No puedo iniciar sesión\", [])), len(p), \"caracteres\")"
+      },
+      {
+        "id": "parte-2-deep-learning/148-llms-aplicados-fine-tuning-prompting-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nfor n in (20, 500):\n    buenos = int(0.8 * n)\n    aciertos = np.r_[np.ones(buenos), np.zeros(n - buenos)]\n    medias = rng.choice(aciertos, size=(5000, n)).mean(axis=1)\n    print(n, np.percentile(medias, [2.5, 97.5]).round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/148-llms-aplicados-fine-tuning-prompting-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "d, r, alpha = 4096, 16, 32\nprint(d * d, 2 * d * r, f\"{2 * r / d:.2%}\")\n\nx = rng.standard_normal(8)\nW = rng.standard_normal((8, 8))\nA = 0.01 * rng.standard_normal((2, 8))\nB = np.zeros((8, 2))                     # arranca en cero\nprint(np.allclose(W @ x, W @ x + (alpha / 2) * (B @ (A @ x))))"
+      },
+      {
+        "id": "parte-2-deep-learning/148-llms-aplicados-fine-tuning-prompting-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "def dpo(margen, beta=0.1):\n    return np.logaddexp(0, -beta * margen)       # -log(sigmoide(beta * margen))\n\nfor margen in (-10, 0, 10, 30):\n    print(margen, round(float(dpo(margen)), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/148-llms-aplicados-fine-tuning-prompting-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 4 líneas",
+        "language": "text",
+        "code": "config = LoraConfig(r=16, lora_alpha=32, task_type=\"CAUSAL_LM\",\n                    target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\"])\nmodel = get_peft_model(model, config)\nmodel.print_trainable_parameters()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/148-llms-aplicados-fine-tuning-prompting/notebook.ipynb"
   },
   {
@@ -10376,7 +10894,7 @@ export const CLASSES = [
       "LoRA matemáticamente: W' = W + (B·A)·alpha/r.",
       "QLoRA: NF4 quantization + double quant + paged optimizers.",
       "target_modules: ['q_proj', 'k_proj', 'v_proj', 'o_proj'] clásico; o all-linear.",
-      "Save / load: solo el adapter (~10-50 MB) en lugar del full model.",
+      "Save / load: solo el adapter (de decenas a cientos de MB según r y target_modules) en lugar del full model.",
       "Merge + serve vs separated adapter."
     ],
     "materials": [
@@ -10385,13 +10903,46 @@ export const CLASSES = [
       "Librerías: transformers, peft, bitsandbytes, accelerate, trl."
     ],
     "exercises": [
-      "LoRA básico: cargar Mistral 7B Instruct sin quantization; aplicar LoRA r=16. Inspeccionar trainable params (~0.5 %).",
+      "LoRA básico: cargar Mistral 7B Instruct sin quantization; aplicar LoRA r=16. Inspeccionar trainable params (~0.2 % con q/k/v/o; ~0.6 % con todas las capas lineales).",
       "QLoRA: ahora con load_in_4bit=True. Verificar uso VRAM (~6 GB).",
       "Train con TRL: SFTTrainer sobre 500 ejemplos custom. ~30 min en GPU consumer.",
       "Inference con adapter: cargar base + LoRA y predecir.",
       "Merge: model.merge_and_unload() → save como modelo normal."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/149-lora-qlora-fine-tuning-eficiente-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 26 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nd = 20\nW = rng.standard_normal((d, d))                      # pesos base: congelados\ndelta_real = rng.standard_normal((d, 2)) @ rng.standard_normal((2, d)) / 3\nX = rng.standard_normal((500, d))\nY = X @ (W + delta_real).T                           # lo que pide la tarea nueva\n\ndef entrenar_lora(r, alpha, pasos=2000, eta=0.02):\n    A = rng.standard_normal((r, d)) / np.sqrt(d)     # A arranca con valores chicos\n    B = np.zeros((d, r))                             # B en cero: al inicio no cambia nada\n    s = alpha / r\n    for _ in range(pasos):\n        error = X @ (W + s * B @ A).T - Y\n        G = error.T @ X / len(X)                     # gradiente respecto de W efectiva\n        gB, gA = s * G @ A.T, s * B.T @ G            # solo se actualizan B y A\n        B -= eta * gB\n        A -= eta * gA\n    mse = np.mean((X @ (W + s * B @ A).T - Y) ** 2)\n    return mse, A, B\n\nprint(\"sin adapter\", round(float(np.mean((X @ W.T - Y) ** 2)), 4))\nfor r in (1, 2, 4):\n    mse, A, B = entrenar_lora(r, alpha=r)\n    print(\"r =\", r, \"mse =\", round(float(mse), 4), \"entrenables =\", A.size + B.size, \"de\", W.size)"
+      },
+      {
+        "id": "parte-2-deep-learning/149-lora-qlora-fine-tuning-eficiente-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "mse, A, B = entrenar_lora(2, alpha=2)\nW_fusionada = W + (2 / 2) * B @ A\nseparado = X @ W.T + (X @ A.T) @ B.T\nprint(np.allclose(X @ W_fusionada.T, separado))      # misma salida"
+      },
+      {
+        "id": "parte-2-deep-learning/149-lora-qlora-fine-tuning-eficiente-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 18 líneas",
+        "language": "python",
+        "code": "from statistics import NormalDist\n\npesos = rng.standard_normal(64_000).reshape(-1, 64)          # bloques de 64\nescala = np.abs(pesos).max(axis=1, keepdims=True)            # una escala por bloque\n\nuniformes = np.linspace(-1, 1, 16)\ncuantiles = np.array([NormalDist().inv_cdf((i + 0.5) / 16) for i in range(16)])\ncuantiles /= np.abs(cuantiles).max()\n\ndef error_cuantizar(niveles):\n    codigo = np.abs((pesos / escala)[..., None] - niveles).argmin(axis=-1)\n    return np.mean((niveles[codigo] * escala - pesos) ** 2)\n\nprint(\"uniforme\", round(float(error_cuantizar(uniformes)), 5))\nprint(\"por cuantiles\", round(float(error_cuantizar(cuantiles)), 5))\n\nfor bits in (16, 8, 4):\n    print(bits, \"bits:\", 7e9 * bits / 8 / 1e9, \"GB solo en pesos de 7B\")"
+      },
+      {
+        "id": "parte-2-deep-learning/149-lora-qlora-fine-tuning-eficiente-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 12 líneas",
+        "language": "text",
+        "code": "from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training\nfrom transformers import AutoModelForCausalLM, BitsAndBytesConfig\n\nbnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type=\"nf4\",\n                         bnb_4bit_use_double_quant=True,\n                         bnb_4bit_compute_dtype=torch.bfloat16)\nmodel = AutoModelForCausalLM.from_pretrained(nombre, quantization_config=bnb)\nmodel = prepare_model_for_kbit_training(model)\ncfg = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, task_type=\"CAUSAL_LM\",\n                 target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\"])\nmodel = get_peft_model(model, cfg)\nmodel.print_trainable_parameters()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/149-lora-qlora-fine-tuning-eficiente/notebook.ipynb"
   },
   {
@@ -10418,12 +10969,12 @@ export const CLASSES = [
       "PPO: optimizar el LLM contra el RM.",
       "DPO: derivación matemática que elimina el RM.",
       "IPO: variante con identity link, más estable.",
-      "KTO: solo chosen o rejected (no necesita pairs).",
+      "KTO: respuestas sueltas marcadas como buenas o malas (no necesita pairs).",
       "ORPO: alineamiento desde SFT directamente."
     ],
     "materials": [
       "Anthropic HH-RLHF, UltraFeedback, Argilla DPO datasets.",
-      "Modelo base: SFT propio (clase 128a) o Mistral 7B Instruct.",
+      "Modelo base: SFT propio (clase 149) o Mistral 7B Instruct.",
       "Librerías: transformers, trl, peft, bitsandbytes."
     ],
     "exercises": [
@@ -10431,9 +10982,34 @@ export const CLASSES = [
       "DPO con TRL: DPOTrainer(model, ref_model, ...) con LoRA encima. Train 1 época.",
       "Eval pre/post: generar respuestas a 20 prompts antes y después; comparar manualmente.",
       "β sensitivity: probar β ∈ {0.1, 0.3, 1.0}. β alto → menos cambio; β bajo → más agresivo.",
-      "KTO: dataset con solo chosen (no pairs). Aplicar KTOTrainer."
+      "KTO: dataset sin pares, con respuestas marcadas como buenas o malas. Aplicar KTOTrainer."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/150-dpo-rlhf-alineamiento-de-llms-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef sigmoide(z):\n    return 1 / (1 + np.exp(-z))\n\ndef dpo_loss(logp_c, ref_c, logp_r, ref_r, beta):\n    margen = (logp_c - ref_c) - (logp_r - ref_r)     # cuánto subió la elegida frente a la otra\n    return -np.log(sigmoide(beta * margen))\n\nprint(round(float(dpo_loss(-10, -12, -11, -9, 0.1)), 3))\nprint(round(float(dpo_loss(-12, -12, -9, -9, 0.1)), 3))   # política igual a la referencia"
+      },
+      {
+        "id": "parte-2-deep-learning/150-dpo-rlhf-alineamiento-de-llms-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "def softmax(z):\n    e = np.exp(z - z.max())\n    return e / e.sum()\n\nref = np.array([0.2, 0.5, 0.3])          # referencia: prefiere B\nlog_ref = np.log(ref)\n\ndef entrenar_dpo(beta, p_a=0.8, pasos=20000, eta=0.5):\n    z = log_ref.copy()                   # se parte de la referencia\n    for _ in range(pasos):\n        lp = np.log(softmax(z))\n        margen = (lp[0] - log_ref[0]) - (lp[1] - log_ref[1])\n        grad_margen = -beta * (p_a - sigmoide(beta * margen))\n        z -= eta * grad_margen * np.array([1.0, -1.0, 0.0])\n    pi = softmax(z)\n    kl = np.sum(pi * np.log(pi / ref))\n    return pi, kl\n\nfor beta in (0.3, 1.0, 3.0):\n    pi, kl = entrenar_dpo(beta)\n    print(\"beta\", beta, \"pi\", pi.round(3), \"KL\", round(float(kl), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/150-dpo-rlhf-alineamiento-de-llms-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 7 líneas",
+        "language": "text",
+        "code": "from trl import DPOConfig, DPOTrainer\n\nargs = DPOConfig(output_dir=\"dpo\", beta=0.1, num_train_epochs=1)\ntrainer = DPOTrainer(model=model, ref_model=None, args=args,\n                     train_dataset=pares,      # prompt, chosen, rejected\n                     processing_class=tokenizer, peft_config=lora_cfg)\ntrainer.train()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/150-dpo-rlhf-alineamiento-de-llms/notebook.ipynb"
   },
   {
@@ -10455,7 +11031,7 @@ export const CLASSES = [
     ],
     "topics": [
       "KV cache: por qué crece con secuencia.",
-      "PagedAttention (vLLM): page table como OS → no fragmentación.",
+      "PagedAttention (vLLM): page table como OS → casi sin fragmentación.",
       "Continuous batching: nuevos requests entran sin esperar al batch.",
       "Prefill (compute KV) vs decode (1 token/step).",
       "Speculative decoding: predecir N tokens, verificar con modelo grande.",
@@ -10472,7 +11048,40 @@ export const CLASSES = [
       "Structured JSON output: extra_body={'guided_json': {schema}} → forced JSON valid.",
       "TGI: docker run --gpus all ghcr.io/huggingface/text-generation-inference:latest --model-id X."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/151-vllm-tgi-serving-llm-produccion-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\npor_token = 2 * 32 * 8 * 128 * 2          # K y V, capas, cabezas, dimensión, 2 bytes\nprint(por_token / 1024, \"KiB por token\")\nfor usuarios in (1, 16, 64):\n    print(usuarios, \"usuarios x 4096 tokens:\", usuarios * 4096 * por_token / 1024**3, \"GiB\")"
+      },
+      {
+        "id": "parte-2-deep-learning/151-vllm-tgi-serving-llm-produccion-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "largos = np.array([100, 350, 40, 900, 220])       # tokens reales de 5 pedidos\nmaximo, bloque = 2048, 16\n\nreservado = len(largos) * maximo\npaginado = int((np.ceil(largos / bloque) * bloque).sum())\nprint(\"usados\", largos.sum())\nprint(\"reserva máxima\", reservado, \"-> aprovechado\", round(float(largos.sum() / reservado), 3))\nprint(\"por bloques   \", paginado, \"-> aprovechado\", round(float(largos.sum() / paginado), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/151-vllm-tgi-serving-llm-produccion-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "pedidos = [10, 100, 20, 30, 80, 10, 40, 20]\nhuecos = 4\n\nestatico = sum(max(pedidos[i:i + huecos]) for i in range(0, len(pedidos), huecos))\n\ndef continuo(pedidos, huecos):\n    cola, activos, pasos = list(pedidos), [], 0\n    while cola or activos:\n        while cola and len(activos) < huecos:      # rellenar los lugares libres\n            activos.append(cola.pop(0))\n        activos = [n - 1 for n in activos if n > 1]\n        pasos += 1\n    return pasos\n\ntotal = sum(pedidos)\nfor nombre, pasos in ((\"estático\", estatico), (\"continuo\", continuo(pedidos, huecos))):\n    print(nombre, pasos, \"pasos, ocupación\", round(total / (pasos * huecos), 2))"
+      },
+      {
+        "id": "parte-2-deep-learning/151-vllm-tgi-serving-llm-produccion-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 10 líneas",
+        "language": "text",
+        "code": "python -m vllm.entrypoints.openai.api_server --model mistralai/Mistral-7B-Instruct-v0.2\n\n# cliente\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:8000/v1\", api_key=\"EMPTY\")\nstream = client.chat.completions.create(\n    model=\"mistralai/Mistral-7B-Instruct-v0.2\",\n    messages=[{\"role\": \"user\", \"content\": \"Resumí qué es la KV cache.\"}],\n    max_tokens=200, stream=True)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/151-vllm-tgi-serving-llm-produccion/notebook.ipynb"
   },
   {
@@ -10495,7 +11104,7 @@ export const CLASSES = [
     ],
     "topics": [
       "Por qué RAG: LLMs no saben de documentos privados; entrenar fine-tune no escala para conocimiento dinámico.",
-      "Embeddings: vectores de dimensión ~768-1536.",
+      "Embeddings: vectores de cientos a miles de dimensiones (p. ej. 384-3072).",
       "Vector DBs: FAISS (in-memory), Chroma (local), Qdrant/Weaviate (server), pgvector (Postgres extension).",
       "Chunking: dividir docs en piezas de ~200-1000 tokens.",
       "Top-k retrieval + context window.",
@@ -10509,11 +11118,44 @@ export const CLASSES = [
     "exercises": [
       "Embed + index: con sentence-transformers/all-MiniLM-L6-v2, embeber 100 párrafos y guardarlos en Chroma. Query y top-5.",
       "BM25 baseline: con rank_bm25, query y comparar resultados vs dense.",
-      "Hybrid (RRF): combinar ambos. Verificar que hybrid > dense > BM25 sola en queries técnicas.",
+      "Hybrid (RRF): combinar ambos. Comparar hybrid, dense y BM25 en queries técnicas (el híbrido no siempre gana).",
       "Cross-encoder rerank: tomar top-50 del paso 3, rerankar con cross-encoder/ms-marco-MiniLM-L-6-v2. Comparar nDCG.",
       "RAG con LLM: top-5 → contexto + query → Claude o GPT → respuesta con citas."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/152-rag-basico-y-embeddings-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "texto = (\"El cliente puede devolver un producto dentro de 30 días . \"\n         \"Debe presentar la factura . El reembolso tarda 5 días hábiles .\").split()\n\ndef trocear(palabras, tamano, solape):\n    paso = tamano - solape                      # cuánto avanza cada ventana\n    return [\" \".join(palabras[i:i + tamano]) for i in range(0, len(palabras) - solape, paso)]\n\nfor c in trocear(texto, 10, 3):\n    print(\"-\", c)"
+      },
+      {
+        "id": "parte-2-deep-learning/152-rag-basico-y-embeddings-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 31 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndocs = [\"como devolver un producto y pedir reembolso\",\n        \"plazo de reintegro del dinero\",\n        \"el envio tarda tres dias\",\n        \"error E42 al pagar con tarjeta\",\n        \"devolver un envio equivocado\"]\nconsulta = \"devolver dinero E42\"\n\nD = np.array([[0.9, 0.1, 0.0], [0.95, 0.0, 0.1], [0.0, 1.0, 0.0],\n              [0.1, 0.0, 0.9], [0.6, 0.7, 0.0]])     # simulados\nq = np.array([0.9, 0.1, 0.3])                         # simulado\n\ndef bm25(consulta, docs, k1=1.5, b=0.75):\n    toks = [d.split() for d in docs]\n    medio = np.mean([len(t) for t in toks])\n    puntajes = np.zeros(len(docs))\n    for palabra in consulta.split():\n        n = sum(palabra in t for t in toks)\n        idf = np.log(1 + (len(docs) - n + 0.5) / (n + 0.5))      # rara = vale más\n        for i, t in enumerate(toks):\n            f = t.count(palabra)\n            puntajes[i] += idf * f * (k1 + 1) / (f + k1 * (1 - b + b * len(t) / medio))\n    return puntajes\n\nlexico = bm25(consulta, docs)\ndenso = D @ q / (np.linalg.norm(D, axis=1) * np.linalg.norm(q))\norden_lexico = np.argsort(-lexico, kind=\"stable\")\norden_denso = np.argsort(-denso, kind=\"stable\")\nprint(\"BM25 \", orden_lexico.tolist(), lexico.round(2).tolist())\nprint(\"denso\", orden_denso.tolist(), denso.round(2).tolist())"
+      },
+      {
+        "id": "parte-2-deep-learning/152-rag-basico-y-embeddings-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 14 líneas",
+        "language": "python",
+        "code": "def rrf(ordenes, k=60):\n    total = np.zeros(len(docs))\n    for orden in ordenes:\n        for posicion, i in enumerate(orden, start=1):\n            total[i] += 1 / (k + posicion)\n    return total\n\nfusion = rrf([orden_lexico, orden_denso])\norden_final = np.argsort(-fusion, kind=\"stable\")\nprint(\"híbrido\", orden_final.tolist())\n\nrelevantes = {0, 1, 3}                    # juicio humano para esta consulta\nfor nombre, orden in ((\"BM25\", orden_lexico), (\"denso\", orden_denso), (\"híbrido\", orden_final)):\n    print(nombre, \"recall@3 =\", round(len(relevantes & set(orden[:3].tolist())) / 3, 2))"
+      },
+      {
+        "id": "parte-2-deep-learning/152-rag-basico-y-embeddings-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "contexto = \"\\n\".join(f\"[{i}] {docs[i]}\" for i in orden_final[:3])\nprompt = (\"Respondé solo con el contexto y citá el número del fragmento. \"\n          \"Si no alcanza, decí que no sabés.\\n\\n\"\n          f\"{contexto}\\n\\nPregunta: {consulta}\")\nprint(prompt)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/152-rag-basico-y-embeddings/notebook.ipynb"
   },
   {
@@ -10535,7 +11177,7 @@ export const CLASSES = [
     ],
     "topics": [
       "Cliente (LLM app) vs Server (provee tools/resources/prompts).",
-      "Transport: stdio (local) y SSE (network).",
+      "Transport: stdio (local) y Streamable HTTP (network; reemplazó a HTTP+SSE).",
       "Resources: read-only data (archivos, DB rows).",
       "Tools: funciones invocables (search, write).",
       "Prompts: templates reusables.",
@@ -10546,13 +11188,46 @@ export const CLASSES = [
       "Librerías: mcp (Python SDK), fastmcp."
     ],
     "exercises": [
-      "Conectar server existente: instalar mcp-server-filesystem en Claude Desktop. Hacer queries sobre archivos del file system.",
+      "Conectar server existente: configurar @modelcontextprotocol/server-filesystem en Claude Desktop. Hacer queries sobre archivos del file system.",
       "Server propio: con fastmcp, exponer un tool search_docs(query) sobre un corpus local.",
       "Resource: exponer archivos .md como resources lectura.",
       "Prompt template: definir summarize(file_uri) como prompt reusable.",
       "Multi-server: conectar 2-3 servers simultáneos a Claude Desktop; usar conjuntamente."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/153-mcp-model-context-protocol-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 4 líneas",
+        "language": "text",
+        "code": "-> {\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\",\n    \"params\": {\"name\": \"buscar\", \"arguments\": {\"consulta\": \"reembolso\"}}}\n<- {\"jsonrpc\": \"2.0\", \"id\": 7,\n    \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"politica.md\"}], \"isError\": false}}"
+      },
+      {
+        "id": "parte-2-deep-learning/153-mcp-model-context-protocol-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 38 líneas",
+        "language": "python",
+        "code": "import json\n\nDOCS = {\"docs://politica.md\": \"El reembolso tarda 5 días hábiles.\",\n        \"docs://envios.md\": \"El envío demora 3 días.\"}\n\ndef buscar(consulta):\n    return [uri for uri, texto in DOCS.items() if consulta.lower() in texto.lower()]\n\nHERRAMIENTAS = {\"buscar\": {\n    \"funcion\": buscar,\n    \"description\": \"Devuelve las URI de los documentos que contienen el texto.\",\n    \"inputSchema\": {\"type\": \"object\", \"properties\": {\"consulta\": {\"type\": \"string\"}},\n                    \"required\": [\"consulta\"]}}}\n\ndef atender(pedido):\n    metodo, params = pedido.get(\"method\"), pedido.get(\"params\", {})\n    base = {\"jsonrpc\": \"2.0\", \"id\": pedido.get(\"id\")}\n    if metodo == \"tools/list\":\n        lista = [{\"name\": n, \"description\": h.get(\"description\"),\n                  \"inputSchema\": h.get(\"inputSchema\")} for n, h in HERRAMIENTAS.items()]\n        return {**base, \"result\": {\"tools\": lista}}\n    if metodo == \"resources/read\":\n        uri = params.get(\"uri\")\n        if uri not in DOCS:                       # solo lo publicado: no se abren rutas libres\n            return {**base, \"error\": {\"code\": -32002, \"message\": \"recurso no encontrado\"}}\n        return {**base, \"result\": {\"contents\": [{\"uri\": uri, \"text\": DOCS.get(uri)}]}}\n    if metodo == \"tools/call\":\n        herramienta = HERRAMIENTAS.get(params.get(\"name\"))\n        if herramienta is None:\n            return {**base, \"error\": {\"code\": -32602, \"message\": \"herramienta desconocida\"}}\n        consulta = params.get(\"arguments\", {}).get(\"consulta\")\n        if not isinstance(consulta, str) or not consulta.strip():     # validar SIEMPRE\n            texto, falla = \"'consulta' debe ser un texto no vacío\", True\n        else:\n            funcion = herramienta.get(\"funcion\")\n            texto, falla = json.dumps(funcion(consulta)), False\n        return {**base, \"result\": {\"content\": [{\"type\": \"text\", \"text\": texto}], \"isError\": falla}}\n    return {**base, \"error\": {\"code\": -32601, \"message\": \"método no soportado\"}}"
+      },
+      {
+        "id": "parte-2-deep-learning/153-mcp-model-context-protocol-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "def pedir(i, metodo, **params):\n    respuesta = atender({\"jsonrpc\": \"2.0\", \"id\": i, \"method\": metodo, \"params\": params})\n    cuerpo = respuesta.get(\"result\", respuesta.get(\"error\"))\n    print(metodo, \"->\", json.dumps(cuerpo, ensure_ascii=False))\n\npedir(1, \"tools/list\")\npedir(2, \"tools/call\", name=\"buscar\", arguments={\"consulta\": \"reembolso\"})\npedir(3, \"tools/call\", name=\"buscar\", arguments={})\npedir(4, \"tools/call\", name=\"borrar_todo\", arguments={})\npedir(5, \"resources/read\", uri=\"docs://politica.md\")\npedir(6, \"resources/read\", uri=\"file:///etc/passwd\")"
+      },
+      {
+        "id": "parte-2-deep-learning/153-mcp-model-context-protocol-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 15 líneas",
+        "language": "text",
+        "code": "from mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"docs\")\n\n@mcp.tool()\ndef buscar(consulta: str) -> list[str]:\n    \"\"\"Devuelve los documentos que contienen el texto.\"\"\"\n    ...\n\n@mcp.resource(\"docs://{nombre}\")\ndef leer(nombre: str) -> str:\n    ...\n\nif __name__ == \"__main__\":\n    mcp.run()          # stdio por defecto"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/153-mcp-model-context-protocol/notebook.ipynb"
   },
   {
@@ -10592,7 +11267,40 @@ export const CLASSES = [
       "Multi-agent (CrewAI): 3 agents (researcher, writer, editor) para producir un blog post.",
       "Evaluator-optimizer: agent que escribe + agent que critica + loop hasta approved=True."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/154-agentes-tool-use-react-multi-agent-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 47 líneas",
+        "language": "python",
+        "code": "import json\n\nPRECIOS = {\"teclado\": 40, \"monitor\": 150}\n\ndef precio(producto):\n    return PRECIOS[producto]\n\ndef total(unitario, cantidad, descuento):\n    return round(unitario * cantidad * (1 - descuento / 100), 2)\n\nHERRAMIENTAS = {\"precio\": precio, \"total\": total}      # lista cerrada de lo permitido\n\ndef modelo_simulado(historial):\n    vistos = [m for m in historial if m.get(\"rol\") == \"observacion\"]\n    if not vistos:\n        return {\"herramienta\": \"precio\", \"argumentos\": {\"producto\": \"teclado\"}}\n    if len(vistos) == 1:\n        unitario = json.loads(vistos[0].get(\"texto\"))\n        return {\"herramienta\": \"total\",\n                \"argumentos\": {\"unitario\": unitario, \"cantidad\": 3, \"descuento\": 10}}\n    return {\"final\": f\"El total es {vistos[-1].get('texto')}\"}\n\ndef agente(modelo, pregunta, max_iteraciones=5):\n    historial = [{\"rol\": \"usuario\", \"texto\": pregunta}]\n    hechas = set()\n    for vuelta in range(1, max_iteraciones + 1):\n        decision = modelo(historial)\n        if \"final\" in decision:\n            return decision.get(\"final\"), vuelta\n        nombre, args = decision.get(\"herramienta\"), decision.get(\"argumentos\")\n        firma = (nombre, json.dumps(args, sort_keys=True))\n        funcion = HERRAMIENTAS.get(nombre)\n        if firma in hechas:\n            salida = \"error: esa llamada ya se hizo; probá otra cosa\"\n        elif funcion is None:\n            salida = \"error: herramienta no disponible\"\n        else:\n            try:\n                salida = json.dumps(funcion(**args))\n            except Exception as exc:                # el error vuelve como observación\n                salida = f\"error: {type(exc).__name__}\"\n        hechas.add(firma)\n        print(vuelta, nombre, args, \"->\", salida)\n        historial.append({\"rol\": \"observacion\", \"texto\": salida})\n    return \"sin respuesta: se alcanzó el tope\", max_iteraciones\n\nprint(agente(modelo_simulado, \"3 teclados con 10 % de descuento\"))"
+      },
+      {
+        "id": "parte-2-deep-learning/154-agentes-tool-use-react-multi-agent-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "def modelo_terco(historial):\n    return {\"herramienta\": \"precio\", \"argumentos\": {\"producto\": \"silla\"}}\n\nprint(agente(modelo_terco, \"precio de una silla\", max_iteraciones=3))"
+      },
+      {
+        "id": "parte-2-deep-learning/154-agentes-tool-use-react-multi-agent-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "respuesta = llm(mensajes, tools=esquemas)\nmientras respuesta pida herramientas y queden vueltas:\n    para cada pedido: validar, autorizar, ejecutar\n    agregar a mensajes el pedido y su resultado (con su identificador)\n    respuesta = llm(mensajes, tools=esquemas)"
+      },
+      {
+        "id": "parte-2-deep-learning/154-agentes-tool-use-react-multi-agent-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nfor vueltas in (1, 5, 10, 20):\n    entrada = int(np.sum(500 + 300 * np.arange(vueltas)))\n    exito = 0.95 ** vueltas\n    print(vueltas, \"vueltas:\", entrada, \"tokens de entrada, éxito\", round(float(exito), 3))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/154-agentes-tool-use-react-multi-agent/notebook.ipynb"
   },
   {
@@ -10633,7 +11341,48 @@ export const CLASSES = [
       "LLM-as-judge propio: 20 pairs (model_A vs model_B); judge devuelve A/B/tie + reasoning.",
       "Custom eval: 50 prompts específicos a tu use case + criterios de aceptación."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/155-llm-evaluation-mmlu-mtbench-llm-as-judge-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nn_preguntas = [100, 1000, 14042]        # 14042 = tamaño del test de MMLU\np = 0.80                                # accuracy observada\nfor n in n_preguntas:\n    margen = 1.96 * np.sqrt(p * (1 - p) / n)    # intervalo del 95 %\n    print(n, round(100 * margen, 2))"
+      },
+      {
+        "id": "parte-2-deep-learning/155-llm-evaluation-mmlu-mtbench-llm-as-judge-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\ncalidad = rng.normal(0, 1, 2000)        # > 0: la respuesta A es realmente mejor\nruido = rng.normal(0, 1, (2, 2000))     # el juez no es determinista\nsesgo = 0.6                             # ventaja que regala a la primera posición\n\ngana_a_primero = calidad + sesgo + ruido[0] > 0    # A se muestra primero\ngana_a_segundo = calidad - sesgo + ruido[1] > 0    # A se muestra segundo\n\nprint(\"A gana mostrada primero:\", gana_a_primero.mean().round(3))\nprint(\"A gana mostrada segunda:\", gana_a_segundo.mean().round(3))\n\nacuerdo = gana_a_primero == gana_a_segundo\nprint(\"veredictos que se mantienen al invertir:\", acuerdo.mean().round(3))\nprint(\"A / B / empate:\", (acuerdo & gana_a_primero).mean().round(3),\n      (acuerdo & ~gana_a_primero).mean().round(3), (~acuerdo).mean().round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/155-llm-evaluation-mmlu-mtbench-llm-as-judge-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 7 líneas",
+        "language": "text",
+        "code": "PROMPT DEL JUEZ\nPregunta: {pregunta}\nRespuesta 1: {r1}\nRespuesta 2: {r2}\nCriterios: corrección, completitud y apego a la instrucción.\nLa longitud por sí sola no suma ni resta.\nDevolvé JSON: {\"razon\": \"...\", \"ganador\": \"1\" | \"2\" | \"empate\"}"
+      },
+      {
+        "id": "parte-2-deep-learning/155-llm-evaluation-mmlu-mtbench-llm-as-judge-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "def actualizar_elo(r_a, r_b, resultado_a, k=32):\n    esperado_a = 1 / (1 + 10 ** ((r_b - r_a) / 400))\n    cambio = k * (resultado_a - esperado_a)     # sorpresa = resultado - esperado\n    return round(float(esperado_a), 3), round(r_a + cambio, 1), round(r_b - cambio, 1)\n\nprint(actualizar_elo(1500, 1400, 1))    # gana el favorito\nprint(actualizar_elo(1500, 1400, 0))    # gana el que tenía menos puntos"
+      },
+      {
+        "id": "parte-2-deep-learning/155-llm-evaluation-mmlu-mtbench-llm-as-judge-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 2 líneas",
+        "language": "text",
+        "code": "lm_eval --model hf --model_args pretrained=mistralai/Mistral-7B-v0.1 \\\n        --tasks mmlu --num_fewshot 5 --batch_size auto"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/155-llm-evaluation-mmlu-mtbench-llm-as-judge/notebook.ipynb"
   },
   {
@@ -10651,7 +11400,7 @@ export const CLASSES = [
       "Diferenciar latent_dim < input_dim (compresión real) de latent_dim >> input_dim con regularización (sparse).",
       "Implementar Denoising AE: input x + noise, target x.",
       "Aplicar AE como anomaly detector: alta reconstruction error → anomalía.",
-      "Reconocer que autoencoders no son buenos generadores (latent space irregular) → motivó VAE (clase 131)."
+      "Reconocer que autoencoders no son buenos generadores (latent space irregular) → motivó VAE (clase 157)."
     ],
     "topics": [
       "Encoder + Decoder simétricos.",
@@ -10669,11 +11418,44 @@ export const CLASSES = [
     "exercises": [
       "AE simple: Encoder: 784 → 64; Decoder: 64 → 784. Entrenar en MNIST. Visualizar reconstrucciones.",
       "Latent space 2D: latent_dim=2. Plot scatter de las representaciones de 1000 imágenes coloreadas por clase.",
-      "Denoising: noise = 0.5 * rng.normal(x.shape), target = x. Mostrar que reconstruye limpio aunque input está ruidoso.",
+      "Denoising: noise = 0.5 * rng.normal(size=x.shape), target = x. Mostrar que reconstruye limpio aunque input está ruidoso.",
       "Sparse: agregar keras.regularizers.l1(1e-3) sobre la capa latente. Inspeccionar activaciones.",
       "Anomaly detection: entrenar AE solo sobre clase \"normal\"; calcular reconstruction error en clase \"anomalía\"; usar como score."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/156-autoencoders-undercomplete-stacked-denoising-sparse-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 23 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(42)\nt = rng.uniform(-1, 1, 500)             # el único factor \"real\"\nX = np.c_[t, 2 * t, -t] + rng.normal(0, 0.1, (500, 3))\nX -= X.mean(axis=0)\n\nW_enc = rng.normal(0, 0.1, (3, 1))      # 3 -> 1\nW_dec = rng.normal(0, 0.1, (1, 3))      # 1 -> 3\nfor paso in range(2001):\n    Z = X @ W_enc                       # código\n    R = Z @ W_dec                       # reconstrucción\n    error = R - X                       # el objetivo es la propia entrada\n    if paso in (0, 100, 2000):\n        print(paso, np.mean(error ** 2).round(4))\n    g_dec = Z.T @ error * 2 / X.size\n    g_enc = X.T @ (error @ W_dec.T) * 2 / X.size\n    W_dec -= 0.1 * g_dec\n    W_enc -= 0.1 * g_enc\n\nU, S, Vt = np.linalg.svd(X, full_matrices=False)\npca = (X @ Vt[:1].T) @ Vt[:1]\nprint(\"PCA con 1 componente:\", np.mean((pca - X) ** 2).round(4))"
+      },
+      {
+        "id": "parte-2-deep-learning/156-autoencoders-undercomplete-stacked-denoising-sparse-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "def reconstruir(M):\n    return (M @ W_enc) @ W_dec\n\ndef error_por_fila(M):\n    return np.mean((reconstruir(M) - M) ** 2, axis=1)\n\nnormales = X[:5]\nraros = np.array([[1.0, -2.0, 1.0], [0.8, 0.0, 0.8]])   # rompen la relación\nprint(\"normales:\", error_por_fila(normales).round(3))\nprint(\"raros:   \", error_por_fila(raros).round(3))\numbral = np.quantile(error_por_fila(X), 0.99)\nprint(\"umbral (percentil 99):\", umbral.round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/156-autoencoders-undercomplete-stacked-denoising-sparse-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "limpio = np.c_[t, 2 * t, -t]\nlimpio -= limpio.mean(axis=0)\nsucio = limpio + rng.normal(0, 0.5, limpio.shape)   # corrupción de la entrada\n\n# denoising lineal: entrada sucia, objetivo limpio (solución por mínimos cuadrados)\nW_den = np.linalg.lstsq(sucio, limpio, rcond=None)[0]\nprint(\"MSE sin tocar:\", np.mean((sucio - limpio) ** 2).round(3))\nprint(\"MSE denoising:\", np.mean((sucio @ W_den - limpio) ** 2).round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/156-autoencoders-undercomplete-stacked-denoising-sparse-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 8 líneas",
+        "language": "text",
+        "code": "inputs = keras.Input(shape=(784,))\nh = keras.layers.Dense(256, activation=\"relu\")(inputs)\nz = keras.layers.Dense(64, activation=\"relu\")(h)\nh = keras.layers.Dense(256, activation=\"relu\")(z)\noutputs = keras.layers.Dense(784, activation=\"sigmoid\")(h)\nae = keras.Model(inputs, outputs)\nae.compile(optimizer=\"adam\", loss=\"mse\")\nae.fit(x_ruidoso, x_limpio, validation_split=0.1, epochs=20)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/156-autoencoders-undercomplete-stacked-denoising-sparse/notebook.ipynb"
   },
   {
@@ -10691,7 +11473,7 @@ export const CLASSES = [
       "Loss = reconstruction_loss + β · KL(N(μ,σ²) || N(0,I)).",
       "Generar samples nuevos: muestrear z ~ N(0,I), pasar por el decoder.",
       "Interpolar en el latent space y verificar transiciones suaves.",
-      "Reconocer que VAE produce outputs borrosos (consecuencia del MSE/BCE) — motivó GANs (132)."
+      "Reconocer que VAE produce outputs borrosos (consecuencia del MSE/BCE) — motivó GANs (158)."
     ],
     "topics": [
       "ELBO (Evidence Lower BOund): log p(x) ≥ E[log p(x|z)] - KL(q(z|x) || p(z)).",
@@ -10708,9 +11490,50 @@ export const CLASSES = [
       "Sampling: muestrear z ~ N(0,I) de tamaño (100, latent_dim). Pasar por decoder. Visualizar las 100 imágenes generadas.",
       "Interpolación: dos imágenes A y B → z_A, z_B. Generar 10 imágenes en interpolación lineal entre z_A y z_B. Visualizar.",
       "β-VAE: probar β=1, β=5, β=10. Comparar disentanglement vs blurriness.",
-      "Posterior collapse: con LR alto, el encoder colapsa a μ=0, σ=1. Diagnosticar mirando z_mean.std() cerca de 0."
+      "Posterior collapse: con β alto, el encoder colapsa a μ=0, σ=1. Diagnosticar mirando z_mean.std() cerca de 0."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/157-variational-autoencoders-vae-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nmu = np.array([1.0, 0.0])\nlog_var = np.array([0.0, -2.0])\n\nkl = -0.5 * (1 + log_var - mu ** 2 - np.exp(log_var))   # una por dimensión\nprint(\"KL por dimensión:\", kl.round(3), \"total:\", kl.sum().round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/157-variational-autoencoders-vae-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nsigma = np.exp(0.5 * log_var)           # log σ² -> σ\neps = rng.standard_normal((100_000, 2)) # el azar queda fuera de la red\nz = mu + sigma * eps                    # reparametrización\n\nprint(\"sigma:\", sigma.round(3))\nprint(\"media de z:\", z.mean(axis=0).round(2))\nprint(\"desvío de z:\", z.std(axis=0).round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/157-variational-autoencoders-vae-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "# gradiente de E[z²] respecto de mu y sigma, a través de la muestra\nm, s = 1.0, 0.5\ne = rng.standard_normal(100_000)\nmuestra = m + s * e\nprint(\"d/dmu:\", np.mean(2 * muestra).round(2), \"teórico:\", 2 * m)\nprint(\"d/dsigma:\", np.mean(2 * muestra * e).round(2), \"teórico:\", 2 * s)"
+      },
+      {
+        "id": "parte-2-deep-learning/157-variational-autoencoders-vae-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "# datos x ~ N(0, 4) y modelo lineal: fórmula del óptimo para cada beta\nx = rng.normal(0, 2, 5000)\nvar_ruido = 1.0\nfor beta in (0.5, 1, 4, 8):\n    var_x = np.mean(x ** 2)\n    # óptimo analítico de este caso: cuánta señal conserva el código\n    senal = max(0.0, 1 - beta * var_ruido / var_x)\n    kl_medio = -0.5 * np.log(1 - senal) if senal < 1 else np.inf\n    rec = var_x * (1 - senal)\n    print(f\"beta={beta}: reconstrucción={rec:.2f}  KL={kl_medio + 0.0:.2f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/157-variational-autoencoders-vae-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 8 líneas",
+        "language": "text",
+        "code": "z_mean, z_log_var = encoder(x)\neps = tf.random.normal(tf.shape(z_mean))\nz = z_mean + tf.exp(0.5 * z_log_var) * eps\nx_hat = decoder(z)\nrec = tf.reduce_mean(tf.reduce_sum(tf.square(x - x_hat), axis=-1))\nkl = -0.5 * tf.reduce_mean(tf.reduce_sum(\n    1 + z_log_var - tf.square(z_mean) - tf.exp(z_log_var), axis=-1))\nloss = rec + beta * kl"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/157-variational-autoencoders-vae/notebook.ipynb"
   },
   {
@@ -10728,7 +11551,7 @@ export const CLASSES = [
       "Escribir custom training loop alternando G y D updates.",
       "Diagnosticar 3 problemas clásicos: mode collapse (G produce 1 sola cosa), vanishing G gradient (D demasiado bueno), training inestable.",
       "Aplicar label smoothing (real labels = 0.9 en lugar de 1.0), noise en D inputs, y WGAN-GP (Wasserstein) para mejor estabilidad.",
-      "Reconocer que GANs perdieron terreno frente a Diffusion (clase 133) en 2022+, pero StyleGAN sigue siendo competitivo para caras."
+      "Reconocer que GANs perdieron terreno frente a Diffusion (clase 159) en 2022+, pero StyleGAN sigue siendo competitivo para caras."
     ],
     "topics": [
       "Loss original (min-max): min_G max_D E[log D(x)] + E[log(1 - D(G(z)))].",
@@ -10749,9 +11572,50 @@ export const CLASSES = [
       "Diagnóstico: graficar D_loss y G_loss por step. Si D_loss → 0, G está perdiendo.",
       "Mode collapse: tras N épocas, generar 64 samples. Si todos son la misma cosa → collapse.",
       "WGAN-GP: implementar gradient penalty en la D loss. Comparar estabilidad vs DCGAN.",
-      "FID: implementar (o usar tensorflow_gan.eval.fid) y reportar FID del modelo."
+      "FID: implementar (o usar el módulo eval de tensorflow_gan) y reportar FID del modelo."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/158-gans-dcgan-progressive-gan-stylegan-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef sigmoide(a):\n    return 1 / (1 + np.exp(-a))\n\nd_real, d_falso = 0.9, 0.2              # probabilidad de \"real\" que asigna D\nloss_d = -(np.log(d_real) + np.log(1 - d_falso))\nprint(\"loss D:\", loss_d.round(3))\nprint(\"loss G (no saturante):\", (-np.log(d_falso)).round(3))\nprint(\"D adivinando 0.5:\", (-2 * np.log(0.5)).round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/158-gans-dcgan-progressive-gan-stylegan-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 5 líneas",
+        "language": "python",
+        "code": "# gradiente respecto del logit del falso, cuando D lo rechaza con seguridad\nfor p in (0.5, 0.1, 0.001):\n    saturante = -p              # d/da de log(1 - sigmoide(a))\n    no_saturante = -(1 - p)     # d/da de -log(sigmoide(a))\n    print(p, abs(saturante), round(abs(no_saturante), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/158-gans-dcgan-progressive-gan-stylegan-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 17 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nmu_g = 0.0                   # G(z) = mu_g + z ; los reales son N(4, 1)\na, b = 0.0, 0.0              # D(x) = sigmoide(a·x + b)\n\nfor paso in range(1, 3001):\n    real = rng.normal(4, 1, 64)\n    falso = mu_g + rng.standard_normal(64)\n    # paso de D: subir D(real) y bajar D(falso)\n    p_r, p_f = sigmoide(a * real + b), sigmoide(a * falso + b)\n    a -= 0.05 * (np.mean((p_r - 1) * real) + np.mean(p_f * falso))\n    b -= 0.05 * (np.mean(p_r - 1) + np.mean(p_f))\n    # paso de G: loss no saturante, con D fijo\n    falso = mu_g + rng.standard_normal(64)\n    p_f = sigmoide(a * falso + b)\n    mu_g -= 0.05 * np.mean((p_f - 1) * a)\n    if paso in (1, 100, 300, 1000, 3000):\n        print(paso, round(float(mu_g), 2), round(float(a), 2))"
+      },
+      {
+        "id": "parte-2-deep-learning/158-gans-dcgan-progressive-gan-stylegan-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "def cobertura(muestras, centros=(-4, 0, 4), radio=1.0):\n    return [round(float(np.mean(np.abs(muestras - c) < radio)), 2) for c in centros]\n\nreales = rng.choice([-4, 0, 4], 3000) + rng.normal(0, 0.3, 3000)\ncolapsado = rng.normal(4, 0.3, 3000)    # solo aprendió un modo\nprint(\"reales:   \", cobertura(reales))\nprint(\"colapsado:\", cobertura(colapsado))"
+      },
+      {
+        "id": "parte-2-deep-learning/158-gans-dcgan-progressive-gan-stylegan-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 12 líneas",
+        "language": "text",
+        "code": "with tf.GradientTape() as tape_d:\n    falso = G(z, training=True)\n    d_real, d_falso = D(real, training=True), D(falso, training=True)\n    loss_d = bce(tf.ones_like(d_real), d_real) + bce(tf.zeros_like(d_falso), d_falso)\ngrads_d = tape_d.gradient(loss_d, D.trainable_variables)\nopt_d.apply_gradients(zip(grads_d, D.trainable_variables))\n\nwith tf.GradientTape() as tape_g:\n    d_falso = D(G(z, training=True), training=True)\n    loss_g = bce(tf.ones_like(d_falso), d_falso)\ngrads_g = tape_g.gradient(loss_g, G.trainable_variables)\nopt_g.apply_gradients(zip(grads_g, G.trainable_variables))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/158-gans-dcgan-progressive-gan-stylegan/notebook.ipynb"
   },
   {
@@ -10767,7 +11631,7 @@ export const CLASSES = [
     "outcomes": [
       "Implementar un DDPM sencillo: forward q(x_t | x_0), U-Net que predice el ruido ε_θ(x_t, t).",
       "Aplicar el sampling DDPM: 1000 steps de denoising desde x_T ~ N(0,I).",
-      "Reconocer latent diffusion: aplicar difusión en el espacio comprimido de un VAE (1/64 del tamaño) → 8× más rápido.",
+      "Reconocer latent diffusion: aplicar difusión en el espacio comprimido de un VAE (por ejemplo, 8 veces más chico en cada lado) → mucho menos costo por paso.",
       "Usar Stable Diffusion XL con diffusers library: prompt → imagen en 3 líneas.",
       "Aplicar ControlNet para condicionar generación en pose, edge, depth, segmentation.",
       "Acelerar inference con LCM o Turbo (1-4 steps en lugar de 50)."
@@ -10792,7 +11656,48 @@ export const CLASSES = [
       "ControlNet Canny: tomar una foto, extraer bordes con OpenCV, generar variantes condicionadas con SDXL+ControlNet.",
       "LCM: comparar SDXL base (30 steps) vs SDXL + LCM-LoRA (4 steps). Tiempo y calidad."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/159-modelos-de-difusion-ddpm-score-based-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nT = 1000\nbeta = np.linspace(1e-4, 0.02, T)       # schedule lineal de DDPM\nalfa_barra = np.cumprod(1 - beta)       # señal que sobrevive hasta t\nfor t in (1, 100, 500, 1000):\n    a = alfa_barra[t - 1]\n    print(t, \"señal\", np.sqrt(a).round(3), \"ruido\", np.sqrt(1 - a).round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/159-modelos-de-difusion-ddpm-score-based-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "x0, eps, a = 2.0, -0.5, 0.64\nxt = np.sqrt(a) * x0 + np.sqrt(1 - a) * eps     # saltar directo al paso t\nx0_estimado = (xt - np.sqrt(1 - a) * eps) / np.sqrt(a)\nprint(round(float(xt), 3), round(float(x0_estimado), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/159-modelos-de-difusion-ddpm-score-based-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nmedia, desvio = 3.0, 0.5                # datos reales: N(3, 0.5²)\n\ndef eps_optimo(xt, t):\n    \"\"\"Predictor exacto de ruido para datos gaussianos (lo que la red aproxima).\"\"\"\n    a = alfa_barra[t]\n    var_t = a * desvio ** 2 + 1 - a\n    return np.sqrt(1 - a) * (xt - np.sqrt(a) * media) / var_t\n\nx = rng.standard_normal(20_000)         # empezar en ruido puro\nfor t in range(T - 1, -1, -1):\n    eps_hat = eps_optimo(x, t)\n    x = (x - beta[t] / np.sqrt(1 - alfa_barra[t]) * eps_hat) / np.sqrt(1 - beta[t])\n    if t > 0:\n        x += np.sqrt(beta[t]) * rng.standard_normal(x.size)\nprint(\"DDPM 1000 pasos:\", x.mean().round(2), x.std().round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/159-modelos-de-difusion-ddpm-score-based-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "def ddim(pasos):\n    x = rng.standard_normal(20_000)\n    ts = np.linspace(T - 1, 0, pasos).round().astype(int)\n    for i, t in enumerate(ts):\n        a = alfa_barra[t]\n        a_prev = alfa_barra[ts[i + 1]] if i + 1 < len(ts) else 1.0\n        e = eps_optimo(x, t)\n        x0 = (x - np.sqrt(1 - a) * e) / np.sqrt(a)\n        x = np.sqrt(a_prev) * x0 + np.sqrt(1 - a_prev) * e   # sin ruido nuevo\n    return float(x.mean().round(2)), float(x.std().round(2))\n\nfor pasos in (5, 20, 50, 200):\n    print(pasos, ddim(pasos))"
+      },
+      {
+        "id": "parte-2-deep-learning/159-modelos-de-difusion-ddpm-score-based-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "from diffusers import AutoPipelineForText2Image\npipe = AutoPipelineForText2Image.from_pretrained(\n    \"stabilityai/stable-diffusion-xl-base-1.0\", torch_dtype=torch.float16\n).to(\"cuda\")\nimage = pipe(\"a photo of a lighthouse\", num_inference_steps=30).images[0]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/159-modelos-de-difusion-ddpm-score-based/notebook.ipynb"
   },
   {
@@ -10804,7 +11709,7 @@ export const CLASSES = [
     "description": "Dominar Stable Diffusion XL (Stability AI 2023) en producción: pipeline completo (text encoder dual, U-Net, VAE), schedulers modernos (DPM-Solver++, Euler ancestral, UniPC), CFG (Classifier-Free Guidance), prompt weight…",
     "level": "Avanzado",
     "duration": "90 min",
-    "theory": "Dominar Stable Diffusion XL (Stability AI 2023) en producción: pipeline completo (text encoder dual, U-Net, VAE), schedulers modernos (DPM-Solver++, Euler ancestral, UniPC), CFG (Classifier-Free Guidance), prompt weighting. Combinar con ControlNet para condicionamiento espacial (Canny, depth, pose, segmentation, lineart). Conocer Flux (Black Forest Labs 2024) como sucesor open-source.",
+    "theory": "Dominar Stable Diffusion XL (Stability AI 2023) en producción: pipeline completo (text encoder dual, U-Net, VAE), schedulers modernos (DPM-Solver++, Euler ancestral, UniPC), CFG (Classifier-Free Guidance), prompt weighting. Combinar con ControlNet para condicionamiento espacial (Canny, depth, pose, segmentation, lineart). Conocer Flux (Black Forest Labs 2024) como alternativa posterior de pesos abiertos.",
     "outcomes": [
       "Cargar SDXL: StableDiffusionXLPipeline.from_pretrained('stabilityai/stable-diffusion-xl-base-1.0').",
       "Aplicar refiner opcional para detalle final.",
@@ -10832,7 +11737,48 @@ export const CLASSES = [
       "ControlNet Canny: extraer Canny de una foto, generar variante manteniendo estructura.",
       "LoRA estilo: cargar un LoRA de estilo (CivitAI), aplicar. Variar cross_attention_kwargs={'scale': 0.8}."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/160-stable-diffusion-xl-controlnet-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\npixeles = 1024 * 1024 * 3\nlatente = (1024 // 8) * (1024 // 8) * 4\nprint(pixeles, latente, pixeles / latente)\n\ntokens, clip_l, clip_g = 77, 768, 1280\ncontexto = np.concatenate([np.zeros((tokens, clip_l)), np.zeros((tokens, clip_g))], axis=1)\nprint(contexto.shape)"
+      },
+      {
+        "id": "parte-2-deep-learning/160-stable-diffusion-xl-controlnet-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "sin_texto = np.array([0.20, -0.10])     # predicción de ruido sin prompt\ncon_texto = np.array([0.50, 0.10])      # predicción con prompt\n\ndef cfg(escala, base=sin_texto, cond=con_texto):\n    return base + escala * (cond - base)\n\nfor escala in (0, 1, 7.5, 15):\n    r = cfg(escala)\n    print(escala, r.round(2), \"norma\", np.linalg.norm(r).round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/160-stable-diffusion-xl-controlnet-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "rng = np.random.default_rng(0)\nh = rng.normal(size=(4, 8))             # activaciones del U-Net congelado\ncontrol = rng.normal(size=(4, 8))       # salida de la rama de control\nW_cero = np.zeros((8, 8))               # \"zero convolution\" al iniciar\n\ndef con_control(escala):\n    return h + escala * (control @ W_cero)\n\nprint(\"al iniciar, ¿igual al modelo base?\", np.array_equal(con_control(1.0), h))\nW_cero = 0.1 * np.eye(8)                # después de entrenar ya no es cero\nfor escala in (0.0, 0.5, 1.0):\n    print(escala, np.abs(con_control(escala) - h).mean().round(4))"
+      },
+      {
+        "id": "parte-2-deep-learning/160-stable-diffusion-xl-controlnet-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 2 líneas",
+        "language": "python",
+        "code": "d, r = 1280, 8                          # capa d×d, LoRA de rango r\nprint(\"completa:\", d * d, \"LoRA:\", 2 * d * r, \"razón:\", d * d / (2 * d * r))"
+      },
+      {
+        "id": "parte-2-deep-learning/160-stable-diffusion-xl-controlnet-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 16 líneas",
+        "language": "text",
+        "code": "controlnet = ControlNetModel.from_pretrained(\n    \"diffusers/controlnet-canny-sdxl-1.0\", torch_dtype=torch.float16)\npipe = StableDiffusionXLControlNetPipeline.from_pretrained(\n    \"stabilityai/stable-diffusion-xl-base-1.0\",\n    controlnet=controlnet, torch_dtype=torch.float16)\npipe.load_lora_weights(\"ruta/al/lora\")\npipe.enable_model_cpu_offload()\nimage = pipe(\n    prompt=\"a modern house, golden hour\",\n    negative_prompt=\"blurry, low quality\",\n    image=imagen_canny,\n    controlnet_conditioning_scale=0.7,\n    guidance_scale=7.0,\n    num_inference_steps=30,\n    generator=torch.Generator().manual_seed(42),\n).images[0]"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/160-stable-diffusion-xl-controlnet/notebook.ipynb"
   },
   {
@@ -10868,11 +11814,44 @@ export const CLASSES = [
     "exercises": [
       "Entorno básico: env = gym.make('CartPole-v1', render_mode='human'). Correr 10 episodios con acciones random; reportar duración promedio.",
       "Estructura del state: imprimir env.observation_space y env.action_space para CartPole, MountainCar, LunarLander.",
-      "Policy heurística: para CartPole, action = 0 if pole_angle < 0 else 1 (push opuesto al tilt). Comparar contra random.",
+      "Policy heurística: para CartPole, action = 0 if pole_angle < 0 else 1 (empujar hacia el lado de la inclinación). Comparar contra random.",
       "Return discounted: calcular G_t = Σ γ^k r_{t+k} con γ=0.99 sobre un episodio.",
       "Render: usar render_mode='rgb_array' y guardar frames para crear un gif."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/161-rl-aprendizaje-por-recompensa-openai-gymnasium-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef retornos(recompensas, gamma):\n    G, salida = 0.0, []\n    for r in reversed(recompensas):     # de atrás hacia adelante\n        G = r + gamma * G\n        salida.append(round(float(G), 3))\n    return salida[::-1]\n\nprint(retornos([1, 1, 1], 0.9))\nprint(retornos([0, 0, 10], 0.9))\nprint(retornos([0, 0, 10], 0.5))"
+      },
+      {
+        "id": "parte-2-deep-learning/161-rl-aprendizaje-por-recompensa-openai-gymnasium-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "class CartPole:\n    \"\"\"Réplica mínima de la física de CartPole, con la forma de la API de Gymnasium.\"\"\"\n\n    def reset(self, seed=None):\n        self.rng = np.random.default_rng(seed)\n        self.s = self.rng.uniform(-0.05, 0.05, 4)   # x, v, ángulo, vel. angular\n        self.t = 0\n        return self.s.copy(), {}\n\n    def step(self, accion):\n        x, v, th, w = self.s\n        fuerza = 10.0 if accion == 1 else -10.0\n        cos, sen = np.cos(th), np.sin(th)\n        tmp = (fuerza + 0.05 * w ** 2 * sen) / 1.1\n        ac_th = (9.8 * sen - cos * tmp) / (0.5 * (4 / 3 - 0.1 * cos ** 2 / 1.1))\n        ac_x = tmp - 0.05 * ac_th * cos / 1.1\n        self.s = self.s + 0.02 * np.array([v, ac_x, w, ac_th])\n        self.t += 1\n        terminated = bool(abs(self.s[0]) > 2.4 or abs(self.s[2]) > np.radians(12))\n        truncated = self.t >= 500\n        return self.s.copy(), 1.0, terminated, truncated, {}"
+      },
+      {
+        "id": "parte-2-deep-learning/161-rl-aprendizaje-por-recompensa-openai-gymnasium-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "import gymnasium as gym\nenv = gym.make(\"CartPole-v1\")\nobs, info = env.reset(seed=42)\nobs, reward, terminated, truncated, info = env.step(env.action_space.sample())\nenv.close()"
+      },
+      {
+        "id": "parte-2-deep-learning/161-rl-aprendizaje-por-recompensa-openai-gymnasium-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 21 líneas",
+        "language": "python",
+        "code": "politicas = {\n    \"azar\": lambda obs, rng: int(rng.integers(2)),\n    \"siempre derecha\": lambda obs, rng: 1,\n    \"ángulo\": lambda obs, rng: int(obs[2] > 0),\n    \"ángulo + velocidad\": lambda obs, rng: int(obs[2] + obs[3] > 0),\n}\n\ndef episodio(env, politica, seed):\n    obs, info = env.reset(seed=seed)\n    rng = np.random.default_rng(seed + 1000)\n    total, fin = 0.0, False\n    while not fin:\n        obs, r, terminated, truncated, info = env.step(politica(obs, rng))\n        total += r\n        fin = terminated or truncated\n    return total\n\nenv = CartPole()\nfor nombre, politica in politicas.items():\n    R = [episodio(env, politica, s) for s in range(100)]\n    print(f\"{nombre}: media {np.mean(R):.1f}  desvío {np.std(R):.1f}  máx {max(R):.0f}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/161-rl-aprendizaje-por-recompensa-openai-gymnasium/notebook.ipynb"
   },
   {
@@ -10884,7 +11863,7 @@ export const CLASSES = [
     "description": "Implementar policy gradient —REINFORCE (Williams 1992)—: parametrizar la policy con una red neuronal π_θ(a|s), optimizar directamente la expected return via gradiente.",
     "level": "Avanzado",
     "duration": "70 min",
-    "theory": "Implementar policy gradient —REINFORCE (Williams 1992)—: parametrizar la policy con una red neuronal π_θ(a|s), optimizar directamente la expected return via gradiente. Es el método más simple de RL que usa redes y la base conceptual de PPO/A2C/A3C (clase 138).",
+    "theory": "Implementar policy gradient —REINFORCE (Williams 1992)—: parametrizar la policy con una red neuronal π_θ(a|s), optimizar directamente la expected return via gradiente. Es el método más simple de RL que usa redes y la base conceptual de PPO/A2C/A3C (clase 165).",
     "outcomes": [
       "Definir la policy como red state → softmax(actions).",
       "Calcular el gradiente REINFORCE: ∇θ J = E[∇θ log π_θ(a|s) · G_t].",
@@ -10910,7 +11889,32 @@ export const CLASSES = [
       "Gradient step: loss = -Σ log π(a_t|s_t) · G_t; backward; apply.",
       "Con baseline: agregar V(s) head, restar de G antes del gradient."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/162-policy-gradients-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef retornos(recompensas, gamma):\n    G, salida = 0.0, []\n    for r in reversed(recompensas):     # de atrás hacia adelante: una sola pasada\n        G = r + gamma * G\n        salida.append(G)\n    return np.array(salida[::-1])\n\nprint(retornos([1, 1, 1], 0.9).round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/162-policy-gradients-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\npi = np.array([0.5, 0.5])\nR = np.array([10.0, 11.0])\n\nfor b in (0.0, 10.5):\n    # componente de la acción 1 del gradiente, para cada acción que puede salir\n    g = np.array([(a == 1) - pi[1] for a in (0, 1)]) * (R - b)\n    media = np.sum(pi * g)\n    varianza = np.sum(pi * (g - media) ** 2)\n    print(f\"b={b:4}: media={media:.3f} varianza={varianza:.4f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/162-policy-gradients-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 45 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef paso(s, a):\n    x, v, ang, w = s\n    fuerza = 10.0 if a == 1 else -10.0\n    temp = (fuerza + 0.05 * w**2 * np.sin(ang)) / 1.1\n    acc_ang = (9.8 * np.sin(ang) - np.cos(ang) * temp) / (0.5 * (4 / 3 - 0.1 * np.cos(ang)**2 / 1.1))\n    acc = temp - 0.05 * acc_ang * np.cos(ang) / 1.1\n    s = s + 0.02 * np.array([v, acc, w, acc_ang])\n    fin = abs(s[0]) > 2.4 or abs(s[2]) > 0.2095      # se fue de la pista o se cayó\n    return s, fin\n\ndef entrenar(usar_baseline, semilla, episodios=300):\n    rng = np.random.default_rng(semilla)\n    theta = np.zeros(4)                  # pesos de la policy\n    w_v = np.zeros(5)                    # baseline lineal V(s)\n    largos = []\n    for _ in range(episodios):\n        s, S, A, P = rng.uniform(-0.05, 0.05, 4), [], [], []\n        for _ in range(200):             # tope de pasos\n            p = 1 / (1 + np.exp(-theta @ s))         # prob. de empujar a la derecha\n            a = int(rng.random() < p)                # sortear: explorar\n            S.append(s)\n            A.append(a)\n            P.append(p)\n            s, fin = paso(s, a)\n            if fin:\n                break\n        S = np.array(S)\n        G = retornos(np.ones(len(S)), 0.99)          # +1 por cada paso en pie\n        if usar_baseline:\n            X = np.c_[S, np.ones(len(S))]\n            ventaja = G - X @ w_v\n            w_v += 0.05 * X.T @ ventaja / len(S)     # el baseline también aprende\n        else:\n            ventaja = G\n        theta += 0.05 * ((np.array(A) - np.array(P)) * ventaja) @ S / len(S)\n        largos.append(len(S))\n    return np.array(largos)\n\nfor usar in (False, True):\n    curvas = np.array([entrenar(usar, k) for k in range(5)])\n    print(\"con baseline\" if usar else \"sin baseline\",\n          \"| primeros 50:\", curvas[:, :50].mean().round(1),\n          \"| últimos 50:\", curvas[:, -50:].mean().round(1))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/162-policy-gradients/notebook.ipynb"
   },
   {
@@ -10928,7 +11932,7 @@ export const CLASSES = [
       "Escribir la Bellman equation para V: V(s) = max_a Σ P(s'|s,a)[R + γ V*(s')].",
       "Implementar Value Iteration: actualizar iterativamente hasta convergencia.",
       "Implementar Policy Iteration: alternar policy evaluation + policy improvement.",
-      "Reconocer la limitación: requiere conocer P y R (no aplicable a entornos reales) → motivó model-free (Q-learning, clase 137)."
+      "Reconocer la limitación: requiere conocer P y R (no aplicable a entornos reales) → motivó model-free (Q-learning, clase 164)."
     ],
     "topics": [
       "Propiedad de Markov: P(s_{t+1} | s_t, a_t) = P(s_{t+1} | s_t, a_t, s_{t-1}, ...).",
@@ -10949,7 +11953,24 @@ export const CLASSES = [
       "FrozenLake: cargar gym.make('FrozenLake-v1'), extraer env.unwrapped.P (modelo del MDP), resolver con VI.",
       "Compare: # iteraciones VI vs PI para llegar a misma policy."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/163-markov-decision-processes-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 24 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef q_valores(P, V, gamma):\n    return np.array([[sum(p * (r + gamma * V[s2] * (not fin)) for p, s2, r, fin in P[s][a])\n                      for a in P[s]] for s in P])\n\ndef vi(P, gamma, tol=1e-8):\n    V = np.zeros(len(P))\n    for iteracion in range(1, 10_000):\n        Q = q_valores(P, V, gamma)\n        nuevo = Q.max(axis=1)                 # la mejor acción de cada estado\n        cambio = np.max(np.abs(nuevo - V))\n        V = nuevo\n        if cambio < tol:\n            return V, Q.argmax(axis=1), iteracion\n\n# P[estado][acción] = lista de (probabilidad, estado_siguiente, premio, termina)\nP = {0: {0: [(1.0, 2, 5, True)],                        # A: salir\n         1: [(0.5, 1, 0, False), (0.5, 0, 0, False)]},  # A: seguir\n     1: {0: [(1.0, 2, 10, True)], 1: [(1.0, 2, 10, True)]},\n     2: {0: [(1.0, 2, 0, True)], 1: [(1.0, 2, 0, True)]}}\n\nV, pi, n = vi(P, 0.9)\nprint(\"V =\", V.round(2), \"| acción en A:\", pi[0], \"| iteraciones:\", n)"
+      },
+      {
+        "id": "parte-2-deep-learning/163-markov-decision-processes-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 58 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nMAPA = \"SFFFFHFHFFFHHFFG\"\nMOV = [(0, -1), (1, 0), (0, 1), (-1, 0)]          # izquierda, abajo, derecha, arriba\n\ndef mover(s, d):\n    f, c = divmod(s, 4)\n    f = min(max(f + MOV[d][0], 0), 3)             # las paredes frenan\n    c = min(max(c + MOV[d][1], 0), 3)\n    return 4 * f + c\n\nlago = {}\nfor s in range(16):\n    lago[s] = {}\n    for a in range(4):\n        if MAPA[s] in \"HG\":                       # terminal: no suma más\n            lago[s][a] = [(1.0, s, 0.0, True)]\n            continue\n        lago[s][a] = []\n        for d in ((a - 1) % 4, a, (a + 1) % 4):   # resbalar\n            s2 = mover(s, d)\n            lago[s][a].append((1 / 3, s2, float(MAPA[s2] == \"G\"), MAPA[s2] in \"HG\"))\n\nV_lago, pi_lago, n = vi(lago, 0.99)\nprint(\"iteraciones VI:\", n)\nprint(V_lago.reshape(4, 4).round(2))\nprint(np.array(list(\"<v>^\"))[pi_lago].reshape(4, 4))\n\ndef policy_iteration(P, gamma):\n    n_s = len(P)\n    pi = np.zeros(n_s, int)\n    for ronda in range(1, 100):\n        A, b = np.eye(n_s), np.zeros(n_s)\n        for s in range(n_s):                      # evaluar: resolver (I - γP)V = r\n            for p, s2, r, fin in P[s][pi[s]]:\n                b[s] += p * r\n                A[s, s2] -= gamma * p * (not fin)\n        V = np.linalg.solve(A, b)\n        Q = q_valores(P, V, gamma)\n        mejor = np.where(Q.max(1) > Q[np.arange(n_s), pi] + 1e-9, Q.argmax(1), pi)\n        if np.array_equal(mejor, pi):             # los empates no cambian la policy\n            return V, ronda\n        pi = mejor\n\nV_pi, rondas = policy_iteration(lago, 0.99)\nprint(\"rondas PI:\", rondas, \"| mismos valores que VI:\", np.allclose(V_pi, V_lago, atol=1e-5))\n\nrng = np.random.default_rng(0)\nexitos = 0\nfor _ in range(1000):\n    s = 0\n    for _ in range(100):                          # límite de pasos\n        opciones = lago[s][pi_lago[s]]\n        _, s, r, fin = opciones[rng.integers(len(opciones))]\n        if fin:\n            exitos += r\n            break\nprint(\"tasa de éxito:\", exitos / 1000)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/163-markov-decision-processes/notebook.ipynb"
   },
   {
@@ -10989,7 +12010,40 @@ export const CLASSES = [
       "Target network: copiar Q.weights cada 100 steps a Q_target.",
       "ε decay: empezar ε=1.0, decaer linealmente a 0.01 en 10 000 steps."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/164-td-learning-q-learning-deep-q-networks-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 39 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nMAPA = \"SFFFFHFHFFFHHFFG\"\nMOV = [(0, -1), (1, 0), (0, 1), (-1, 0)]\n\ndef step(s, a, rng):\n    d = (a + rng.integers(-1, 2)) % 4             # resbalón\n    f, c = divmod(s, 4)\n    f = min(max(f + MOV[d][0], 0), 3)\n    c = min(max(c + MOV[d][1], 0), 3)\n    s2 = 4 * f + c\n    return s2, float(MAPA[s2] == \"G\"), MAPA[s2] in \"HG\"\n\ndef evaluar(Q, n=1000):\n    rng, total = np.random.default_rng(1), 0.0\n    for _ in range(n):\n        s = 0\n        for _ in range(100):\n            s, r, fin = step(s, int(Q[s].argmax()), rng)\n            total += r\n            if fin:\n                break\n    return total / n\n\nrng = np.random.default_rng(0)\nQ = np.zeros((16, 4))\nfor ep in range(20_000):\n    s, eps = 0, max(0.05, 1 - ep / 10_000)        # explorar mucho al principio\n    alpha = max(0.01, 0.1 * (1 - ep / 20_000))    # pasos cada vez más chicos\n    for _ in range(100):\n        a = int(rng.integers(4)) if rng.random() < eps else int(Q[s].argmax())\n        s2, r, fin = step(s, a, rng)\n        objetivo = r + (0.0 if fin else 0.99 * Q[s2].max())   # terminal: sin futuro\n        Q[s, a] += alpha * (objetivo - Q[s, a])\n        s = s2\n        if fin:\n            break\n    if (ep + 1) % 5000 == 0:\n        print(ep + 1, \"episodios | éxito:\", evaluar(Q))"
+      },
+      {
+        "id": "parte-2-deep-learning/164-td-learning-q-learning-deep-q-networks-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "from collections import deque\nimport numpy as np\n\nbuffer = deque(maxlen=3)                  # chico para ver que lo viejo se descarta\nfor t in range(5):\n    buffer.append((t, 1.0, t == 4))       # (paso, recompensa, terminated)\nprint(\"en memoria:\", [tr[0] for tr in buffer])\n\nr = np.array([1.0, 1.0])\nterminated = np.array([False, True])\nq_next_target = np.array([[2.0, 3.0], [4.0, 5.0]])   # salida de la red congelada\ny = r + 0.99 * (1 - terminated) * q_next_target.max(axis=1)\nprint(\"objetivos:\", y.round(2))"
+      },
+      {
+        "id": "parte-2-deep-learning/164-td-learning-q-learning-deep-q-networks-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 5 líneas",
+        "language": "text",
+        "code": "with tf.GradientTape() as tape:\n    q = tf.reduce_sum(red(s) * tf.one_hot(a, n_acciones), axis=1)\n    perdida = tf.reduce_mean(tf.square(objetivo - q))   # objetivo: de red_objetivo\ngrads = tape.gradient(perdida, red.trainable_variables)\noptimizador.apply_gradients(zip(grads, red.trainable_variables))"
+      },
+      {
+        "id": "parte-2-deep-learning/164-td-learning-q-learning-deep-q-networks-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nq1 = rng.normal(0, 1, (100_000, 4))       # el valor verdadero es 0 en las 4 acciones\nq2 = rng.normal(0, 1, (100_000, 4))       # segunda estimación independiente\n\nsimple = q1.max(axis=1).mean()\ndoble = q2[np.arange(len(q1)), q1.argmax(axis=1)].mean()\nprint(round(float(simple), 2), round(float(doble), 2))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/164-td-learning-q-learning-deep-q-networks/notebook.ipynb"
   },
   {
@@ -11005,7 +12059,7 @@ export const CLASSES = [
     "outcomes": [
       "Diferenciar on-policy (A3C, PPO) de off-policy (SAC, DQN).",
       "Reconocer la idea de Actor-Critic: dos redes — actor (policy) + critic (value).",
-      "Entender el clipped objective de PPO: limita updates a [1-ε, 1+ε] veces el old policy → estabilidad.",
+      "Entender el clipped objective de PPO: quita el incentivo a que el ratio con la policy anterior salga de [1-ε, 1+ε] (no es un límite estricto) → estabilidad.",
       "Usar Stable-Baselines3: PPO('MlpPolicy', env).learn(total_timesteps=100_000).",
       "Elegir: PPO para discreto/continuo, on-policy. SAC para continuo, off-policy, sample-efficient."
     ],
@@ -11024,11 +12078,52 @@ export const CLASSES = [
     "exercises": [
       "PPO con SB3: from stable_baselines3 import PPO; model = PPO('MlpPolicy', 'CartPole-v1', verbose=1); model.learn(50_000). Evaluar.",
       "SAC en Pendulum: SAC('MlpPolicy', 'Pendulum-v1').learn(20_000).",
-      "Comparar: PPO vs SAC en LunarLander; reportar return y sample efficiency.",
+      "Comparar: PPO vs SAC en LunarLander con continuous=True (SAC requiere acciones continuas); reportar return y sample efficiency.",
       "TensorBoard: PPO(..., tensorboard_log='./tb/') y ver curvas.",
       "Custom callback: EvalCallback para evaluar cada N steps y guardar mejor modelo."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/165-rl-moderno-a3c-ppo-sac-vista-general-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef gae(r, v, gamma=0.9, lam=0.5):\n    v = np.append(v, 0.0)                 # estado terminal: vale 0\n    A, salida = 0.0, []\n    for t in reversed(range(len(r))):\n        delta = r[t] + gamma * v[t + 1] - v[t]\n        A = delta + gamma * lam * A\n        salida.append(A)\n    return np.array(salida[::-1])\n\nfor lam in (0.0, 0.5, 1.0):\n    print(lam, gae([1, 1, 1], [2, 1.5, 1], lam=lam).round(3))"
+      },
+      {
+        "id": "parte-2-deep-learning/165-rl-moderno-a3c-ppo-sac-vista-general-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\neps = 0.2\nfor A in (1.0, -1.0):\n    for ratio in (0.5, 1.0, 1.5):\n        objetivo = min(ratio * A, np.clip(ratio, 1 - eps, 1 + eps) * A)\n        print(f\"A={A:+.0f} ratio={ratio} objetivo={objetivo:+.2f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/165-rl-moderno-a3c-ppo-sac-vista-general-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef pasadas(recortar, n=50, eta=0.2):\n    theta, p_vieja = 0.0, 0.5\n    for _ in range(n):                     # el lote dice: la acción 1 tuvo A = +1\n        p = 1 / (1 + np.exp(-theta))\n        if recortar and p / p_vieja > 1.2:  # zona plana: gradiente cero\n            break\n        theta += eta * p * (1 - p) / p_vieja\n    return 1 / (1 + np.exp(-theta))\n\nprint(\"sin recorte:\", round(float(pasadas(False)), 3))\nprint(\"con recorte:\", round(float(pasadas(True)), 3))"
+      },
+      {
+        "id": "parte-2-deep-learning/165-rl-moderno-a3c-ppo-sac-vista-general-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nQ = np.array([1.0, 2.0, 3.0])\nfor alpha in (0.1, 1.0, 10.0):\n    z = np.exp((Q - Q.max()) / alpha)\n    p = z / z.sum()\n    H = -np.sum(p * np.log(p + 1e-12))\n    print(f\"alpha={alpha:4}: probs={p.round(3)} entropía={H:.2f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/165-rl-moderno-a3c-ppo-sac-vista-general-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 8 líneas",
+        "language": "text",
+        "code": "from stable_baselines3 import PPO\nfrom stable_baselines3.common.env_util import make_vec_env\nfrom stable_baselines3.common.evaluation import evaluate_policy\n\nenvs = make_vec_env(\"CartPole-v1\", n_envs=8)        # juntar datos en paralelo\nmodelo = PPO(\"MlpPolicy\", envs, seed=0, verbose=1)\nmodelo.learn(total_timesteps=100_000)\nmedia, desvio = evaluate_policy(modelo, make_vec_env(\"CartPole-v1\"), n_eval_episodes=20)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/165-rl-moderno-a3c-ppo-sac-vista-general/notebook.ipynb"
   },
   {
@@ -11042,7 +12137,7 @@ export const CLASSES = [
     "duration": "100 min",
     "theory": "Servir un modelo entrenado a producción. Aprender TF Serving (oficial de TensorFlow, gRPC/REST, batching) y las alternativas modernas multi-framework: ONNX + ONNX Runtime (portable a cualquier framework / runtime), TensorRT (NVIDIA, máxima velocidad en GPU NVIDIA), y para LLMs: vLLM y TGI (Text Generation Inference) — específicos del caso autoregresivo con continuous batching.",
     "outcomes": [
-      "Exportar un modelo Keras a SavedModel: model.save('servable/1/', save_format='tf').",
+      "Exportar un modelo Keras a SavedModel: model.export('servable/1/') (Keras 3).",
       "Levantar TF Serving con Docker: docker run -p 8501:8501 -v $PWD/servable:/models/m tensorflow/serving --model_name=m.",
       "Hacer requests REST/gRPC.",
       "Exportar a ONNX con tf2onnx / torch.onnx.export, servir con ONNX Runtime.",
@@ -11062,10 +12157,51 @@ export const CLASSES = [
       "Export SavedModel: model.export('servable/1/') (Keras 3). Inspeccionar la estructura assets, variables, saved_model.pb.",
       "TF Serving con Docker: levantar el container con el modelo montado, hacer una request REST a localhost:8501/v1/models/m:predict.",
       "ONNX export: convertir el TF model a ONNX con tf2onnx. Cargar con ONNX Runtime y verificar misma predicción.",
-      "vLLM: levantar vllm con mistralai/Mistral-7B-Instruct. Cliente OpenAI-style. Medir tokens/sec.",
+      "vLLM: levantar vllm con mistralai/Mistral-7B-Instruct-v0.3. Cliente OpenAI-style. Medir tokens/sec.",
       "Latencia comparada: TF Serving REST vs gRPC vs ONNX Runtime CPU vs TensorRT GPU sobre el mismo modelo. Reportar latencia P50 y P99."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/166-tf-serving-grpc-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 8 líneas",
+        "language": "text",
+        "code": "# Python (Keras 3)\nmodelo.export(\"servable/1\")          # genera saved_model.pb y variables/\n\n# terminal\ndocker run -p 8500:8500 -p 8501:8501 \\\n  -v \"$PWD/servable:/models/m\" -e MODEL_NAME=m tensorflow/serving\n\nsaved_model_cli show --dir servable/1 --all     # nombres y formas de la signature"
+      },
+      {
+        "id": "parte-2-deep-learning/166-tf-serving-grpc-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 15 líneas",
+        "language": "text",
+        "code": "import numpy as np, requests, grpc, tensorflow as tf\nfrom tensorflow_serving.apis import predict_pb2, prediction_service_pb2_grpc\n\nr = requests.post(\"http://localhost:8501/v1/models/m:predict\",\n                  json={\"instances\": X[:3].tolist()}, timeout=5)\nr.raise_for_status()\ny_rest = np.array(r.json().get(\"predictions\"))\n\ncanal = grpc.insecure_channel(\"localhost:8500\")     # solo para pruebas locales\nstub = prediction_service_pb2_grpc.PredictionServiceStub(canal)\nreq = predict_pb2.PredictRequest()\nreq.model_spec.name = \"m\"\nreq.model_spec.signature_name = \"serving_default\"\nreq.inputs[NOMBRE_ENTRADA].CopyFrom(tf.make_tensor_proto(X[:3]))\nresp = stub.Predict(req, timeout=5.0)"
+      },
+      {
+        "id": "parte-2-deep-learning/166-tf-serving-grpc-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "import json\nimport numpy as np\n\nrng = np.random.default_rng(0)\nX = rng.random((3, 28, 28), dtype=np.float32)\n\ntexto = len(json.dumps({\"instances\": X.tolist()}).encode())\nbinario = len(X.tobytes())\nprint(\"JSON:\", texto, \"bytes | binario:\", binario, \"bytes | factor:\", round(texto / binario, 1))"
+      },
+      {
+        "id": "parte-2-deep-learning/166-tf-serving-grpc-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 3 líneas",
+        "language": "python",
+        "code": "for n in (1, 8, 32, 128):\n    ms = 8 + 0.5 * n\n    print(f\"lote {n:3}: {ms:5.1f} ms | {1000 * n / ms:6.0f} ejemplos/s\")"
+      },
+      {
+        "id": "parte-2-deep-learning/166-tf-serving-grpc-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nlatencias = rng.normal(20, 2, 1000)          # ms, sintéticas\nlatencias[:20] += 400                        # 2 % de pedidos muy lentos\nprint(\"media:\", latencias.mean().round(1),\n      \"| P50:\", np.percentile(latencias, 50).round(1),\n      \"| P99:\", np.percentile(latencias, 99).round(1))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/166-tf-serving-grpc/notebook.ipynb"
   },
   {
@@ -11104,7 +12240,40 @@ export const CLASSES = [
       "Graph optimization: sess_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL.",
       "Quantization: onnxruntime.quantization.quantize_dynamic('model.onnx', 'model_q.onnx', weight_type=QuantType.QUInt8)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/167-onnx-onnx-runtime-portabilidad-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\npesos = {\"W\": np.array([[1.0, -1.0], [0.5, 1.0]]), \"b\": np.array([0.0, -2.0])}\nnodos = [(\"MatMul\", [\"x\", \"W\"], \"h\"),\n         (\"Add\", [\"h\", \"b\"], \"z\"),\n         (\"Relu\", [\"z\"], \"y\")]\noperaciones = {\"MatMul\": np.matmul, \"Add\": np.add,\n               \"Relu\": lambda v: np.maximum(v, 0),\n               \"Gemm\": lambda a, W, b: a @ W + b}\n\ndef ejecutar(grafo, x):\n    valores = dict(pesos, x=x)\n    for tipo, entradas, salida in grafo:               # en orden de dependencias\n        funcion = operaciones.get(tipo)\n        valores[salida] = funcion(*[valores[n] for n in entradas])\n    return valores.get(\"y\")\n\nx = np.array([[1.0, 2.0]])\nprint(ejecutar(nodos, x))"
+      },
+      {
+        "id": "parte-2-deep-learning/167-onnx-onnx-runtime-portabilidad-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 4 líneas",
+        "language": "python",
+        "code": "fusionado = [(\"Gemm\", [\"x\", \"W\", \"b\"], \"z\"),\n             (\"Relu\", [\"z\"], \"y\")]\nprint(len(nodos), \"nodos ->\", len(fusionado))\nprint(\"misma salida:\", np.allclose(ejecutar(nodos, x), ejecutar(fusionado, x)))"
+      },
+      {
+        "id": "parte-2-deep-learning/167-onnx-onnx-runtime-portabilidad-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nW32 = rng.normal(0, 0.5, (256, 128)).astype(np.float32)\nX = rng.normal(0, 1, (500, 256)).astype(np.float32)\n\nescala = np.abs(W32).max() / 127\nW8 = np.round(W32 / escala).astype(np.int8)\nWq = W8.astype(np.float32) * escala            # reconstrucción\n\nerror = np.abs(X @ W32 - X @ Wq)\nprint(\"bytes:\", W32.nbytes, \"->\", W8.nbytes)\nprint(\"error máximo de peso:\", f\"{np.abs(W32 - Wq).max():.4f}\", \"| media escala:\", f\"{escala / 2:.4f}\")\nprint(\"error relativo de salida:\", f\"{error.mean() / np.abs(X @ W32).mean():.2%}\")\n\nW32[0, 0] = 200.0                               # un solo valor atípico\nescala = np.abs(W32).max() / 127\nWq = np.round(W32 / escala) * escala\nprint(\"pesos que quedan en cero:\", f\"{np.mean(Wq == 0):.0%}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/167-onnx-onnx-runtime-portabilidad-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 15 líneas",
+        "language": "text",
+        "code": "import onnx, onnxruntime as ort, torch\n\nmodelo.eval()                                   # dropout y batchnorm en modo inferencia\nejemplo = torch.randn(1, 3, 224, 224)\ntorch.onnx.export(modelo, ejemplo, \"m.onnx\", opset_version=17,\n                  input_names=[\"input\"], output_names=[\"output\"],\n                  dynamic_axes={\"input\": {0: \"batch\"}, \"output\": {0: \"batch\"}})\nonnx.checker.check_model(onnx.load(\"m.onnx\"))\n\nopciones = ort.SessionOptions()\nopciones.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL\nsesion = ort.InferenceSession(\"m.onnx\", opciones,\n                              providers=[\"CUDAExecutionProvider\", \"CPUExecutionProvider\"])\nprint(sesion.get_providers())                   # confirmar cuáles quedaron activos\nsalida = sesion.run(None, {\"input\": ejemplo.numpy()})"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/167-onnx-onnx-runtime-portabilidad/notebook.ipynb"
   },
   {
@@ -11128,7 +12297,7 @@ export const CLASSES = [
       "Vertex AI Model Registry.",
       "Endpoint creation + traffic split (A/B testing).",
       "gcloud CLI: gcloud ai models upload, gcloud ai endpoints deploy-model.",
-      "Pricing: pay per CPU/GPU hour + requests.",
+      "Pricing: la predicción online de modelos propios se cobra por tiempo de nodo (CPU/GPU) desplegado.",
       "Alternativas: SageMaker, Azure ML, Modal, Replicate."
     ],
     "materials": [
@@ -11143,7 +12312,32 @@ export const CLASSES = [
       "Predict request: from google.cloud import aiplatform; ep = aiplatform.Endpoint(...); ep.predict(...).",
       "A/B traffic: deploy v2 con 20 % traffic, observar logs."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/168-despliegue-en-vertex-ai-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 16 líneas",
+        "language": "text",
+        "code": "from google.cloud import aiplatform\n\naiplatform.init(project=PROYECTO, location=REGION)\nmodelo = aiplatform.Model.upload(\n    display_name=\"fashion\",\n    artifact_uri=\"gs://MI_BUCKET/fashion/1/\",     # carpeta con el SavedModel\n    serving_container_image_uri=IMAGEN_PREBUILT)  # elegila en la documentación\n\nendpoint = aiplatform.Endpoint.create(display_name=\"fashion-ep\")\nmodelo.deploy(endpoint=endpoint, machine_type=\"n1-standard-4\",\n              min_replica_count=1, max_replica_count=3, traffic_percentage=100)\n\nresp = endpoint.predict(instances=X[:10].tolist())\n\nendpoint.undeploy_all()                           # libera las réplicas\nendpoint.delete()"
+      },
+      {
+        "id": "parte-2-deep-learning/168-despliegue-en-vertex-ai-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ntrafico = np.array([2] * 8 + [15] * 4 + [45] * 4 + [15] * 4 + [2] * 4)   # pedidos/s por hora\ncapacidad = 20 * 0.6                                  # margen para picos\n\nreplicas = np.clip(np.ceil(trafico / capacidad), 1, 3).astype(int)\nfijas = 3 * len(trafico)\nprint(\"réplica-hora con autoscaling:\", replicas.sum(), \"| fijas en 3:\", fijas)\nprint(\"costo por día:\", round(float(replicas.sum()) * 0.20, 2), \"vs\", round(fijas * 0.20, 2))\nprint(\"horas por encima del margen:\", int(np.sum(trafico > capacidad * replicas)))"
+      },
+      {
+        "id": "parte-2-deep-learning/168-despliegue-en-vertex-ai-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 11 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nfor n in (100, 10_000):\n    va_a_v2 = rng.random(n) < 0.20\n    print(n, \"pedidos -> v2 recibe\", va_a_v2.sum(), f\"({va_a_v2.mean():.1%})\")\n\nerrores_v1, errores_v2, n1, n2 = 80, 40, 8000, 2000     # conteos inventados\np1, p2 = errores_v1 / n1, errores_v2 / n2\nse = np.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)\nprint(f\"tasa v1={p1:.1%} v2={p2:.1%} | diferencia={p2 - p1:.1%} ± {1.96 * se:.1%}\")"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/168-despliegue-en-vertex-ai/notebook.ipynb"
   },
   {
@@ -11155,7 +12349,7 @@ export const CLASSES = [
     "description": "Convertir y desplegar un modelo a TensorFlow Lite (LiteRT) — runtime optimizado para móviles (Android/iOS), IoT y embedded (Raspberry Pi, microcontroladores).",
     "level": "Avanzado",
     "duration": "55 min",
-    "theory": "Convertir y desplegar un modelo a TensorFlow Lite (LiteRT) — runtime optimizado para móviles (Android/iOS), IoT y embedded (Raspberry Pi, microcontroladores). Aplicar quantization (int8) para reducir tamaño 4× y acelerar 2-4× en CPU móvil. > Nota: TF Lite fue renombrado a LiteRT en 2024 (mismo proyecto, nuevo branding bajo el paraguas de \"AI Edge\").",
+    "theory": "Convertir y desplegar un modelo a TensorFlow Lite (LiteRT) — runtime optimizado para móviles (Android/iOS), IoT y embedded (Raspberry Pi, microcontroladores). Aplicar quantization (int8) para reducir el tamaño de los pesos unas 4× y, según el hardware, acelerar la inferencia. > Nota: TF Lite fue renombrado a LiteRT en 2024 (mismo proyecto, nuevo branding bajo el paraguas de \"AI Edge\").",
     "outcomes": [
       "Convertir SavedModel a .tflite: converter = tf.lite.TFLiteConverter.from_saved_model('servable/1/'); tflite_model = converter.convert().",
       "Aplicar quantization post-training (dynamic range, int8 full).",
@@ -11177,11 +12371,36 @@ export const CLASSES = [
     "exercises": [
       "Convert: TFLiteConverter.from_saved_model(...).convert() → guardar .tflite. Comparar tamaño vs SavedModel.",
       "Inference: cargar .tflite y hacer predict con Interpreter. Verificar misma predicción que el modelo original.",
-      "Dynamic range quant: converter.optimizations = [tf.lite.Optimize.DEFAULT]. Tamaño 4× menor.",
+      "Dynamic range quant: converter.optimizations = [tf.lite.Optimize.DEFAULT]. Tamaño hasta unas 4× menor.",
       "Full int8: definir representative_dataset y converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]. Comparar tamaño y accuracy.",
       "Latencia: medir tiempo de inference en CPU laptop. Comparar versión float32 vs int8."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/169-tf-lite-mobile-embedded-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 31 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_digits(return_X_y=True)\nX = (X / 16).astype(np.float32)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0, stratify=y)\nmodel = LogisticRegression(max_iter=2000).fit(X_tr, y_tr)\nW = model.coef_.astype(np.float32)\nb = model.intercept_.astype(np.float32)\n\ndef quantize(a, low, high):\n    low, high = min(low, 0.0), max(high, 0.0)   # el cero real tiene que ser exacto\n    s = (high - low) / 255\n    z = int(round(-128 - low / s))\n    q = np.clip(np.round(a / s) + z, -128, 127).astype(np.int8)\n    return q, s, z\n\ndef dequantize(q, s, z):\n    return (q.astype(np.float32) - z) * s\n\ndef accuracy(Xv, Wv):\n    return np.mean(np.argmax(Xv @ Wv.T + b, axis=1) == y_te)\n\nqW, sW, zW = quantize(W, W.min(), W.max())\nWq = dequantize(qW, sW, zW)\nprint(\"bytes de pesos float32:\", W.nbytes, \"| int8:\", qW.nbytes)\nprint(\"error máximo:\", round(float(np.abs(W - Wq).max()), 4), \"| medio salto:\", round(float(sW / 2), 4))\nprint(\"accuracy float32:\", round(float(accuracy(X_te, W)), 4))\nprint(\"accuracy pesos int8:\", round(float(accuracy(X_te, Wq)), 4))"
+      },
+      {
+        "id": "parte-2-deep-learning/169-tf-lite-mobile-embedded-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def input_error(low, high):\n    q, s, z = quantize(X_te, low, high)\n    Xq = dequantize(q, s, z)\n    return float(np.abs(X_te - Xq).mean()), float(accuracy(Xq, Wq))\n\nsample = X_tr[:100]\nfor name, high in [(\"calibración típica\", float(sample.max())), (\"con un atípico de 50\", 50.0)]:\n    err, acc = input_error(float(sample.min()), high)\n    print(f\"{name}: error medio {err:.4f}, accuracy {acc:.4f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/169-tf-lite-mobile-embedded-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 9 líneas",
+        "language": "text",
+        "code": "converter = tf.lite.TFLiteConverter.from_saved_model(\"servable/1/\")\nconverter.optimizations = [tf.lite.Optimize.DEFAULT]\nconverter.representative_dataset = representative_dataset      # solo para int8 completo\nconverter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]\ntflite_model = converter.convert()\n\ninterpreter = tf.lite.Interpreter(model_content=tflite_model)\ninterpreter.allocate_tensors()\n# set_tensor -> invoke -> get_tensor"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/169-tf-lite-mobile-embedded/notebook.ipynb"
   },
   {
@@ -11202,7 +12421,7 @@ export const CLASSES = [
       "Reconocer cuándo conviene client-side vs server-side."
     ],
     "topics": [
-      "Conversion: tensorflowjs_converter --input_format=keras model.keras tfjs_model/.",
+      "Conversion: tensorflowjs_converter --input_format=keras model.h5 tfjs_model/.",
       "JS API: const model = await tf.loadLayersModel('tfjs_model/model.json').",
       "Backends: WebGL (default), WASM, WebGPU.",
       "transformers.js: ONNX en browser, soporta BERT, GPT-2, Whisper.",
@@ -11210,16 +12429,49 @@ export const CLASSES = [
     ],
     "materials": [
       "Modelo Fashion-MNIST.",
-      "Librerías: tensorflowjs, tensorflowjs-converter."
+      "Librerías: tensorflowjs (pip, incluye tensorflowjs_converter) y @tensorflow/tfjs (JavaScript)."
     ],
     "exercises": [
-      "Convert: tensorflowjs_converter --input_format=keras_saved_model servable/ tfjs_model/. Inspeccionar archivos.",
+      "Convert: tensorflowjs_converter --input_format=tf_saved_model servable/1/ tfjs_model/. Inspeccionar archivos (es un graph model: se carga con tf.loadGraphModel).",
       "HTML page: pagina simple que carga model.json, dibuja una imagen 28×28 en canvas, predice.",
       "WebGPU: await tf.setBackend('webgpu'). Comparar velocidad vs WebGL.",
-      "transformers.js: import { pipeline } from '@xenova/transformers'. Correr sentiment-analysis en browser. 1 línea.",
+      "transformers.js: import { pipeline } from '@huggingface/transformers'. Correr sentiment-analysis en browser. 1 línea.",
       "PWA: empaquetar como Progressive Web App con service worker para offline inference."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/170-tensorflow-js-navegador-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def download_seconds(params, bytes_per_param, mbps):\n    return params * bytes_per_param * 8 / (mbps * 1e6)\n\nmlp = 784 * 128 + 128 + 128 * 10 + 10\nprint(\"parámetros del MLP:\", mlp)\nfor name, params in [(\"MLP\", mlp), (\"5 millones\", 5_000_000), (\"100 millones\", 100_000_000)]:\n    for fmt, size in [(\"float32\", 4), (\"int8\", 1)]:\n        mb = params * size / 1e6\n        print(f\"{name:12s} {fmt:7s} {mb:8.2f} MB  {download_seconds(params, size, 10):7.2f} s a 10 Mbit/s\")"
+      },
+      {
+        "id": "parte-2-deep-learning/170-tensorflow-js-navegador-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_digits(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0, stratify=y)\nmodel = LogisticRegression(max_iter=2000).fit(X_tr / 16, y_tr)\n\nvariants = [(\"igual que al entrenar\", X_te / 16),\n            (\"sin dividir por 16\", X_te),\n            (\"colores invertidos\", 1 - X_te / 16)]\nfor name, data in variants:\n    acc = model.score(data, y_te)\n    conf = model.predict_proba(data).max(axis=1).mean()\n    print(f\"{name:22s} accuracy {acc:.3f}  confianza media {conf:.3f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/170-tensorflow-js-navegador-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 1 líneas",
+        "language": "text",
+        "code": "tensorflowjs_converter --input_format=keras model.h5 tfjs_model/"
+      },
+      {
+        "id": "parte-2-deep-learning/170-tensorflow-js-navegador-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 9 líneas",
+        "language": "text",
+        "code": "const model = await tf.loadLayersModel(\"tfjs_model/model.json\");\nconst probs = tf.tidy(() => {            // libera los tensores intermedios\n  const x = tf.browser.fromPixels(canvas, 1)\n              .resizeBilinear([28, 28]).toFloat().div(255)\n              .reshape([1, 784]);        // la forma que espera TU modelo\n  return model.predict(x);\n});\nconst values = await probs.data();\nprobs.dispose();"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/170-tensorflow-js-navegador/notebook.ipynb"
   },
   {
@@ -11231,18 +12483,18 @@ export const CLASSES = [
     "description": "Configurar GPU para DL: drivers, CUDA, cuDNN, verificación.",
     "level": "Avanzado",
     "duration": "60 min",
-    "theory": "Configurar GPU para DL: drivers, CUDA, cuDNN, verificación. Conocer mixed precision (bfloat16/float16) que duplica throughput en GPUs modernas (Ampere/Hopper). Profilear con TensorBoard Profiler para identificar bottlenecks (data loading vs compute vs sync).",
+    "theory": "Configurar GPU para DL: drivers, CUDA, cuDNN, verificación. Conocer mixed precision (bfloat16/float16) que puede aumentar bastante el throughput en GPUs modernas (Ampere/Hopper). Profilear con TensorBoard Profiler para identificar bottlenecks (data loading vs compute vs sync).",
     "outcomes": [
       "Verificar GPU: tf.config.list_physical_devices('GPU'), torch.cuda.is_available().",
       "Activar mixed precision: keras.mixed_precision.set_global_policy('mixed_float16') (Volta+) o 'mixed_bfloat16' (Ampere+).",
       "Limitar memoria GPU: set_memory_growth(True) para no consumir toda al inicio.",
-      "Multi-GPU básico con tf.distribute.MirroredStrategy (clase 144 profundiza).",
+      "Multi-GPU básico con tf.distribute.MirroredStrategy (clase 172 profundiza).",
       "Profilear con TensorBoard Profiler."
     ],
     "topics": [
       "CUDA toolkit + cuDNN versions matching.",
       "nvidia-smi para monitor.",
-      "Mixed precision: float16 (Volta+, 16 GB max) vs bfloat16 (Ampere+, mismo exponente que float32, más estable).",
+      "Mixed precision: float16 (Volta+, valor máximo 65504) vs bfloat16 (Ampere+, mismo exponente que float32, más estable).",
       "Memory growth vs allocated all.",
       "Profiling con TensorBoard.",
       "GPUs típicos en 2026: H100, H200 (server); RTX 5090 (consumer)."
@@ -11254,11 +12506,44 @@ export const CLASSES = [
     "exercises": [
       "GPU check: imprimir tf.config.list_physical_devices('GPU'), tf.config.list_logical_devices('GPU'), nvidia-smi.",
       "Memory growth: tf.config.experimental.set_memory_growth(gpu, True) para evitar reservar 100 % al inicio.",
-      "Mixed precision: keras.mixed_precision.set_global_policy('mixed_float16'). Re-entrenar modelo. Verificar speedup (1.5-2× en V100; 2-3× en A100/H100).",
+      "Mixed precision: keras.mixed_precision.set_global_policy('mixed_float16'). Re-entrenar modelo. Medir el speedup (depende de la GPU y del modelo).",
       "Profile: keras.callbacks.TensorBoard(log_dir=..., profile_batch=(5, 10)). Abrir Profiler tab.",
-      "Bottleneck: si la GPU está al 30 %, el bottleneck es data loading. Optimizar pipeline (clase 109)."
+      "Bottleneck: si la GPU está al 30 %, el bottleneck es data loading. Optimizar pipeline (clase 124)."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/171-aceleracion-con-gpu-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 9 líneas",
+        "language": "python",
+        "code": "def step_ms(data, compute, overlap):\n    return max(data, compute) if overlap else data + compute\n\nfor label, data, compute, overlap in [(\"en serie\", 30, 20, False),\n                                      (\"con prefetch\", 30, 20, True),\n                                      (\"GPU 2x\", 30, 10, True),\n                                      (\"datos 3x más rápidos\", 10, 20, True)]:\n    t = step_ms(data, compute, overlap)\n    print(f\"{label:22s} {t:3d} ms/paso  GPU ocupada {100 * compute / t:5.1f} %\")"
+      },
+      {
+        "id": "parte-2-deep-learning/171-aceleracion-con-gpu-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 13 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nprint(\"float16 máximo:\", np.finfo(np.float16).max)\nprint(\"1e-8 en float16:\", np.float16(1e-8))\nwith np.errstate(over=\"ignore\"):\n    print(\"70000 en float16:\", np.array(70000.0).astype(np.float16))\n\nw16 = np.float16(1.0)\nw32 = np.float32(1.0)\nfor _ in range(1000):\n    w16 = w16 + np.float16(1e-4)   # la actualización es menor que medio salto\n    w32 = w32 + np.float32(1e-4)\nprint(\"1000 actualizaciones: float16\", w16, \"| float32\", round(float(w32), 4))"
+      },
+      {
+        "id": "parte-2-deep-learning/171-aceleracion-con-gpu-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "true_grad = np.array([1e-8, 3e-6, 2e-3], dtype=np.float32)\nfor scale in [1.0, 1024.0, 65536.0]:\n    with np.errstate(over=\"ignore\"):\n        stored = (true_grad * scale).astype(np.float16)\n    recovered = stored.astype(np.float32) / scale\n    print(f\"escala {scale:>7.0f}:\", recovered, \"| finito:\", bool(np.isfinite(stored).all()))"
+      },
+      {
+        "id": "parte-2-deep-learning/171-aceleracion-con-gpu-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 7 líneas",
+        "language": "text",
+        "code": "nvidia-smi\n\nfor gpu in tf.config.list_physical_devices(\"GPU\"):\n    tf.config.experimental.set_memory_growth(gpu, True)   # antes de usar la GPU\n\nkeras.mixed_precision.set_global_policy(\"mixed_float16\")\noutputs = keras.layers.Activation(\"softmax\", dtype=\"float32\")(logits)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/171-aceleracion-con-gpu/notebook.ipynb"
   },
   {
@@ -11287,17 +12572,50 @@ export const CLASSES = [
       "Lightning / Accelerate: abstracciones de alto nivel."
     ],
     "materials": [
-      "Acceso a ≥ 2 GPUs (Colab Pro+, cloud).",
+      "Acceso a ≥ 2 GPUs (servidor propio o cloud).",
       "Librerías: tensorflow, opcional torch.distributed."
     ],
     "exercises": [
       "MirroredStrategy: strategy = tf.distribute.MirroredStrategy(). with strategy.scope(): model = build_model(); model.compile(...). Entrenar.",
-      "Batch effective: si tenés 4 GPUs y batch_size=32, el batch global es 128. Adjust LR (LR scales linearly with batch).",
+      "Batch effective: si tenés 4 GPUs y batch_size=32, pasá batch_size=128 (en tf.distribute es el batch global; en DDP es por proceso). Adjust LR (LR scales linearly with batch).",
       "Gradient accumulation: simular batch=512 acumulando 4 mini-batches de 128. Manual con custom training loop.",
       "PyTorch DDP: comando torchrun --nproc_per_node=4 train.py con DistributedDataParallel(model).",
       "PyTorch Lightning: trainer = L.Trainer(strategy='ddp', devices=4). Listo."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/172-entrenamiento-multi-dispositivo-tf-distribute-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 20 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nX = rng.normal(size=(512, 5))\ny = X @ np.arange(1.0, 6.0) + rng.normal(scale=0.1, size=512)\ntheta = np.zeros(5)\n\ndef gradient(Xb, yb, w):\n    return 2 / len(yb) * Xb.T @ (Xb @ w - yb)\n\nfull = gradient(X, y, theta)\nparts = [gradient(Xs, ys, theta) for Xs, ys in zip(np.split(X, 4), np.split(y, 4))]\nprint(\"4 réplicas iguales coinciden:\", np.allclose(full, np.mean(parts, axis=0)))\n\nsizes = [100, 412]\nuneven = [gradient(X[:100], y[:100], theta), gradient(X[100:], y[100:], theta)]\nprint(\"partes desiguales, error del promedio simple:\",\n      round(float(np.abs(full - np.mean(uneven, axis=0)).max()), 4))\nweighted = np.average(uneven, axis=0, weights=sizes)\nprint(\"partes desiguales, ponderado coincide:\", np.allclose(full, weighted))"
+      },
+      {
+        "id": "parte-2-deep-learning/172-entrenamiento-multi-dispositivo-tf-distribute-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "def step_time(n, compute=100.0, comm=8.0):\n    return compute / n + (comm if n > 1 else 0.0)\n\nfor n in [1, 2, 4, 8, 16]:\n    speedup = step_time(1) / step_time(n)\n    print(f\"N={n:2d}  paso {step_time(n):6.2f} ms  speedup {speedup:5.2f}  eficiencia {speedup / n:.2f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/172-entrenamiento-multi-dispositivo-tf-distribute-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 8 líneas",
+        "language": "python",
+        "code": "params = 70e9\nitems = [(\"pesos bf16\", 2), (\"gradientes bf16\", 2), (\"Adam: dos momentos fp32\", 8)]\ntotal = 0.0\nfor name, size in items:\n    gb = params * size / 1e9\n    total += gb\n    print(f\"{name:25s} {gb:6.0f} GB\")\nprint(f\"total {total:.0f} GB  |  repartido en 8: {total / 8:.0f} GB por dispositivo\")"
+      },
+      {
+        "id": "parte-2-deep-learning/172-entrenamiento-multi-dispositivo-tf-distribute-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 6 líneas",
+        "language": "text",
+        "code": "strategy = tf.distribute.MirroredStrategy()\nglobal_batch = 32 * strategy.num_replicas_in_sync\nwith strategy.scope():\n    model = build_model()\n    model.compile(optimizer=\"adam\", loss=\"sparse_categorical_crossentropy\")\nmodel.fit(train_ds.batch(global_batch), epochs=5)"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/172-entrenamiento-multi-dispositivo-tf-distribute/notebook.ipynb"
   },
   {
@@ -11306,13 +12624,13 @@ export const CLASSES = [
     "slug": "173-jax-flax-fundamentos",
     "partSlug": "parte-2-deep-learning",
     "title": "JAX y Flax: el stack moderno de Google para DL",
-    "description": "Aprender JAX (Google 2018) y Flax (NN library on top of JAX) — el stack que sostiene AlphaFold, Gemini, MaxText, AlphaCode y muchos modelos modernos.",
+    "description": "Aprender JAX (Google 2018) y Flax (NN library on top of JAX) — el stack que sostiene AlphaFold, Gemini, MaxText y muchos modelos modernos.",
     "level": "Avanzado",
     "duration": "85 min",
-    "theory": "Aprender JAX (Google 2018) y Flax (NN library on top of JAX) — el stack que sostiene AlphaFold, Gemini, MaxText, AlphaCode y muchos modelos modernos. Cubrir jit, vmap, pmap, grad, transformaciones funcionales, y Flax NNX (la nueva API 2024, similar a PyTorch).",
+    "theory": "Aprender JAX (Google 2018) y Flax (NN library on top of JAX) — el stack que sostiene AlphaFold, Gemini, MaxText y muchos modelos modernos. Cubrir jit, vmap, pmap, grad, transformaciones funcionales, y Flax NNX (la nueva API 2024, similar a PyTorch).",
     "outcomes": [
       "Diferenciar JAX (NumPy + autodiff + XLA) de NumPy plano.",
-      "Usar jax.jit para compilación XLA (2-10× speedup automático).",
+      "Usar jax.jit para compilación XLA (la ganancia depende de la función y del hardware).",
       "Aplicar jax.vmap (vectorización automática) y jax.grad (autodiff funcional).",
       "Construir modelos con Flax NNX (API moderna similar a PyTorch).",
       "Reconocer cuándo elegir JAX sobre PyTorch (TPU, escala extrema, research)."
@@ -11332,11 +12650,52 @@ export const CLASSES = [
     "exercises": [
       "JAX basic: import jax.numpy as jnp; x = jnp.array([1.,2.,3.]); jnp.sum(x**2). Comparar contra NumPy.",
       "grad: grad_f = jax.grad(lambda x: x**3); grad_f(2.) → 12.",
-      "jit speedup: definir función numérica, medir tiempo con y sin @jax.jit. ≥ 5× speedup.",
+      "jit speedup: definir función numérica, medir tiempo con y sin @jax.jit. Reportar el speedup separando la primera llamada.",
       "vmap: función para una muestra → vmap para procesar batch.",
       "Flax NNX MLP: definir modelo, training step, entrenar Fashion-MNIST."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/173-jax-flax-fundamentos-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 12 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef numeric_grad(f, h=1e-5):\n    def df(x):\n        return (f(x + h) - f(x - h)) / (2 * h)\n    return df          # devuelve una función, igual que jax.grad\n\ndef cube(x):\n    return x ** 3\n\ndcube = numeric_grad(cube)\nprint(\"derivada de x^3 en 2:\", round(dcube(2.0), 4))"
+      },
+      {
+        "id": "parte-2-deep-learning/173-jax-flax-fundamentos-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "w = np.array([1.0, -2.0])\nbatch = np.array([[3.0, 1.0], [0.0, 2.0], [1.0, 1.0]])\n\ndef predict_one(x):\n    return np.dot(w, x)\n\nlooped = np.array([predict_one(x) for x in batch])\nvectorized = batch @ w\nprint(\"bucle:\", looped)\nprint(\"lote: \", vectorized)"
+      },
+      {
+        "id": "parte-2-deep-learning/173-jax-flax-fundamentos-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 16 líneas",
+        "language": "python",
+        "code": "seen = set()\n\ndef toy_call(f, x):\n    key = (f.__name__, x.shape, x.dtype.name)\n    if key in seen:\n        print(\"  reutiliza\")\n    else:\n        print(\"  traza y compila\", x.shape, x.dtype.name)\n        seen.add(key)\n    return f(x)\n\ndef total_square(x):\n    return np.sum(x ** 2)\n\nfor data in [np.arange(3.0), np.ones(3), np.arange(4.0)]:\n    print(\"resultado:\", toy_call(total_square, data))"
+      },
+      {
+        "id": "parte-2-deep-learning/173-jax-flax-fundamentos-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 6 líneas",
+        "language": "python",
+        "code": "a = np.random.default_rng(7).normal(size=2)\nb = np.random.default_rng(7).normal(size=2)\nchildren = np.random.SeedSequence(7).spawn(2)\nc, d = [np.random.default_rng(s).normal(size=2) for s in children]\nprint(\"misma semilla, iguales:\", np.array_equal(a, b))\nprint(\"semillas derivadas, iguales:\", np.array_equal(c, d))"
+      },
+      {
+        "id": "parte-2-deep-learning/173-jax-flax-fundamentos-code-5",
+        "title": "Bloque 5",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 11 líneas",
+        "language": "text",
+        "code": "loss_grad = jax.grad(loss_fn)                       # respecto del primer argumento\nper_example = jax.vmap(jax.grad(loss_fn), in_axes=(None, 0, 0))\nkey, subkey = jax.random.split(key)\n\nclass MLP(nnx.Module):\n    def __init__(self, rngs):\n        self.l1 = nnx.Linear(784, 128, rngs=rngs)\n        self.l2 = nnx.Linear(128, 10, rngs=rngs)\n\n    def __call__(self, x):\n        return self.l2(nnx.relu(self.l1(x)))"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/173-jax-flax-fundamentos/notebook.ipynb"
   },
   {
@@ -11375,7 +12734,40 @@ export const CLASSES = [
       "Multi-GPU spec: machine_type='a2-highgpu-4g' (4× A100).",
       "TensorBoard integration: Vertex TB para monitor."
     ],
-    "codeExamples": [],
+    "codeExamples": [
+      {
+        "id": "parte-2-deep-learning/174-entrenamiento-a-escala-con-vertex-ai-code-1",
+        "title": "Bloque 1",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 10 líneas",
+        "language": "python",
+        "code": "import math\n\ndef plan(trials, hours, parallel, price):\n    cost = trials * hours * price\n    wall = math.ceil(trials / parallel) * hours\n    return cost, wall\n\nfor parallel in [1, 4, 20]:\n    cost, wall = plan(trials=20, hours=3, parallel=parallel, price=2.0)\n    print(f\"{parallel:2d} en paralelo: costo {cost:.0f}  espera {wall:2d} h\")"
+      },
+      {
+        "id": "parte-2-deep-learning/174-entrenamiento-a-escala-con-vertex-ai-code-2",
+        "title": "Bloque 2",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 19 líneas",
+        "language": "python",
+        "code": "import numpy as np\n\ndef simulate(interval, seed, work=600, save_cost=1.0, p_interrupt=1 / 120):\n    rng = np.random.default_rng(seed)\n    saved, done, clock = 0, 0, 0.0\n    while saved < work:\n        clock += 1\n        if rng.random() < p_interrupt:      # se pierde lo no guardado\n            done = saved\n            continue\n        done += 1\n        if done % interval == 0 or done == work:\n            clock += save_cost\n            saved = done\n    return clock\n\nfor interval in [1, 10, 30, 120, 600]:\n    mean = np.mean([simulate(interval, s) for s in range(100)])\n    print(f\"checkpoint cada {interval:3d} min: {mean:7.0f} min en promedio\")"
+      },
+      {
+        "id": "parte-2-deep-learning/174-entrenamiento-a-escala-con-vertex-ai-code-3",
+        "title": "Bloque 3",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "python · 7 líneas",
+        "language": "python",
+        "code": "def validation_score(log_lr):\n    return 0.9 - 0.05 * (log_lr + 3) ** 2      # función de juguete, óptimo en 1e-3\n\nrng = np.random.default_rng(1)\ntries = rng.uniform(-5, -1, size=20)\nbest = max(tries, key=validation_score)\nprint(f\"mejor lr: {10 ** best:.5f}  score: {validation_score(best):.4f}\")"
+      },
+      {
+        "id": "parte-2-deep-learning/174-entrenamiento-a-escala-con-vertex-ai-code-4",
+        "title": "Bloque 4",
+        "explanation": "Código incluido en el material de la clase.",
+        "schema": "text · 12 líneas",
+        "language": "text",
+        "code": "job = aiplatform.CustomJob(\n    display_name=\"exp1\",\n    worker_pool_specs=[{\n        \"machine_spec\": {\"machine_type\": \"n1-standard-4\",\n                         \"accelerator_type\": \"NVIDIA_TESLA_T4\",\n                         \"accelerator_count\": 1},\n        \"replica_count\": 1,\n        \"container_spec\": {\"image_uri\": IMAGE_URI},\n    }],\n    staging_bucket=\"gs://TU_BUCKET\",\n)\njob.run()"
+      }
+    ],
     "colabUrl": "https://colab.research.google.com/github/vladimiracunadev-create/python-data-science-program/blob/main/classes/parte-2-deep-learning/174-entrenamiento-a-escala-con-vertex-ai/notebook.ipynb"
   },
   {

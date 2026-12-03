@@ -14,7 +14,7 @@ Al finalizar, el estudiante podrá:
 
 - Diferenciar **on-policy** (A3C, PPO) de **off-policy** (SAC, DQN).
 - Reconocer la idea de **Actor-Critic**: dos redes — actor (policy) + critic (value).
-- Entender el **clipped objective de PPO**: limita updates a `[1-ε, 1+ε]` veces el old policy → estabilidad.
+- Entender el **clipped objective de PPO**: quita el incentivo a que el ratio con la policy anterior salga de `[1-ε, 1+ε]` (no es un límite estricto) → estabilidad.
 - Usar Stable-Baselines3: `PPO('MlpPolicy', env).learn(total_timesteps=100_000)`.
 - Elegir: PPO para discreto/continuo, on-policy. SAC para continuo, off-policy, sample-efficient.
 
@@ -26,6 +26,173 @@ Al finalizar, el estudiante podrá:
 - PPO: clipped surrogate objective.
 - SAC: actor-critic off-policy + entropy regularization.
 - Stable-Baselines3 como librería estándar.
+
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Actor | La red que elige acciones (la policy). |
+| Critic | La red que estima cuánto vale un estado o una acción. |
+| Advantage (`A`) | Cuánto mejor resultó una acción respecto de lo esperado. |
+| Ratio | `π_nueva(a∣s) / π_vieja(a∣s)`: cuánto cambió la probabilidad de esa acción. |
+| Entropía | Medida de cuán repartida está la policy entre acciones. |
+
+**Recorrido de la lección:** el problema → actor-critic → GAE a mano → el recorte de PPO → la entropía de SAC → Stable-Baselines3 → elección y diagnóstico → práctica.
+
+### 1. El problema que resuelve
+
+REINFORCE (clase 162) es ruidoso y necesita episodios completos; una actualización grande puede arruinar la policy y, con ella, los datos que se juntan después. DQN (clase 164) reutiliza datos, pero pide acciones discretas. A3C, PPO y SAC atacan esos límites de formas distintas.
+
+### 2. La intuición: actor y crítico
+
+Un actor ensaya y un director le dice "eso fue mejor que lo que venías haciendo" o "peor". El director no necesita esperar al final de la obra. En RL, el **critic** da esa referencia (es un baseline aprendido) y el **actor** ajusta sus probabilidades en la dirección del advantage.
+
+![Actor y critic conectados con el entorno mediante estados, acciones y advantage](img/actor-critic.svg)
+
+- **A3C:** varios *workers* juntan experiencia en paralelo y actualizan parámetros compartidos de forma asíncrona. **A2C** es la variante sincrónica: espera a todos y actualiza una vez.
+- **PPO:** on-policy; reutiliza cada lote durante varias pasadas, frenando los cambios grandes.
+- **SAC:** off-policy; usa replay buffer y premia que la policy conserve aleatoriedad.
+
+### 3. Advantage con GAE, a mano
+
+El error TD de un paso es `δ_t = r_t + γ·V(s_{t+1}) − V(s_t)`. **GAE** suma esos errores con un peso `γλ`: `A_t = δ_t + γλ·A_{t+1}`. Con `λ = 0` queda solo el paso siguiente (poco ruido, depende mucho del critic); con `λ = 1`, el retorno completo menos `V` (más ruido).
+
+Tres pasos con recompensa 1, `V = [2, 1.5, 1]`, final terminal, `γ = 0.9`, `λ = 0.5`:
+
+- `δ₂ = 1 + 0 − 1 = 0`
+- `δ₁ = 1 + 0.9·1 − 1.5 = 0.4`
+- `δ₀ = 1 + 0.9·1.5 − 2 = 0.35`
+- `A₂ = 0`, `A₁ = 0.4`, `A₀ = 0.35 + 0.45·0.4 = 0.53`
+
+```python
+import numpy as np
+
+def gae(r, v, gamma=0.9, lam=0.5):
+    v = np.append(v, 0.0)                 # estado terminal: vale 0
+    A, salida = 0.0, []
+    for t in reversed(range(len(r))):
+        delta = r[t] + gamma * v[t + 1] - v[t]
+        A = delta + gamma * lam * A
+        salida.append(A)
+    return np.array(salida[::-1])
+
+for lam in (0.0, 0.5, 1.0):
+    print(lam, gae([1, 1, 1], [2, 1.5, 1], lam=lam).round(3))
+```
+
+### 4. El recorte de PPO
+
+PPO maximiza `min(ratio·A, clip(ratio, 1−ε, 1+ε)·A)`. Con `ε = 0.2`:
+
+```python
+import numpy as np
+
+eps = 0.2
+for A in (1.0, -1.0):
+    for ratio in (0.5, 1.0, 1.5):
+        objetivo = min(ratio * A, np.clip(ratio, 1 - eps, 1 + eps) * A)
+        print(f"A={A:+.0f} ratio={ratio} objetivo={objetivo:+.2f}")
+```
+
+![Objetivo recortado de PPO en función del ratio para advantage positivo y negativo](img/ppo-clip.svg)
+
+Leé las dos curvas:
+
+- Con `A > 0`, a partir de `ratio = 1.2` el objetivo queda plano: ya no se gana nada por subir más esa probabilidad.
+- Con `A < 0`, es plano por debajo de `0.8`: no se premia seguir bajándola.
+- Del lado que **empeora** las cosas no se recorta, así el gradiente puede corregir.
+
+El recorte **quita el incentivo**, no impone un límite duro: como los parámetros se comparten entre estados, un ratio puede salirse igual del intervalo.
+
+Veámoslo en un problema mínimo de un estado con dos acciones, repitiendo muchas pasadas sobre el mismo lote:
+
+```python
+import numpy as np
+
+def pasadas(recortar, n=50, eta=0.2):
+    theta, p_vieja = 0.0, 0.5
+    for _ in range(n):                     # el lote dice: la acción 1 tuvo A = +1
+        p = 1 / (1 + np.exp(-theta))
+        if recortar and p / p_vieja > 1.2:  # zona plana: gradiente cero
+            break
+        theta += eta * p * (1 - p) / p_vieja
+    return 1 / (1 + np.exp(-theta))
+
+print("sin recorte:", round(float(pasadas(False)), 3))
+print("con recorte:", round(float(pasadas(True)), 3))
+```
+
+Sin freno, un solo lote empuja la probabilidad cerca del extremo; con recorte se detiene poco después de pasar `0.6` (`0.5·1.2`).
+
+### 5. La entropía de SAC
+
+SAC maximiza retorno **más** `α` por la entropía. Para acciones discretas y valores `Q` fijos, ese objetivo tiene como solución `softmax(Q/α)`; sirve para ver el efecto de `α`, aunque SAC se usa habitualmente con acciones continuas.
+
+```python
+import numpy as np
+
+Q = np.array([1.0, 2.0, 3.0])
+for alpha in (0.1, 1.0, 10.0):
+    z = np.exp((Q - Q.max()) / alpha)
+    p = z / z.sum()
+    H = -np.sum(p * np.log(p + 1e-12))
+    print(f"alpha={alpha:4}: probs={p.round(3)} entropía={H:.2f}")
+```
+
+Con `α` chico la policy casi siempre elige la mejor; con `α` grande reparte. SAC además suele entrenar dos critics y tomar el mínimo para frenar la sobreestimación.
+
+### 6. Stable-Baselines3
+
+Este bloque requiere `stable-baselines3` y Gymnasium, que no se ejecutaron acá:
+
+```text
+from stable_baselines3 import PPO
+from stable_baselines3.common.env_util import make_vec_env
+from stable_baselines3.common.evaluation import evaluate_policy
+
+envs = make_vec_env("CartPole-v1", n_envs=8)        # juntar datos en paralelo
+modelo = PPO("MlpPolicy", envs, seed=0, verbose=1)
+modelo.learn(total_timesteps=100_000)
+media, desvio = evaluate_policy(modelo, make_vec_env("CartPole-v1"), n_eval_episodes=20)
+```
+
+Evaluá en un entorno aparte y con varias semillas: una sola corrida de RL puede engañar. Stable-Baselines3 trae A2C (no A3C), PPO y SAC.
+
+### 7. Cuál elegir, diagnóstico y qué sigue
+
+| Situación | Punto de partida |
+|---|---|
+| Acciones discretas, simulador barato | PPO (o DQN) |
+| Acciones continuas, cada interacción cuesta | SAC |
+| Querés entender actor-critic | A2C |
+
+Si PPO se derrumba, revisá la tasa de aprendizaje, la divergencia KL entre policies y la fracción de ratios recortados. Si el critic explica poco los retornos, el advantage es ruidoso. No uses RL cuando tenés etiquetas correctas: es un problema supervisado.
+
+En la **clase 166** cambia el foco: cómo poner un modelo entrenado a responder pedidos.
+
+### Practicá antes de los ejercicios
+
+1. `ratio = 1.4`, `A = 2`, `ε = 0.2`: ¿cuánto vale el objetivo recortado?
+2. ¿Qué aporta el critic que REINFORCE sin baseline no tiene?
+3. ¿Por qué PPO no usa un replay buffer enorme de policies viejas?
+4. ¿Qué pasa en SAC si `α` es muy grande?
+
+**Respuestas**
+
+1. `min(2.8, 1.2·2) = 2.4`.
+2. Una referencia del valor esperado, que reduce la varianza y permite no esperar al final.
+3. Porque es on-policy: sus datos deben venir de una policy cercana a la actual.
+4. La policy queda demasiado aleatoria y aprovecha poco lo aprendido.
+
+### Ideas para llevarte
+
+- El actor decide, el critic juzga.
+- `λ` en GAE regula el equilibrio entre ruido y sesgo.
+- PPO recorta el incentivo a alejarse de la policy que generó los datos.
+- SAC premia retorno y entropía, y reutiliza experiencia.
+- Compará algoritmos con varias semillas y el mismo presupuesto.
 
 ## 📖 Definiciones y características
 
@@ -45,7 +212,7 @@ Al finalizar, el estudiante podrá:
 
 1. **PPO con SB3**: `from stable_baselines3 import PPO; model = PPO('MlpPolicy', 'CartPole-v1', verbose=1); model.learn(50_000)`. Evaluar.
 2. **SAC en Pendulum**: `SAC('MlpPolicy', 'Pendulum-v1').learn(20_000)`.
-3. **Comparar**: PPO vs SAC en LunarLander; reportar return y sample efficiency.
+3. **Comparar**: PPO vs SAC en LunarLander con `continuous=True` (SAC requiere acciones continuas); reportar return y sample efficiency.
 4. **TensorBoard**: `PPO(..., tensorboard_log='./tb/')` y ver curvas.
 5. **Custom callback**: `EvalCallback` para evaluar cada N steps y guardar mejor modelo.
 
@@ -74,7 +241,7 @@ Entrenar PPO en LunarLander-v3:
 **❓ ¿PPO o SAC?**
 
 - PPO: discreto o continuo, on-policy, más estable, default industrial.
-- SAC: continuo, off-policy, sample-efficient, mejor performance pico.
+- SAC: continuo, off-policy, sample-efficient.
 - Estándar: PPO primero; SAC si necesitás más sample efficiency.
 
 **❓ ¿Cuántos steps?**
@@ -83,7 +250,7 @@ CartPole: 50k. LunarLander: 500k. Atari: 10M+. Robótica MuJoCo: 1M-10M.
 
 **❓ ¿RL para LLM (RLHF)?**
 
-PPO es el algo estándar de RLHF. DPO (clase 128) lo reemplazó por simplicidad.
+PPO es el algoritmo clásico de RLHF. DPO (clase 150) es una alternativa más simple, muy usada.
 
 **❓ ¿Cuándo NO usar RL?**
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245">
+<title>Tiempo por paso (ejemplo supuesto)</title>
+<rect x="0.0" y="0.0" width="720.0" height="245.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Tiempo por paso (ejemplo supuesto)</text>
+<text x="230.0" y="72.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">en serie</text>
+<rect x="240.0" y="55.0" width="360.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="608.0" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">50 ms</text>
+<text x="230.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">con prefetch</text>
+<rect x="240.0" y="95.0" width="216.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="464.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">30 ms</text>
+<text x="230.0" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">GPU 2x</text>
+<rect x="240.0" y="135.0" width="216.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="464.0" y="152.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">30 ms</text>
+<text x="230.0" y="192.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">datos 3x más rápidos</text>
+<rect x="240.0" y="175.0" width="144.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="392.0" y="192.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">20 ms</text>
+<text x="360.0" y="231.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Acelerar la etapa que no limita no cambia el paso.</text>
+</svg>

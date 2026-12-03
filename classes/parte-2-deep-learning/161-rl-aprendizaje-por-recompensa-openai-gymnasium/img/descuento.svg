@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="275" viewBox="0 0 720 275">
+<title>Retorno con descuento</title>
+<rect x="0.0" y="0.0" width="720.0" height="275.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Retorno con descuento</text>
+<text x="200.0" y="52.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">γ = 0.9</text>
+<line x1="70.0" y1="220.0" x2="330.0" y2="220.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="85.0" y="106.6" width="55.0" height="113.4" fill="#0969da" stroke="none"/>
+<text x="112.0" y="98.6" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">8.1</text>
+<text x="112.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">G_0</text>
+<rect x="170.0" y="94.0" width="55.0" height="126.0" fill="#0969da" stroke="none"/>
+<text x="197.0" y="86.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">9</text>
+<text x="197.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">G_1</text>
+<rect x="255.0" y="80.0" width="55.0" height="140.0" fill="#0969da" stroke="none"/>
+<text x="282.0" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">10</text>
+<text x="282.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">G_2</text>
+<text x="530.0" y="52.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">γ = 0.5</text>
+<line x1="400.0" y1="220.0" x2="660.0" y2="220.0" stroke="#57606a" stroke-width="1.0"/>
+<rect x="415.0" y="185.0" width="55.0" height="35.0" fill="#d9730d" stroke="none"/>
+<text x="442.0" y="177.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">2.5</text>
+<text x="442.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">G_0</text>
+<rect x="500.0" y="150.0" width="55.0" height="70.0" fill="#d9730d" stroke="none"/>
+<text x="527.0" y="142.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">5</text>
+<text x="527.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">G_1</text>
+<rect x="585.0" y="80.0" width="55.0" height="140.0" fill="#d9730d" stroke="none"/>
+<text x="612.0" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">10</text>
+<text x="612.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">G_2</text>
+<text x="360.0" y="262.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Recompensas [0, 0, 10]: el premio está en el último paso.</text>
+</svg>

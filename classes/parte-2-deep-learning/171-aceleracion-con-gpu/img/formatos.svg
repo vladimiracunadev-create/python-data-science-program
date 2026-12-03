@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250">
+<title>Cómo se reparten los bits</title>
+<rect x="0.0" y="0.0" width="720.0" height="250.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cómo se reparten los bits</text>
+<text x="135.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">float32</text>
+<rect x="150.0" y="55.0" width="15.0" height="26.0" fill="#57606a" stroke="#ffffff"/>
+<rect x="165.0" y="55.0" width="120.0" height="26.0" fill="#d9730d" stroke="#ffffff"/>
+<rect x="285.0" y="55.0" width="345.0" height="26.0" fill="#0969da" stroke="#ffffff"/>
+<text x="640.0" y="73.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1 + 8 + 23</text>
+<text x="135.0" y="118.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">float16</text>
+<rect x="150.0" y="100.0" width="15.0" height="26.0" fill="#57606a" stroke="#ffffff"/>
+<rect x="165.0" y="100.0" width="75.0" height="26.0" fill="#d9730d" stroke="#ffffff"/>
+<rect x="240.0" y="100.0" width="150.0" height="26.0" fill="#0969da" stroke="#ffffff"/>
+<text x="400.0" y="118.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1 + 5 + 10</text>
+<text x="135.0" y="163.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">bfloat16</text>
+<rect x="150.0" y="145.0" width="15.0" height="26.0" fill="#57606a" stroke="#ffffff"/>
+<rect x="165.0" y="145.0" width="120.0" height="26.0" fill="#d9730d" stroke="#ffffff"/>
+<rect x="285.0" y="145.0" width="105.0" height="26.0" fill="#0969da" stroke="#ffffff"/>
+<text x="400.0" y="163.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1 + 8 + 7</text>
+<rect x="170.0" y="195.0" width="14.0" height="14.0" fill="#57606a" stroke="none"/>
+<text x="190.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">signo</text>
+<rect x="300.0" y="195.0" width="14.0" height="14.0" fill="#d9730d" stroke="none"/>
+<text x="320.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">exponente (rango)</text>
+<rect x="480.0" y="195.0" width="14.0" height="14.0" fill="#0969da" stroke="none"/>
+<text x="500.0" y="207.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">fracción (precisión)</text>
+<text x="360.0" y="236.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El ancho de cada tramo es proporcional a su cantidad de bits.</text>
+</svg>

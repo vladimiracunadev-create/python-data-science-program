@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="210" viewBox="0 0 720 210">
+<title>Descarga de 5 millones de parámetros a 10 Mbit/s</title>
+<rect x="0.0" y="0.0" width="720.0" height="210.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Descarga de 5 millones de parámetros a 10 Mbit/s</text>
+<text x="230.0" y="72.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">float32</text>
+<rect x="240.0" y="55.0" width="360.0" height="24.0" fill="#c93c37" stroke="none"/>
+<text x="608.0" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">16 s</text>
+<text x="230.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">float16</text>
+<rect x="240.0" y="95.0" width="180.0" height="24.0" fill="#d9730d" stroke="none"/>
+<text x="428.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">8 s</text>
+<text x="230.0" y="152.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">int8</text>
+<rect x="240.0" y="135.0" width="90.0" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="338.0" y="152.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">4 s</text>
+<text x="360.0" y="196.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Solo pesos; sin latencia, caché ni compresión.</text>
+</svg>

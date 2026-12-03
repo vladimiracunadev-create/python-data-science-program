@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270">
+<title>Margen del 95 % con accuracy 0.80</title>
+<rect x="0.0" y="0.0" width="720.0" height="270.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Margen del 95 % con accuracy 0.80</text>
+<text x="210.0" y="67.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">50 preguntas</text>
+<rect x="220.0" y="50.0" width="351.1" height="24.0" fill="#0969da" stroke="none"/>
+<text x="579.1" y="67.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">±11.1 puntos</text>
+<text x="210.0" y="105.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">100 preguntas</text>
+<rect x="220.0" y="88.0" width="248.3" height="24.0" fill="#0969da" stroke="none"/>
+<text x="476.3" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">±7.8 puntos</text>
+<text x="210.0" y="143.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">500 preguntas</text>
+<rect x="220.0" y="126.0" width="111.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="339.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">±3.5 puntos</text>
+<text x="210.0" y="181.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">1000 preguntas</text>
+<rect x="220.0" y="164.0" width="78.5" height="24.0" fill="#0969da" stroke="none"/>
+<text x="306.5" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">±2.5 puntos</text>
+<text x="210.0" y="219.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">14042 preguntas</text>
+<rect x="220.0" y="202.0" width="21.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="249.0" y="219.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">±0.7 puntos</text>
+<text x="360.0" y="255.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Aproximación normal, preguntas independientes.</text>
+</svg>

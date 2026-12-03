@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="305" viewBox="0 0 720 305">
+<title>Estructura de LoRA</title>
+<rect x="0.0" y="0.0" width="720.0" height="305.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">LoRA: W congelada más una corrección de rango bajo</text>
+<rect x="60.0" y="60.0" width="160.0" height="160.0" fill="#eaeef2" stroke="#57606a"/>
+<text x="140.0" y="145.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">W (congelada)</text>
+<text x="140.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">4096 × 4096</text>
+<text x="270.0" y="148.0" font-family="Arial" font-size="24" fill="#1f2328" text-anchor="middle">+</text>
+<rect x="350.0" y="60.0" width="18.0" height="160.0" fill="#dbeafe" stroke="#0969da"/>
+<text x="359.0" y="238.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">B: 4096 × 16</text>
+<text x="405.0" y="146.0" font-family="Arial" font-size="20" fill="#1f2328" text-anchor="middle">×</text>
+<rect x="440.0" y="130.0" width="160.0" height="18.0" fill="#dbeafe" stroke="#0969da"/>
+<text x="520.0" y="168.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">A: 16 × 4096</text>
+<text x="520.0" y="115.0" font-family="Arial" font-size="13" fill="#0969da" text-anchor="middle" font-weight="bold">entrenables</text>
+<text x="360.0" y="270.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Entrenables: 131.072 frente a 16.777.216 (0.78%).</text>
+<text x="360.0" y="290.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Esquema: los anchos no están a escala.</text>
+</svg>

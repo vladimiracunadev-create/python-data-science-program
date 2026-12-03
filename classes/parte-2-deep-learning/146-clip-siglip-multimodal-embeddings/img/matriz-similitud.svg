@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260">
+<title>Matriz de similitud</title>
+<rect x="0.0" y="0.0" width="720.0" height="260.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Similitud coseno de un lote (vectores inventados)</text>
+<rect x="270.0" y="80.0" width="70.0" height="45.0" fill="#3f84dc" stroke="#d0d7de"/>
+<text x="305.0" y="106.5" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="middle">0.99</text>
+<rect x="340.0" y="80.0" width="70.0" height="45.0" fill="#c7dbf5" stroke="#d0d7de"/>
+<text x="375.0" y="106.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.29</text>
+<rect x="410.0" y="80.0" width="70.0" height="45.0" fill="#eaf1fb" stroke="#d0d7de"/>
+<text x="445.0" y="106.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.11</text>
+<rect x="270.0" y="125.0" width="70.0" height="45.0" fill="#bfd6f4" stroke="#d0d7de"/>
+<text x="305.0" y="151.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.33</text>
+<rect x="340.0" y="125.0" width="70.0" height="45.0" fill="#498bde" stroke="#d0d7de"/>
+<text x="375.0" y="151.5" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="middle">0.93</text>
+<rect x="410.0" y="125.0" width="70.0" height="45.0" fill="#c5daf5" stroke="#d0d7de"/>
+<text x="445.0" y="151.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.30</text>
+<rect x="270.0" y="170.0" width="70.0" height="45.0" fill="#dfeaf9" stroke="#d0d7de"/>
+<text x="305.0" y="196.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.17</text>
+<rect x="340.0" y="170.0" width="70.0" height="45.0" fill="#70a3e5" stroke="#d0d7de"/>
+<text x="375.0" y="196.5" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="middle">0.73</text>
+<rect x="410.0" y="170.0" width="70.0" height="45.0" fill="#4185dd" stroke="#d0d7de"/>
+<text x="445.0" y="196.5" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="middle">0.98</text>
+<text x="260.0" y="108.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">imagen 0</text>
+<text x="305.0" y="70.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">texto 0</text>
+<text x="260.0" y="153.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">imagen 1</text>
+<text x="375.0" y="70.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">texto 1</text>
+<text x="260.0" y="198.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="end">imagen 2</text>
+<text x="445.0" y="70.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">texto 2</text>
+<text x="360.0" y="240.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La diagonal son los pares correctos.</text>
+</svg>

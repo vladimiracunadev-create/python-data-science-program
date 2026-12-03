@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250">
+<title>Efecto de beta</title>
+<rect x="0.0" y="0.0" width="720.0" height="250.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Política óptima según β (A gana a B en el 80 %)</text>
+<text x="125.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">referencia</text>
+<rect x="140.0" y="55.0" width="108.0" height="26.0" fill="#a7f3d0" stroke="#57606a"/>
+<text x="194.0" y="73.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A 0.20</text>
+<rect x="248.0" y="55.0" width="270.0" height="26.0" fill="#fed7aa" stroke="#57606a"/>
+<text x="383.0" y="73.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B 0.50</text>
+<rect x="518.0" y="55.0" width="162.0" height="26.0" fill="#dbeafe" stroke="#57606a"/>
+<text x="599.0" y="73.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">C 0.30</text>
+<text x="125.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">β = 0.3</text>
+<rect x="140.0" y="95.0" width="460.2" height="26.0" fill="#a7f3d0" stroke="#57606a"/>
+<text x="370.1" y="113.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A 0.85</text>
+<rect x="600.2" y="95.0" width="11.3" height="26.0" fill="#fed7aa" stroke="#57606a"/>
+<rect x="611.5" y="95.0" width="68.5" height="26.0" fill="#dbeafe" stroke="#57606a"/>
+<text x="645.8" y="113.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">C 0.13</text>
+<text x="125.0" y="153.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">β = 1.0</text>
+<rect x="140.0" y="135.0" width="227.4" height="26.0" fill="#a7f3d0" stroke="#57606a"/>
+<text x="253.7" y="153.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A 0.42</text>
+<rect x="367.4" y="135.0" width="142.1" height="26.0" fill="#fed7aa" stroke="#57606a"/>
+<text x="438.4" y="153.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B 0.26</text>
+<rect x="509.5" y="135.0" width="170.5" height="26.0" fill="#dbeafe" stroke="#57606a"/>
+<text x="594.7" y="153.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">C 0.32</text>
+<text x="125.0" y="193.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">β = 3.0</text>
+<rect x="140.0" y="175.0" width="143.4" height="26.0" fill="#a7f3d0" stroke="#57606a"/>
+<text x="211.7" y="193.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">A 0.27</text>
+<rect x="283.4" y="175.0" width="225.9" height="26.0" fill="#fed7aa" stroke="#57606a"/>
+<text x="396.3" y="193.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">B 0.42</text>
+<rect x="509.3" y="175.0" width="170.7" height="26.0" fill="#dbeafe" stroke="#57606a"/>
+<text x="594.6" y="193.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">C 0.32</text>
+<text x="360.0" y="235.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Segmentos en orden A, B, C. Los muy angostos no llevan etiqueta.</text>
+</svg>

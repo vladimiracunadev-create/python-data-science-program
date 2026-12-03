@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320">
+<title>Flujo de DQN</title>
+<rect x="0.0" y="0.0" width="720.0" height="320.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Piezas de DQN</text>
+<rect x="40.0" y="60.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="115.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Entorno</text>
+<text x="115.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">s, a, r, s'</text>
+<rect x="285.0" y="60.0" width="150.0" height="56.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="360.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Replay buffer</text>
+<text x="360.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">transiciones</text>
+<rect x="530.0" y="60.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="605.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Lote al azar</text>
+<text x="605.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">para entrenar</text>
+<rect x="530.0" y="180.0" width="150.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="605.0" y="203.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Red principal</text>
+<text x="605.0" y="222.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">Q(s,a)</text>
+<rect x="285.0" y="180.0" width="150.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="360.0" y="203.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Red objetivo</text>
+<text x="360.0" y="222.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">copia congelada</text>
+<line x1="192.0" y1="88.0" x2="283.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="275.8,84.5 283.0,88.0 275.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="437.0" y1="88.0" x2="528.0" y2="88.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="520.8,84.5 528.0,88.0 520.8,91.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="605.0" y1="118.0" x2="605.0" y2="178.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="608.5,170.8 605.0,178.0 601.5,170.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="528.0" y1="208.0" x2="437.0" y2="208.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="444.2,211.5 437.0,208.0 444.2,204.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="482.0" y="198.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">copia cada N</text>
+<line x1="605.0" y1="236.0" x2="605.0" y2="262.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="605.0" y1="262.0" x2="115.0" y2="262.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="115.0" y1="262.0" x2="115.0" y2="118.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="111.5,125.2 115.0,118.0 118.5,125.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="300.0" y="280.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">ε-greedy elige la acción con la red principal</text>
+<text x="360.0" y="305.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La red objetivo calcula r + γ max Q(s', a') para cada transición del lote.</text>
+</svg>

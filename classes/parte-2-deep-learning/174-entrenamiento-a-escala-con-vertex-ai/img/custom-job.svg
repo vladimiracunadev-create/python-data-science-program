@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260">
+<title>Piezas de un custom job</title>
+<rect x="0.0" y="0.0" width="720.0" height="260.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Piezas de un custom job</text>
+<rect x="40.0" y="55.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="130.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Artifact Registry</text>
+<text x="130.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">imagen</text>
+<rect x="270.0" y="55.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Worker pool</text>
+<text x="360.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">máquinas + GPU</text>
+<line x1="222.0" y1="83.0" x2="268.0" y2="83.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="260.8,79.5 268.0,83.0 260.8,86.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="500.0" y="55.0" width="180.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="590.0" y="78.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Cloud Storage</text>
+<text x="590.0" y="97.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">checkpoints, modelo</text>
+<line x1="452.0" y1="83.0" x2="498.0" y2="83.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="490.8,79.5 498.0,83.0 490.8,86.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="270.0" y="165.0" width="180.0" height="50.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="188.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Cloud Storage</text>
+<text x="360.0" y="207.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">datos de entrada</text>
+<line x1="360.0" y1="163.0" x2="360.0" y2="113.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="356.5,120.2 360.0,113.0 363.5,120.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="246.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Las máquinas son temporales; lo importante queda en almacenamiento.</text>
+</svg>

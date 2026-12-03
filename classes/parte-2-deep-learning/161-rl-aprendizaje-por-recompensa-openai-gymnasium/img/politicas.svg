@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230">
+<title>Pasos promedio en 100 episodios</title>
+<rect x="0.0" y="0.0" width="720.0" height="230.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Pasos promedio en 100 episodios</text>
+<text x="210.0" y="67.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Azar</text>
+<rect x="220.0" y="50.0" width="16.3" height="24.0" fill="#57606a" stroke="none"/>
+<text x="244.3" y="67.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">22.2</text>
+<text x="210.0" y="105.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Siempre derecha</text>
+<rect x="220.0" y="88.0" width="6.8" height="24.0" fill="#c93c37" stroke="none"/>
+<text x="234.8" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">9.3</text>
+<text x="210.0" y="143.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Según el ángulo</text>
+<rect x="220.0" y="126.0" width="30.0" height="24.0" fill="#d9730d" stroke="none"/>
+<text x="258.0" y="143.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">41.0</text>
+<text x="210.0" y="181.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">Ángulo + velocidad</text>
+<rect x="220.0" y="164.0" width="360.3" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="588.3" y="181.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">493.1</text>
+<text x="360.0" y="215.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Réplica en NumPy de CartPole; máximo 500 pasos.</text>
+</svg>

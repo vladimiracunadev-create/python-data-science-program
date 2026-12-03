@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="295" viewBox="0 0 720 295">
+<title>ONNX como puente</title>
+<rect x="0.0" y="0.0" width="720.0" height="295.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">ONNX como formato intermedio</text>
+<rect x="30.0" y="50.0" width="150.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="105.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">PyTorch</text>
+<text x="105.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">exportador</text>
+<line x1="182.0" y1="76.0" x2="283.0" y2="151.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="279.3,143.9 283.0,151.0 275.1,149.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="30.0" y="125.0" width="150.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="105.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">TensorFlow</text>
+<text x="105.0" y="167.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">exportador</text>
+<line x1="182.0" y1="151.0" x2="283.0" y2="151.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="275.8,147.5 283.0,151.0 275.8,154.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="30.0" y="200.0" width="150.0" height="52.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="105.0" y="223.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">scikit-learn</text>
+<text x="105.0" y="242.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">exportador</text>
+<line x1="182.0" y1="226.0" x2="283.0" y2="151.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="275.1,152.5 283.0,151.0 279.3,158.1" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="285.0" y="125.0" width="150.0" height="52.0" fill="#fff1e5" stroke="#57606a"/>
+<text x="360.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">modelo.onnx</text>
+<text x="360.0" y="167.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">grafo y pesos</text>
+<rect x="540.0" y="50.0" width="150.0" height="52.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="615.0" y="73.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">CPU</text>
+<text x="615.0" y="92.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">execution provider</text>
+<line x1="437.0" y1="151.0" x2="538.0" y2="76.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="530.1,77.5 538.0,76.0 534.3,83.1" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="540.0" y="125.0" width="150.0" height="52.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="615.0" y="148.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">CUDA</text>
+<text x="615.0" y="167.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">execution provider</text>
+<line x1="437.0" y1="151.0" x2="538.0" y2="151.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="530.8,147.5 538.0,151.0 530.8,154.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="540.0" y="200.0" width="150.0" height="52.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="615.0" y="223.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">otros</text>
+<text x="615.0" y="242.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">execution provider</text>
+<line x1="437.0" y1="151.0" x2="538.0" y2="226.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="534.3,218.9 538.0,226.0 530.1,224.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="280.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">ONNX Runtime carga el archivo y reparte las operaciones entre providers.</text>
+</svg>

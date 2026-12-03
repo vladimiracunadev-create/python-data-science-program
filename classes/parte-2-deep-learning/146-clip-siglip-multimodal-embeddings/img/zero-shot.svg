@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230">
+<title>Clasificación zero-shot</title>
+<rect x="0.0" y="0.0" width="720.0" height="230.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Zero-shot: similitud y probabilidad</text>
+<text x="190.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Coseno</text>
+<text x="550.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Softmax (escala 20)</text>
+<text x="72.0" y="87.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">gato</text>
+<rect x="80.0" y="70.0" width="219.0" height="24.0" fill="#0969da" stroke="none"/>
+<text x="307.0" y="87.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1.00</text>
+<text x="72.0" y="127.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">perro</text>
+<rect x="80.0" y="110.0" width="186.1" height="24.0" fill="#0969da" stroke="none"/>
+<text x="274.1" y="127.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.85</text>
+<text x="72.0" y="167.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">auto</text>
+<rect x="80.0" y="150.0" width="20.1" height="24.0" fill="#0969da" stroke="none"/>
+<text x="108.1" y="167.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.09</text>
+<text x="432.0" y="87.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">gato</text>
+<rect x="440.0" y="70.0" width="209.5" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="657.5" y="87.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.95</text>
+<text x="432.0" y="127.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">perro</text>
+<rect x="440.0" y="110.0" width="10.5" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="458.5" y="127.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.05</text>
+<text x="432.0" y="167.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">auto</text>
+<rect x="440.0" y="150.0" width="0.0" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="448.0" y="167.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.00</text>
+<text x="360.0" y="210.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La escala amplifica diferencias entre cosenos.</text>
+</svg>

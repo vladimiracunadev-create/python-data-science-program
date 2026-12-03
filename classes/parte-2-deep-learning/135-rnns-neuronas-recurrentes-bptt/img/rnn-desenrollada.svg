@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="262" viewBox="0 0 720 262">
+<title>RNN desenrollada en el tiempo</title>
+<rect x="0.0" y="0.0" width="720.0" height="262.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">RNN desenrollada en el tiempo</text>
+<rect x="90.0" y="90.0" width="130.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="155.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">celda (W_h, W_x)</text>
+<text x="155.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">h₁ = 0.762</text>
+<text x="155.0" y="212.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">x₁ = 1</text>
+<line x1="155.0" y1="196.0" x2="155.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="151.5,157.2 155.0,150.0 158.5,157.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="300.0" y="90.0" width="130.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="365.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">celda (W_h, W_x)</text>
+<text x="365.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">h₂ = 0.363</text>
+<text x="365.0" y="212.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">x₂ = 0</text>
+<line x1="365.0" y1="196.0" x2="365.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="361.5,157.2 365.0,150.0 368.5,157.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="224.0" y1="108.0" x2="296.0" y2="108.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="288.8,104.5 296.0,108.0 288.8,111.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="296.0" y1="132.0" x2="224.0" y2="132.0" stroke="#c93c37" stroke-width="2"/>
+<line x1="224.0" y1="132.0" x2="234.0" y2="127.0" stroke="#c93c37" stroke-width="2"/>
+<line x1="224.0" y1="132.0" x2="234.0" y2="137.0" stroke="#c93c37" stroke-width="2"/>
+<rect x="510.0" y="90.0" width="130.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="575.0" y="113.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">celda (W_h, W_x)</text>
+<text x="575.0" y="132.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">h₃ = 0.180</text>
+<text x="575.0" y="212.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle">x₃ = 0</text>
+<line x1="575.0" y1="196.0" x2="575.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="571.5,157.2 575.0,150.0 578.5,157.2" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="434.0" y1="108.0" x2="506.0" y2="108.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="498.8,104.5 506.0,108.0 498.8,111.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="506.0" y1="132.0" x2="434.0" y2="132.0" stroke="#c93c37" stroke-width="2"/>
+<line x1="434.0" y1="132.0" x2="444.0" y2="127.0" stroke="#c93c37" stroke-width="2"/>
+<line x1="434.0" y1="132.0" x2="444.0" y2="137.0" stroke="#c93c37" stroke-width="2"/>
+<rect x="90.0" y="52.0" width="12.0" height="12.0" fill="#1f2328" stroke="none"/>
+<text x="108.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">estado hacia adelante</text>
+<rect x="290.0" y="52.0" width="12.0" height="12.0" fill="#c93c37" stroke="none"/>
+<text x="308.0" y="62.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">gradiente hacia atrás</text>
+<text x="360.0" y="245.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La misma celda se repite; el gradiente recorre la cadena en sentido inverso.</text>
+</svg>

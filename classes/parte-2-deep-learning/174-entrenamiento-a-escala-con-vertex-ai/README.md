@@ -27,13 +27,153 @@ Al finalizar, el estudiante podrá:
 - Costos: GPU/TPU hours.
 - Alternativas: SageMaker, Modal, Together, RunPod, Lambda Labs.
 
+## 🧠 Explicación paso a paso
+
+### Antes de empezar
+
+| Palabra | En una frase |
+|---|---|
+| Custom job | Pedido para que la nube ejecute tu código en las máquinas que describas. |
+| Contenedor | Paquete con tu código y sus dependencias. |
+| Worker pool | Grupo de máquinas iguales con un rol dentro del trabajo. |
+| Checkpoint | Estado guardado para retomar sin empezar de cero. |
+| Spot | Máquina más barata que el proveedor puede quitarte. |
+| Trial | Un entrenamiento con una combinación de hiperparámetros. |
+
+**Recorrido de la lección:** el problema → anatomía del job → costo → checkpoints → búsqueda de hiperparámetros → comandos → práctica.
+
+### 1. El problema
+
+Tu computadora tiene un límite de memoria, GPU y horas. Un servicio gestionado alquila máquinas, ejecuta el contenedor y las libera al terminar. No arregla un script que falla: lo hace fallar **en una máquina que se cobra**.
+
+**Intuición:** es una imprenta externa. Mandás el archivo final con instrucciones precisas; no vas a corregir las erratas sobre la máquina.
+
+### 2. Anatomía de un trabajo
+
+1. La imagen se publica en Artifact Registry.
+2. El job indica máquinas, aceleradores, argumentos y permisos.
+3. El código lee datos desde Cloud Storage.
+4. Escribe checkpoints, métricas y el modelo **fuera** de la máquina, que es temporal.
+
+![Flujo de un custom job: imagen, worker pool, datos y salidas en almacenamiento](img/custom-job.svg)
+
+### 3. Calcular el costo antes de lanzar
+
+`costo ≈ máquinas × horas × precio por hora`. Con un precio **inventado** de 2 unidades por hora: una máquina durante 3 horas cuesta `1 × 3 × 2 = 6`. Veinte trials de 3 horas cuestan `20 × 3 × 2 = 120`, corran juntos o en fila. Paralelizar acorta la espera, no el total de horas de máquina.
+
+```python
+import math
+
+def plan(trials, hours, parallel, price):
+    cost = trials * hours * price
+    wall = math.ceil(trials / parallel) * hours
+    return cost, wall
+
+for parallel in [1, 4, 20]:
+    cost, wall = plan(trials=20, hours=3, parallel=parallel, price=2.0)
+    print(f"{parallel:2d} en paralelo: costo {cost:.0f}  espera {wall:2d} h")
+```
+
+El precio real depende de región, máquina y fecha: consultalo. El cálculo ignora arranque, almacenamiento y red.
+
+### 4. Checkpoints e interrupciones
+
+Querés completar 600 minutos de trabajo. Si guardás cada 10 y la máquina se corta en el minuto 47, retomás desde 40: perdés 7. Guardar muy seguido también cuesta.
+
+```python
+import numpy as np
+
+def simulate(interval, seed, work=600, save_cost=1.0, p_interrupt=1 / 120):
+    rng = np.random.default_rng(seed)
+    saved, done, clock = 0, 0, 0.0
+    while saved < work:
+        clock += 1
+        if rng.random() < p_interrupt:      # se pierde lo no guardado
+            done = saved
+            continue
+        done += 1
+        if done % interval == 0 or done == work:
+            clock += save_cost
+            saved = done
+    return clock
+
+for interval in [1, 10, 30, 120, 600]:
+    mean = np.mean([simulate(interval, s) for s in range(100)])
+    print(f"checkpoint cada {interval:3d} min: {mean:7.0f} min en promedio")
+```
+
+Hay un punto intermedio: guardar a cada minuto casi duplica el tiempo; no guardar nunca obliga a repetir muchísimo trabajo. Los parámetros son supuestos (el guardado y las interrupciones están simplificados y el reinicio no cuesta). La forma de la curva es lo que importa.
+
+![Tiempo medio simulado según el intervalo entre checkpoints](img/checkpoints.svg)
+
+Un checkpoint útil guarda pesos, estado del optimizador y número de paso. Y el script, al arrancar, tiene que **buscarlo y cargarlo**.
+
+### 5. Hiperparámetros
+
+Vizier propone combinaciones usando los resultados anteriores. Con demasiado paralelismo, más trials se eligen sin conocer los resultados de los demás. La métrica debe salir de **validación**; el test se reserva para el final.
+
+```python
+def validation_score(log_lr):
+    return 0.9 - 0.05 * (log_lr + 3) ** 2      # función de juguete, óptimo en 1e-3
+
+rng = np.random.default_rng(1)
+tries = rng.uniform(-5, -1, size=20)
+best = max(tries, key=validation_score)
+print(f"mejor lr: {10 ** best:.5f}  score: {validation_score(best):.4f}")
+```
+
+Es búsqueda aleatoria, no Vizier. Muestrear el **logaritmo** del learning rate reparte los intentos entre órdenes de magnitud.
+
+### 6. Comandos reales (no ejecutados acá)
+
+```text
+job = aiplatform.CustomJob(
+    display_name="exp1",
+    worker_pool_specs=[{
+        "machine_spec": {"machine_type": "n1-standard-4",
+                         "accelerator_type": "NVIDIA_TESLA_T4",
+                         "accelerator_count": 1},
+        "replica_count": 1,
+        "container_spec": {"image_uri": IMAGE_URI},
+    }],
+    staging_bucket="gs://TU_BUCKET",
+)
+job.run()
+```
+
+El uso de Spot, el tiempo máximo y el reinicio se configuran aparte y los nombres dependen de la versión del SDK. Una alerta de facturación **avisa**, no detiene el gasto; las cuotas y los límites de tiempo y de trials ayudan a acotarlo.
+
+### 7. Diagnóstico, cuándo usarlo y cierre
+
+- **No arranca:** revisá cuota, región, permisos de la cuenta de servicio e imagen.
+- **Falla enseguida:** probá antes el contenedor en local con pocos datos.
+- **Arranca de cero tras una interrupción:** no carga el checkpoint.
+
+**Usalo** cuando necesitás hardware o paralelismo que no tenés, o ejecuciones repetibles. **No lo uses** para depurar un script. Con esto cerrás la parte de deep learning; la [clase 175](../../parte-3-estadistica-inferencial/175-distribuciones-normal-binomial-poisson-exponencial/README.md) abre estadística inferencial.
+
+### Practicá antes de los ejercicios
+
+1. 4 máquinas, 5 horas, precio 3: ¿cuánto cuesta?
+2. Checkpoint cada 15 minutos y corte en el 52: ¿cuánto perdés?
+3. ¿Más trials en paralelo reducen el costo total?
+4. ¿Por qué no ajustar hiperparámetros con el test?
+
+**Respuestas:** (1) 60. (2) 7 minutos, porque el último se guardó en el 45. (3) No: reducen la espera si hay cuota. (4) La estimación final quedaría optimista.
+
+### Ideas para llevarte
+
+- Probá en chico antes de escalar.
+- Estimá el costo antes de lanzar.
+- Sin checkpoints que se recarguen, Spot es una apuesta.
+- Todo resultado importante va a almacenamiento persistente.
+
 ## 📖 Definiciones y características
 
 - **Custom Training Job**: corre tu container en Vertex.
 - **WorkerPool**: cluster spec (machine_type, count, accelerator).
 - **Vizier**: black-box optimizer integrado para HP tuning.
 - **TPU**: tensor processing unit, ASIC de Google.
-- **Spot instances / preemptible**: ~70 % más barato pero pueden ser killed.
+- **Spot instances / preemptible**: bastante más baratas (el descuento varía) pero pueden ser killed.
 
 ## 📂 Dataset / recursos
 
@@ -81,7 +221,7 @@ TPU brilla en modelos TF/JAX grandes (LLMs, transformers de visión). GPU es má
 
 **❓ ¿Spot/preemptible?**
 
-Para training con checkpointing, ahorra 70 %. Para inference o jobs cortos, evitar.
+Para training con checkpointing, ahorra una parte importante (el descuento varía). Para inference o jobs cortos, evitar.
 
 **❓ ¿Modal vs Vertex?**
 

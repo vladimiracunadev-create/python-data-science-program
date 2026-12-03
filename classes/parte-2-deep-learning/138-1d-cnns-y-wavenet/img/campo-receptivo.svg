@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="332" viewBox="0 0 720 332">
+<title>Crecimiento del campo receptivo</title>
+<rect x="0.0" y="0.0" width="720.0" height="332.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Crecimiento del campo receptivo</text>
+<line x1="80.0" y1="250.0" x2="680.0" y2="250.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="254.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1</text>
+<line x1="80.0" y1="212.9" x2="680.0" y2="212.9" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="216.9" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">4</text>
+<line x1="80.0" y1="175.7" x2="680.0" y2="175.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="179.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">16</text>
+<line x1="80.0" y1="138.6" x2="680.0" y2="138.6" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="142.6" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">64</text>
+<line x1="80.0" y1="101.4" x2="680.0" y2="101.4" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="105.4" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">256</text>
+<line x1="80.0" y1="64.3" x2="680.0" y2="64.3" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="68.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1024</text>
+<line x1="80.0" y1="250.0" x2="680.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="55.0" x2="80.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="100.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">1</text>
+<text x="162.2" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">2</text>
+<text x="224.4" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">3</text>
+<text x="286.7" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4</text>
+<text x="348.9" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">5</text>
+<text x="411.1" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">6</text>
+<text x="473.3" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">7</text>
+<text x="535.6" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">8</text>
+<text x="597.8" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">9</text>
+<text x="660.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<polyline points="100.0,231.4 162.2,212.9 224.4,194.3 286.7,175.7 348.9,157.1 411.1,138.6 473.3,120.0 535.6,101.4 597.8,82.9 660.0,64.3" fill="none" stroke="#0969da" stroke-width="2"/>
+<circle cx="100.0" cy="231.4" r="3.5" fill="#0969da"/>
+<circle cx="162.2" cy="212.9" r="3.5" fill="#0969da"/>
+<circle cx="224.4" cy="194.3" r="3.5" fill="#0969da"/>
+<circle cx="286.7" cy="175.7" r="3.5" fill="#0969da"/>
+<circle cx="348.9" cy="157.1" r="3.5" fill="#0969da"/>
+<circle cx="411.1" cy="138.6" r="3.5" fill="#0969da"/>
+<circle cx="473.3" cy="120.0" r="3.5" fill="#0969da"/>
+<circle cx="535.6" cy="101.4" r="3.5" fill="#0969da"/>
+<circle cx="597.8" cy="82.9" r="3.5" fill="#0969da"/>
+<circle cx="660.0" cy="64.3" r="3.5" fill="#0969da"/>
+<polyline points="100.0,231.4 162.2,220.6 224.4,212.9 286.7,206.9 348.9,202.0 411.1,197.9 473.3,194.3 535.6,191.1 597.8,188.3 660.0,185.8" fill="none" stroke="#d9730d" stroke-width="2"/>
+<circle cx="100.0" cy="231.4" r="3.5" fill="#d9730d"/>
+<circle cx="162.2" cy="220.6" r="3.5" fill="#d9730d"/>
+<circle cx="224.4" cy="212.9" r="3.5" fill="#d9730d"/>
+<circle cx="286.7" cy="206.9" r="3.5" fill="#d9730d"/>
+<circle cx="348.9" cy="202.0" r="3.5" fill="#d9730d"/>
+<circle cx="411.1" cy="197.9" r="3.5" fill="#d9730d"/>
+<circle cx="473.3" cy="194.3" r="3.5" fill="#d9730d"/>
+<circle cx="535.6" cy="191.1" r="3.5" fill="#d9730d"/>
+<circle cx="597.8" cy="188.3" r="3.5" fill="#d9730d"/>
+<circle cx="660.0" cy="185.8" r="3.5" fill="#d9730d"/>
+<rect x="90.0" y="285.0" width="12.0" height="12.0" fill="#0969da" stroke="none"/>
+<text x="108.0" y="295.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">con dilatación</text>
+<rect x="290.0" y="285.0" width="12.0" height="12.0" fill="#d9730d" stroke="none"/>
+<text x="308.0" y="295.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">sin dilatación</text>
+<text x="360.0" y="318.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: capas. Eje vertical: campo receptivo en pasos (escala log).</text>
+</svg>

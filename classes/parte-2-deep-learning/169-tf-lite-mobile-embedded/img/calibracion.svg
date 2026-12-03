@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="170" viewBox="0 0 720 170">
+<title>Error medio de las entradas según la calibración</title>
+<rect x="0.0" y="0.0" width="720.0" height="170.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Error medio de las entradas según la calibración</text>
+<text x="230.0" y="72.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">calibración típica</text>
+<rect x="240.0" y="55.0" width="6.1" height="24.0" fill="#0f766e" stroke="none"/>
+<text x="254.1" y="72.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.0004</text>
+<text x="230.0" y="112.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">con un atípico de 50</text>
+<rect x="240.0" y="95.0" width="360.0" height="24.0" fill="#c93c37" stroke="none"/>
+<text x="608.0" y="112.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.0241</text>
+<text x="360.0" y="156.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Un solo extremo ensancha cada salto de la escala.</text>
+</svg>

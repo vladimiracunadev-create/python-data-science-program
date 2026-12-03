@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270">
+<title>Serving de modelos</title>
+<rect x="0.0" y="0.0" width="720.0" height="270.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Un servidor, varias versiones del modelo</text>
+<rect x="30.0" y="110.0" width="140.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="100.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Cliente</text>
+<text x="100.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">app o script</text>
+<rect x="280.0" y="110.0" width="160.0" height="56.0" fill="#ddf4ff" stroke="#57606a"/>
+<text x="360.0" y="133.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">TF Serving</text>
+<text x="360.0" y="152.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">REST 8501, gRPC 8500</text>
+<rect x="540.0" y="60.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="615.0" y="83.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">servable/1/</text>
+<text x="615.0" y="102.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">versión anterior</text>
+<rect x="540.0" y="170.0" width="150.0" height="56.0" fill="#e6f4ea" stroke="#57606a"/>
+<text x="615.0" y="193.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">servable/2/</text>
+<text x="615.0" y="212.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">se sirve por defecto</text>
+<line x1="172.0" y1="126.0" x2="278.0" y2="126.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="270.8,122.5 278.0,126.0 270.8,129.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="278.0" y1="150.0" x2="172.0" y2="150.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="179.2,153.5 172.0,150.0 179.2,146.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="442.0" y1="126.0" x2="538.0" y2="90.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="530.0,89.3 538.0,90.0 532.5,95.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="442.0" y1="150.0" x2="538.0" y2="198.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="533.1,191.7 538.0,198.0 530.0,197.9" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="225.0" y="116.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">pedido</text>
+<text x="225.0" y="170.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">respuesta</text>
+<text x="360.0" y="255.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">El cliente usa el mismo contrato aunque cambie la versión.</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="290" viewBox="0 0 720 290">
+<title>Cuantización</title>
+<rect x="0.0" y="0.0" width="720.0" height="290.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Error relativo de salida al cuantizar los pesos</text>
+<line x1="60.0" y1="230.0" x2="320.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="60.0" y1="70.0" x2="60.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="190.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">pesos normales</text>
+<rect x="85.0" y="203.9" width="48.0" height="26.1" fill="#0969da" stroke="none"/>
+<text x="109.0" y="195.9" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">18.6 %</text>
+<text x="109.0" y="247.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4 bits</text>
+<rect x="165.0" y="224.1" width="48.0" height="5.9" fill="#0969da" stroke="none"/>
+<text x="189.0" y="216.1" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">4.2 %</text>
+<text x="189.0" y="247.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">6 bits</text>
+<rect x="245.0" y="228.6" width="48.0" height="1.4" fill="#0969da" stroke="none"/>
+<text x="269.0" y="220.6" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">1.0 %</text>
+<text x="269.0" y="247.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">8 bits</text>
+<line x1="410.0" y1="230.0" x2="670.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="410.0" y1="70.0" x2="410.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="540.0" y="55.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">con un peso atípico de 200</text>
+<rect x="435.0" y="90.0" width="48.0" height="140.0" fill="#c93c37" stroke="none"/>
+<text x="459.0" y="82.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">100.0 %</text>
+<text x="459.0" y="247.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">4 bits</text>
+<rect x="515.0" y="90.0" width="48.0" height="140.0" fill="#c93c37" stroke="none"/>
+<text x="539.0" y="82.0" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">100.0 %</text>
+<text x="539.0" y="247.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">6 bits</text>
+<rect x="595.0" y="114.3" width="48.0" height="115.7" fill="#c93c37" stroke="none"/>
+<text x="619.0" y="106.3" font-family="Arial" font-size="11" fill="#1f2328" text-anchor="middle">82.7 %</text>
+<text x="619.0" y="247.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">8 bits</text>
+<text x="360.0" y="275.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Datos sintéticos; se excluye la columna de salida que contiene el atípico.</text>
+</svg>

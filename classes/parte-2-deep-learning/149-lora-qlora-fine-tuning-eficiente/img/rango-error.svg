@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230">
+<title>Error por rango</title>
+<rect x="0.0" y="0.0" width="720.0" height="230.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Error según el rango (tarea sintética de rango 2)</text>
+<text x="250.0" y="71.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">sin adapter</text>
+<rect x="260.0" y="55.0" width="360.0" height="22.0" fill="#57606a" stroke="none"/>
+<text x="628.0" y="71.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">7.3528</text>
+<text x="250.0" y="105.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">r = 1</text>
+<rect x="260.0" y="89.0" width="61.5" height="22.0" fill="#0969da" stroke="none"/>
+<text x="329.5" y="105.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">1.2567</text>
+<text x="250.0" y="139.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">r = 2</text>
+<rect x="260.0" y="123.0" width="0.0" height="22.0" fill="#0969da" stroke="none"/>
+<text x="268.0" y="139.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.0000</text>
+<text x="250.0" y="173.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="end">r = 4</text>
+<rect x="260.0" y="157.0" width="0.0" height="22.0" fill="#0969da" stroke="none"/>
+<text x="268.0" y="173.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">0.0000</text>
+<text x="360.0" y="215.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">MSE tras 2.000 pasos de gradiente sobre A y B.</text>
+</svg>

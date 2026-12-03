@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="292" viewBox="0 0 720 292">
+<title>Paso de policy gradient</title>
+<rect x="0.0" y="0.0" width="720.0" height="292.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Un paso de policy gradient (salió la acción 1 con G = 1)</text>
+<line x1="100.0" y1="230.0" x2="300.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="100.0" y1="70.0" x2="100.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="200.0" y="60.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Antes</text>
+<rect x="120.0" y="100.0" width="60.0" height="130.0" fill="#d0d7de" stroke="none"/>
+<text x="150.0" y="92.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.500</text>
+<text x="150.0" y="248.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">acción 0</text>
+<rect x="210.0" y="100.0" width="60.0" height="130.0" fill="#0969da" stroke="none"/>
+<text x="240.0" y="92.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.500</text>
+<text x="240.0" y="248.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">acción 1</text>
+<line x1="420.0" y1="230.0" x2="620.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="420.0" y1="70.0" x2="420.0" y2="230.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="520.0" y="60.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Después (η = 0.1)</text>
+<rect x="440.0" y="106.5" width="60.0" height="123.5" fill="#d0d7de" stroke="none"/>
+<text x="470.0" y="98.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.475</text>
+<text x="470.0" y="248.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">acción 0</text>
+<rect x="530.0" y="93.5" width="60.0" height="136.5" fill="#0969da" stroke="none"/>
+<text x="560.0" y="85.5" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">0.525</text>
+<text x="560.0" y="248.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="middle">acción 1</text>
+<line x1="325.0" y1="160.0" x2="400.0" y2="160.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="392.8,156.5 400.0,160.0 392.8,163.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="278.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">La probabilidad de la acción reforzada sube; la otra baja lo mismo.</text>
+</svg>

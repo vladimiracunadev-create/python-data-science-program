@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+<title>Bloque Transformer</title>
+<rect x="0.0" y="0.0" width="720.0" height="300.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Bloque Transformer Pre-LN</text>
+<rect x="107.0" y="70.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="182.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LayerNorm</text>
+<text x="182.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">normalizar</text>
+<rect x="285.0" y="70.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Atención</text>
+<text x="360.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">tokens se miran</text>
+<line x1="259.0" y1="98.0" x2="283.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="275.8,94.5 283.0,98.0 275.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="463.0" y="70.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="538.0" y="93.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Suma</text>
+<text x="538.0" y="112.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">x + subcapa</text>
+<line x1="437.0" y1="98.0" x2="461.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="453.8,94.5 461.0,98.0 453.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="100.0,98.0 100.0,50.0 538.0,50.0" fill="none" stroke="#d9730d" stroke-width="2"/>
+<line x1="538.0" y1="50.0" x2="538.0" y2="68.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="541.5,60.8 538.0,68.0 534.5,60.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="75.0" y1="98.0" x2="105.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="97.8,94.5 105.0,98.0 97.8,101.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="107.0" y="190.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="182.0" y="213.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LayerNorm</text>
+<text x="182.0" y="232.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">normalizar</text>
+<rect x="285.0" y="190.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="360.0" y="213.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">FFN</text>
+<text x="360.0" y="232.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">cada token solo</text>
+<line x1="259.0" y1="218.0" x2="283.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="275.8,214.5 283.0,218.0 275.8,221.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="463.0" y="190.0" width="150.0" height="56.0" fill="#f6f8fa" stroke="#57606a"/>
+<text x="538.0" y="213.0" font-family="Arial" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">Suma</text>
+<text x="538.0" y="232.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">x + subcapa</text>
+<line x1="437.0" y1="218.0" x2="461.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="453.8,214.5 461.0,218.0 453.8,221.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="100.0,218.0 100.0,170.0 538.0,170.0" fill="none" stroke="#d9730d" stroke-width="2"/>
+<line x1="538.0" y1="170.0" x2="538.0" y2="188.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="541.5,180.8 538.0,188.0 534.5,180.8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<line x1="75.0" y1="218.0" x2="105.0" y2="218.0" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="97.8,214.5 105.0,218.0 97.8,221.5" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<polyline points="613.0,98.0 680.0,98.0 680.0,145.0 50.0,145.0 50.0,218.0 75.0,218.0" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<text x="360.0" y="280.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Línea naranja: conexión residual que salta la subcapa.</text>
+</svg>

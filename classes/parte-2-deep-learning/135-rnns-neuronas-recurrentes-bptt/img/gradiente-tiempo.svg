@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="332" viewBox="0 0 720 332">
+<title>Cuánto gradiente llega desde el pasado</title>
+<rect x="0.0" y="0.0" width="720.0" height="332.0" fill="#ffffff" stroke="none"/>
+<text x="360.0" y="26.0" font-family="Arial" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="bold">Cuánto gradiente llega desde el pasado</text>
+<line x1="80.0" y1="250.0" x2="680.0" y2="250.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="254.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-16</text>
+<line x1="80.0" y1="206.7" x2="680.0" y2="206.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="210.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-12</text>
+<line x1="80.0" y1="163.3" x2="680.0" y2="163.3" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="167.3" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-8</text>
+<line x1="80.0" y1="120.0" x2="680.0" y2="120.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="124.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e-4</text>
+<line x1="80.0" y1="76.7" x2="680.0" y2="76.7" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="72.0" y="80.7" font-family="Arial" font-size="11" fill="#57606a" text-anchor="end">1e0</text>
+<line x1="80.0" y1="250.0" x2="680.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<line x1="80.0" y1="55.0" x2="80.0" y2="250.0" stroke="#57606a" stroke-width="1.0"/>
+<text x="100.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">1</text>
+<text x="202.9" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">10</text>
+<text x="317.1" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">20</text>
+<text x="431.4" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">30</text>
+<text x="545.7" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">40</text>
+<text x="660.0" y="268.0" font-family="Arial" font-size="11" fill="#57606a" text-anchor="middle">50</text>
+<polyline points="100.0,79.9 111.4,83.2 122.9,86.5 134.3,89.7 145.7,93.0 157.1,96.3 168.6,99.6 180.0,102.9 191.4,106.2 202.9,109.5 214.3,112.8 225.7,116.1 237.1,119.3 248.6,122.6 260.0,125.9 271.4,129.2 282.9,132.5 294.3,135.8 305.7,139.1 317.1,142.4 328.6,145.7 340.0,149.0 351.4,152.3 362.9,155.6 374.3,158.9 385.7,162.2 397.1,165.5 408.6,168.8 420.0,172.1 431.4,175.4 442.9,178.7 454.3,182.0 465.7,185.4 477.1,188.6 488.6,191.9 500.0,195.2 511.4,198.5 522.9,201.8 534.3,205.1 545.7,208.4 557.1,211.7 568.6,215.0 580.0,218.3 591.4,221.7 602.9,225.0 614.3,228.3 625.7,231.5 637.1,234.8 648.6,238.1 660.0,241.5" fill="none" stroke="#0969da" stroke-width="2"/>
+<polyline points="100.0,77.2 111.4,77.7 122.9,78.2 134.3,78.7 145.7,79.2 157.1,79.8 168.6,80.3 180.0,80.9 191.4,81.4 202.9,82.0 214.3,82.6 225.7,83.2 237.1,83.7 248.6,84.4 260.0,84.9 271.4,85.5 282.9,86.0 294.3,86.6 305.7,87.3 317.1,87.9 328.6,88.5 340.0,89.1 351.4,89.7 362.9,90.2 374.3,90.8 385.7,91.4 397.1,92.0 408.6,92.6 420.0,93.2 431.4,93.8 442.9,94.4 454.3,95.0 465.7,95.6 477.1,96.2 488.6,96.8 500.0,97.4 511.4,98.0 522.9,98.6 534.3,99.3 545.7,99.8 557.1,100.4 568.6,101.0 580.0,101.6 591.4,102.3 602.9,102.8 614.3,103.4 625.7,103.9 637.1,104.5 648.6,105.1 660.0,105.7" fill="none" stroke="#0f766e" stroke-width="2"/>
+<polyline points="100.0,74.8 111.4,72.9 122.9,71.0 134.3,69.3 145.7,67.6 157.1,65.9 168.6,64.6 180.0,63.3 191.4,62.5 202.9,62.5 214.3,62.5 225.7,61.5 237.1,62.2 248.6,62.2 260.0,61.9 271.4,62.0 282.9,62.0 294.3,63.0 305.7,64.8 317.1,65.7 328.6,65.6 340.0,65.6 351.4,65.7 362.9,68.0 374.3,68.6 385.7,68.2 397.1,69.1 408.6,70.6 420.0,71.0 431.4,71.7 442.9,73.1 454.3,75.5 465.7,75.2 477.1,77.4 488.6,77.5 500.0,79.1 511.4,79.0 522.9,80.1 534.3,80.9 545.7,82.5 557.1,82.1 568.6,82.4 580.0,82.7 591.4,86.1 602.9,85.6 614.3,87.0 625.7,89.4 637.1,90.1 648.6,90.1 660.0,90.0" fill="none" stroke="#d9730d" stroke-width="2"/>
+<rect x="90.0" y="285.0" width="12.0" height="12.0" fill="#0969da" stroke="none"/>
+<text x="108.0" y="295.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">escala 0.5</text>
+<rect x="290.0" y="285.0" width="12.0" height="12.0" fill="#0f766e" stroke="none"/>
+<text x="308.0" y="295.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">escala 0.9</text>
+<rect x="490.0" y="285.0" width="12.0" height="12.0" fill="#d9730d" stroke="none"/>
+<text x="508.0" y="295.0" font-family="Arial" font-size="12" fill="#1f2328" text-anchor="start">escala 1.5</text>
+<text x="360.0" y="318.0" font-family="Arial" font-size="12" fill="#57606a" text-anchor="middle">Eje horizontal: pasos hacia atrás. Eje vertical: norma del jacobiano (escala log).</text>
+</svg>
